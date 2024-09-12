@@ -1,0 +1,1935 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: "AWS::Serverless-2016-10-31"
+Description: "Analytics API Stack"
+Globals: 
+  Function:
+    Runtime: dotnet6
+    AutoPublishAlias: !Ref LambdaAlias
+    Tags:
+      ENVIRONMENT: !Ref AppEnvironment
+      COST_CENTER: CONTENT-HUB
+      APPLICATION: CONTENT-HUB
+    Timeout: 900
+    MemorySize: 1024 
+    Tracing: Active
+ 
+Parameters:
+  AppEnvironment:
+    Type: String
+    Description: Name of the environment
+    Default: 'Staging'    
+  AppEnvironmentNameSegmentLowercase:
+    Type: String
+    Description: Lowercase
+  APIDomainName:
+    Type: String
+    Description: Lowercase
+  CertificateArn:
+    Type: "AWS::SSM::Parameter::Value<String>"
+    Description: Certificate Arn
+  LambdaAlias:
+    Type: String
+    Description: Lambda Alias  
+  ProvisionedConcurrencyCount:
+    Type: Number
+    Default: 0
+    Description: Number of Provisioned  Concurrency
+  HostedZoneId:
+    Type: "AWS::SSM::Parameter::Value<String>"
+    Description: Route53 Hosted ZoneId
+  AuthAPIClientSecret:
+    Type: String
+    Description: Api client
+  AdminEmail:
+    Type: String
+    Description: Email address for administrator
+  ClientDomains:
+    Type: CommaDelimitedList
+    Description: Array of domains allowed to use this UserPool
+  VPCSecurityGroupIds:
+    Type: CommaDelimitedList
+    Description: Array of SecurityGroupIds
+  VPCSubnetIds:
+    Type: CommaDelimitedList
+    Description: Array of SubnetIds  
+  JumpcloudCallbackUrl:
+    Type: CommaDelimitedList
+    Description: Jumpcloud Callback Url
+  CognitoEndpoint:
+    Type: String
+    Description: Cognito Endpoint 
+  ClientAPIClientSecret:
+    Type: String
+    Description: CLient Api secret
+
+
+Resources:
+
+  UserPool:
+    Type: AWS::Cognito::UserPool 
+    Properties: 
+      UserPoolName: !Sub ${AppEnvironmentNameSegmentLowercase}-auth-up
+      AutoVerifiedAttributes:
+        - phone_number
+        - email
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly : false
+      UsernameConfiguration:
+        CaseSensitive: false
+      Policies: 
+        PasswordPolicy: 
+          MinimumLength: 6
+          RequireLowercase: false
+          RequireNumbers: false
+          RequireSymbols: false
+          RequireUppercase: false
+      AutoVerifiedAttributes:
+        - email
+      UsernameAttributes: 
+        - email
+      LambdaConfig:
+        PreSignUp: !GetAtt AutoConfirmFunction.Arn
+        PreTokenGeneration: !GetAtt TokenFunction.Arn
+      Schema: 
+        - AttributeDataType: String 
+          Name: email 
+          Required: true
+          Mutable: true
+        - AttributeDataType: String 
+          Name: "tenantId"
+          Required: false
+          Mutable: true
+        - AttributeDataType: String 
+          Name: "roleId"
+          Required: false
+          Mutable: true
+        - AttributeDataType: String 
+          Name: "profileId"
+          Required: false
+          Mutable: true
+      UserPoolTags: { "APPLICATION": "PUREXCHANGE", "COST_CENTER": "PUREXCHANGE", "ENVIRONMENT": !Ref AppEnvironment }
+   
+  AdminUserGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: 
+      Description: Admin User group
+      GroupName: Admin
+      Precedence: 0      
+      UserPoolId: !Ref UserPool
+          
+  UserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    DependsOn: 
+      - UserPool
+    Properties: 
+      Domain: !Sub ${AppEnvironmentNameSegmentLowercase}-upm
+      UserPoolId: !Ref UserPool
+  
+  UserPoolDomainResourceServer:
+    Type: AWS::Cognito::UserPoolResourceServer
+    DependsOn: 
+      - UserPool
+    Properties:
+      Identifier: https://api.demandscience.com
+      Name: api.demandscience.com
+      Scopes:
+        - ScopeName: api.read
+          ScopeDescription: read rule
+        - ScopeName: api.write
+          ScopeDescription: write rule
+        - ScopeName: api.execute
+          ScopeDescription: execute rule
+      UserPoolId: !Ref UserPool
+
+  AdminUserGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: 
+      GroupName: Admins
+      Description: Admin user group
+      Precedence: 0
+      UserPoolId: !Ref UserPool
+  
+  PortalAppClient:
+    Type: AWS::Cognito::UserPoolClient 
+    DependsOn: 
+      - UserPool
+      - UserPoolDomainResourceServer
+    Properties: 
+      UserPoolId: !Ref UserPool 
+      ClientName: contenthub-ui
+      GenerateSecret: true # set to false for web clients
+      SupportedIdentityProviders:
+        - COGNITO
+      CallbackURLs: !Ref JumpcloudCallbackUrl
+      LogoutURLs: !Ref ClientDomains
+      AllowedOAuthFlowsUserPoolClient: true
+      ExplicitAuthFlows:
+        - ALLOW_ADMIN_USER_PASSWORD_AUTH
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+      AccessTokenValidity: 120
+      IdTokenValidity: 120
+      RefreshTokenValidity: 30
+      TokenValidityUnits: 
+        AccessToken: minutes
+        IdToken: minutes
+        RefreshToken: days
+      AllowedOAuthFlows:
+        - code   
+      AllowedOAuthScopes:        
+        - https://api.demandscience.com/api.execute
+        - https://api.demandscience.com/api.write
+        - https://api.demandscience.com/api.read
+      ReadAttributes:
+        - email
+        - profile
+        - "custom:tenantId"
+        - "custom:roleId"
+        - "custom:profileId"
+  
+  AuthClient:
+    Type: AWS::Cognito::UserPoolClient 
+    DependsOn: 
+      - UserPool
+      - UserPoolDomainResourceServer
+    Properties: 
+      UserPoolId: !Ref UserPool 
+      ClientName: contenthub-api
+      GenerateSecret: true # set to false for web clients
+      SupportedIdentityProviders:
+        - COGNITO
+      CallbackURLs: !Ref ClientDomains
+      LogoutURLs: !Ref ClientDomains
+      AllowedOAuthFlowsUserPoolClient: true
+      ExplicitAuthFlows:
+        - ALLOW_ADMIN_USER_PASSWORD_AUTH
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+      AccessTokenValidity: 120
+      IdTokenValidity: 120
+      RefreshTokenValidity: 30
+      TokenValidityUnits: 
+        AccessToken: minutes
+        IdToken: minutes
+        RefreshToken: days
+      AllowedOAuthFlows:
+        - client_credentials                
+      AllowedOAuthScopes:
+        - https://api.demandscience.com/api.execute
+        - https://api.demandscience.com/api.write
+        - https://api.demandscience.com/api.read        
+      ReadAttributes:
+        - email        
+        - "custom:tenantId"
+        - "custom:roleId"
+        - "custom:profileId"
+
+  AlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      DisplayName: 'Topic for content-hub alerts'     
+      TopicName: !Sub 'content-hub-topic-${AppEnvironment}'
+      Subscription:
+        - Endpoint: !GetAtt AlertsHandlerFunction.Arn
+          Protocol: lambda
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+
+  AlertsFunctionPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: 'lambda:InvokeFunction'
+      FunctionName: !GetAtt AlertsHandlerFunction.Arn
+      Principal: sns.amazonaws.com
+      SourceArn: !Ref AlertsTopic
+
+  ErrorAlert:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'content-hub-individual-error-alarm-${AppEnvironment}'
+      ActionsEnabled: true
+      OKActions: []
+      AlarmActions: 
+        - !Ref AlertsTopic
+      InsufficientDataActions: []
+      MetricName: ApproximateNumberOfMessagesVisible
+      Namespace: AWS/SQS
+      Statistic: Sum
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt ContentHubWhitePaperDistributorDLQ.QueueName
+      Period: 60
+      EvaluationPeriods: 1
+      DatapointsToAlarm: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: missing
+
+  ErrorAlertParent:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'content-hub-error-alarm-${AppEnvironment}'
+      ActionsEnabled: true
+      OKActions: []
+      AlarmActions: 
+        - !Ref AlertsTopic
+      InsufficientDataActions: []
+      MetricName: ApproximateNumberOfMessagesVisible
+      Namespace: AWS/SQS
+      Statistic: Sum
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt ContentHubDistributorDLQ.QueueName
+      Period: 60
+      EvaluationPeriods: 1
+      DatapointsToAlarm: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: missing
+
+  AutoConfirmFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./DSG.ContentHub.ServiceBus.AutoConfirmHandler
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:           
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+      Handler: "DSG.ContentHub.ServiceBus.AutoConfirmHandler::DSG.ContentHub.ServiceBus.AutoConfirmHandler.Function::FunctionHandler"      
+
+  AutoConfirmFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AutoConfirmFunction}'
+      RetentionInDays: 90
+
+  AutoConfirmFunctionInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt AutoConfirmFunction.Arn
+      Action: 'lambda:InvokeFunction'
+      Principal: cognito-idp.amazonaws.com
+      SourceArn: !GetAtt UserPool.Arn
+
+  TokenFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./DSG.ContentHub.ServiceBus.TokenHandler
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:           
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+      Handler: "DSG.ContentHub.ServiceBus.TokenHandler::DSG.ContentHub.ServiceBus.TokenHandler.Function::FunctionHandler"      
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds  
+
+  TokenFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${TokenFunction}'
+      RetentionInDays: 90
+
+  TokenFunctionInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt TokenFunction.Arn
+      Action: 'lambda:InvokeFunction'
+      Principal: cognito-idp.amazonaws.com
+      SourceArn: !GetAtt UserPool.Arn
+
+  AuthAppSyncFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./DSG.ContentHub.ServiceBus.AuthAppSyncHandler
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:           
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          AuthServiceSettings__AWSRegion: !Sub ${AWS::Region}
+          AuthServiceSettings__UserPoolClientId: !Ref AuthClient
+      Handler: "DSG.ContentHub.ServiceBus.AuthAppSyncHandler::DSG.ContentHub.ServiceBus.AuthAppSyncHandler.Function::FunctionHandler"
+
+  AuthAppSyncFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AuthAppSyncFunction}'
+      RetentionInDays: 90
+
+  AuthAppSyncFunctionInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref AuthAppSyncFunction
+      Action: lambda:InvokeFunction
+      Principal: appsync.amazonaws.com
+
+  SaiIntegrationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./SAI.Integration.API
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:           
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          AuthServiceSettings__AWSRegion: !Sub ${AWS::Region}
+          AuthServiceSettings__UserPoolClientId: !Ref AuthClient
+          AuthServiceSettings__UserPoolClientSecret: !Ref AuthAPIClientSecret
+      Handler: "SAI.Integration.API::SAI.Integration.API.LambdaEntryPoint::FunctionHandlerAsync"
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
+      Events:
+        DynamicProxy:
+          Type: HttpApi
+          Properties:
+            Path: "/api/sai/{proxy+}"
+            Method: any
+            ApiId: !Ref HttpApi
+
+  SaiIntegrationFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${SaiIntegrationFunction}'
+      RetentionInDays: 90
+
+  AuthFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.Auth.API
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:           
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          AuthServiceSettings__AWSRegion: !Sub ${AWS::Region}
+          AuthServiceSettings__UserPoolId: !Ref UserPool
+          AuthServiceSettings__UserPoolClientId: !Ref AuthClient
+          AuthServiceSettings__JumpcloudUserPoolClientId: !Ref PortalAppClient
+          AuthServiceSettings__JumpcloudUserPoolClientSecret: !Ref ClientAPIClientSecret
+      Handler: "EFO.LD.Auth.API::EFO.LD.Auth.API.LambdaEntryPoint::FunctionHandlerAsync"
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
+      Events:
+        DynamicProxy:
+          Type: HttpApi
+          Properties:
+            Path: "/api/auth/{proxy+}"
+            Method: any
+            ApiId: !Ref HttpApi
+        User:
+          Type: HttpApi
+          Properties:
+            Path: "/api/user/{proxy+}"
+            Method: any
+            ApiId: !Ref HttpApi
+        Group:
+          Type: HttpApi
+          Properties:
+            Path: "/api/group/{proxy+}"
+            Method: any
+            ApiId: !Ref HttpApi
+        GroupRole:
+          Type: HttpApi
+          Properties:
+            Path: "/api/grouprolemapping/{proxy+}"
+            Method: any
+            ApiId: !Ref HttpApi
+        OrgRole:
+          Type: HttpApi
+          Properties:
+            Path: "/api/organization/{proxy+}"
+            Method: any
+            ApiId: !Ref HttpApi
+        PermissionRole:
+          Type: HttpApi
+          Properties:
+            Path: "/api/permission/{proxy+}"
+            Method: any
+            ApiId: !Ref HttpApi
+        ProductRole:
+          Type: HttpApi
+          Properties:
+            Path: "/api/product/{proxy+}"
+            Method: any
+            ApiId: !Ref HttpApi
+        RoleRole:
+          Type: HttpApi
+          Properties:
+            Path: "/api/role/{proxy+}"
+            Method: any
+            ApiId: !Ref HttpApi
+        RolePermissionMappingRole:
+          Type: HttpApi
+          Properties:
+            Path: "/api/rolepermissionmapping/{proxy+}"
+            Method: any
+            ApiId: !Ref HttpApi
+        UserGroupMappingRole:
+          Type: HttpApi
+          Properties:
+            Path: "/api/usergroupmapping/{proxy+}"
+            Method: any
+            ApiId: !Ref HttpApi
+
+  AuthFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AuthFunction}'
+      RetentionInDays: 90
+
+  ContentHubCampaignSchedulerDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: false
+      VisibilityTimeout: 900
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+
+  ContentHubCampaignSchedulerQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      SqsManagedSseEnabled: false
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt ContentHubCampaignSchedulerDLQ.Arn
+        maxReceiveCount : 5
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  SaveWhitePaperFileDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: false
+      VisibilityTimeout: 900
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+
+  SaveWhitePaperFileQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      SqsManagedSseEnabled: false
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt SaveWhitePaperFileDLQ.Arn
+        maxReceiveCount : 15
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  ContentHubDistributorDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: false
+      VisibilityTimeout: 900
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+    
+  ContentHubDistributor:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      SqsManagedSseEnabled: false
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt ContentHubDistributorDLQ.Arn
+        maxReceiveCount : 5
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  ContentHubWhitePaperDistributorDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: false
+      VisibilityTimeout: 900
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+    
+  ContentHubWhitePaperDistributor:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      SqsManagedSseEnabled: false
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt ContentHubWhitePaperDistributorDLQ.Arn
+        maxReceiveCount : 5
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  ContentHubScriptDistributorDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: false
+      VisibilityTimeout: 900
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+    
+  ContentHubScriptDistributor:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      SqsManagedSseEnabled: false
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt ContentHubScriptDistributorDLQ.Arn
+        maxReceiveCount : 5
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  ContentHubScriptWhitePaperDistributorDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: false
+      VisibilityTimeout: 900
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+    
+  ContentHubScriptWhitePaperDistributor:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      SqsManagedSseEnabled: false
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt ContentHubScriptWhitePaperDistributorDLQ.Arn
+        maxReceiveCount : 5
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  ContentHubTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      StreamSpecification: 
+        StreamViewType: NEW_AND_OLD_IMAGES
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+        - AttributeName: gsi1_pk
+          AttributeType: S
+        - AttributeName: gsi2_pk
+          AttributeType: S
+        - AttributeName: gsi2_sk
+          AttributeType: S
+        - AttributeName: gsi3_pk
+          AttributeType: S
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: false
+      GlobalSecondaryIndexes: 
+        - IndexName: "gsi1"
+          KeySchema: 
+            - AttributeName: "gsi1_pk"
+              KeyType: "HASH"
+            - AttributeName: "sk"
+              KeyType: "RANGE"
+          Projection: 
+            ProjectionType: "ALL"
+        - IndexName: "gsi2"
+          KeySchema: 
+            - AttributeName: "gsi2_pk"
+              KeyType: "HASH"
+            - AttributeName: "gsi2_sk"
+              KeyType: "RANGE"
+          Projection: 
+            ProjectionType: "ALL"
+        - IndexName: "gsi3"
+          KeySchema: 
+            - AttributeName: "gsi3_pk"
+              KeyType: "HASH"
+            - AttributeName: "sk"
+              KeyType: "RANGE"
+          Projection: 
+            ProjectionType: "ALL"
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+
+  ContentHubLogTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      StreamSpecification: 
+        StreamViewType: NEW_AND_OLD_IMAGES
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+        - AttributeName: gsi1_pk
+          AttributeType: S
+        - AttributeName: gsi2_pk
+          AttributeType: S
+        - AttributeName: gsi2_sk
+          AttributeType: S
+        - AttributeName: gsi3_pk
+          AttributeType: S
+        - AttributeName: gsi4_pk
+          AttributeType: S
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: false
+      GlobalSecondaryIndexes: 
+        - IndexName: "gsi1"
+          KeySchema: 
+            - AttributeName: "gsi1_pk"
+              KeyType: "HASH"
+            - AttributeName: "sk"
+              KeyType: "RANGE"
+          Projection: 
+            ProjectionType: "ALL"
+        - IndexName: "gsi2"
+          KeySchema: 
+            - AttributeName: "gsi2_pk"
+              KeyType: "HASH"
+            - AttributeName: "gsi2_sk"
+              KeyType: "RANGE"
+          Projection: 
+            ProjectionType: "ALL"
+        - IndexName: "gsi3"
+          KeySchema: 
+            - AttributeName: "gsi3_pk"
+              KeyType: "HASH"
+            - AttributeName: "sk"
+              KeyType: "RANGE"
+          Projection: 
+            ProjectionType: "ALL"
+        - IndexName: "gsi4"
+          KeySchema: 
+            - AttributeName: "gsi4_pk"
+              KeyType: "HASH"
+            - AttributeName: "sk"
+              KeyType: "RANGE"
+          Projection: 
+            ProjectionType: "ALL"
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+
+  ContentHubFormsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      StreamSpecification: 
+        StreamViewType: NEW_AND_OLD_IMAGES
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+        - AttributeName: gsi1_pk
+          AttributeType: S
+        - AttributeName: gsi2_pk
+          AttributeType: S
+        - AttributeName: gsi2_sk
+          AttributeType: S
+        - AttributeName: gsi3_pk
+          AttributeType: S
+        - AttributeName: gsi4_pk
+          AttributeType: S
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: false
+      GlobalSecondaryIndexes: 
+        - IndexName: "gsi1"
+          KeySchema: 
+            - AttributeName: "gsi1_pk"
+              KeyType: "HASH"
+            - AttributeName: "sk"
+              KeyType: "RANGE"
+          Projection: 
+            ProjectionType: "ALL"
+        - IndexName: "gsi2"
+          KeySchema: 
+            - AttributeName: "gsi2_pk"
+              KeyType: "HASH"
+            - AttributeName: "gsi2_sk"
+              KeyType: "RANGE"
+          Projection: 
+            ProjectionType: "ALL"
+        - IndexName: "gsi3"
+          KeySchema: 
+            - AttributeName: "gsi3_pk"
+              KeyType: "HASH"
+            - AttributeName: "sk"
+              KeyType: "RANGE"
+          Projection: 
+            ProjectionType: "ALL"
+        - IndexName: "gsi4"
+          KeySchema: 
+            - AttributeName: "gsi4_pk"
+              KeyType: "HASH"
+            - AttributeName: "sk"
+              KeyType: "RANGE"
+          Projection: 
+            ProjectionType: "ALL"
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+
+  APIFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.API
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:           
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          QueueSettings__QueueRegion: !Sub ${AWS::Region}
+          QueueSettings__ProcessCampaignQueueUrl: !Ref ContentHubCampaignSchedulerQueue
+          QueueSettings__SaveWhitePaperFileQueueUrl: !Ref SaveWhitePaperFileQueue
+          ContentHubSettings__ContentHubTableName: !Ref ContentHubTable
+          ContentHubSettings__ContentHubLogTableName: !Ref ContentHubLogTable
+          ContentHubSettings__ContentHubFormsTableName: !Ref ContentHubFormsTable
+      Handler: "EFO.LD.API::EFO.LD.API.LambdaEntryPoint::FunctionHandlerAsync"     
+      Events:
+        RootGet:
+          Type: HttpApi
+          Properties:
+            Path: "/api/{proxy+}"
+            Method: any
+            ApiId: !Ref HttpApi
+
+  APIFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${APIFunction}'
+      RetentionInDays: 731    
+          
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      FailOnWarnings: true
+      Domain:
+        DomainName: !Ref APIDomainName
+        CertificateArn: !Ref CertificateArn
+        Route53:
+          HostedZoneId: !Ref HostedZoneId
+      CorsConfiguration:
+        AllowMethods:
+          - GET
+          - POST
+          - PATCH
+          - OPTIONS
+          - PUT
+          - DELETE
+          - HEAD
+        AllowOrigins:
+          - '*'
+        AllowHeaders:
+          - Authorization
+          - Content-Type
+      Tags:
+        ENVIRONMENT: !Ref AppEnvironment
+        COST_CENTER: CONTENT-HUB
+        APPLICATION: CONTENT-HUB
+    
+  LambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: "Allow"
+            Principal:
+              Service: 
+                - "lambda.amazonaws.com"              
+                - "events.amazonaws.com"
+                - "apigateway.amazonaws.com"
+                - "logs.amazonaws.com"
+                - "cognito-idp.amazonaws.com"
+                - "appsync.amazonaws.com"
+            Action: 
+              - "sts:AssumeRole"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole            
+      Policies:        
+      - PolicyName: APIGatewayPolicy
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - execute-api:Invoke
+              - execute-api:ManageConnections
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:execute-api:*:${AWS::AccountId}:*/*/*/*'      
+      - PolicyName: AddXRayTracePolicy
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - xray:PutTraceSegments
+              - xray:PutTelemetryRecords
+            Effect: Allow
+            Resource:
+              - '*'     
+      - PolicyName: AttachToVPCPolicy
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - ec2:DescribeNetworkInterfaces
+              - ec2:CreateNetworkInterface
+              - ec2:DeleteNetworkInterface
+              - ec2:DescribeInstances
+              - ec2:AttachNetworkInterface              
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: CognitoPolicy
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - cognito-idp:AdminInitiateAuth
+              - cognito-idp:DescribeUserPoolClient
+              - cognito-idp:AdminSetUserPassword
+              - cognito-idp:ListUsers
+              - cognito-idp:AdminRespondToAuthChallenge
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:cognito-idp:*:${AWS::AccountId}:userpool/*'
+      - PolicyName: CreateLogStream1
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:            
+            Action:
+              - logs:CreateLogGroup
+              - logs:DescribeLogGroups
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: CreateLogStream2
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - logs:CreateLogStream
+              - logs:PutLogEvents
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: DynamoDBPolicy1
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - dynamodb:BatchWriteItem
+              - dynamodb:UpdateTimeToLive
+              - dynamodb:ConditionCheckItem
+              - dynamodb:UntagResource
+              - dynamodb:PutItem
+              - dynamodb:DeleteItem
+              - dynamodb:Scan
+              - dynamodb:Query
+              - dynamodb:UpdateItem
+              - dynamodb:DescribeTimeToLive
+              - dynamodb:TagResource
+              - dynamodb:DescribeTable
+              - dynamodb:GetItem
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:dynamodb:*:${AWS::AccountId}:table/*'
+      - PolicyName: DynamoDBPolicy2
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - dynamodb:GetShardIterator
+              - dynamodb:Scan
+              - dynamodb:Query
+              - dynamodb:DescribeStream
+              - dynamodb:GetRecords
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:dynamodb:*:${AWS::AccountId}:table/*/index/*'
+              - !Sub 'arn:aws:dynamodb:*:${AWS::AccountId}:table/*/stream/*'
+      - PolicyName: GetLambaConfiguration
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - lambda:ListFunctions
+              - lambda:ListVersionsByFunction
+              - lambda:GetLayerVersion
+              - lambda:GetEventSourceMapping
+              - lambda:GetFunction
+              - lambda:ListAliases
+              - lambda:GetAccountSettings
+              - lambda:GetFunctionConfiguration
+              - lambda:GetLayerVersionByArn
+              - lambda:GetLayerVersionPolicy
+              - lambda:ListFunctionEventInvokeConfigs
+              - lambda:ListProvisionedConcurrencyConfigs
+              - lambda:GetProvisionedConcurrencyConfig
+              - lambda:GetFunctionConcurrency
+              - lambda:ListTags
+              - lambda:GetFunctionEventInvokeConfig
+              - lambda:ListEventSourceMappings
+              - lambda:ListLayerVersions
+              - lambda:ListLayers
+              - lambda:GetAlias              
+              - lambda:GetPolicy
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: S3Policy
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - s3:AbortMultipartUpload
+              - s3:GetBucketLocation
+              - s3:GetObject
+              - s3:ListBucket
+              - s3:ListBucketMultipartUploads
+              - s3:PutObject
+            Effect: Allow
+            Resource:
+              - !Sub "arn:aws:s3:::*"
+      - PolicyName: SQSReadWritePolicy1
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - sqs:GetQueueUrl
+              - sqs:ListDeadLetterSourceQueues
+              - sqs:ChangeMessageVisibility
+              - sqs:SendMessageBatch
+              - sqs:ReceiveMessage
+              - sqs:SendMessage
+              - sqs:GetQueueAttributes
+              - sqs:ListQueueTags
+              - sqs:ChangeMessageVisibilityBatch
+              - sqs:DeleteMessage
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:sqs:*:${AWS::AccountId}:*'
+      - PolicyName: SQSReadWritePolicy2
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - sqs:ListQueues
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: ExecuteStepFunctions
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - states:*
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: CloudwatchPolicy
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - cloudwatch:SetAlarmState
+              - cloudwatch:DescribeAlarms           
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: EventBridgePolicy1
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - events:PutEvents              
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:events:*:${AWS::AccountId}:event-bus/*'
+      - PolicyName: SecretsManagerContentHub
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - secretsmanager:GetSecretValue
+              - secretsmanager:UpdateSecret
+            Effect: Allow
+            Resource:
+              - '*'
+
+  AuditLogTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+        - AttributeName: gsi1pk
+          AttributeType: S
+        - AttributeName: gsi2pk
+          AttributeType: S
+        - AttributeName: gsi2sk
+          AttributeType: S
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: false
+      GlobalSecondaryIndexes: 
+        - IndexName: "gsi1"
+          KeySchema: 
+            - AttributeName: "gsi1pk"
+              KeyType: "HASH"
+            - AttributeName: "sk"
+              KeyType: "RANGE"
+          Projection: 
+            ProjectionType: "ALL"
+        - IndexName: "gsi2"
+          KeySchema: 
+            - AttributeName: "gsi2pk"
+              KeyType: "HASH"
+            - AttributeName: "gsi2sk"
+              KeyType: "RANGE"
+          Projection: 
+            ProjectionType: "ALL"
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+
+  ContentHubSchedulerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.ServiceBus.Scheduler.Campaigns
+      Role: !GetAtt LambdaRole.Arn
+      MemorySize: 8192
+      Environment: 
+        Variables: 
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          ContentHubSettings__ContentHubTableName: !Ref ContentHubTable
+          ContentHubSettings__ContentHubLogTableName: !Ref ContentHubLogTable
+          ContentHubSettings__ContentHubFormsTableName: !Ref ContentHubFormsTable
+      Handler: "EFO.LD.ServiceBus.Scheduler.Campaigns::EFO.LD.ServiceBus.Scheduler.Campaigns.Function::FunctionHandler"
+
+  ContentHubSchedulerFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${ContentHubSchedulerFunction}'
+      RetentionInDays: 90
+
+  ContentHubDistributorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./DSG.ContentHub.ServiceBus.CampaignDistributor
+      Role: !GetAtt LambdaRole.Arn
+      MemorySize: 8192
+      Environment: 
+        Variables: 
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          ContentHubSettings__ContentHubTableName: !Ref ContentHubTable
+          ContentHubSettings__ContentHubLogTableName: !Ref ContentHubLogTable
+          ContentHubSettings__ContentHubFormsTableName: !Ref ContentHubFormsTable
+      Handler: "DSG.ContentHub.ServiceBus.CampaignDistributor::DSG.ContentHub.ServiceBus.CampaignDistributor.Function::FunctionHandler"
+
+  ContentHubDistributorFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${ContentHubDistributorFunction}'
+      RetentionInDays: 731
+
+  ContentHubCampaignWorkerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.ServiceBus.WhitePaper
+      Role: !GetAtt LambdaRole.Arn
+      MemorySize: 8192
+      Environment: 
+        Variables: 
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          QueueSettings__QueueRegion: !Sub ${AWS::Region}
+          QueueSettings__QueueUrl: !Ref SaveWhitePaperFileQueue
+          QueueSettings__SaveWhitePaperFileQueueUrl: !Ref SaveWhitePaperFileQueue
+          ContentHubSettings__ContentHubTableName: !Ref ContentHubTable
+          ContentHubSettings__ContentHubLogTableName: !Ref ContentHubLogTable
+          ContentHubSettings__ContentHubFormsTableName: !Ref ContentHubFormsTable
+      Handler: "EFO.LD.ServiceBus.WhitePaper::EFO.LD.ServiceBus.WhitePaper.Function::FunctionHandler"     
+ 
+  ContentHubCampaignWorkerFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${ContentHubCampaignWorkerFunction}'
+      RetentionInDays: 731
+
+  ContentHubEventSourceMap:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      EventSourceArn: !GetAtt ContentHubCampaignSchedulerQueue.Arn
+      ScalingConfig:
+        MaximumConcurrency: 20
+      FunctionName: !GetAtt ContentHubCampaignWorkerFunction.Arn
+      BatchSize: 1
+
+  ContentHubWhitePaperDistributorWorkerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./DSG.ContentHub.ServiceBus.WhitePaperDistributor
+      Role: !GetAtt LambdaRole.Arn
+      MemorySize: 8192
+      Environment: 
+        Variables: 
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true        
+          ContentHubSettings__ContentHubTableName: !Ref ContentHubTable
+          ContentHubSettings__ContentHubLogTableName: !Ref ContentHubLogTable
+          ContentHubSettings__ContentHubFormsTableName: !Ref ContentHubFormsTable
+      Handler: "DSG.ContentHub.ServiceBus.WhitePaperDistributor::DSG.ContentHub.ServiceBus.WhitePaperDistributor.Function::FunctionHandler"                  
+
+  ContentHubWhitePaperDistributorWorkerFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${ContentHubWhitePaperDistributorWorkerFunction}'
+      RetentionInDays: 731
+
+  ContentHubDistributorEventSourceMap:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      EventSourceArn: !GetAtt ContentHubDistributor.Arn
+      ScalingConfig:
+        MaximumConcurrency: 5
+      FunctionName: !GetAtt ContentHubWhitePaperDistributorWorkerFunction.Arn
+      BatchSize: 1
+
+  ContentHubWhitePaperHandlerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./DSG.ContentHub.ServiceBus.WhitePaper
+      Role: !GetAtt LambdaRole.Arn
+      MemorySize: 8192
+      Environment: 
+        Variables: 
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true        
+          ContentHubSettings__ContentHubTableName: !Ref ContentHubTable
+          ContentHubSettings__ContentHubLogTableName: !Ref ContentHubLogTable
+          ContentHubSettings__ContentHubFormsTableName: !Ref ContentHubFormsTable
+      Handler: "DSG.ContentHub.ServiceBus.WhitePaper::DSG.ContentHub.ServiceBus.WhitePaper.Function::FunctionHandler"      
+
+  ContentHubWhitePaperHandlerFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${ContentHubWhitePaperHandlerFunction}'
+      RetentionInDays: 731
+
+  ContentHubWhitePaperDistributorEventSourceMap:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      EventSourceArn: !GetAtt ContentHubWhitePaperDistributor.Arn
+      ScalingConfig:
+        MaximumConcurrency: 10
+      FunctionName: !GetAtt ContentHubWhitePaperHandlerFunction.Arn
+      BatchSize: 1
+
+  CHScriptDistributorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./DSG.ContentHub.ServiceBus.CampaignScriptDistributor
+      Role: !GetAtt LambdaRole.Arn
+      MemorySize: 8192
+      Environment: 
+        Variables: 
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          ContentHubSettings__ContentHubTableName: !Ref ContentHubTable
+          ContentHubSettings__ContentHubLogTableName: !Ref ContentHubLogTable
+          ContentHubSettings__ContentHubFormsTableName: !Ref ContentHubFormsTable
+      Handler: "DSG.CH.ServiceBus.CampaignScriptDistributor::DSG.CH.ServiceBus.CampaignScriptDistributor.Function::FunctionHandler"
+
+  CHScriptDistributorFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${CHScriptDistributorFunction}'
+      RetentionInDays: 90
+
+  CHScriptWhitePaperDistributorWorkerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./DSG.ContentHub.ServiceBus.WhitePaperScriptDistributor
+      Role: !GetAtt LambdaRole.Arn
+      MemorySize: 8192
+      Environment: 
+        Variables: 
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true        
+          ContentHubSettings__ContentHubTableName: !Ref ContentHubTable
+          ContentHubSettings__ContentHubLogTableName: !Ref ContentHubLogTable
+          ContentHubSettings__ContentHubFormsTableName: !Ref ContentHubFormsTable
+      Handler: "DSG.CH.ServiceBus.WhitePaperScriptDistributor::DSG.CH.ServiceBus.WhitePaperScriptDistributor.Function::FunctionHandler"                
+
+  CHScriptWhitePaperDistributorWorkerFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${CHScriptWhitePaperDistributorWorkerFunction}'
+      RetentionInDays: 90
+
+  CHScriptDistributorEventSourceMap:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      EventSourceArn: !GetAtt ContentHubScriptDistributor.Arn
+      ScalingConfig:
+        MaximumConcurrency: 5
+      FunctionName: !GetAtt CHScriptWhitePaperDistributorWorkerFunction.Arn
+      BatchSize: 1
+
+  CHScriptWhitePaperHandlerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./DSG.ContentHub.ServiceBus.WhitePaperScript
+      Role: !GetAtt LambdaRole.Arn
+      MemorySize: 8192
+      Environment: 
+        Variables: 
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true        
+          ContentHubSettings__ContentHubTableName: !Ref ContentHubTable
+          ContentHubSettings__ContentHubLogTableName: !Ref ContentHubLogTable
+          ContentHubSettings__ContentHubFormsTableName: !Ref ContentHubFormsTable
+      Handler: "DSG.CH.ServiceBus.WhitePaperScript::DSG.CH.ServiceBus.WhitePaperScript.Function::FunctionHandler"          
+
+  CHScriptWhitePaperHandlerFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${CHScriptWhitePaperHandlerFunction}'
+      RetentionInDays: 90
+
+  CHScriptWhitePaperDistributorEventSourceMap:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      EventSourceArn: !GetAtt ContentHubScriptWhitePaperDistributor.Arn
+      ScalingConfig:
+        MaximumConcurrency: 20
+      FunctionName: !GetAtt CHScriptWhitePaperHandlerFunction.Arn
+      BatchSize: 1
+
+  AlertsHandlerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./DSG.CH.SNS.AlertsHandler
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables: 
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+      Handler: "DSG.CH.SNS.AlertsHandler::DSG.CH.SNS.AlertsHandler.Function::FunctionHandler"  
+  
+  AlertsHandlerFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AlertsHandlerFunction}'
+      RetentionInDays: 90 
+  
+  ContentHubBatchSyncFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./DSG.ContentHub.BatchSync
+      Role: !GetAtt LambdaRole.Arn
+      MemorySize: 8192
+      Environment: 
+        Variables: 
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true         
+      Handler: "DSG.ContentHub.BatchSync::DSG.ContentHub.BatchSync.Function::FunctionHandler"
+
+  ContentHubBatchSyncFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${ContentHubBatchSyncFunction}'
+      RetentionInDays: 90
+
+  ContentHubBatchSyncOrchestration:
+    Type: 'AWS::StepFunctions::StateMachine'
+    Properties:
+      StateMachineName: !Sub 'ContentHub-BatchSync-${AppEnvironment}'
+      StateMachineType: 'STANDARD'      
+      RoleArn: !GetAtt StepFunctionRole.Arn      
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB        
+      DefinitionString: !Sub |
+        {
+          "Comment": "Execute Batch Sync",
+          "StartAt": "StartBatchSync",
+          "States": {
+            "StartBatchSync": {
+              "Type": "Task",
+              "Resource": "${ContentHubBatchSyncFunction.Arn}",
+              "End": true,
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "States.TaskFailed"
+                  ],
+                  "IntervalSeconds": 1,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ]
+            }
+          }
+        }
+
+  CampaignSciptDistributorOrchestration:
+    Type: 'AWS::StepFunctions::StateMachine'
+    Properties:
+      StateMachineName: !Sub 'ContentHub-Campaign-Script-Distributor-${AppEnvironment}'
+      StateMachineType: 'STANDARD'      
+      RoleArn: !GetAtt StepFunctionRole.Arn      
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB        
+      DefinitionString: !Sub |
+        {
+          "Comment": "Execute Campaign Script Distributor",
+          "StartAt": "StartCampaignScriptDistributor",
+          "States": {
+            "StartCampaignScriptDistributor": {
+              "Type": "Task",
+              "Resource": "${CHScriptDistributorFunction.Arn}",
+              "End": true,
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "States.TaskFailed"
+                  ],
+                  "IntervalSeconds": 1,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ]
+            }
+          }
+        }
+
+  CampaignSchedulerOrchestration:
+    Type: 'AWS::StepFunctions::StateMachine'
+    Properties:
+      StateMachineName: !Sub 'ContentHub-Scheduler-${AppEnvironment}'
+      StateMachineType: 'STANDARD'      
+      RoleArn: !GetAtt StepFunctionRole.Arn      
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB        
+      DefinitionString: !Sub |
+        {
+          "Comment": "Execute Campaign Scheduler",
+          "StartAt": "StartCampaignScheduler",
+          "States": {
+            "StartCampaignScheduler": {
+              "Type": "Task",
+              "Resource": "${ContentHubSchedulerFunction.Arn}",
+              "End": true,
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "States.TaskFailed"
+                  ],
+                  "IntervalSeconds": 1,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ]
+            }
+          }
+        }
+
+  CampaignSchedulerRule:
+    Type: AWS::Events::Rule
+    Properties:      
+      Name: !Sub 'ContentHub-Scheduler-Campaigns-${AppEnvironment}'
+      ScheduleExpression: "cron(0 11 ? * * *)"
+      State: "DISABLED"
+      Targets: 
+        - Arn: !GetAtt CampaignSchedulerOrchestration.Arn
+          Id: "Id11111"
+          Input: "{ \"status\": \"active&status[]=inactive\" }"
+          RoleArn: !GetAtt RuleTargetRole.Arn
+
+  CampaignDistributorOrchestration:
+    Type: 'AWS::StepFunctions::StateMachine'
+    Properties:
+      StateMachineName: !Sub 'ContentHub-Campaign-Distributor-${AppEnvironment}'
+      StateMachineType: 'STANDARD'      
+      RoleArn: !GetAtt StepFunctionRole.Arn      
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB        
+      DefinitionString: !Sub |
+        {
+          "Comment": "Execute Campaign Distributor",
+          "StartAt": "StartCampaignDistributor",
+          "States": {
+            "StartCampaignDistributor": {
+              "Type": "Task",
+              "Resource": "${ContentHubDistributorFunction.Arn}",
+              "End": true,
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "States.TaskFailed"
+                  ],
+                  "IntervalSeconds": 1,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ]
+            }
+          }
+        }
+
+  CampaignDistributorRule:
+    Type: AWS::Events::Rule
+    Properties:      
+      Name: !Sub 'ContentHub-Campaign-Distributor-${AppEnvironment}'
+      ScheduleExpression: "cron(0 11 ? * * *)"
+      State: "DISABLED"
+      Targets: 
+        - Arn: !GetAtt CampaignDistributorOrchestration.Arn
+          Id: "Id11112"
+          Input: "{ \"status\": \"active&status[]=inactive\" }"
+          RoleArn: !GetAtt RuleTargetRole.Arn
+
+  SaveWhitePaperFileHandlerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.ServiceBus.SaveWhitePaperFile
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:           
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          ContentHubSettings__ContentHubTableName: !Ref ContentHubTable
+          ContentHubSettings__ContentHubLogTableName: !Ref ContentHubLogTable
+          ContentHubSettings__ContentHubFormsTableName: !Ref ContentHubFormsTable
+      Handler: "EFO.LD.ServiceBus.SaveWhitePaperFile::EFO.LD.ServiceBus.SaveWhitePaperFile.Function::FunctionHandler"     
+      Events:
+        SQSEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt SaveWhitePaperFileQueue.Arn
+            BatchSize: 1
+            Enabled: true
+
+  SaveWhitePaperFileHandlerFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${SaveWhitePaperFileHandlerFunction}'
+      RetentionInDays: 731
+
+  StepFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: "Allow"
+            Principal:
+              Service: 
+                - "events.amazonaws.com"
+                - "states.amazonaws.com"
+            Action: 
+              - "sts:AssumeRole"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaRole   
+      Policies:        
+      - PolicyName: CloudwatchPolicy
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - logs:CreateLogDelivery
+              - logs:GetLogDelivery
+              - logs:UpdateLogDelivery
+              - logs:DeleteLogDelivery
+              - logs:ListLogDeliveries
+              - logs:PutResourcePolicy
+              - logs:DescribeResourcePolicies
+              - logs:DescribeLogGroups
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: StepFunctionSynchronousPolicy1
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - states:StartExecution
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:states:*:${AWS::AccountId}:stateMachine:*'
+      - PolicyName: StepFunctionSynchronousPolicy2
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - states:DescribeExecution
+              - states:StopExecution
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: StepFunctionSynchronousPolicy3
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - events:PutTargets
+              - events:PutTarget
+              - events:DescribeRule
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:events:*:${AWS::AccountId}:*'
+      - PolicyName: XrayPolicy
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - xray:PutTraceSegments
+              - xray:PutTelemetryRecords
+              - xray:GetSamplingRules
+              - xray:GetSamplingTargets
+            Effect: Allow
+            Resource:
+              - '*'
+
+  RuleTargetRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: "Allow"
+            Principal:
+              Service: 
+                - "events.amazonaws.com"
+            Action: 
+              - "sts:AssumeRole"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/CloudWatchEventsBuiltInTargetExecutionAccess       
+        - arn:aws:iam::aws:policy/service-role/CloudWatchEventsInvocationAccess      
+      Policies:
+      - PolicyName: StepFunctionSynchronousPolicy1
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - states:StartExecution
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:states:*:${AWS::AccountId}:stateMachine:*'
+      - PolicyName: StepFunctionSynchronousPolicy2
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - states:DescribeExecution
+              - states:StopExecution
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: StepFunctionSynchronousPolicy3
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - events:PutTargets
+              - events:PutTarget
+              - events:DescribeRule
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:events:*:${AWS::AccountId}:*'
+      - PolicyName: XrayPolicy
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - xray:PutTraceSegments
+              - xray:PutTelemetryRecords
+              - xray:GetSamplingRules
+              - xray:GetSamplingTargets
+            Effect: Allow
+            Resource:
+              - '*'
+
+  WhitePaperTotalCountFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties: 
+      FilterPattern: "WHITE_PAPER_COUNT"
+      LogGroupName: !Ref ContentHubWhitePaperDistributorWorkerFunctionLog
+      MetricTransformations:
+        - 
+          MetricValue: "1"
+          MetricNamespace: !Sub 'content-hub-${LambdaAlias}'
+          MetricName: "white-paper-count"
+
+  WhitePaperSyncCountFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties: 
+      FilterPattern: "WHITE_PAPER_SYNC_COUNT"
+      LogGroupName: !Ref ContentHubWhitePaperHandlerFunctionLog
+      MetricTransformations:
+        - 
+          MetricValue: "1"
+          MetricNamespace: !Sub 'content-hub-${LambdaAlias}'
+          MetricName: "white-paper-sync-count"
+
+  WhitePaperErrorCountFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties: 
+      FilterPattern: "WHITE_PAPER_PER_SITE_ERROR_COUNT"
+      LogGroupName: !Ref ContentHubWhitePaperHandlerFunctionLog
+      MetricTransformations:
+        - 
+          MetricValue: "1"
+          MetricNamespace: !Sub 'content-hub-${LambdaAlias}'
+          MetricName: "white-paper-error-count"
+
+  WhitePaperGenErrorCountFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties: 
+      FilterPattern: "WHITE_PAPER_GENERAL_ERROR_COUNT"
+      LogGroupName: !Ref ContentHubWhitePaperHandlerFunctionLog
+      MetricTransformations:
+        - 
+          MetricValue: "1"
+          MetricNamespace: !Sub 'content-hub-${LambdaAlias}'
+          MetricName: "white-paper-gen-error-count"
+
+  WhitePaperHandlerDuration:
+    Type: AWS::Logs::MetricFilter
+    Properties: 
+      FilterPattern: '[mf="WHITE_PAPER_HANDLER_DURATION*", offset]'
+      LogGroupName: !Ref ContentHubWhitePaperHandlerFunctionLog
+      MetricTransformations:
+        - 
+          MetricValue: "$offset"
+          MetricNamespace: !Sub 'content-hub-${LambdaAlias}'
+          MetricName: "white-paper-handler-duration"
+
+  MaterializationDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties: 
+      DashboardName: !Sub 'Content-Hub-Dashboard-${AppEnvironment}'
+      DashboardBody:  !Sub |
+         {
+            "widgets": [
+                {
+                    "type": "metric",
+                    "x": 0,
+                    "y": 0,
+                    "width": 24,
+                    "height": 3,
+                    "properties": {
+                        "metrics": [
+                            [ "content-hub-${LambdaAlias}", "white-paper-count" ],
+                            [ ".", "white-paper-sync-count" ],
+                            [ ".", "white-paper-error-count" ],
+                            [ ".", "white-paper-gen-error-count" ]
+                        ],
+                        "view": "singleValue",
+                        "stacked": false,
+                        "region": "${AWS::Region}",
+                        "stat": "Sum",
+                        "title": "Content Hub: Metrics",
+                        "setPeriodToTimeRange": true
+                    }
+                },
+                {
+                    "type": "metric",
+                    "x": 0,
+                    "y": 2,
+                    "width": 24,
+                    "height": 7,
+                    "properties": {
+                        "metrics": [
+                            [ "content-hub-${LambdaAlias}", "white-paper-handler-duration", { "id": "m1" } ]
+                        ],
+                        "view": "timeSeries",
+                        "stacked": false,
+                        "region": "${AWS::Region}",
+                        "stat": "Maximum",
+                        "title": "White Paper Handler: Duration(ms)",
+                        "setPeriodToTimeRange": true,
+                        "period": 60,
+                        "liveData": true
+                    }
+                }
+             ]
+         }
+
+  CredentialsSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: 'content-hub credentials'
+      Name: 'contenthub-credentials-1'
+      SecretString: '{}'
+
+  ConvertrAccessTokenSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: 'convertr accesstoken'
+      Name: 'contenthub-convertr-accesstoken-1'
+      SecretString: '{}'
+
+Outputs:
+    
+  JwtConfigurationIssuer: 
+    Description: JwtConfigurationIssuer
+    Value: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}
+    Export:
+      Name: !Sub "${AWS::StackName}-JwtConfigurationIssuer"   
+  
+  OAuthEndpoint:
+    Description: "HTTP API endpoint URL"
+    Value: !Sub "https://${AppEnvironmentNameSegmentLowercase}-api.auth.${AWS::Region}.amazoncognito.com/oauth2/token"
+    Export:
+      Name: !Sub "${AWS::StackName}-OAuthEndpoint"

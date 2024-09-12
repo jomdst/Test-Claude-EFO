@@ -1,0 +1,58 @@
+﻿using Amazon;
+using Amazon.SecretsManager;
+using Amazon.SecretsManager.Model;
+using EFO.LD.Core.Models;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EFO.LD.Core.Utils
+{
+    public static class SecretManagerHelper
+    {
+        public static async Task<T> GetAwsSecret<T>(string secretName)
+        {
+            //string secretName = secretName;
+            string region = "us-east-2";
+
+            IAmazonSecretsManager client = new AmazonSecretsManagerClient(RegionEndpoint.GetBySystemName(region));
+
+            GetSecretValueRequest request = new GetSecretValueRequest
+            {
+                SecretId = secretName,
+                VersionStage = "AWSCURRENT", // VersionStage defaults to AWSCURRENT if unspecified.
+            };
+
+            var response = await client.GetSecretValueAsync(request);
+            var secret = response.SecretString;
+            //var secret = "{\"convertr-cred\":{\"username\":\"user1\", \"password\":\"pass1\"}}";
+
+            Console.WriteLine($"GetAwsSecret SecretName : {secretName}, Value:{secret}");
+            var message = JsonConvert.DeserializeObject<T>(secret);
+            return message;
+        }
+
+        public static async Task UpdateSecret(string secretName, string secretValue)
+        {
+            //string secretName = secretName;
+            string region = "us-east-2";
+
+            IAmazonSecretsManager client = new AmazonSecretsManagerClient(RegionEndpoint.GetBySystemName(region));
+
+            UpdateSecretRequest request = new UpdateSecretRequest
+            {
+                SecretId = secretName,
+                SecretString = secretValue
+            };
+
+            Console.WriteLine($"Updating Secret[{secretName}] with value [{secretValue}] ");
+
+            await client.UpdateSecretAsync(request);
+
+            Console.WriteLine($"Done secret update : {secretName}, Value:{secretValue}");
+        }
+    }
+}
