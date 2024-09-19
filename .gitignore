@@ -15,3 +15,5 @@
 /EFO.LD.Repositories.DynamoDB/obj
 /EFO.LD.Lambda.Base/obj
 /EFO.LD.Repositories.EntityFramework/obj
+/EFO.LD.Service/bin/Debug/net6.0
+/EFO.LD.Service/obj

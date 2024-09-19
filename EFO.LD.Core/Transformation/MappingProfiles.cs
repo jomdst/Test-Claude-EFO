@@ -5,7 +5,6 @@ using EFO.LD.Core.Dto.Base;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
-using EFO.LD.Entites;
 using System;
 using System.Collections.Generic;
 using System.Linq;

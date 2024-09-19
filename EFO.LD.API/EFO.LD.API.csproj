@@ -5,7 +5,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <StartupObject>EFO.LD.Auth.API.LocalEntryPoint</StartupObject>
+    <StartupObject>EFO.LD.API.LocalEntryPoint</StartupObject>
   </PropertyGroup>
 
   <ItemGroup>
