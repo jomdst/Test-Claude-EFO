@@ -17,3 +17,7 @@
 /EFO.LD.Repositories.EntityFramework/obj
 /EFO.LD.Service/bin/Debug/net6.0
 /EFO.LD.Service/obj
+/EFO.LD.Gateways.Contact/bin/Debug/net6.0
+/EFO.LD.Gateways.Contact/obj
+/EFO.LD.Gateways.WordPress/bin/Debug/net6.0
+/EFO.LD.Gateways.WordPress/obj
