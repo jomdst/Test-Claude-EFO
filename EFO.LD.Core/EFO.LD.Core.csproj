@@ -36,8 +36,4 @@
     <PackageReference Include="RestSharp" Version="106.6.10" />
   </ItemGroup>
 
-  <ItemGroup>
-
-  </ItemGroup>
-
 </Project>

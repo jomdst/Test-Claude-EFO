@@ -36,7 +36,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\EFO.LD.Core\EFO.LD.Core.csproj" />
+    <ProjectReference Include="..\EFO.LD.Gateways.Contact\EFO.LD.Gateways.Contact.csproj" />
     <ProjectReference Include="..\EFO.LD.Lambda.Base\EFO.LD.Lambda.Base.csproj" />
+    <ProjectReference Include="..\EFO.LD.Service\EFO.LD.Service.csproj" />
   </ItemGroup>
 
 </Project>

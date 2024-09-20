@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\EFO.LD.Core\EFO.LD.Core.csproj" />
+    <ProjectReference Include="..\EFO.LD.Gateways.Contact\EFO.LD.Gateways.Contact.csproj" />
     <ProjectReference Include="..\EFO.LD.Repositories.EntityFramework\EFO.LD.Repositories.EntityFramework.csproj" />
   </ItemGroup>
 
