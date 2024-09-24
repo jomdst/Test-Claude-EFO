@@ -1,0 +1,25 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/.vs/EFO-LD/v17
+/.vs
+/EFO.LD.API/bin/Debug/net6.0
+/EFO.LD.API/obj
+/EFO.LD.Core/bin/Debug/net6.0
+/EFO.LD.Core/obj
+/EFO.LD.Lambda.Base/bin/Debug/net6.0
+/EFO.LD.Repositories.DynamoDB/bin/Debug/net6.0
+/EFO.LD.Repositories.EntityFramework/bin/Debug/net6.0
+/EFO.LD.Repositories.DynamoDB/obj/Debug/net6.0
+/EFO.LD.Repositories.DynamoDB/obj
+/EFO.LD.Lambda.Base/obj
+/EFO.LD.Repositories.EntityFramework/obj
+/EFO.LD.Service/bin/Debug/net6.0
+/EFO.LD.Service/obj
+/EFO.LD.Gateways.Contact/bin/Debug/net6.0
+/EFO.LD.Gateways.Contact/obj
+/EFO.LD.Gateways.WordPress/bin/Debug/net6.0
+/EFO.LD.Gateways.WordPress/obj
+/EFO.LD.WPSubmission/bin/Debug/net6.0
+/EFO.LD.WPSubmission/obj

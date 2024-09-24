@@ -1,0 +1,27 @@
+﻿using AutoMapper;
+using AutoMapper.Configuration;
+using EFO.LD.Core.Dto;
+using EFO.LD.Core.Models;
+using EFO.LD.Repositories.EntityFramework.Entities;
+
+namespace EFO.LD.Repositories.EntityFramework.Loaders
+{
+    public class AutoMapperLoader
+    {
+        public static IMapper Load()
+        {
+            var config = new MapperConfigurationExpression();
+
+            // DTO to Model
+
+
+            // Entity to DTO
+
+
+            var mapperConfig = new MapperConfiguration(config);
+            mapperConfig.AssertConfigurationIsValid();
+
+            return new Mapper(mapperConfig);
+        }
+    }
+}

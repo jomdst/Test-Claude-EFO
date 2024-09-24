@@ -1,0 +1,46 @@
+﻿using Amazon.Extensions.CognitoAuthentication;
+using EFO.LD.Core.Interfaces;
+using EFO.LD.Core.Settings;
+using EFO.LD.Gateways.Contact;
+using EFO.LD.Lambda.Base;
+using EFO.LD.Service;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EFO.LD.API.Loaders
+{
+    public partial class Loader
+    {
+        private static void LoadServices(IServiceCollection services)
+        {
+            // Configuration
+
+            services.AddSingleton<IEventBridgeSettings>((srv) =>
+                ConfigurationFactory.GetConfig<EventBridgeSettings>("EventBridgeSettings")
+            );
+
+            services.AddSingleton<AuthServiceSettings>((srv) =>
+              ConfigurationFactory.GetConfig<AuthServiceSettings>("AuthServiceSettings")
+            );
+
+            services.AddSingleton<ContactSettings>((srv) =>
+              ConfigurationFactory.GetConfig<ContactSettings>("ContactSettings")
+            );
+
+            // Services
+            services.AddScoped<IContactService, ContactService>();
+
+            // Repositories
+            //services.AddScoped<IUserRepository, UserRepository>();
+
+            services.AddScoped<IContactGateway, ContactGateway>();
+
+            services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+        }
+    }
+}

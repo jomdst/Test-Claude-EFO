@@ -1,0 +1,59 @@
+﻿using EFO.LD.Core.Utils;
+using EFO.LD.Repositories.EntityFramework.Base;
+using EFO.LD.Repositories.EntityFramework.Entities;
+using EFO.LD.Repositories.EntityFramework.Mappings;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Data;
+
+namespace EFO.LD.Repositories.EntityFramework
+{
+    public class EFOContext : BaseDataContext
+    {
+        private readonly string _connectionString;
+        private readonly int _databaseMajorVersion;
+        private readonly int _databaseMinorVersion;
+        private readonly int _databaseBuild;
+        private readonly int _databaseMaxRetryCount;
+        private readonly int _databaseMaxRetryDelayInSeconds;
+
+        public EFOContext(string connectionString,
+            int databaseMajorVersion,
+            int databaseMinorVersion,
+            int databaseBuild,
+            int databaseMaxRetryCount,
+            int databaseMaxRetryDelayInSeconds) : base(connectionString)
+        {
+            _connectionString = connectionString;
+            _databaseMajorVersion = databaseMajorVersion;
+            _databaseMinorVersion = databaseMinorVersion;
+            _databaseBuild = databaseBuild;
+            _databaseMaxRetryCount = databaseMaxRetryCount;
+            _databaseMaxRetryDelayInSeconds = databaseMaxRetryDelayInSeconds;
+        }
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+
+            optionsBuilder.UseMySql(_connectionString, new MySqlServerVersion(new Version(_databaseMajorVersion, _databaseMinorVersion, _databaseBuild)),
+                options =>
+                {
+                    options
+                        .EnableRetryOnFailure(
+                            maxRetryCount: _databaseMaxRetryCount,
+                            maxRetryDelay: TimeSpan.FromSeconds(_databaseMaxRetryDelayInSeconds),
+                            errorNumbersToAdd: null);
+                });
+
+        }
+
+        //public DbSet<User> User { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            //modelBuilder.ApplyConfiguration(new UserMap());
+           
+        }
+    }
+}

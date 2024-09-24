@@ -1,0 +1,622 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: "AWS::Serverless-2016-10-31"
+Description: "EFO-LD Stack"
+Globals: 
+  Function:
+    Runtime: dotnet6
+    AutoPublishAlias: !Ref LambdaAlias
+    Tags:
+      ENVIRONMENT: !Ref AppEnvironment
+      COST_CENTER: CONTENT-HUB
+      APPLICATION: CONTENT-HUB
+    Timeout: 900
+    MemorySize: 1024 
+    Tracing: Active
+ 
+Parameters:
+  AppEnvironment:
+    Type: String
+    Description: Name of the environment
+    Default: 'Staging'    
+  AppEnvironmentNameSegmentLowercase:
+    Type: String
+    Description: Lowercase
+  APIDomainName:
+    Type: String
+    Description: Lowercase
+  CertificateArn:
+    Type: "AWS::SSM::Parameter::Value<String>"
+    Description: Certificate Arn
+  LambdaAlias:
+    Type: String
+    Description: Lambda Alias  
+  ProvisionedConcurrencyCount:
+    Type: Number
+    Default: 0
+    Description: Number of Provisioned  Concurrency
+  HostedZoneId:
+    Type: "AWS::SSM::Parameter::Value<String>"
+    Description: Route53 Hosted ZoneId
+  AuthAPIClientSecret:
+    Type: String
+    Description: Api client
+  AdminEmail:
+    Type: String
+    Description: Email address for administrator
+  ClientDomains:
+    Type: CommaDelimitedList
+    Description: Array of domains allowed to use this UserPool
+  VPCSecurityGroupIds:
+    Type: CommaDelimitedList
+    Description: Array of SecurityGroupIds
+  VPCSubnetIds:
+    Type: CommaDelimitedList
+    Description: Array of SubnetIds  
+  JumpcloudCallbackUrl:
+    Type: CommaDelimitedList
+    Description: Jumpcloud Callback Url
+  CognitoEndpoint:
+    Type: String
+    Description: Cognito Endpoint 
+  ClientAPIClientSecret:
+    Type: String
+    Description: CLient Api secret
+
+
+Resources:
+
+  SaiIntegrationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./SAI.Integration.API
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:           
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          AuthServiceSettings__AWSRegion: !Sub ${AWS::Region}
+          AuthServiceSettings__UserPoolClientId: !Ref AuthClient
+          AuthServiceSettings__UserPoolClientSecret: !Ref AuthAPIClientSecret
+      Handler: "SAI.Integration.API::SAI.Integration.API.LambdaEntryPoint::FunctionHandlerAsync"
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
+      Events:
+        DynamicProxy:
+          Type: HttpApi
+          Properties:
+            Path: "/api/sai/{proxy+}"
+            Method: any
+            ApiId: !Ref HttpApi
+
+  SaiIntegrationFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${SaiIntegrationFunction}'
+      RetentionInDays: 90
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      FailOnWarnings: true
+      Domain:
+        DomainName: !Ref APIDomainName
+        CertificateArn: !Ref CertificateArn
+        Route53:
+          HostedZoneId: !Ref HostedZoneId
+      CorsConfiguration:
+        AllowMethods:
+          - GET
+          - POST
+          - PATCH
+          - OPTIONS
+          - PUT
+          - DELETE
+          - HEAD
+        AllowOrigins:
+          - '*'
+        AllowHeaders:
+          - Authorization
+          - Content-Type
+      Tags:
+        ENVIRONMENT: !Ref AppEnvironment
+        COST_CENTER: CONTENT-HUB
+        APPLICATION: CONTENT-HUB
+    
+  LambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: "Allow"
+            Principal:
+              Service: 
+                - "lambda.amazonaws.com"              
+                - "events.amazonaws.com"
+                - "apigateway.amazonaws.com"
+                - "logs.amazonaws.com"
+                - "cognito-idp.amazonaws.com"
+                - "appsync.amazonaws.com"
+            Action: 
+              - "sts:AssumeRole"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole            
+      Policies:        
+      - PolicyName: APIGatewayPolicy
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - execute-api:Invoke
+              - execute-api:ManageConnections
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:execute-api:*:${AWS::AccountId}:*/*/*/*'      
+      - PolicyName: AddXRayTracePolicy
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - xray:PutTraceSegments
+              - xray:PutTelemetryRecords
+            Effect: Allow
+            Resource:
+              - '*'     
+      - PolicyName: AttachToVPCPolicy
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - ec2:DescribeNetworkInterfaces
+              - ec2:CreateNetworkInterface
+              - ec2:DeleteNetworkInterface
+              - ec2:DescribeInstances
+              - ec2:AttachNetworkInterface              
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: CognitoPolicy
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - cognito-idp:AdminInitiateAuth
+              - cognito-idp:DescribeUserPoolClient
+              - cognito-idp:AdminSetUserPassword
+              - cognito-idp:ListUsers
+              - cognito-idp:AdminRespondToAuthChallenge
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:cognito-idp:*:${AWS::AccountId}:userpool/*'
+      - PolicyName: CreateLogStream1
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:            
+            Action:
+              - logs:CreateLogGroup
+              - logs:DescribeLogGroups
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: CreateLogStream2
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - logs:CreateLogStream
+              - logs:PutLogEvents
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: DynamoDBPolicy1
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - dynamodb:BatchWriteItem
+              - dynamodb:UpdateTimeToLive
+              - dynamodb:ConditionCheckItem
+              - dynamodb:UntagResource
+              - dynamodb:PutItem
+              - dynamodb:DeleteItem
+              - dynamodb:Scan
+              - dynamodb:Query
+              - dynamodb:UpdateItem
+              - dynamodb:DescribeTimeToLive
+              - dynamodb:TagResource
+              - dynamodb:DescribeTable
+              - dynamodb:GetItem
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:dynamodb:*:${AWS::AccountId}:table/*'
+      - PolicyName: DynamoDBPolicy2
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - dynamodb:GetShardIterator
+              - dynamodb:Scan
+              - dynamodb:Query
+              - dynamodb:DescribeStream
+              - dynamodb:GetRecords
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:dynamodb:*:${AWS::AccountId}:table/*/index/*'
+              - !Sub 'arn:aws:dynamodb:*:${AWS::AccountId}:table/*/stream/*'
+      - PolicyName: GetLambaConfiguration
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - lambda:ListFunctions
+              - lambda:ListVersionsByFunction
+              - lambda:GetLayerVersion
+              - lambda:GetEventSourceMapping
+              - lambda:GetFunction
+              - lambda:ListAliases
+              - lambda:GetAccountSettings
+              - lambda:GetFunctionConfiguration
+              - lambda:GetLayerVersionByArn
+              - lambda:GetLayerVersionPolicy
+              - lambda:ListFunctionEventInvokeConfigs
+              - lambda:ListProvisionedConcurrencyConfigs
+              - lambda:GetProvisionedConcurrencyConfig
+              - lambda:GetFunctionConcurrency
+              - lambda:ListTags
+              - lambda:GetFunctionEventInvokeConfig
+              - lambda:ListEventSourceMappings
+              - lambda:ListLayerVersions
+              - lambda:ListLayers
+              - lambda:GetAlias              
+              - lambda:GetPolicy
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: S3Policy
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - s3:AbortMultipartUpload
+              - s3:GetBucketLocation
+              - s3:GetObject
+              - s3:ListBucket
+              - s3:ListBucketMultipartUploads
+              - s3:PutObject
+            Effect: Allow
+            Resource:
+              - !Sub "arn:aws:s3:::*"
+      - PolicyName: SQSReadWritePolicy1
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - sqs:GetQueueUrl
+              - sqs:ListDeadLetterSourceQueues
+              - sqs:ChangeMessageVisibility
+              - sqs:SendMessageBatch
+              - sqs:ReceiveMessage
+              - sqs:SendMessage
+              - sqs:GetQueueAttributes
+              - sqs:ListQueueTags
+              - sqs:ChangeMessageVisibilityBatch
+              - sqs:DeleteMessage
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:sqs:*:${AWS::AccountId}:*'
+      - PolicyName: SQSReadWritePolicy2
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - sqs:ListQueues
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: ExecuteStepFunctions
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - states:*
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: CloudwatchPolicy
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - cloudwatch:SetAlarmState
+              - cloudwatch:DescribeAlarms           
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: EventBridgePolicy1
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - events:PutEvents              
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:events:*:${AWS::AccountId}:event-bus/*'
+      - PolicyName: SecretsManagerContentHub
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - secretsmanager:GetSecretValue
+              - secretsmanager:UpdateSecret
+            Effect: Allow
+            Resource:
+              - '*'
+
+  StepFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: "Allow"
+            Principal:
+              Service: 
+                - "events.amazonaws.com"
+                - "states.amazonaws.com"
+            Action: 
+              - "sts:AssumeRole"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaRole   
+      Policies:        
+      - PolicyName: CloudwatchPolicy
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - logs:CreateLogDelivery
+              - logs:GetLogDelivery
+              - logs:UpdateLogDelivery
+              - logs:DeleteLogDelivery
+              - logs:ListLogDeliveries
+              - logs:PutResourcePolicy
+              - logs:DescribeResourcePolicies
+              - logs:DescribeLogGroups
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: StepFunctionSynchronousPolicy1
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - states:StartExecution
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:states:*:${AWS::AccountId}:stateMachine:*'
+      - PolicyName: StepFunctionSynchronousPolicy2
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - states:DescribeExecution
+              - states:StopExecution
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: StepFunctionSynchronousPolicy3
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - events:PutTargets
+              - events:PutTarget
+              - events:DescribeRule
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:events:*:${AWS::AccountId}:*'
+      - PolicyName: XrayPolicy
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - xray:PutTraceSegments
+              - xray:PutTelemetryRecords
+              - xray:GetSamplingRules
+              - xray:GetSamplingTargets
+            Effect: Allow
+            Resource:
+              - '*'
+
+  RuleTargetRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: "Allow"
+            Principal:
+              Service: 
+                - "events.amazonaws.com"
+            Action: 
+              - "sts:AssumeRole"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/CloudWatchEventsBuiltInTargetExecutionAccess       
+        - arn:aws:iam::aws:policy/service-role/CloudWatchEventsInvocationAccess      
+      Policies:
+      - PolicyName: StepFunctionSynchronousPolicy1
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - states:StartExecution
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:states:*:${AWS::AccountId}:stateMachine:*'
+      - PolicyName: StepFunctionSynchronousPolicy2
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - states:DescribeExecution
+              - states:StopExecution
+            Effect: Allow
+            Resource:
+              - '*'
+      - PolicyName: StepFunctionSynchronousPolicy3
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - events:PutTargets
+              - events:PutTarget
+              - events:DescribeRule
+            Effect: Allow
+            Resource:
+              - !Sub 'arn:aws:events:*:${AWS::AccountId}:*'
+      - PolicyName: XrayPolicy
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action:
+              - xray:PutTraceSegments
+              - xray:PutTelemetryRecords
+              - xray:GetSamplingRules
+              - xray:GetSamplingTargets
+            Effect: Allow
+            Resource:
+              - '*'
+
+  WhitePaperTotalCountFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties: 
+      FilterPattern: "WHITE_PAPER_COUNT"
+      LogGroupName: !Ref ContentHubWhitePaperDistributorWorkerFunctionLog
+      MetricTransformations:
+        - 
+          MetricValue: "1"
+          MetricNamespace: !Sub 'content-hub-${LambdaAlias}'
+          MetricName: "white-paper-count"
+
+  WhitePaperSyncCountFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties: 
+      FilterPattern: "WHITE_PAPER_SYNC_COUNT"
+      LogGroupName: !Ref ContentHubWhitePaperHandlerFunctionLog
+      MetricTransformations:
+        - 
+          MetricValue: "1"
+          MetricNamespace: !Sub 'content-hub-${LambdaAlias}'
+          MetricName: "white-paper-sync-count"
+
+  WhitePaperErrorCountFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties: 
+      FilterPattern: "WHITE_PAPER_PER_SITE_ERROR_COUNT"
+      LogGroupName: !Ref ContentHubWhitePaperHandlerFunctionLog
+      MetricTransformations:
+        - 
+          MetricValue: "1"
+          MetricNamespace: !Sub 'content-hub-${LambdaAlias}'
+          MetricName: "white-paper-error-count"
+
+  WhitePaperGenErrorCountFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties: 
+      FilterPattern: "WHITE_PAPER_GENERAL_ERROR_COUNT"
+      LogGroupName: !Ref ContentHubWhitePaperHandlerFunctionLog
+      MetricTransformations:
+        - 
+          MetricValue: "1"
+          MetricNamespace: !Sub 'content-hub-${LambdaAlias}'
+          MetricName: "white-paper-gen-error-count"
+
+  WhitePaperHandlerDuration:
+    Type: AWS::Logs::MetricFilter
+    Properties: 
+      FilterPattern: '[mf="WHITE_PAPER_HANDLER_DURATION*", offset]'
+      LogGroupName: !Ref ContentHubWhitePaperHandlerFunctionLog
+      MetricTransformations:
+        - 
+          MetricValue: "$offset"
+          MetricNamespace: !Sub 'content-hub-${LambdaAlias}'
+          MetricName: "white-paper-handler-duration"
+
+  MaterializationDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties: 
+      DashboardName: !Sub 'Content-Hub-Dashboard-${AppEnvironment}'
+      DashboardBody:  !Sub |
+         {
+            "widgets": [
+                {
+                    "type": "metric",
+                    "x": 0,
+                    "y": 0,
+                    "width": 24,
+                    "height": 3,
+                    "properties": {
+                        "metrics": [
+                            [ "content-hub-${LambdaAlias}", "white-paper-count" ],
+                            [ ".", "white-paper-sync-count" ],
+                            [ ".", "white-paper-error-count" ],
+                            [ ".", "white-paper-gen-error-count" ]
+                        ],
+                        "view": "singleValue",
+                        "stacked": false,
+                        "region": "${AWS::Region}",
+                        "stat": "Sum",
+                        "title": "Content Hub: Metrics",
+                        "setPeriodToTimeRange": true
+                    }
+                },
+                {
+                    "type": "metric",
+                    "x": 0,
+                    "y": 2,
+                    "width": 24,
+                    "height": 7,
+                    "properties": {
+                        "metrics": [
+                            [ "content-hub-${LambdaAlias}", "white-paper-handler-duration", { "id": "m1" } ]
+                        ],
+                        "view": "timeSeries",
+                        "stacked": false,
+                        "region": "${AWS::Region}",
+                        "stat": "Maximum",
+                        "title": "White Paper Handler: Duration(ms)",
+                        "setPeriodToTimeRange": true,
+                        "period": 60,
+                        "liveData": true
+                    }
+                }
+             ]
+         }
+
+  CredentialsSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: 'content-hub credentials'
+      Name: 'contenthub-credentials-1'
+      SecretString: '{}'
+
+  ConvertrAccessTokenSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: 'convertr accesstoken'
+      Name: 'contenthub-convertr-accesstoken-1'
+      SecretString: '{}'
+
+Outputs:
+    
+  JwtConfigurationIssuer: 
+    Description: JwtConfigurationIssuer
+    Value: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}
+    Export:
+      Name: !Sub "${AWS::StackName}-JwtConfigurationIssuer"   
+  
+  OAuthEndpoint:
+    Description: "HTTP API endpoint URL"
+    Value: !Sub "https://${AppEnvironmentNameSegmentLowercase}-api.auth.${AWS::Region}.amazoncognito.com/oauth2/token"
+    Export:
+      Name: !Sub "${AWS::StackName}-OAuthEndpoint"
