@@ -31,6 +31,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EFO.LD.Gateways.WordPress",
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EFO.LD.Gateways.Contact", "EFO.LD.Gateways.Contact\EFO.LD.Gateways.Contact.csproj", "{A68218F3-6C0A-4BA8-8D0E-A8148A48514B}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EFO.LD.Handlers.WPSubmission", "EFO.LD.WPSubmission\EFO.LD.Handlers.WPSubmission.csproj", "{AB407CA3-4B14-43F0-B315-8D196F6099A8}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -69,6 +71,10 @@ Global
 		{A68218F3-6C0A-4BA8-8D0E-A8148A48514B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A68218F3-6C0A-4BA8-8D0E-A8148A48514B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A68218F3-6C0A-4BA8-8D0E-A8148A48514B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AB407CA3-4B14-43F0-B315-8D196F6099A8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AB407CA3-4B14-43F0-B315-8D196F6099A8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AB407CA3-4B14-43F0-B315-8D196F6099A8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AB407CA3-4B14-43F0-B315-8D196F6099A8}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -77,6 +83,7 @@ Global
 		{FA7738BF-9D4C-4D47-AA85-D1CD0CE51B6C} = {58AC42B3-B05C-4DDE-B285-1721CD6A50E7}
 		{820A7780-A4F2-4871-B6D0-AA45E41610CE} = {E04176DC-CCBB-4E55-9E9C-72E1D3814765}
 		{A68218F3-6C0A-4BA8-8D0E-A8148A48514B} = {E04176DC-CCBB-4E55-9E9C-72E1D3814765}
+		{AB407CA3-4B14-43F0-B315-8D196F6099A8} = {58AC42B3-B05C-4DDE-B285-1721CD6A50E7}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E3DDDEFC-2C73-4C9D-BAF2-7908EBEA5383}
