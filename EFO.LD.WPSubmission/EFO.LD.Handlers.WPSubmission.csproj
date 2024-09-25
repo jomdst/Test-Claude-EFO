@@ -4,6 +4,7 @@
 		<TargetFramework>net6.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
+		<OutputType>Exe</OutputType>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -13,6 +14,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<PackageReference Include="Amazon.Lambda.Core" Version="1.1.0" />
 		<PackageReference Include="Amazon.Lambda.SQSEvents" Version="2.1.0" />
 		<PackageReference Include="AWSSDK.CloudWatch" Version="3.7.300.5" />
 		<PackageReference Include="AWSSDK.Core" Version="3.7.300.5" />
@@ -29,6 +31,14 @@
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="7.0.0" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
 		<PackageReference Include="RestSharp" Version="106.6.10" />
+		<PackageReference Include="Amazon.Lambda.Serialization.Json" Version="1.5.0" />
+		<PackageReference Include="Amazon.Lambda.Serialization.SystemTextJson" Version="2.0.1" />
+		<PackageReference Include="AWSSDK.Core" Version="3.7.300.5" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <ProjectReference Include="..\EFO.LD.Core\EFO.LD.Core.csproj" />
+	  <ProjectReference Include="..\EFO.LD.Lambda.Base\EFO.LD.Lambda.Base.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
