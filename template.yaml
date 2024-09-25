@@ -65,34 +65,21 @@ Parameters:
 
 Resources:
 
-  SaiIntegrationFunction:
+  WPSubmissionFunction:
     Type: AWS::Serverless::Function
     Properties:
-      CodeUri: ./SAI.Integration.API
+      CodeUri: ./EFO.LD.Handlers.WPSubmission
       Role: !GetAtt LambdaRole.Arn
       Environment: 
         Variables:           
           ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
           LAMBDA_NET_SERIALIZER_DEBUG: true
-          AuthServiceSettings__AWSRegion: !Sub ${AWS::Region}
-          AuthServiceSettings__UserPoolClientId: !Ref AuthClient
-          AuthServiceSettings__UserPoolClientSecret: !Ref AuthAPIClientSecret
-      Handler: "SAI.Integration.API::SAI.Integration.API.LambdaEntryPoint::FunctionHandlerAsync"
-      VpcConfig:
-        SecurityGroupIds: !Ref VPCSecurityGroupIds
-        SubnetIds: !Ref VPCSubnetIds
-      Events:
-        DynamicProxy:
-          Type: HttpApi
-          Properties:
-            Path: "/api/sai/{proxy+}"
-            Method: any
-            ApiId: !Ref HttpApi
+      Handler: "EFO.LD.Handlers.WPSubmission::EFO.LD.Handlers.WPSubmission.Function::FunctionHandler"      
 
-  SaiIntegrationFunctionLog:
+  WPSubmissionFunctionLog:
     Type: AWS::Logs::LogGroup
     Properties:
-      LogGroupName: !Sub '/aws/lambda/${SaiIntegrationFunction}'
+      LogGroupName: !Sub '/aws/lambda/${WPSubmissionFunction}'
       RetentionInDays: 90
 
   HttpApi:

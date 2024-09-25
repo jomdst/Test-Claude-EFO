@@ -120,6 +120,33 @@ namespace EFO.LD.Lambda.Base
             return result;
         }
 
+        protected void Execute(Action<THandler> onExecute)
+        {
+            var serviceProvider = resolver.ServiceProvider;
+            string source = "Execute<TResult>";
+
+            try
+            {
+                var serviceScopeFactory = serviceProvider.GetService<IServiceScopeFactory>();
+                using (var scope = serviceScopeFactory.CreateScope())
+                {
+                    var handler = scope.ServiceProvider.GetRequiredService<THandler>();
+
+                    onExecute(handler);
+
+                    if (handler is IDisposable)
+                    {
+                        (handler as IDisposable).Dispose();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                //_log.LogError(_instanceId, source, ex);
+                throw;
+            }
+        }
+
         protected TResult Execute<TResult>(Func<THandler, TResult> onExecute) where TResult : class
         {
             var serviceProvider = resolver.ServiceProvider;
