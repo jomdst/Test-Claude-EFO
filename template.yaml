@@ -487,17 +487,3 @@ Resources:
       Description: 'convertr accesstoken'
       Name: 'contenthub-convertr-accesstoken-1'
       SecretString: '{}'
-
-Outputs:
-    
-  JwtConfigurationIssuer: 
-    Description: JwtConfigurationIssuer
-    Value: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}
-    Export:
-      Name: !Sub "${AWS::StackName}-JwtConfigurationIssuer"   
-  
-  OAuthEndpoint:
-    Description: "HTTP API endpoint URL"
-    Value: !Sub "https://${AppEnvironmentNameSegmentLowercase}-api.auth.${AWS::Region}.amazoncognito.com/oauth2/token"
-    Export:
-      Name: !Sub "${AWS::StackName}-OAuthEndpoint"
