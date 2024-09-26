@@ -16,7 +16,7 @@ confirm_changeset=false
 parameter_overrides = [
   "AppEnvironment=DEVELOP",
   "AppEnvironmentNameSegmentLowercase=develop",
-  "APIDomainName=api.contenthub-develop.demandscience-apps.com",
+  "APIDomainName=api.efo-develop.demandscience-apps.com",
   "CertificateArn=/develop/contenthub/main-certificate/arn",
   "LambdaAlias=service",
   "HostedZoneId=/develop/contenthub/hosted-zone/id",
@@ -33,7 +33,7 @@ parameter_overrides = [
 
 [staging.deploy]
 [staging.deploy.parameters]
-stack_name="staging-contenthub"
+stack_name="staging-efo"
 region="us-east-2"
 s3_bucket="staging-efo-sam-config-bucket"
 capabilities="CAPABILITY_IAM"
@@ -43,7 +43,7 @@ confirm_changeset=false
 parameter_overrides = [
   "AppEnvironment=STAGING",
   "AppEnvironmentNameSegmentLowercase=staging",
-  "APIDomainName=api.contenthub-staging.demandscience-apps.com",
+  "APIDomainName=api.efo-staging.demandscience-apps.com",
   "CertificateArn=/staging/contenthub/main-certificate/arn",
   "LambdaAlias=service",
   "HostedZoneId=/staging/contenthub/hosted-zone/id",
@@ -59,7 +59,7 @@ parameter_overrides = [
 
 [pre-prod.deploy]
 [pre-prod.deploy.parameters]
-stack_name="pre-prod-contenthub"
+stack_name="pre-prod-efo"
 region="us-east-2"
 s3_bucket="pre-prod-efo-sam-config-bucket"
 capabilities="CAPABILITY_IAM"
@@ -69,7 +69,7 @@ confirm_changeset=false
 parameter_overrides = [
   "AppEnvironment=PRE-PROD",
   "AppEnvironmentNameSegmentLowercase=pre-prod",
-  "APIDomainName=api.contenthub-pre-prod.demandscience-apps.com",
+  "APIDomainName=api.efo-pre-prod.demandscience-apps.com",
   "CertificateArn=/pre-prod/contenthub/main-certificate/arn",
   "LambdaAlias=service",
   "HostedZoneId=/pre-prod/contenthub/hosted-zone/id",
@@ -85,7 +85,7 @@ parameter_overrides = [
 
 [prod.deploy]
 [prod.deploy.parameters]
-stack_name="prod-contenthub"
+stack_name="prod-efo"
 region="us-east-2"
 s3_bucket="prod-efo-sam-config-bucket"
 capabilities="CAPABILITY_IAM"
@@ -95,7 +95,7 @@ confirm_changeset=false
 parameter_overrides = [
   "AppEnvironment=PROD",
   "AppEnvironmentNameSegmentLowercase=prod",
-  "APIDomainName=api.contenthub.demandscience.com",
+  "APIDomainName=api.efo.demandscience.com",
   "CertificateArn=/prod/contenthub/main-certificate/arn",
   "LambdaAlias=service",
   "HostedZoneId=/prod/contenthub/hosted-zone/id",
