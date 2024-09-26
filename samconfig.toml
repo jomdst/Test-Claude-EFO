@@ -8,21 +8,21 @@ skip_pull_image=true
 [develop.deploy.parameters]
 stack_name="develop-efo"
 region="us-east-2"
-s3_bucket="develop-efo-sam-config-bucket"
+s3_bucket="develop-sam-config-bucket"
 capabilities="CAPABILITY_IAM"
-s3_prefix="develop-analytics"
+s3_prefix="develop-efo-analytics"
 confirm_changeset=false
 
 parameter_overrides = [
   "AppEnvironment=DEVELOP",
   "AppEnvironmentNameSegmentLowercase=develop",
-  "APIDomainName=api.contenthub-develop.demandscience-apps.com",
+  "APIDomainName=efo.contenthub-develop.demandscience-apps.com",
   "CertificateArn=/develop/contenthub/main-certificate/arn",
   "LambdaAlias=service",
   "HostedZoneId=/develop/contenthub/hosted-zone/id",
   "AuthAPIClientSecret=1itrkc5m42pji29qnttjtavi188k79a52pnhmou6ki95b816pa34",
   "AdminEmail=ryan.juanir@demandscience.com",
-  "ClientDomains=https://api.efo-develop.demandscience-apps.com",
+  "ClientDomains=https://efo.contenthub-develop.demandscience-apps.com",
   "VPCSecurityGroupIds=sg-03f8cb5abe1d9d0cc",
   "VPCSubnetIds=subnet-0d89e8524c0a6a3e0,subnet-074954da220bddfc6,subnet-0bf595ed234164c59",
   "JumpcloudCallbackUrl=https://contenthub-develop.demandscience-apps.com/content-hub-sso-login",
@@ -31,80 +31,80 @@ parameter_overrides = [
 ]
 
 
-[staging.deploy]
-[staging.deploy.parameters]
-stack_name="staging-contenthub"
-region="us-east-2"
-s3_bucket="staging-contenthub-sam-config-bucket"
-capabilities="CAPABILITY_IAM"
-s3_prefix="staging-analytics"
-confirm_changeset=false
+#[staging.deploy]
+#[staging.deploy.parameters]
+#stack_name="staging-contenthub"
+#region="us-east-2"
+#s3_bucket="staging-contenthub-sam-config-bucket"
+#capabilities="CAPABILITY_IAM"
+#s3_prefix="staging-analytics"
+#confirm_changeset=false
 
-parameter_overrides = [
-  "AppEnvironment=STAGING",
-  "AppEnvironmentNameSegmentLowercase=staging",
-  "APIDomainName=api.contenthub-staging.demandscience-apps.com",
-  "CertificateArn=/staging/contenthub/main-certificate/arn",
-  "LambdaAlias=service",
-  "HostedZoneId=/staging/contenthub/hosted-zone/id",
-  "AuthAPIClientSecret=ssjv0r3vovoqmdin4fh21aap65dlss2ojirnmc64ss9n4gvc0e2",
-  "AdminEmail=ryan.juanir@demandscience.com",
-  "ClientDomains=https://api.efo-staging.demandscience-apps.com",
-  "VPCSecurityGroupIds=sg-0b00802bce0fc4d74",
-  "VPCSubnetIds=subnet-0bb03ff7c1d1699ff,subnet-078d3cd4072c2ded6,subnet-02058559c434f421a",
-  "JumpcloudCallbackUrl=https://contenthub-staging.demandscience-apps.com/content-hub-sso-login",
-  "CognitoEndpoint=https://staging-upm.auth.us-east-2.amazoncognito.com",
-  "ClientAPIClientSecret=11g5tf654c2f02ucev78o2t9j3835ip8ghdinjgin9am74g02q1a"
-]
+#parameter_overrides = [
+ # "AppEnvironment=STAGING",
+  #"AppEnvironmentNameSegmentLowercase=staging",
+  #"APIDomainName=api.contenthub-staging.demandscience-apps.com",
+  #"CertificateArn=/staging/contenthub/main-certificate/arn",
+  #"LambdaAlias=service",
+  #"HostedZoneId=/staging/contenthub/hosted-zone/id",
+  #"AuthAPIClientSecret=ssjv0r3vovoqmdin4fh21aap65dlss2ojirnmc64ss9n4gvc0e2",
+  #"AdminEmail=ryan.juanir@demandscience.com",
+  #"ClientDomains=https://api.efo-staging.demandscience-apps.com",
+  #"VPCSecurityGroupIds=sg-0b00802bce0fc4d74",
+  #"VPCSubnetIds=subnet-0bb03ff7c1d1699ff,subnet-078d3cd4072c2ded6,subnet-02058559c434f421a",
+  #"JumpcloudCallbackUrl=https://contenthub-staging.demandscience-apps.com/content-hub-sso-login",
+  #"CognitoEndpoint=https://staging-upm.auth.us-east-2.amazoncognito.com",
+  #"ClientAPIClientSecret=11g5tf654c2f02ucev78o2t9j3835ip8ghdinjgin9am74g02q1a"
+#]
 
-[pre-prod.deploy]
-[pre-prod.deploy.parameters]
-stack_name="pre-prod-contenthub"
-region="us-east-2"
-s3_bucket="pre-prod-contenthub-sam-config-bucket"
-capabilities="CAPABILITY_IAM"
-s3_prefix="pre-prod-analytics"
-confirm_changeset=false
+#[pre-prod.deploy]
+#[pre-prod.deploy.parameters]
+#stack_name="pre-prod-contenthub"
+#region="us-east-2"
+#s3_bucket="pre-prod-contenthub-sam-config-bucket"
+#capabilities="CAPABILITY_IAM"
+#s3_prefix="pre-prod-analytics"
+#confirm_changeset=false
 
-parameter_overrides = [
-  "AppEnvironment=PRE-PROD",
-  "AppEnvironmentNameSegmentLowercase=pre-prod",
-  "APIDomainName=api.contenthub-pre-prod.demandscience-apps.com",
-  "CertificateArn=/pre-prod/contenthub/main-certificate/arn",
-  "LambdaAlias=service",
-  "HostedZoneId=/pre-prod/contenthub/hosted-zone/id",
-  "AuthAPIClientSecret=ssjv0r3vovoqmdin4fh21aap65dlss2ojirnmc64ss9n4gvc0e2",
-  "AdminEmail=ryan.juanir@demandscience.com",
-  "ClientDomains=https://api.efo-pre-prod.demandscience-apps.com",
-  "VPCSecurityGroupIds=sg-06996318d6a9e4e00",
-  "VPCSubnetIds=subnet-0a6823ef53e2c286b,subnet-0c53e043a6478ea12,subnet-0456cba04768bcc6f",
-  "JumpcloudCallbackUrl=https://contenthub-pre-prod.demandscience-apps.com/content-hub-sso-login",
-  "CognitoEndpoint=https://pre-prod-upm.auth.us-east-2.amazoncognito.com",
-  "ClientAPIClientSecret=11g5tf654c2f02ucev78o2t9j3835ip8ghdinjgin9am74g02q1a"
-]
+#parameter_overrides = [
+  #"AppEnvironment=PRE-PROD",
+  #"AppEnvironmentNameSegmentLowercase=pre-prod",
+  #"APIDomainName=api.contenthub-pre-prod.demandscience-apps.com",
+  #"CertificateArn=/pre-prod/contenthub/main-certificate/arn",
+  #"LambdaAlias=service",
+  #"HostedZoneId=/pre-prod/contenthub/hosted-zone/id",
+  #"AuthAPIClientSecret=ssjv0r3vovoqmdin4fh21aap65dlss2ojirnmc64ss9n4gvc0e2",
+  #"AdminEmail=ryan.juanir@demandscience.com",
+  #"ClientDomains=https://api.efo-pre-prod.demandscience-apps.com",
+  #"VPCSecurityGroupIds=sg-06996318d6a9e4e00",
+  #"VPCSubnetIds=subnet-0a6823ef53e2c286b,subnet-0c53e043a6478ea12,subnet-0456cba04768bcc6f",
+  #"JumpcloudCallbackUrl=https://contenthub-pre-prod.demandscience-apps.com/content-hub-sso-login",
+  #"CognitoEndpoint=https://pre-prod-upm.auth.us-east-2.amazoncognito.com",
+  #"ClientAPIClientSecret=11g5tf654c2f02ucev78o2t9j3835ip8ghdinjgin9am74g02q1a"
+#]
 
-[prod.deploy]
-[prod.deploy.parameters]
-stack_name="prod-contenthub"
-region="us-east-2"
-s3_bucket="prod-contenthub-sam-config-bucket"
-capabilities="CAPABILITY_IAM"
-s3_prefix="prod-analytics"
-confirm_changeset=false
+#[prod.deploy]
+#[prod.deploy.parameters]
+#stack_name="prod-contenthub"
+#region="us-east-2"
+#s3_bucket="prod-contenthub-sam-config-bucket"
+#capabilities="CAPABILITY_IAM"
+#s3_prefix="prod-analytics"
+#confirm_changeset=false
 
-parameter_overrides = [
-  "AppEnvironment=PROD",
-  "AppEnvironmentNameSegmentLowercase=prod",
-  "APIDomainName=api.contenthub.demandscience.com",
-  "CertificateArn=/prod/contenthub/main-certificate/arn",
-  "LambdaAlias=service",
-  "HostedZoneId=/prod/contenthub/hosted-zone/id",
-  "AuthAPIClientSecret=1g8l5vrfpb1mnodogjssgljleoitgm124hfbu2rnh8pboq4uc5s8",
-  "AdminEmail=ryan.juanir@demandscience.com",
-  "ClientDomains=https://api.efo.demandscience.com",
-  "VPCSecurityGroupIds=sg-0e8be2a3bce79a3ad",
-  "VPCSubnetIds=subnet-031c7b4c18ed0dfe4,subnet-04522d0983a12bfd9,subnet-03fa478554fb240c9",
-  "JumpcloudCallbackUrl=https://contenthub.demandscience.com/content-hub-sso-login",
-  "CognitoEndpoint=https://prod-upm.auth.us-east-2.amazoncognito.com",
-  "ClientAPIClientSecret=1aqs9h3c0l3vmqe4tg23vvma1h7n367t9j0f96hrppgl3co24l6"
-]
+#parameter_overrides = [
+ # "AppEnvironment=PROD",
+  #"AppEnvironmentNameSegmentLowercase=prod",
+  #"APIDomainName=api.contenthub.demandscience.com",
+  #"CertificateArn=/prod/contenthub/main-certificate/arn",
+  #"LambdaAlias=service",
+  #"HostedZoneId=/prod/contenthub/hosted-zone/id",
+  #"AuthAPIClientSecret=1g8l5vrfpb1mnodogjssgljleoitgm124hfbu2rnh8pboq4uc5s8",
+  #"AdminEmail=ryan.juanir@demandscience.com",
+  #"ClientDomains=https://api.efo.demandscience.com",
+  #"VPCSecurityGroupIds=sg-0e8be2a3bce79a3ad",
+  #"VPCSubnetIds=subnet-031c7b4c18ed0dfe4,subnet-04522d0983a12bfd9,subnet-03fa478554fb240c9",
+  #"JumpcloudCallbackUrl=https://contenthub.demandscience.com/content-hub-sso-login",
+  #"CognitoEndpoint=https://prod-upm.auth.us-east-2.amazoncognito.com",
+  #"ClientAPIClientSecret=1aqs9h3c0l3vmqe4tg23vvma1h7n367t9j0f96hrppgl3co24l6"
+#]
