@@ -8,21 +8,21 @@ skip_pull_image=true
 [develop.deploy.parameters]
 stack_name="develop-efo"
 region="us-east-2"
-s3_bucket="develop-efo-sam-config-bucket"
+s3_bucket="develop-sam-config-bucket"
 capabilities="CAPABILITY_IAM"
-s3_prefix="develop-analytics"
+s3_prefix="develop-efo-analytics"
 confirm_changeset=false
 
 parameter_overrides = [
   "AppEnvironment=DEVELOP",
   "AppEnvironmentNameSegmentLowercase=develop",
-  "APIDomainName=api.contenthub-develop.demandscience-apps.com",
+  "APIDomainName=efo.contenthub-develop.demandscience-apps.com",
   "CertificateArn=/develop/contenthub/main-certificate/arn",
   "LambdaAlias=service",
   "HostedZoneId=/develop/contenthub/hosted-zone/id",
   "AuthAPIClientSecret=1itrkc5m42pji29qnttjtavi188k79a52pnhmou6ki95b816pa34",
   "AdminEmail=ryan.juanir@demandscience.com",
-  "ClientDomains=https://api.efo-develop.demandscience-apps.com",
+  "ClientDomains=https://efo.contenthub-develop.demandscience-apps.com",
   "VPCSecurityGroupIds=sg-03f8cb5abe1d9d0cc",
   "VPCSubnetIds=subnet-0d89e8524c0a6a3e0,subnet-074954da220bddfc6,subnet-0bf595ed234164c59",
   "JumpcloudCallbackUrl=https://contenthub-develop.demandscience-apps.com/content-hub-sso-login",
@@ -31,7 +31,7 @@ parameter_overrides = [
 ]
 
 
-[staging.deploy]
+/*[staging.deploy]
 [staging.deploy.parameters]
 stack_name="staging-contenthub"
 region="us-east-2"
@@ -107,4 +107,4 @@ parameter_overrides = [
   "JumpcloudCallbackUrl=https://contenthub.demandscience.com/content-hub-sso-login",
   "CognitoEndpoint=https://prod-upm.auth.us-east-2.amazoncognito.com",
   "ClientAPIClientSecret=1aqs9h3c0l3vmqe4tg23vvma1h7n367t9j0f96hrppgl3co24l6"
-]
+]*/
