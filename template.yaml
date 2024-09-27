@@ -437,6 +437,7 @@ Resources:
             Principal:
               Service: 
                 - "events.amazonaws.com"
+                - "lambda.amazonaws.com"
             Action: 
               - "sts:AssumeRole"
       ManagedPolicyArns:
@@ -485,3 +486,4 @@ Resources:
             Effect: Allow
             Resource:
               - '*'
+
