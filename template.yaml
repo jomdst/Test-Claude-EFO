@@ -60,7 +60,7 @@ Parameters:
     Description: Cognito Endpoint 
   ClientAPIClientSecret:
     Type: String
-    Description: CLient Api secret
+    Description: Client Api secret
 
 
 Resources:
