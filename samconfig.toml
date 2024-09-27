@@ -8,7 +8,7 @@ skip_pull_image=true
 [develop.deploy.parameters]
 stack_name="develop-efo"
 region="us-east-2"
-s3_bucket="develop-contenthub-sam-config-bucket"
+s3_bucket="develop-efo.contenthub-sam-config-bucket"
 capabilities="CAPABILITY_IAM"
 s3_prefix="develop-efo-analytics"
 confirm_changeset=false
