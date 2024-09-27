@@ -91,8 +91,14 @@ Resources:
       Targets: 
         - Arn: !GetAtt WPSubmissionFunction.Arn
           Id: "Id12345"
-          Input: "{ \"triggerFullLoad\": 1 }"
-          RoleArn: !GetAtt RuleTargetRole.Arn
+
+  EventBridgeWPSubmissionFunctionPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt WPSubmissionFunction.Arn
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt WPSubmissionScheduler.Arn
 
   HttpApi:
     Type: AWS::Serverless::HttpApi
