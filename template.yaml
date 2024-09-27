@@ -82,6 +82,18 @@ Resources:
       LogGroupName: !Sub '/aws/lambda/${WPSubmissionFunction}'
       RetentionInDays: 90
 
+  WPSubmissionScheduler:
+    Type: AWS::Events::Rule
+    Properties:      
+      Name: !Sub 'efo-wp-submission-scheduler-${AppEnvironment}'
+      ScheduleExpression: "cron(*/5 * ? * MON,TUE,WED,THU,FRI *)"
+      State: "DISABLED"
+      Targets: 
+        - Arn: !GetAtt WPSubmissionFunction.Arn
+          Id: "Id12345"
+          Input: "{ \"triggerFullLoad\": 1 }"
+          RoleArn: !GetAtt RuleTargetRole.Arn
+
   HttpApi:
     Type: AWS::Serverless::HttpApi
     Properties:
