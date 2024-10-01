@@ -56,7 +56,7 @@ namespace EFO.LD.Core.Models
         public Int64 UserGroupId { get; set; }
         [JsonIgnore]
         public IEnumerable<Int64> RoleIds { get; set; }
-        public IEnumerable<RoleDto> Roles { get; set; }
+        //public IEnumerable<RoleDto> Roles { get; set; }
     }
 
     public class AuthModelLite

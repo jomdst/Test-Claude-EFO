@@ -7,6 +7,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EFO.LD.Core.Interfaces;
+using EFO.LD.Repositories.DynamoDB;
+using EFO.LD.Core.Settings;
 
 // Assembly attribute to enable the Lambda function's JSON input to be converted into a .NET class.
 [assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
@@ -17,7 +20,12 @@ namespace EFO.LD.Handlers.WPSubmission
     {
         protected override void RegisterServices(IServiceCollection services)
         {
+            services.AddSingleton<EfoSettings>((srv) =>
+              ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings")
+            );
+
             services.AddScoped<IWPSubmissionHandler, WPSubmissionHandler>();
+            services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
         }
 
         public void FunctionHandler(object evnt, ILambdaContext context)

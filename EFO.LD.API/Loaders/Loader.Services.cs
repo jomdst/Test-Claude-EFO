@@ -3,6 +3,7 @@ using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Settings;
 using EFO.LD.Gateways.Contact;
 using EFO.LD.Lambda.Base;
+using EFO.LD.Repositories.DynamoDB;
 using EFO.LD.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,11 +33,15 @@ namespace EFO.LD.API.Loaders
               ConfigurationFactory.GetConfig<ContactSettings>("ContactSettings")
             );
 
+            services.AddSingleton<EfoSettings>((srv) =>
+              ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings")
+            );
+
             // Services
             services.AddScoped<IContactService, ContactService>();
 
             // Repositories
-            //services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
 
             services.AddScoped<IContactGateway, ContactGateway>();
 
