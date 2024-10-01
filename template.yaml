@@ -143,6 +143,7 @@ Resources:
       Environment: 
         Variables:           
           ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          EfoSettings__EfoSubmissionTable: !Ref EfoSubmissionTable
           LAMBDA_NET_SERIALIZER_DEBUG: true
       Handler: "EFO.LD.Handlers.WPSubmission::EFO.LD.Handlers.WPSubmission.Function::FunctionHandler"      
 
