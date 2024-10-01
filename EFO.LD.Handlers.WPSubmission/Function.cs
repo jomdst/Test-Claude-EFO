@@ -20,6 +20,11 @@ namespace EFO.LD.Handlers.WPSubmission
     {
         protected override void RegisterServices(IServiceCollection services)
         {
+            // Configuration
+            services.AddSingleton<IContentHubSettings>((srv) =>
+                ConfigurationFactory.GetConfig<ContentHubSettings>("ContentHubSettings")
+            );
+
             services.AddSingleton<EfoSettings>((srv) =>
               ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings")
             );

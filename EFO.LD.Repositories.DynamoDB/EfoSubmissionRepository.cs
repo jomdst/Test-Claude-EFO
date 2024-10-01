@@ -94,7 +94,7 @@ namespace EFO.LD.Repositories.DynamoDB
         {
             try
             {
-                var pk = $"TENANTID#{_tenantID}#CAMPAIGNID#{campaignId}#EMAIL{email}";
+                var pk = $"TENANTID#{_tenantID}#CAMPAIGNID#{campaignId}#EMAIL#{email}";
                 var sk = $"V#0";
 
                 var query = _dynamoDBContext.QueryAsync<EFOSubmissionEntity>(pk,
@@ -202,7 +202,7 @@ namespace EFO.LD.Repositories.DynamoDB
                 entity.Id = Guid.NewGuid().ToString("N");
                 entity.Version = 0;
                 entity.CurrentVersion = 0;
-                entity.PK = $"TENANTID#{_tenantID}#CAMPAIGNID#{entity.CampaignId}#EMAIL{entity.Email}";
+                entity.PK = $"TENANTID#{_tenantID}#CAMPAIGNID#{entity.CampaignId}#EMAIL#{entity.Email}";
                 entity.SK = $"V#{entity.Version}";
                 entity.GSI1PK = $"TENANTID#{_tenantID}#CAMPAIGN#{entity.CampaignId}";
                 entity.Type = EFOConstants.EFOEntityTypes.SUBMISSION;

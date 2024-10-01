@@ -1,0 +1,47 @@
+﻿using AutoMapper;
+using EFO.LD.Core.Dto;
+using EFO.LD.Core.Interfaces;
+using EFO.LD.Core.Models;
+using EFO.LD.Service;
+using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EFO.LD.API.Controller
+{
+    [Route("[controller]")]
+    [ApiController]
+    public class EfoController : ControllerBase
+    {
+        private readonly IMapper _mapper;
+        private readonly IEfoService _efoService;
+
+        public EfoController(IMapper mapper, IEfoService efoService)
+        {
+            _mapper = mapper;
+            _efoService = efoService;   
+        }
+
+        [HttpPost("upsertSubmission")]
+        public IActionResult UpsertSubmission([FromBody] EFOSubmissionModel request)
+        {
+            try
+            {
+                var dtoMap = _mapper.Map<EFOSubmissionDto>(request);
+
+                var response = _efoService.UpsertSubmission(dtoMap).GetAwaiter().GetResult();
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
+    }
+}

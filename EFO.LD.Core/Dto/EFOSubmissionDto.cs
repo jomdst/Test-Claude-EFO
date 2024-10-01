@@ -9,7 +9,6 @@ namespace EFO.LD.Core.Dto
 {
     public class EFOSubmissionDto
     {
-
         public string PK { get; set; }
         public string SK { get; set; }
         public string Id { get; set; }

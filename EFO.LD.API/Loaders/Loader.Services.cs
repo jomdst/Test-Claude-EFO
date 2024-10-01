@@ -20,6 +20,9 @@ namespace EFO.LD.API.Loaders
         private static void LoadServices(IServiceCollection services)
         {
             // Configuration
+            services.AddSingleton<IContentHubSettings>((srv) =>
+                ConfigurationFactory.GetConfig<ContentHubSettings>("ContentHubSettings")
+            );
 
             services.AddSingleton<IEventBridgeSettings>((srv) =>
                 ConfigurationFactory.GetConfig<EventBridgeSettings>("EventBridgeSettings")
@@ -39,10 +42,12 @@ namespace EFO.LD.API.Loaders
 
             // Services
             services.AddScoped<IContactService, ContactService>();
+            services.AddScoped<IEfoService, EfoService>();
 
             // Repositories
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
 
+            // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();
 
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
