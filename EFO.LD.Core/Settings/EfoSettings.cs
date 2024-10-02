@@ -9,5 +9,6 @@ namespace EFO.LD.Core.Settings
     public class EfoSettings
     {
         public string EfoSubmissionTable { get; set; }
+        public string WordpressUrl { get; set; }
     }
 }

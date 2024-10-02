@@ -1,4 +1,5 @@
 ﻿using Amazon.Extensions.CognitoAuthentication;
+using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Settings;
 using EFO.LD.Gateways.Contact;
@@ -49,6 +50,7 @@ namespace EFO.LD.API.Loaders
 
             // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();
+            services.AddScoped<IWordPressGateway, WordPressGateway>();
 
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
         }

@@ -43,5 +43,23 @@ namespace EFO.LD.API.Controller
 
             }
         }
+
+        [HttpPost("getEntries")]
+        public IActionResult GetEntries([FromBody] EntryRequestModel request)
+        {
+            try
+            {
+
+                var response = _efoService.GetEntries(request.TimeInSeconds, request.CampaignId);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
     }
 }

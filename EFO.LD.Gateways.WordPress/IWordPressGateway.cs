@@ -8,8 +8,6 @@ namespace DSG.Analaytics.Gateways.WordPress
 {
     public interface IWordPressGateway
     {
-
-      
-
+        JToken WordPressGet(string baseapiUrl, string route);
     }
 }

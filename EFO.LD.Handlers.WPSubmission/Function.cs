@@ -10,6 +10,8 @@ using System.Threading.Tasks;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Repositories.DynamoDB;
 using EFO.LD.Core.Settings;
+using DSG.Analaytics.Gateways.WordPress;
+using EFO.LD.Service;
 
 // Assembly attribute to enable the Lambda function's JSON input to be converted into a .NET class.
 [assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
@@ -30,7 +32,9 @@ namespace EFO.LD.Handlers.WPSubmission
             );
 
             services.AddScoped<IWPSubmissionHandler, WPSubmissionHandler>();
+            services.AddScoped<IEfoService, EfoService>();
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
+            services.AddScoped<IWordPressGateway, WordPressGateway>();
         }
 
         public void FunctionHandler(object evnt, ILambdaContext context)
