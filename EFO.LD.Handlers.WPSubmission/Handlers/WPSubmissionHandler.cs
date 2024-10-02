@@ -77,7 +77,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                         var submission = _efoService.UpsertSubmission(submissionDto).GetAwaiter().GetResult();
 
-                        if (submission != null)
+                        if (!submission.HasErrors)
                         {
                             // TODO: CALL John Wallace API
                             var contactPayload = new EFO.LD.Core.Models.Contact.ContactRequestModel
@@ -88,7 +88,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                             var contact = _contactGateway.GetContactByCidAndEmail(contactPayload);
 
-                            if(contact != null)
+                            if(contact.Contact != null)
                             {
                                 submissionDto.FirstName = contact.Contact.FirstName;
                                 submissionDto.LastName = contact.Contact.LastName;
@@ -105,21 +105,23 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                 submissionDto.JobLevel = contact.Contact.JobLevel;
                                 submissionDto.LinkedInUrl = contact.Contact.LinkedInUrl;
 
+                                // Update data of this submission entry
+
                                 var updateSubmission = _efoService.UpsertSubmission(submissionDto).GetAwaiter().GetResult();
 
-                                if(!updateSubmission.HasErrors)
+                                if(updateSubmission.HasErrors)
                                 {
-
+                                    Console.WriteLine($"Error in updating using contact api. CampaignId: {submissionDto.CampaignId}, Email: {submissionDto.Email}");
                                 }
                             }
                         }
                         else
                         {
-                            
+                            Console.WriteLine($"Error in updating dynamodb using Wordpress api. CampaignId: {submissionDto.CampaignId}, Email: {submissionDto.Email}");
                         }
                     }
 
-                    Console.WriteLine($"Done");
+                    Console.WriteLine($"Done processing.");
                 }
                 else
                 {
