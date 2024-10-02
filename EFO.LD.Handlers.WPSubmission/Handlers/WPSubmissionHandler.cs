@@ -1,13 +1,17 @@
 ﻿using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Constants;
+using EFO.LD.Core.Dto;
 using EFO.LD.Core.Interfaces;
+using EFO.LD.Core.Models;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Lambda.Base;
+using Microsoft.AspNetCore.Http;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -54,9 +58,25 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                 {
                     var campaignId = entries.FirstOrDefault().Path;
 
-                    var result = this.EntriesParseData(entries);
+                    var results = this.EntriesParseData(entries);
 
-                    var campaignEntry = _efoService.GetEntries(timeInSeconds, null);
+                    foreach (var result in results)
+                    {
+                        var submissionDto = new EFOSubmissionDto()
+                        {
+                            CampaignId = Int32.Parse(campaignId),
+                            Email = result.Email,
+                            SubmissionJsonResult = result.JsonResult,
+                            UpdatedBy = 1,
+                            CreatedBy = 1
+                        };
+
+                        var submission = _efoService.UpsertSubmission(submissionDto).GetAwaiter().GetResult();
+                    }
+
+                    // TODO: CALL John Wallace API
+
+                    Console.WriteLine($"Done");
                 }
                 else
                 {
@@ -71,9 +91,9 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
             }
         }
 
-        private Dictionary<string, string> EntriesParseData(JToken token)
+        private List<EntryResultModel> EntriesParseData(JToken token)
         {
-            var response = new Dictionary<string, string>();
+            var response = new List<EntryResultModel>();
 
             var values = token.FirstOrDefault();
 
@@ -83,10 +103,32 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                 foreach (var field in fieldValues)
                 {
+                    var entry = new EntryResultModel();
+                    entry.JsonResult = field.ToString();
+
                     foreach (var item in ((JObject)field))
                     {
-                        response.Add(item.Key.ToString(), item.Value.ToString());
+                        if (item.Key.ToLower() == "email")
+                        {
+                            entry.Email = item.Value.ToString();
+                        }
+                        
+                        if(item.Key.ToLower() == "publisher_created_date__c")
+                        {
+                            //var dt = DateTime.Parse(item.Value.ToString());
+
+                            DateTime dt = DateTime.Parse(item.Value.ToString(), new System.Globalization.CultureInfo("en-US"));
+
+                            entry.PublisherCreatedDate = dt;
+                        }
+
+                        if(entry.Email != null && entry.PublisherCreatedDate.HasValue)
+                        {
+                            break;
+                        }
                     }
+
+                    response.Add(entry);
                 }
             }
 
