@@ -41,6 +41,8 @@ namespace EFO.LD.Repositories.DynamoDB.Entities
             public string Address { get; set; }
             [DynamoDBProperty(EFOConstants.EFODBKeys.City)]
             public string City { get; set; }
+            [DynamoDBProperty(EFOConstants.EFODBKeys.Country)]
+            public string Country { get; set; }
             [DynamoDBProperty(EFOConstants.EFODBKeys.PostCode)]
             public string PostCode { get; set; }
             [DynamoDBProperty(EFOConstants.EFODBKeys.Telephone)]

@@ -5,6 +5,7 @@ using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
+using EFO.LD.Gateways.Contact;
 using EFO.LD.Lambda.Base;
 using Microsoft.AspNetCore.Http;
 using Newtonsoft.Json;
@@ -29,16 +30,19 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
         EfoSettings _efoSettings;
 
         private readonly IEfoService _efoService;
+        private readonly IContactGateway _contactGateway;
         private readonly IWordPressGateway _wordPressGateway;
 
         public WPSubmissionHandler(
             EfoSettings efoSettings,
             IEfoService efoService,
+            IContactGateway contactGateway,
             IWordPressGateway wordPressGateway
             ) 
         {
             _efoSettings = efoSettings;
             _efoService = efoService;
+            _contactGateway = contactGateway;
             _wordPressGateway = wordPressGateway;
         }
 
@@ -72,9 +76,48 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                         };
 
                         var submission = _efoService.UpsertSubmission(submissionDto).GetAwaiter().GetResult();
-                    }
 
-                    // TODO: CALL John Wallace API
+                        if (submission != null)
+                        {
+                            // TODO: CALL John Wallace API
+                            var contactPayload = new EFO.LD.Core.Models.Contact.ContactRequestModel
+                            {
+                                Email = submission.Data.Email,
+                                CampaignId = submission.Data.CampaignId
+                            };
+
+                            var contact = _contactGateway.GetContactByCidAndEmail(contactPayload);
+
+                            if(contact != null)
+                            {
+                                submissionDto.FirstName = contact.Contact.FirstName;
+                                submissionDto.LastName = contact.Contact.LastName;
+                                submissionDto.Address = contact.Contact.Address;
+                                submissionDto.City = contact.Contact.City;
+                                submissionDto.Country = contact.Contact.Country;
+                                submissionDto.PostCode = contact.Contact.PostCode;
+                                submissionDto.Telephone = contact.Contact.Telephone;
+                                submissionDto.CompanyName = contact.Contact.CompanyName;
+                                submissionDto.CompanySize = contact.Contact.CompanySize;
+                                submissionDto.CompanyRevenue = contact.Contact.CompanyRevenue;
+                                submissionDto.Industry = contact.Contact.Industry;
+                                submissionDto.JobTitle = contact.Contact.JobTitle;
+                                submissionDto.JobLevel = contact.Contact.JobLevel;
+                                submissionDto.LinkedInUrl = contact.Contact.LinkedInUrl;
+
+                                var updateSubmission = _efoService.UpsertSubmission(submissionDto).GetAwaiter().GetResult();
+
+                                if(!updateSubmission.HasErrors)
+                                {
+
+                                }
+                            }
+                        }
+                        else
+                        {
+                            
+                        }
+                    }
 
                     Console.WriteLine($"Done");
                 }
@@ -104,6 +147,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                 foreach (var field in fieldValues)
                 {
                     var entry = new EntryResultModel();
+
                     entry.JsonResult = field.ToString();
 
                     foreach (var item in ((JObject)field))
