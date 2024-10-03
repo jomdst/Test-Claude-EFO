@@ -52,7 +52,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
             {
                 var submissionTime = DateTime.Now;
 
-                var timeInSeconds = 2592000; // 1 Hour
+                var timeInSeconds = !string.IsNullOrEmpty(_efoSettings.EntryPayloadInSeconds) ? Convert.ToInt32(_efoSettings.EntryPayloadInSeconds) : 2592000; // Default 1 Hour
 
                 Console.WriteLine($"Check if theres a Submission Entry: {submissionTime}");
 

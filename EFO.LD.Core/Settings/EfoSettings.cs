@@ -16,5 +16,6 @@ namespace EFO.LD.Core.Settings
         public string SessionToken { get; set; }
         public string EmailSender { get; set; }
         public string EmailTag { get; set; }
+        public string EntryPayloadInSeconds { get; set; }
     }
 }
