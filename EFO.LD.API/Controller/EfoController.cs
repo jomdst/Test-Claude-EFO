@@ -25,6 +25,24 @@ namespace EFO.LD.API.Controller
             _efoService = efoService;   
         }
 
+        [HttpPost("getEfoSubmission")]
+        public IActionResult GetEfoSubmission([FromBody] GetEfoSubmissionRequestModel request)
+        {
+            try
+            {
+
+                var response = _efoService.GetEfoSubmission(request).GetAwaiter().GetResult();
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
+
         [HttpPost("upsertSubmission")]
         public IActionResult UpsertSubmission([FromBody] EFOSubmissionModel request)
         {

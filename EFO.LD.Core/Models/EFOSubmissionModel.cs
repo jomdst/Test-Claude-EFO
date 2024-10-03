@@ -39,5 +39,7 @@ namespace EFO.LD.Core.Models
         public long CreatedBy { get; set; }
         public DateTime UpdatedOn { get; set; }
         public long UpdatedBy { get; set; }
+        public dynamic Submission { get; set; }
+        public dynamic Contact { get; set; }
     }
 }

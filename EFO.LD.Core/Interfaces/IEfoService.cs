@@ -1,4 +1,5 @@
 ﻿using EFO.LD.Core.Dto;
+using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
 using Newtonsoft.Json.Linq;
 using System;
@@ -11,6 +12,7 @@ namespace EFO.LD.Core.Interfaces
 {
     public interface IEfoService
     {
+        Task<EFOSubmissionModel> GetEfoSubmission(GetEfoSubmissionRequestModel request);
         Task<BaseChangeTrackedResponseModel<EFOSubmissionDto>> UpsertSubmission(EFOSubmissionDto dto);
         JToken GetEntries(int timeInSeconds, int? campaignId);
     }
