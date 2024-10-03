@@ -139,6 +139,7 @@ namespace EFO.LD.Repositories.DynamoDB
                 currentEntity.LinkedInUrl = entity.LinkedInUrl;
 
                 currentEntity.SubmissionJsonResult = entity.SubmissionJsonResult;
+                currentEntity.ContactJsonResult = entity.ContactJsonResult;
 
                 if (currentEntity.Checksum == GenerateChecksum(currentEntity))
                 {
@@ -190,7 +191,8 @@ namespace EFO.LD.Repositories.DynamoDB
                     CreatedBy = currentEntity.CreatedBy,
                     UpdatedOn = DateTime.UtcNow,
                     UpdatedBy = currentEntity.UpdatedBy,
-                    SubmissionJsonResult = currentEntity.SubmissionJsonResult
+                    SubmissionJsonResult = currentEntity.SubmissionJsonResult,
+                    ContactJsonResult = currentEntity.ContactJsonResult
                 };
 
                 newEntity.Checksum = GenerateChecksum(newEntity);

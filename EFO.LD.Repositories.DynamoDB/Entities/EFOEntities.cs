@@ -33,6 +33,8 @@ namespace EFO.LD.Repositories.DynamoDB.Entities
             public string Email { get; set; }
             [DynamoDBProperty(EFOConstants.EFODBKeys.SubmissionJsonResult)]
             public string SubmissionJsonResult { get; set; }
+            [DynamoDBProperty(EFOConstants.EFODBKeys.ContactJsonResult)]
+            public string ContactJsonResult { get; set; }
             [DynamoDBProperty(EFOConstants.EFODBKeys.FirstName)]
             public string FirstName { get; set; }
             [DynamoDBProperty(EFOConstants.EFODBKeys.LastName)]

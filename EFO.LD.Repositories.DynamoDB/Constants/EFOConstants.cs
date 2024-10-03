@@ -25,6 +25,7 @@ namespace EFO.LD.Repositories.DynamoDB.Constants
 
             public const string Email = "email";
             public const string SubmissionJsonResult = "submission_json_result";
+            public const string ContactJsonResult = "contact_json_result";
             public const string FirstName = "first_name";
             public const string LastName = "last_name";
             public const string Address = "address";

@@ -79,6 +79,8 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                         if (!submission.HasErrors)
                         {
+                            Console.WriteLine($"Successfully Inserted EFO Submission Entry. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email}");
+
                             // TODO: CALL John Wallace API
                             var contactPayload = new EFO.LD.Core.Models.Contact.ContactRequestModel
                             {
@@ -88,8 +90,9 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                             var contact = _contactGateway.GetContactByCidAndEmail(contactPayload);
 
-                            if(contact.Contact != null)
+                            if (contact != null && contact.Contact != null)
                             {
+                                submissionDto.ContactJsonResult = JsonConvert.SerializeObject(contact.Contact);
                                 submissionDto.FirstName = contact.Contact.FirstName;
                                 submissionDto.LastName = contact.Contact.LastName;
                                 submissionDto.Address = contact.Contact.Address;
@@ -109,10 +112,18 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                                 var updateSubmission = _efoService.UpsertSubmission(submissionDto).GetAwaiter().GetResult();
 
-                                if(updateSubmission.HasErrors)
+                                if (updateSubmission.HasErrors)
                                 {
                                     Console.WriteLine($"Error in updating using contact api. CampaignId: {submissionDto.CampaignId}, Email: {submissionDto.Email}");
                                 }
+                                else
+                                {
+                                    Console.WriteLine($"Successfully Updated EFO Submission Entry. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email}");
+                                }
+                            }
+                            else
+                            {
+                                Console.WriteLine($"No Contact API Result. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email}");
                             }
                         }
                         else

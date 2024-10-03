@@ -58,6 +58,8 @@ namespace EFO.LD.Gateways.Contact
             if(response != null)
             {
                 response.Contact.CampaignId = request.CampaignId;
+
+                Console.WriteLine($"Successfully retrieved contact API. CampaignId: {response.Contact.CampaignId} Email: {response.Contact.Email}");
             }
 
             return response;
