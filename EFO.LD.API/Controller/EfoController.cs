@@ -16,7 +16,7 @@ namespace EFO.LD.API.Controller
     [ApiController]
     public class EfoController : ControllerBase
     {
-        private readonly IMapper _mapper;
+        IMapper _mapper;
         private readonly IEfoService _efoService;
 
         public EfoController(IMapper mapper, IEfoService efoService)

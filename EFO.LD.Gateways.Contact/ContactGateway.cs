@@ -18,12 +18,10 @@ namespace EFO.LD.Gateways.Contact
     public class ContactGateway : IContactGateway
     {
         private Dictionary<string, string> _authHeaders = new();
-        private readonly AuthServiceSettings _authServiceSettings;
         private readonly ContactSettings _contactSettings;
 
-        public ContactGateway(AuthServiceSettings authServiceSettings, ContactSettings contactSettings)
+        public ContactGateway(ContactSettings contactSettings)
         {
-            _authServiceSettings = authServiceSettings;
             _contactSettings = contactSettings;
         }
 

@@ -19,16 +19,16 @@ namespace EFO.LD.Service
 {
     public class EfoService : IEfoService
     {
-        IMapper _mapper;
-
         EfoSettings _efoSettings;
+
+        IMapper _mapper;
 
         private readonly IWordPressGateway _wordPressGateway;
         private readonly IEfoSubmissionRepository _efoSubmissionRepository;
 
         public EfoService(
-            IMapper mapper,
             EfoSettings efoSettings,
+            IMapper mapper,
             IWordPressGateway wordPressGateway,
             IEfoSubmissionRepository efoSubmissionRepository) 
         {

@@ -10,5 +10,11 @@ namespace EFO.LD.Core.Settings
     {
         public string EfoSubmissionTable { get; set; }
         public string WordpressUrl { get; set; }
+        public string AWSRegion { get; set; }
+        public string AccessKey { get; set; }
+        public string SecretKey { get; set; }
+        public string SessionToken { get; set; }
+        public string EmailSender { get; set; }
+        public string EmailTag { get; set; }
     }
 }

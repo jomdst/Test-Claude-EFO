@@ -23,9 +23,8 @@ namespace EFO.LD.Repositories.DynamoDB
 {
     public class EfoSubmissionRepository : IEfoSubmissionRepository
     {
-        protected AmazonDynamoDBClient _amazonDynamoDBClient;
-        protected readonly IContentHubSettings _settings;
         protected readonly EfoSettings _efoSettings;
+        protected AmazonDynamoDBClient _amazonDynamoDBClient;
         private readonly string _tableName = string.Empty;
         private readonly DynamoDBContext _dynamoDBContext;
         private readonly DynamoDBOperationConfig _dbConfig;
@@ -36,20 +35,19 @@ namespace EFO.LD.Repositories.DynamoDB
         // TODO : get this from auth
         private string _tenantID = "1";
 
-        public EfoSubmissionRepository(IContentHubSettings settings, EfoSettings efoSettings)
+        public EfoSubmissionRepository(EfoSettings efoSettings)
         {
-            _settings = settings;
             _efoSettings = efoSettings;
 
-            var region = RegionEndpoint.GetBySystemName(_settings.AWSRegion);
+            var region = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);
 
 #if DEBUGX
             //_amazonDynamoDBClient = new AmazonDynamoDBClient("", "", region);
 #else
-            if (!string.IsNullOrWhiteSpace(_settings.AccessKey) && !string.IsNullOrWhiteSpace(_settings.SecretKey))
+            if (!string.IsNullOrWhiteSpace(_efoSettings.AccessKey) && !string.IsNullOrWhiteSpace(_efoSettings.SecretKey))
             {
 
-                _amazonDynamoDBClient = new AmazonDynamoDBClient(_settings.AccessKey, _settings.SecretKey, _settings.SessionToken, region);
+                _amazonDynamoDBClient = new AmazonDynamoDBClient(_efoSettings.AccessKey, _efoSettings.SecretKey, _efoSettings.SessionToken, region);
             }
             else
             {

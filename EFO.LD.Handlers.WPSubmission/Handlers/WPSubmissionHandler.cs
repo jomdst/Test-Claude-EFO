@@ -142,6 +142,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
             }
             catch (Exception error)
             {
+                Console.WriteLine(error.Message);
                 MetricUtils.RecordCounter(MetricConstants.UNHANDLED_ERROR);
                 throw;
             }

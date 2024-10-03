@@ -21,16 +21,13 @@ namespace EFO.LD.API.Loaders
         private static void LoadServices(IServiceCollection services)
         {
             // Configuration
-            services.AddSingleton<IContentHubSettings>((srv) =>
-                ConfigurationFactory.GetConfig<ContentHubSettings>("ContentHubSettings")
+
+            services.AddSingleton<AuthServiceSettings>((srv) =>
+                ConfigurationFactory.GetConfig<AuthServiceSettings>("EventBridgeSettings")
             );
 
             services.AddSingleton<IEventBridgeSettings>((srv) =>
                 ConfigurationFactory.GetConfig<EventBridgeSettings>("EventBridgeSettings")
-            );
-
-            services.AddSingleton<AuthServiceSettings>((srv) =>
-              ConfigurationFactory.GetConfig<AuthServiceSettings>("AuthServiceSettings")
             );
 
             services.AddSingleton<ContactSettings>((srv) =>

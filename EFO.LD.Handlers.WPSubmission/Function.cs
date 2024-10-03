@@ -13,6 +13,8 @@ using EFO.LD.Core.Settings;
 using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Service;
 using EFO.LD.Gateways.Contact;
+using AutoMapper;
+using EFO.LD.Core.Transformation;
 
 // Assembly attribute to enable the Lambda function's JSON input to be converted into a .NET class.
 [assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
@@ -23,15 +25,27 @@ namespace EFO.LD.Handlers.WPSubmission
     {
         protected override void RegisterServices(IServiceCollection services)
         {
+
+            // AutoMapper Provider
+            Func<IServiceProvider, IMapper> autoMapperProviderFactory =
+                serviceFactory =>
+                {
+                    using (serviceFactory.CreateScope())
+                    {
+                        var config = new MapperConfigurationExpression();
+
+                        config.AddProfile<MappingProfiles>();
+
+                        var mapperConfig = new MapperConfiguration(config);
+                        mapperConfig.AssertConfigurationIsValid();
+
+                        return new Mapper(mapperConfig);
+                    }
+                };
+
+            services.AddSingleton(autoMapperProviderFactory);
+
             // Configuration
-            services.AddSingleton<IContentHubSettings>((srv) =>
-                ConfigurationFactory.GetConfig<ContentHubSettings>("ContentHubSettings")
-            );
-
-            services.AddSingleton<AuthServiceSettings>((srv) =>
-              ConfigurationFactory.GetConfig<AuthServiceSettings>("AuthServiceSettings")
-            );
-
             services.AddSingleton<ContactSettings>((srv) =>
               ConfigurationFactory.GetConfig<ContactSettings>("ContactSettings")
             );
@@ -39,14 +53,18 @@ namespace EFO.LD.Handlers.WPSubmission
             services.AddSingleton<EfoSettings>((srv) =>
               ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings")
             );
-
+            
+            // Handlers
             services.AddScoped<IWPSubmissionHandler, WPSubmissionHandler>();
 
+            // Services
             services.AddScoped<IEfoService, EfoService>();
             services.AddScoped<IContactService, ContactService>();
 
+            // Repositories
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
 
+            // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();
             services.AddScoped<IWordPressGateway, WordPressGateway>();
         }
