@@ -119,14 +119,16 @@ namespace EFO.LD.Repositories.DynamoDB
 
             if (currentEntity != null)
             {
-                
                 currentEntity.CampaignId = entity.CampaignId;
+                currentEntity.FormId = entity.FormId;
+                currentEntity.PublisherCreatedDate = entity.PublisherCreatedDate;
                 currentEntity.Email = entity.Email;
                 currentEntity.FirstName = entity.FirstName;
                 currentEntity.CompanyName = entity.CompanyName;
                 currentEntity.Address = entity.Address;
                 currentEntity.City = entity.City;
                 currentEntity.PostCode = entity.PostCode;
+                currentEntity.Country = entity.Country;
                 currentEntity.Telephone = entity.Telephone;
                 currentEntity.CompanyName = entity.CompanyName;
                 currentEntity.CompanyRevenue = entity.CompanyRevenue;
@@ -135,6 +137,7 @@ namespace EFO.LD.Repositories.DynamoDB
                 currentEntity.JobTitle = entity.JobTitle;
                 currentEntity.JobLevel = entity.JobLevel;
                 currentEntity.LinkedInUrl = entity.LinkedInUrl;
+                currentEntity.IsProcess = entity.IsProcess;
 
                 currentEntity.SubmissionJsonResult = entity.SubmissionJsonResult;
                 currentEntity.ContactJsonResult = entity.ContactJsonResult;
@@ -168,11 +171,14 @@ namespace EFO.LD.Repositories.DynamoDB
                     TenantId = currentEntity.TenantId,
                     Id = currentEntity.Id,
                     CampaignId = currentEntity.CampaignId,
+                    FormId = currentEntity.FormId,
+                    PublisherCreatedDate = currentEntity.PublisherCreatedDate,
                     Email = currentEntity.Email,
                     FirstName = currentEntity.FirstName,
                     LastName = currentEntity.LastName,
                     Address = currentEntity.Address,
                     City = currentEntity.City,
+                    Country = currentEntity.Country,
                     PostCode = currentEntity.PostCode,
                     Telephone = currentEntity.Telephone,
                     CompanyName = currentEntity.CompanyName,
@@ -183,6 +189,7 @@ namespace EFO.LD.Repositories.DynamoDB
                     JobLevel = currentEntity.JobLevel,
                     LinkedInUrl = currentEntity.LinkedInUrl,
                     GSI1PK = currentEntity.GSI1PK,
+                    GSI2PK = currentEntity.GSI2PK,
                     Version = newVersion,
                     CurrentVersion = newVersion,
                     CreatedOn = DateTime.UtcNow,
@@ -190,7 +197,8 @@ namespace EFO.LD.Repositories.DynamoDB
                     UpdatedOn = DateTime.UtcNow,
                     UpdatedBy = currentEntity.UpdatedBy,
                     SubmissionJsonResult = currentEntity.SubmissionJsonResult,
-                    ContactJsonResult = currentEntity.ContactJsonResult
+                    ContactJsonResult = currentEntity.ContactJsonResult,
+                    IsProcess = currentEntity.IsProcess,
                 };
 
                 newEntity.Checksum = GenerateChecksum(newEntity);
@@ -205,6 +213,7 @@ namespace EFO.LD.Repositories.DynamoDB
                 entity.PK = $"TENANTID#{_tenantID}#CAMPAIGNID#{entity.CampaignId}#EMAIL#{entity.Email}";
                 entity.SK = $"V#{entity.Version}";
                 entity.GSI1PK = $"TENANTID#{_tenantID}#CAMPAIGN#{entity.CampaignId}";
+                entity.GSI2PK = $"TENANTID#{_tenantID}#CAMPAIGN#{entity.CampaignId}#FORMID{entity.FormId.Value}";
                 entity.Type = EFOConstants.EFOEntityTypes.SUBMISSION;
                 entity.CreatedOn = DateTime.UtcNow;
                 entity.UpdatedOn = DateTime.UtcNow;

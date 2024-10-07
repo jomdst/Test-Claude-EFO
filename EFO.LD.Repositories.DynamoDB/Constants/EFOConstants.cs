@@ -22,8 +22,11 @@ namespace EFO.LD.Repositories.DynamoDB.Constants
             public const string TenantId = "tenant_id";
             public const string Id = "id";
             public const string CampaignId = "campaign_id";
+            public const string FormId = "form_id";
 
             public const string Email = "email";
+            public const string PublisherCreatedDate = "publisher_created_date";
+            public const string IsProcess = "is_process";
             public const string SubmissionJsonResult = "submission_json_result";
             public const string ContactJsonResult = "contact_json_result";
             public const string FirstName = "first_name";

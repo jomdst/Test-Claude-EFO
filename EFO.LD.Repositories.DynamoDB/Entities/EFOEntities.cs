@@ -31,6 +31,12 @@ namespace EFO.LD.Repositories.DynamoDB.Entities
             public int CampaignId { get; set; } 
             [DynamoDBProperty(EFOConstants.EFODBKeys.Email)]
             public string Email { get; set; }
+            [DynamoDBProperty(EFOConstants.EFODBKeys.FormId)]
+            public int? FormId { get; set; }
+            [DynamoDBProperty(EFOConstants.EFODBKeys.PublisherCreatedDate)]
+            public DateTime? PublisherCreatedDate { get; set; }
+            [DynamoDBProperty(EFOConstants.EFODBKeys.IsProcess)]
+            public bool IsProcess { get; set; }
             [DynamoDBProperty(EFOConstants.EFODBKeys.SubmissionJsonResult)]
             public string SubmissionJsonResult { get; set; }
             [DynamoDBProperty(EFOConstants.EFODBKeys.ContactJsonResult)]
@@ -65,6 +71,8 @@ namespace EFO.LD.Repositories.DynamoDB.Entities
             public string LinkedInUrl { get; set; }
             [DynamoDBProperty(EFOConstants.EFODBKeys.GSI1PK)]
             public string GSI1PK { get; set; }
+            [DynamoDBProperty(EFOConstants.EFODBKeys.GSI2PK)]
+            public string GSI2PK { get; set; }
             [DynamoDBProperty(EFOConstants.EFODBKeys.Checksum)]
             public string Checksum { get; set; }
             [DynamoDBProperty(EFOConstants.EFODBKeys.Version)]
