@@ -53,7 +53,7 @@ namespace EFO.LD.Gateways.Contact
                             _authHeaders);
                        });
 
-            if(response != null)
+            if(response != null && response.Contact != null)
             {
                 response.Contact.CampaignId = request.CampaignId;
 

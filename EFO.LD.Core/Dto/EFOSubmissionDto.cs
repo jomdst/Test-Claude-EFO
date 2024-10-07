@@ -16,6 +16,9 @@ namespace EFO.LD.Core.Dto
         public string Type { get; set; }
         public int CampaignId { get; set; }
         public string Email { get; set; }
+        public int? FormId { get; set; }
+        public DateTime? PublisherCreatedDate { get; set; }
+        public bool IsProcess { get; set; }
         public string SubmissionJsonResult { get; set; }
         public string ContactJsonResult { get; set; }
         public string FirstName { get; set; }
@@ -33,6 +36,7 @@ namespace EFO.LD.Core.Dto
         public string JobLevel { get; set; }
         public string LinkedInUrl { get; set; }
         public string GSI1PK { get; set; }
+        public string GSI2PK { get; set; }
         public string Checksum { get; set; }
         public int? Version { get; set; }
         public int CurrentVersion { get; set; }
