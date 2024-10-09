@@ -30,23 +30,26 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
         EfoSettings _efoSettings;
 
         private readonly IEfoService _efoService;
+        private readonly ISQSPublisher _sqsPublisher;
         private readonly IContactGateway _contactGateway;
         private readonly IWordPressGateway _wordPressGateway;
 
         public WPSubmissionHandler(
             EfoSettings efoSettings,
             IEfoService efoService,
+            ISQSPublisher sqsPublisher,
             IContactGateway contactGateway,
             IWordPressGateway wordPressGateway
             ) 
         {
             _efoSettings = efoSettings;
             _efoService = efoService;
+            _sqsPublisher = sqsPublisher;
             _contactGateway = contactGateway;
             _wordPressGateway = wordPressGateway;
         }
 
-        public void Handle() 
+        public async void Handle() 
         {
             try
             {
@@ -125,6 +128,11 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                     else
                                     {
                                         Console.WriteLine($"Successfully Updated EFO Submission Entry. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email}");
+
+                                        // Publish to SQS
+                                        await _efoService.PublishSubmissionEntry(updateSubmission.Data);
+
+                                        Console.WriteLine($"Successfully published efo submission entry CampaignId : {updateSubmission.Data.CampaignId} Email: {updateSubmission.Data.Email}.");
                                     }
                                 }
                                 else

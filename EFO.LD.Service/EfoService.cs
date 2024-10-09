@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using Amazon.SQS.Model;
+using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.ContentHub;
 using EFO.LD.Core.Dto;
@@ -25,17 +26,20 @@ namespace EFO.LD.Service
 
         private readonly IWordPressGateway _wordPressGateway;
         private readonly IEfoSubmissionRepository _efoSubmissionRepository;
+        private readonly ISQSPublisher _sqsPublisher;
 
         public EfoService(
             EfoSettings efoSettings,
             IMapper mapper,
             IWordPressGateway wordPressGateway,
-            IEfoSubmissionRepository efoSubmissionRepository) 
+            IEfoSubmissionRepository efoSubmissionRepository,
+            ISQSPublisher sqsPublisher)
         {
             _mapper = mapper;
             _efoSettings = efoSettings;
             _wordPressGateway = wordPressGateway;
             _efoSubmissionRepository = efoSubmissionRepository;
+            _sqsPublisher = sqsPublisher;
         }
 
         public async Task<EFOSubmissionModel> GetEfoSubmission(GetEfoSubmissionRequestModel request)
@@ -46,7 +50,7 @@ namespace EFO.LD.Service
 
                 var response = _mapper.Map<EFOSubmissionModel>(result);
 
-                if(request.IsDeserialized.HasValue && request.IsDeserialized.Value)
+                if (request.IsDeserialized.HasValue && request.IsDeserialized.Value)
                 {
                     response.Submission = JsonConvert.DeserializeObject(response.SubmissionJsonResult);
                     response.Contact = JsonConvert.DeserializeObject(response.ContactJsonResult);
@@ -80,7 +84,7 @@ namespace EFO.LD.Service
         {
             JToken response = null;
 
-            if(campaignId.HasValue)
+            if (campaignId.HasValue)
             {
                 response = _wordPressGateway.WordPressGet(_efoSettings.WordpressUrl, $"/entries?time={timeInSeconds}&campaignid={campaignId.Value}");
             }
@@ -90,6 +94,28 @@ namespace EFO.LD.Service
             }
 
             return response;
+        }
+
+        public async Task PublishSubmissionEntry(EFOSubmissionDto submissionEntry)
+        {
+            try
+            {
+                var serialized = JsonConvert.SerializeObject(submissionEntry);
+
+                var req = new SendMessageRequest();
+                req.QueueUrl = _efoSettings.EfoDataQueueUrl;
+                req.MessageBody = serialized;
+
+                LogUtils.LogInfo($"Publishing: {serialized}");
+                await _sqsPublisher.PublishMessage(req);
+
+                LogUtils.LogInfo($"Successfully published efo submission entry.");
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
         }
     }
 }
