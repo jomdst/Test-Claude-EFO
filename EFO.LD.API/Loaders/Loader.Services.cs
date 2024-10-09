@@ -41,6 +41,7 @@ namespace EFO.LD.API.Loaders
             // Services
             services.AddScoped<IContactService, ContactService>();
             services.AddScoped<IEfoService, EfoService>();
+            services.AddScoped<ISQSPublisher, SQSPublisher>();
 
             // Repositories
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();

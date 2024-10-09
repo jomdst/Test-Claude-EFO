@@ -17,5 +17,6 @@ namespace EFO.LD.Core.Settings
         public string EmailSender { get; set; }
         public string EmailTag { get; set; }
         public string EntryPayloadInSeconds { get; set; }
+        public string EfoDataQueueUrl { get; set; }
     }
 }
