@@ -10,7 +10,7 @@ namespace EFO.LD.Core.Models
     {
         public int LandingPageId { get; set; }
         public int CampaignId { get; set; }
-        public string? ScriptName { get; set; }
+        public string ScriptName { get; set; }
         public bool Revert { get; set; }
         public string AuthToken { get; set; }
         public string BatchId{ get; set; }      

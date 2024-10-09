@@ -41,7 +41,7 @@ namespace EFO.LD.Core.Extensions
         {
             if (!CanTrace()) return;
 
-            string fullUrl = $"{client.BaseUrl}/{request.Resource}";
+            string fullUrl = $"{client.Options.BaseUrl}/{request.Resource}";
             var uri = new Uri(fullUrl);
 
             ProcessRequest(uri, request.Method.ToString(), (header) =>
@@ -92,7 +92,7 @@ namespace EFO.LD.Core.Extensions
             }
         }
 
-        public static void ProcessResponseTraced(this IRestResponse response)
+        public static void ProcessResponseTraced(this RestResponse response)
         {
             ProcessResponse(response.StatusCode, response.ContentLength);
         }

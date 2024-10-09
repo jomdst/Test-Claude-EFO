@@ -8,7 +8,7 @@ namespace EFO.LD.Lambda.Base.Utils
     public static class Utilities
     {
         const int UUID_MAX_LENGTH = 10;
-        static JsonSerializerSettings _jsonSerializerSettings = null;
+        static JsonSerializerSettings _jsonSerializerSettings;
 
         static Utilities()
         {
