@@ -1,0 +1,63 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Newtonsoft.Json;
+
+namespace EFO.LD.Core.Models.Convertr
+{
+    public class Form
+    {
+        [JsonProperty(PropertyName = "id")]
+        public int Id { get; set; }
+
+        [JsonProperty(PropertyName = "name")]
+        public string Name { get; set; }
+
+        [JsonProperty(PropertyName = "slug")]
+        public string Slug { get; set; }
+
+        [JsonProperty(PropertyName = "inputs")]
+        public List<FormInput> Inputs { get; set; }
+
+        [JsonProperty(PropertyName = "javascript")]
+        public string Javascript { get; set; }
+    }
+
+    public class FormInput
+    {
+        [JsonProperty(PropertyName = "id")]
+        public int Id { get; set; }
+
+        [JsonProperty(PropertyName = "name")]
+        public string Name { get; set; }
+
+        [JsonProperty(PropertyName = "type")]
+        public string Type { get; set; }
+
+        [JsonProperty(PropertyName = "inputLabel")]
+        public string InputLabel { get; set; }
+
+        [JsonProperty(PropertyName = "position")]
+        public int Position { get; set; }
+
+        [JsonProperty(PropertyName = "required")]
+        public bool Required { get; set; }
+
+        [JsonProperty(PropertyName = "enabled")]
+        public bool Enabled { get; set; }
+
+        [JsonProperty(PropertyName = "visible")]
+        public bool Visible { get; set; }
+
+        [JsonProperty(PropertyName = "defaultValue")]
+        public string DefaultValue { get; set; }
+
+        [JsonProperty(PropertyName = "options")]
+        public List<ConvertrDictionary> Options { get; set; }
+
+        [JsonProperty(PropertyName = "choices")]
+        public List<ConvertrDictionary> Choices { get; set; }
+    }
+}

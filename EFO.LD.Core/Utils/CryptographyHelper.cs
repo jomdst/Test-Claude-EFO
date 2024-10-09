@@ -7,19 +7,6 @@ namespace EFO.LD.Core.Utils
 {
     public class CryptographyHelper
     {
-        public static string EncryptPassword(string password, string key)
-        {
-            var md5Hash = GetMd5HashByteArray(password);
-
-            return Encrypt(ASCIIEncoding.ASCII.GetString(md5Hash), key);
-        }
-
-        public static bool TestPassword(string input, string key, string testData)
-        {
-            //return EncryptPassword(input, key) == testData;
-            return Decrypt(testData, key) == ASCIIEncoding.ASCII.GetString(GetMd5HashByteArray(input));
-        }
-
         /// <summary>
         /// Encrypt raw using password
         /// </summary>
@@ -108,26 +95,7 @@ namespace EFO.LD.Core.Utils
             byte[] data = md5.ComputeHash(Encoding.UTF8.GetBytes(input));
 
             return ConvertByteArrayToHex(data);
-        }
-
-        private static ICryptoTransform GetEncryptor(string key, bool decrypt = false)
-        {
-            // Create a new instance of the AesManaged class.  This generates a new key and initialization vector (IV).
-            AesManaged myAes = new AesManaged();
-
-            var cipherKey = Encoding.ASCII.GetBytes(key + key);
-
-            // Override the cipher mode, key and IV
-            myAes.Mode = CipherMode.ECB;
-            myAes.IV = new byte[16] { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }; // CRB mode uses an empty IV
-            myAes.KeySize = 256;
-            myAes.BlockSize = 128;
-            myAes.Key = cipherKey;  // Byte array representing the key
-            myAes.Padding = PaddingMode.None;
-
-            // Create a encryption object to perform the stream transform.
-            return !decrypt ? myAes.CreateEncryptor() : myAes.CreateDecryptor();
-        }
+        }        
 
         private static byte[] GetMd5HashByteArray(string input)
         {
@@ -159,25 +127,6 @@ namespace EFO.LD.Core.Utils
 
             // Return the hexadecimal string.
             return sBuilder.ToString().ToUpper();
-        }
-
-        // Verify a hash against a string.
-        private static bool VerifyMd5Hash(string input, string hash)
-        {
-            // Hash the input.
-            string hashOfInput = GetMd5Hash(input);
-
-            // Create a StringComparer an compare the hashes.
-            StringComparer comparer = StringComparer.OrdinalIgnoreCase;
-
-            if (0 == comparer.Compare(hashOfInput, hash))
-            {
-                return true;
-            }
-            else
-            {
-                return false;
-            }
         }
     }
 }

@@ -15,9 +15,9 @@ namespace EFO.LD.Lambda.Base.Utils
 		private static int[] HttpStatusCodesTimeout = { 0, 408, 504 };
 		private static int[] HttpStatusCodesUnAuthorized = { 401 };
 
-		public static IRestResponse GetRestData(string baseUrl, string route, Dictionary<string, string> additionalHeaders)
+		public static RestResponse GetRestData(string baseUrl, string route, Dictionary<string, string> additionalHeaders)
 		{
-			var request = new RestRequest(route, Method.GET);
+			var request = new RestRequest(route, Method.Get);
 
 			if (additionalHeaders != null)
 			{
@@ -62,7 +62,7 @@ namespace EFO.LD.Lambda.Base.Utils
 		{
 			T data = default(T);
 
-			var request = new RestRequest(route, Method.POST);
+			var request = new RestRequest(route, Method.Post);
 			request.AddHeader("Content-Type", "application/x-www-form-urlencoded");
 			request.AddParameter("application/x-www-form-urlencoded", parameters, ParameterType.RequestBody);
 
@@ -102,7 +102,7 @@ namespace EFO.LD.Lambda.Base.Utils
         {
             T data = default(T);
 
-            var request = new RestRequest(route, Method.POST);
+            var request = new RestRequest(route, Method.Post);
             request.AddHeader("Content-Type", "application/json");
             request.AddJsonBody(jsonObject);
 
@@ -112,13 +112,23 @@ namespace EFO.LD.Lambda.Base.Utils
                     request.AddHeader(header.Key, header.Value);
             }
 
-            var client = new RestClient(baseUrl);
+            RestClient client;
             //client.BeginTrace(request);
 
             if (timeoutInSeconds > 0)
-                client.Timeout = timeoutInSeconds * 1000;
+            {
+                //client.Options.Timeout = TimeSpan.FromSeconds(timeoutInSeconds * 1000);
+                var options = new RestClientOptions(baseUrl)
+                {
+                    Timeout = TimeSpan.FromMilliseconds(timeoutInSeconds * 1000)
+                };
+                client = new RestClient(options);
+            }
+            else
+                client = new RestClient(baseUrl);
 
             var response = client.Execute(request);
+
             try
             {
                 //response.ProcessResponseTraced();
@@ -158,7 +168,7 @@ namespace EFO.LD.Lambda.Base.Utils
         {
             T data = default(T);
 
-            var request = new RestRequest(route, Method.GET);
+            var request = new RestRequest(route, Method.Get);
 
             if (additionalHeaders != null)
             {
@@ -207,20 +217,16 @@ namespace EFO.LD.Lambda.Base.Utils
         }
 
         const int Timeout = 900000;            // 15 minutes
-        const int ReadWriteTimeout = 900000;   // 15 minutes
-        private static RestClient NewRestClient(string baseUrl)
-        {
-            var client = new RestClient(baseUrl);
-#if DEBUG
-            client.Timeout = Timeout;
-#else
-            client.Timeout = Timeout;
-            client.ReadWriteTimeout = ReadWriteTimeout;
-#endif
-            return client;
-        }
 
-        private static void ProcessResponse(IRestResponse response)
+		private static RestClient NewRestClient(string baseUrl)
+		{
+			return new RestClient(new RestClientOptions(baseUrl)
+			{
+				Timeout = TimeSpan.FromMilliseconds(Timeout)
+			});
+		}
+
+        private static void ProcessResponse(RestResponse response)
 		{
 			if (HttpStatusCodesWorthRetrying.Contains((int)response.StatusCode))
 			{
