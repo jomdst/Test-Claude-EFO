@@ -22,14 +22,14 @@ namespace EFO.LD.Core.Utils
         private static int[] HttpStatusCodesTimeout = { 0, 408, 504, 429, 525, 502, 520 };
         private static int[] HttpStatusCodesUnAuthorized = { 401 };
 
-        public static IRestResponse PostRestJson(string baseUrl, string route, object jsonObject)
+        public static RestResponse PostRestJson(string baseUrl, string route, object jsonObject)
         {
             RestClient postClient = new RestClient(baseUrl);
-            var postRequest = new RestRequest(route, Method.POST);
+            var postRequest = new RestRequest(route, Method.Post);
             postRequest.AddJsonBody(jsonObject);
 
             //postClient.BeginTrace(postRequest);
-            IRestResponse response = null;
+            RestResponse response = null;
 
             try
             {
@@ -52,7 +52,7 @@ namespace EFO.LD.Core.Utils
         {
             T data = default(T);
             
-            var request = new RestRequest(route, Method.POST);
+            var request = new RestRequest(route, Method.Post);
             request.AddHeader("Content-Type", "application/json");
             request.AddJsonBody(jsonObject);
 
@@ -62,13 +62,22 @@ namespace EFO.LD.Core.Utils
                     request.AddHeader(header.Key, header.Value);
             }
 
-            var client = new RestClient(baseUrl);
+            RestClient client;
             //client.BeginTrace(request);
 
-            if (timeoutInSeconds > 0)
-                client.Timeout = timeoutInSeconds * 1000;
+            if (timeoutInSeconds > 0) {
+                //client.Options.Timeout = TimeSpan.FromSeconds(timeoutInSeconds * 1000);
+                var options = new RestClientOptions(baseUrl)
+                {
+                    Timeout = TimeSpan.FromMilliseconds(timeoutInSeconds * 1000)
+                };
+                client = new RestClient(options);
+            }
+            else
+                client = new RestClient(baseUrl);
 
             var response = client.Execute(request);
+
             try
             {
                 //response.ProcessResponseTraced();
@@ -118,7 +127,7 @@ namespace EFO.LD.Core.Utils
         {
             T data = default(T);
 
-            var request = new RestRequest(route, Method.DELETE);
+            var request = new RestRequest(route, Method.Delete);
             request.AddHeader("Content-Type", "application/json");
             request.AddJsonBody(jsonObject);
 
@@ -128,11 +137,20 @@ namespace EFO.LD.Core.Utils
                     request.AddHeader(header.Key, header.Value);
             }
 
-            var client = new RestClient(baseUrl);
+            RestClient client;
             //client.BeginTrace(request);
 
             if (timeoutInSeconds > 0)
-                client.Timeout = timeoutInSeconds * 1000;
+            {
+                //client.Options.Timeout = TimeSpan.FromSeconds(timeoutInSeconds * 1000);
+                var options = new RestClientOptions(baseUrl)
+                {
+                    Timeout = TimeSpan.FromMilliseconds(timeoutInSeconds * 1000)
+                };
+                client = new RestClient(options);
+            }
+            else
+                client = new RestClient(baseUrl);
 
             var response = client.Execute(request);
             try
@@ -186,7 +204,7 @@ namespace EFO.LD.Core.Utils
         {
             T data = default(T);
 
-            var request = new RestRequest(route, Method.POST);
+            var request = new RestRequest(route, Method.Post);
             request.AddHeader("Content-Type", "application/x-www-form-urlencoded");
             request.AddParameter("application/x-www-form-urlencoded", parameters, ParameterType.RequestBody);
 
@@ -222,9 +240,9 @@ namespace EFO.LD.Core.Utils
             return data;
         }
 
-        public static IRestResponse GetRestData(string baseUrl, string route, Dictionary<string, string> additionalHeaders)
+        public static RestResponse GetRestData(string baseUrl, string route, Dictionary<string, string> additionalHeaders)
         {
-            var request = new RestRequest(route, Method.GET);
+            var request = new RestRequest(route, Method.Get);
 
             if (additionalHeaders != null)
             {
@@ -269,7 +287,7 @@ namespace EFO.LD.Core.Utils
         {
             T data = default(T);
 
-            var request = new RestRequest(route, Method.PUT);
+            var request = new RestRequest(route, Method.Put);
             request.AddHeader("Content-Type", "application/json");
             request.AddJsonBody(jsonObject);
 
@@ -279,13 +297,23 @@ namespace EFO.LD.Core.Utils
                     request.AddHeader(header.Key, header.Value);
             }
 
-            var client = new RestClient(baseUrl);
+            RestClient client;
             //client.BeginTrace(request);
 
             if (timeoutInSeconds > 0)
-                client.Timeout = timeoutInSeconds * 1000;
+            {
+                //client.Options.Timeout = TimeSpan.FromSeconds(timeoutInSeconds * 1000);
+                var options = new RestClientOptions(baseUrl)
+                {
+                    Timeout = TimeSpan.FromMilliseconds(timeoutInSeconds * 1000)
+                };
+                client = new RestClient(options);
+            }
+            else
+                client = new RestClient(baseUrl);
 
             var response = client.Execute(request);
+
             try
             {
                 //response.ProcessResponseTraced();
@@ -337,21 +365,17 @@ namespace EFO.LD.Core.Utils
 
         private static RestClient NewRestClient(string baseUrl)
         {
-            var client = new RestClient(baseUrl);
-#if DEBUG
-            client.Timeout = Timeout;
-#else
-            client.Timeout = Timeout;
-            client.ReadWriteTimeout = ReadWriteTimeout;
-#endif
-            return client;
+            return new RestClient(new RestClientOptions(baseUrl)
+            {
+                Timeout = TimeSpan.FromMilliseconds(Timeout)
+            });
         }
 
         public static T GetRestData<T>(string baseUrl, string route, Dictionary<string, string> additionalHeaders, bool extendedTimeout = false)
         {
             T data = default(T);
 
-            var request = new RestRequest(route, Method.GET);
+            var request = new RestRequest(route, Method.Get);
 
             if (additionalHeaders != null)
             {
@@ -405,7 +429,7 @@ namespace EFO.LD.Core.Utils
         {
             T data = default(T);
 
-            var request = new RestRequest(route, Method.GET);
+            var request = new RestRequest(route, Method.Get);
 
             if (additionalHeaders != null)
             {
@@ -458,7 +482,7 @@ namespace EFO.LD.Core.Utils
 
         public static WebAPIResponseModel<T> GetRestDataWithResponseHeaders<T>(string baseUrl, string route, Dictionary<string, string> additionalHeaders, bool extendedTimeout = false)
         {
-            var request = new RestRequest(route, Method.GET);
+            var request = new RestRequest(route, Method.Get);
             var responseModel = new WebAPIResponseModel<T>();
 
             if (additionalHeaders != null)
@@ -519,7 +543,7 @@ namespace EFO.LD.Core.Utils
             return responseModel;
         }
 
-        private static void ProcessResponse(IRestResponse response)
+        private static void ProcessResponse(RestResponse response)
         {
             if (HttpStatusCodesTimeout.Contains((int)response.StatusCode) || HttpStatusCodesWorthRetrying.Contains((int)response.StatusCode))
             {

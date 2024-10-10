@@ -88,11 +88,11 @@ namespace EFO.LD.Repositories.DynamoDB
             return CheckSumHelper.GenerateCheckSum(obj);
         }
 
-        public async Task<EFOSubmissionDto> GetEfoSubmission(int campaignId, string email)
+        public async Task<EFOSubmissionDto> GetEfoSubmission(int campaignId, int formId, string email)
         {
             try
             {
-                var pk = $"TENANTID#{_tenantID}#CAMPAIGNID#{campaignId}#EMAIL#{email}";
+                var pk = $"TENANTID#{_tenantID}#CAMPAIGNID#{campaignId}#FORMID#{formId}#EMAIL#{email}";
                 var sk = $"V#0";
 
                 var query = _dynamoDBContext.QueryAsync<EFOSubmissionEntity>(pk,
@@ -115,7 +115,7 @@ namespace EFO.LD.Repositories.DynamoDB
         public async Task<BaseChangeTrackedResponseModel<EFOSubmissionDto>> UpsertSubmission(EFOSubmissionDto dto)
         {
             var entity = _mapper.Map<EFOSubmissionEntity>(dto);
-            var currentEntity = _mapper.Map<EFOSubmissionEntity>(await GetEfoSubmission(entity.CampaignId, entity.Email));
+            var currentEntity = _mapper.Map<EFOSubmissionEntity>(await GetEfoSubmission(entity.CampaignId, entity.FormId.Value, entity.Email));
 
             if (currentEntity != null)
             {
@@ -210,10 +210,10 @@ namespace EFO.LD.Repositories.DynamoDB
                 entity.Id = Guid.NewGuid().ToString("N");
                 entity.Version = 0;
                 entity.CurrentVersion = 0;
-                entity.PK = $"TENANTID#{_tenantID}#CAMPAIGNID#{entity.CampaignId}#EMAIL#{entity.Email}";
+                entity.PK = $"TENANTID#{_tenantID}#CAMPAIGNID#{entity.CampaignId}#FORMID#{entity.FormId.Value}#EMAIL#{entity.Email}";
                 entity.SK = $"V#{entity.Version}";
                 entity.GSI1PK = $"TENANTID#{_tenantID}#CAMPAIGN#{entity.CampaignId}";
-                entity.GSI2PK = $"TENANTID#{_tenantID}#CAMPAIGN#{entity.CampaignId}#FORMID{entity.FormId.Value}";
+                entity.GSI2PK = $"TENANTID#{_tenantID}#CAMPAIGN#{entity.CampaignId}#FORMID#{entity.FormId.Value}";
                 entity.Type = EFOConstants.EFOEntityTypes.SUBMISSION;
                 entity.CreatedOn = DateTime.UtcNow;
                 entity.UpdatedOn = DateTime.UtcNow;
@@ -230,7 +230,7 @@ namespace EFO.LD.Repositories.DynamoDB
 
             return new BaseChangeTrackedResponseModel<EFOSubmissionDto>
             {
-                Data = _mapper.Map<EFOSubmissionDto>(await GetEfoSubmission(entity.CampaignId, entity.Email)),
+                Data = _mapper.Map<EFOSubmissionDto>(await GetEfoSubmission(entity.CampaignId, entity.FormId.Value, entity.Email)),
                 HasChanges = true
             };
         }

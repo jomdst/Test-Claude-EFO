@@ -10,7 +10,6 @@ using Newtonsoft.Json;
 using Polly;
 using RestSharp;
 using EFO.LD.Core.Models.Contact;
-using EFO.LD.Core.Models.Hivebrite;
 using ContactRequestModel = EFO.LD.Core.Models.Contact.ContactRequestModel;
 
 namespace EFO.LD.Gateways.Contact

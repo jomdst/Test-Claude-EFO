@@ -3,7 +3,7 @@ Transform: "AWS::Serverless-2016-10-31"
 Description: "EFO-LD Stack"
 Globals: 
   Function:
-    Runtime: dotnet6
+    Runtime: dotnet8
     AutoPublishAlias: !Ref LambdaAlias
     Tags:
       ENVIRONMENT: !Ref AppEnvironment

@@ -1,0 +1,14 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using EFO.LD.Core.Models.Convertr;
+
+namespace EFO.LD.Gateways.Convertr
+{
+    public interface IConvertrGateway
+    {
+        Form? GetForm(int id);
+    }
+}
