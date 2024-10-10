@@ -46,7 +46,7 @@ namespace EFO.LD.Service
         {
             try
             {
-                var result = await _efoSubmissionRepository.GetEfoSubmission(request.CampaignId, request.Email);
+                var result = await _efoSubmissionRepository.GetEfoSubmission(request.CampaignId, request.FormId, request.Email);
 
                 var response = _mapper.Map<EFOSubmissionModel>(result);
 
