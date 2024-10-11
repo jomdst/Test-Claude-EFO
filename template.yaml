@@ -157,7 +157,7 @@ Resources:
     Type: AWS::Events::Rule
     Properties:      
       Name: !Sub 'efo-wp-submission-scheduler-${AppEnvironment}'
-      ScheduleExpression: "cron(0 * ? *  MON,TUE,WED,THU,FRI *)"
+      ScheduleExpression: "cron(1 * ? * MON-FRI *)"
       State: "DISABLED"
       Targets: 
         - Arn: !GetAtt WPSubmissionFunction.Arn
