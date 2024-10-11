@@ -96,7 +96,7 @@ namespace EFO.LD.Service
             return response;
         }
 
-        public async Task PublishSubmissionEntry(EFOSubmissionDto submissionEntry)
+        public async Task PublishSubmissionEntry(EFOSubmissionEntryModel submissionEntry)
         {
             try
             {

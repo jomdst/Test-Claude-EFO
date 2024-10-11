@@ -130,7 +130,15 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                         Console.WriteLine($"Successfully Updated EFO Submission Entry. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email}");
 
                                         // Publish to SQS
-                                        await _efoService.PublishSubmissionEntry(updateSubmission.Data);
+
+                                        var payload = new EFOSubmissionEntryModel()
+                                        {
+                                            CampaignId = updateSubmission.Data.CampaignId,
+                                            FormId = updateSubmission.Data.FormId.HasValue ? updateSubmission.Data.FormId.Value : 0,
+                                            Email = updateSubmission.Data.Email
+                                        };
+
+                                        await _efoService.PublishSubmissionEntry(payload);
 
                                         Console.WriteLine($"Successfully published efo submission entry CampaignId : {updateSubmission.Data.CampaignId} Email: {updateSubmission.Data.Email}.");
                                     }

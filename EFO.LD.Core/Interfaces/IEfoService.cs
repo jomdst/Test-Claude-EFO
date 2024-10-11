@@ -15,6 +15,6 @@ namespace EFO.LD.Core.Interfaces
         Task<EFOSubmissionModel> GetEfoSubmission(GetEfoSubmissionRequestModel request);
         Task<BaseChangeTrackedResponseModel<EFOSubmissionDto>> UpsertSubmission(EFOSubmissionDto dto);
         JToken GetEntries(int timeInSeconds, int? campaignId);
-        Task PublishSubmissionEntry(EFOSubmissionDto submissionEntry);
+        Task PublishSubmissionEntry(EFOSubmissionEntryModel submissionEntry);
     }
 }
