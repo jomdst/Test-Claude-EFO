@@ -154,5 +154,35 @@ namespace EFO.LD.Service
                 throw;
             }
         }
+
+        #region Lead Processing
+        private LeadFileTemplateModel ProcessLeadFileTemplate(int campaignId, int formId)
+        {
+            //get lead file template
+            var leadFileTemplate = GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId, IsDeserialized = true }).Result;
+
+            if (leadFileTemplate == null)
+            {
+                // get from convertr
+            }
+
+            return leadFileTemplate;
+        }
+
+        public bool ProcessLead(int campaignId, int formId, string email)
+        {
+            //get lead file template
+            var leadFileTemplate = ProcessLeadFileTemplate(campaignId, formId);
+
+            //get lead
+            var lead = GetEfoSubmission(new GetEfoSubmissionRequestModel { CampaignId = campaignId, FormId=formId, Email = email, IsDeserialized = true });
+
+            //merge
+
+            //update
+
+            return true;
+        }
+        #endregion
     }
 }

@@ -19,5 +19,12 @@ namespace EFO.LD.Core.Constants
             public static string WHITE_PAPER_GENERAL_ERROR_COUNT = "WHITE_PAPER_GENERAL_ERROR_COUNT";
             public static string WHITE_PAPER_HANDLER_DURATION = "WHITE_PAPER_HANDLER_DURATION ";
         }
+
+        public sealed class ProcessLead
+        {
+            public static string PROCESS_LEAD_COUNT = "PROCESS_LEAD_COUNT";
+            public static string PROCESS_LEAD_HANDLER_DURATION = "PROCESS_LEAD_HANDLER_DURATION ";
+            public static string PROCESS_LEAD_GENERAL_ERROR_COUNT = "PROCESS_LEAD_GENERAL_ERROR_COUNT";
+        }
     }
 }

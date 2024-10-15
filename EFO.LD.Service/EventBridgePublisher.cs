@@ -1,16 +1,13 @@
-﻿using Amazon;
-using EFO.LD.Core.Extensions;
+﻿using System;
+using System.Threading.Tasks;
+using Amazon;
+using Amazon.EventBridge;
+using Amazon.EventBridge.Model;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Utils;
 using Polly;
-using System;
-using Amazon;
-using System.Threading.Tasks;
-using Amazon.EventBridge;
-using Amazon.EventBridge.Model;
 using ResiliencyConstants = EFO.LD.Core.Extensions.ResiliencyConstants;
-using EFO.LD.Core.Settings;
 
 namespace EFO.LD.Service
 {
