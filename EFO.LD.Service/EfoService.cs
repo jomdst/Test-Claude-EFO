@@ -80,6 +80,43 @@ namespace EFO.LD.Service
             }
         }
 
+        public async Task<LeadFileTemplateModel> GetLeadFileTemplate(GetLeadFileTemplateRequestModel request)
+        {
+            try
+            {
+                var result = await _efoSubmissionRepository.GetLeadFileTemplate(request.CampaignId, request.FormId);
+
+                var response = _mapper.Map<LeadFileTemplateModel>(result);
+
+                if (request.IsDeserialized.HasValue && request.IsDeserialized.Value)
+                {
+                    response.FieldList = JsonConvert.DeserializeObject(response.FieldListJson);
+                }
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public async Task<BaseChangeTrackedResponseModel<LeadFileTemplateDto>> UpsertLeadFileTemplate(LeadFileTemplateDto dto)
+        {
+            try
+            {
+                var response = await _efoSubmissionRepository.UpsertLeadFileTemplate(dto);
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
         public JToken GetEntries(int timeInSeconds, int? campaignId)
         {
             JToken response = null;

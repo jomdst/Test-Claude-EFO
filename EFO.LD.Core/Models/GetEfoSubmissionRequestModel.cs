@@ -13,4 +13,11 @@ namespace EFO.LD.Core.Models
         public int FormId { get; set; }
         public bool? IsDeserialized { get; set; }
     }
+
+    public class GetLeadFileTemplateRequestModel
+    {
+        public int CampaignId { get; set; }
+        public int FormId { get; set; }
+        public bool? IsDeserialized { get; set; }
+    }
 }

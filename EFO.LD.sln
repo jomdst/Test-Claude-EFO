@@ -33,7 +33,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EFO.LD.Gateways.Contact", "
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EFO.LD.Handlers.WPSubmission", "EFO.LD.Handlers.WPSubmission\EFO.LD.Handlers.WPSubmission.csproj", "{E50D19C7-F027-4191-B2A4-CDAEF23D3E68}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EFO.LD.Gateways.Convertr", "EFO.LD.Gateways.Convertr\EFO.LD.Gateways.Convertr.csproj", "{BCE15C64-A82F-4211-A44F-E1F02EB949EC}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EFO.LD.Gateways.Convertr", "EFO.LD.Gateways.Convertr\EFO.LD.Gateways.Convertr.csproj", "{BCE15C64-A82F-4211-A44F-E1F02EB949EC}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
