@@ -32,6 +32,7 @@ namespace EFO.LD.Core.Models
         public string JobLevel { get; set; }
         public string LinkedInUrl { get; set; }
         public string GSI1PK { get; set; }
+        public string GSI2PK { get; set; }
         public string Checksum { get; set; }
         public int? Version { get; set; }
         public int CurrentVersion { get; set; }

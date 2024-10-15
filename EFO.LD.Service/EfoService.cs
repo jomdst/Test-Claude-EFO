@@ -80,6 +80,43 @@ namespace EFO.LD.Service
             }
         }
 
+        public async Task<LeadFileTemplateModel> GetLeadFileTemplate(GetLeadFileTemplateRequestModel request)
+        {
+            try
+            {
+                var result = await _efoSubmissionRepository.GetLeadFileTemplate(request.CampaignId, request.FormId);
+
+                var response = _mapper.Map<LeadFileTemplateModel>(result);
+
+                if (request.IsDeserialized.HasValue && request.IsDeserialized.Value)
+                {
+                    response.FieldList = JsonConvert.DeserializeObject(response.FieldListJson);
+                }
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public async Task<BaseChangeTrackedResponseModel<LeadFileTemplateDto>> UpsertLeadFileTemplate(LeadFileTemplateDto dto)
+        {
+            try
+            {
+                var response = await _efoSubmissionRepository.UpsertLeadFileTemplate(dto);
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
         public JToken GetEntries(int timeInSeconds, int? campaignId)
         {
             JToken response = null;
@@ -117,5 +154,35 @@ namespace EFO.LD.Service
                 throw;
             }
         }
+
+        #region Lead Processing
+        private LeadFileTemplateModel ProcessLeadFileTemplate(int campaignId, int formId)
+        {
+            //get lead file template
+            var leadFileTemplate = GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId, IsDeserialized = true }).Result;
+
+            if (leadFileTemplate == null)
+            {
+                // get from convertr
+            }
+
+            return leadFileTemplate;
+        }
+
+        public bool ProcessLead(int campaignId, int formId, string email)
+        {
+            //get lead file template
+            var leadFileTemplate = ProcessLeadFileTemplate(campaignId, formId);
+
+            //get lead
+            var lead = GetEfoSubmission(new GetEfoSubmissionRequestModel { CampaignId = campaignId, FormId=formId, Email = email, IsDeserialized = true });
+
+            //merge
+
+            //update
+
+            return true;
+        }
+        #endregion
     }
 }
