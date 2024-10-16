@@ -33,7 +33,7 @@ parameter_overrides = [
 
 [staging.deploy]
 [staging.deploy.parameters]
-stack_name="staging-contenthub"
+stack_name="staging-efo"
 region="us-east-2"
 s3_bucket="staging-contenthub-sam-config-bucket"
 capabilities="CAPABILITY_IAM"
@@ -59,7 +59,7 @@ parameter_overrides = [
 
 [pre-prod.deploy]
 [pre-prod.deploy.parameters]
-stack_name="pre-prod-contenthub"
+stack_name="pre-prod-efo"
 region="us-east-2"
 s3_bucket="pre-prod-contenthub-sam-config-bucket"
 capabilities="CAPABILITY_IAM"
@@ -85,7 +85,7 @@ parameter_overrides = [
 
 [prod.deploy]
 [prod.deploy.parameters]
-stack_name="prod-contenthub"
+stack_name="prod-efo"
 region="us-east-2"
 s3_bucket="prod-contenthub-sam-config-bucket"
 capabilities="CAPABILITY_IAM"
