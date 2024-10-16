@@ -260,11 +260,18 @@ Resources:
       Name: 'efo-credentials-1'
       SecretString: '{}'
 
+  ConvertrCredentialsSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: 'EFO Convertr credentials'
+      Name: 'efo-convertr-credentials'
+      SecretString: '{}'
+
   ConvertrAccessTokenSecret:
     Type: AWS::SecretsManager::Secret
     Properties:
-      Description: 'efo convertr accesstoken'
-      Name: 'efo-convertr-accesstoken-1'
+      Description: 'EFO Convertr access token'
+      Name: 'efo-convertr-accesstoken'
       SecretString: '{}'
 
   HttpApi:
