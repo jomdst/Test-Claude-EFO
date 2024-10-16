@@ -171,6 +171,33 @@ Resources:
       Principal: events.amazonaws.com
       SourceArn: !GetAtt WPSubmissionScheduler.Arn
 
+  WPSubmissionDLQ:
+    Type: AWS::SQS::Queue
+    
+  WPSubmissionQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt WPSubmissionDLQ.Arn
+        maxReceiveCount : 5
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
   HttpApi:
     Type: AWS::Serverless::HttpApi
     Properties:
