@@ -1,20 +1,20 @@
-﻿using Amazon.SQS.Model;
+﻿using System;
+using System.Collections.Generic;
+using System.Dynamic;
+using System.Linq;
+using System.Threading.Tasks;
+using Amazon.SQS.Model;
 using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
-using EFO.LD.Core.ContentHub;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
+using EFO.LD.Gateways.Convertr;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EFO.LD.Service
 {
@@ -25,6 +25,7 @@ namespace EFO.LD.Service
         IMapper _mapper;
 
         private readonly IWordPressGateway _wordPressGateway;
+        private readonly IConvertrGateway _convertrGateway;
         private readonly IEfoSubmissionRepository _efoSubmissionRepository;
         private readonly ISQSPublisher _sqsPublisher;
 
@@ -32,12 +33,14 @@ namespace EFO.LD.Service
             EfoSettings efoSettings,
             IMapper mapper,
             IWordPressGateway wordPressGateway,
+            IConvertrGateway convertrGateway,
             IEfoSubmissionRepository efoSubmissionRepository,
             ISQSPublisher sqsPublisher)
         {
             _mapper = mapper;
             _efoSettings = efoSettings;
             _wordPressGateway = wordPressGateway;
+            _convertrGateway = convertrGateway;
             _efoSubmissionRepository = efoSubmissionRepository;
             _sqsPublisher = sqsPublisher;
         }
@@ -86,14 +89,7 @@ namespace EFO.LD.Service
             {
                 var result = await _efoSubmissionRepository.GetLeadFileTemplate(request.CampaignId, request.FormId);
 
-                var response = _mapper.Map<LeadFileTemplateModel>(result);
-
-                if (request.IsDeserialized.HasValue && request.IsDeserialized.Value)
-                {
-                    response.FieldList = JsonConvert.DeserializeObject(response.FieldListJson);
-                }
-
-                return response;
+                return _mapper.Map<LeadFileTemplateModel>(result);
             }
             catch (Exception ex)
             {
@@ -106,9 +102,7 @@ namespace EFO.LD.Service
         {
             try
             {
-                var response = await _efoSubmissionRepository.UpsertLeadFileTemplate(dto);
-
-                return response;
+                return await _efoSubmissionRepository.UpsertLeadFileTemplate(dto);
             }
             catch (Exception ex)
             {
@@ -156,30 +150,61 @@ namespace EFO.LD.Service
         }
 
         #region Lead Processing
-        private LeadFileTemplateModel ProcessLeadFileTemplate(int campaignId, int formId)
+        private async Task<LeadFileTemplateModel> ProcessLeadFileTemplate(int campaignId, int formId)
         {
-            //get lead file template
-            var leadFileTemplate = GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId, IsDeserialized = true }).Result;
+            // get lead file template
+            var leadFileTemplate = await GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId, IsDeserialized = true });
 
             if (leadFileTemplate == null)
             {
-                // get from convertr
+                return leadFileTemplate;
             }
 
-            return leadFileTemplate;
+            // get from convertr
+            var form = _convertrGateway.GetForm(formId);
+
+            if (form != null && form.Inputs != null && form.Inputs.Count > 0)
+            {
+                string fieldList = string.Join(",", form.Inputs.Where(x=>x.Enabled && x.Visible).Select(x=>x.Name));
+
+                var result = UpsertLeadFileTemplate(new LeadFileTemplateDto
+                {
+                    CampaignId = campaignId,
+                    FormId = formId,
+                    FieldListString = fieldList
+                }).GetAwaiter().GetResult();
+
+                return _mapper.Map<LeadFileTemplateModel>(result.Data);
+            }
+
+            return null;
         }
 
-        public bool ProcessLead(int campaignId, int formId, string email)
+        public async Task<bool> ProcessLead(int campaignId, int formId, string email)
         {
-            //get lead file template
-            var leadFileTemplate = ProcessLeadFileTemplate(campaignId, formId);
+            // get lead file template
+            var leadFileTemplate = await ProcessLeadFileTemplate(campaignId, formId);
 
-            //get lead
-            var lead = GetEfoSubmission(new GetEfoSubmissionRequestModel { CampaignId = campaignId, FormId=formId, Email = email, IsDeserialized = true });
+            // get lead
+            var lead = await GetEfoSubmission(new GetEfoSubmissionRequestModel { CampaignId = campaignId, FormId=formId, Email = email, IsDeserialized = true });
 
-            //merge
+            // merge/massage data
+            var fields = leadFileTemplate.FieldListString.Split(',');
+            var contactData = (lead.Contact != null) ? (IDictionary<string, object>)lead.Contact : new Dictionary<string, object>();
+            var submittedData = (lead.Submission != null) ? (IDictionary<string, object>)lead.Submission : new Dictionary<string, object>();
 
-            //update
+            dynamic mergedData = new ExpandoObject();
+            var mergedDictionary = (IDictionary<string, object>)mergedData;
+            foreach (var field in fields)
+            {
+                mergedDictionary.Add(field, submittedData[field] ?? contactData[field]);
+            }
+
+            lead.MergedDetailsJson = JsonConvert.SerializeObject(mergedData);
+            lead.IsProcessed = true;
+
+            // update
+            var result = await UpsertSubmission(_mapper.Map<EFOSubmissionDto>(lead));
 
             return true;
         }

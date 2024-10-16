@@ -137,7 +137,7 @@ namespace EFO.LD.Repositories.DynamoDB
                 currentEntity.JobTitle = entity.JobTitle;
                 currentEntity.JobLevel = entity.JobLevel;
                 currentEntity.LinkedInUrl = entity.LinkedInUrl;
-                currentEntity.IsProcess = entity.IsProcess;
+                currentEntity.IsProcessed = entity.IsProcessed;
 
                 currentEntity.SubmissionJsonResult = entity.SubmissionJsonResult;
                 currentEntity.ContactJsonResult = entity.ContactJsonResult;
@@ -200,7 +200,7 @@ namespace EFO.LD.Repositories.DynamoDB
                     SubmissionJsonResult = currentEntity.SubmissionJsonResult,
                     ContactJsonResult = currentEntity.ContactJsonResult,
                     MergedDetailsJson = currentEntity.MergedDetailsJson,
-                    IsProcess = currentEntity.IsProcess,
+                    IsProcessed = currentEntity.IsProcessed,
                 };
 
                 newEntity.Checksum = GenerateChecksum(newEntity);
@@ -265,13 +265,13 @@ namespace EFO.LD.Repositories.DynamoDB
         public async Task<BaseChangeTrackedResponseModel<LeadFileTemplateDto>> UpsertLeadFileTemplate(LeadFileTemplateDto dto)
         {
             var entity = _mapper.Map<LeadFileTemplateEntity>(dto);
-            var currentEntity = _mapper.Map<LeadFileTemplateEntity>(await GetLeadFileTemplate(entity.CampaignId, entity.FormId.Value));
+            var currentEntity = _mapper.Map<LeadFileTemplateEntity>(await GetLeadFileTemplate(entity.CampaignId, entity.FormId));
 
             if (currentEntity != null)
             {
                 currentEntity.CampaignId = entity.CampaignId;
                 currentEntity.FormId = entity.FormId;
-                currentEntity.FieldListJson = entity.FieldListJson;
+                currentEntity.FieldListString = entity.FieldListString;
 
                 if (currentEntity.Checksum == GenerateChecksum(currentEntity))
                 {
@@ -287,9 +287,6 @@ namespace EFO.LD.Repositories.DynamoDB
 
                 currentEntity.CurrentVersion = newVersion;
                 currentEntity.UpdatedOn = DateTime.UtcNow;
-                currentEntity.UpdatedBy = entity.UpdatedBy;
-                currentEntity.CreatedOn = DateTime.UtcNow;
-                currentEntity.CreatedBy = entity.CreatedBy;
                 currentEntity.Checksum = GenerateChecksum(currentEntity);
 
                 await _dynamoDBContext.SaveAsync(currentEntity, _dbConfig);
@@ -303,15 +300,12 @@ namespace EFO.LD.Repositories.DynamoDB
                     Id = currentEntity.Id,
                     CampaignId = currentEntity.CampaignId,
                     FormId = currentEntity.FormId,
-                    FieldListJson = currentEntity.FieldListJson,
+                    FieldListString = currentEntity.FieldListString,
                     GSI1PK = currentEntity.GSI1PK,
-                    GSI2PK = currentEntity.GSI2PK,
                     Version = newVersion,
                     CurrentVersion = newVersion,
                     CreatedOn = DateTime.UtcNow,
-                    CreatedBy = currentEntity.CreatedBy,
                     UpdatedOn = DateTime.UtcNow,
-                    UpdatedBy = currentEntity.UpdatedBy,
                 };
 
                 newEntity.Checksum = GenerateChecksum(newEntity);
@@ -323,10 +317,9 @@ namespace EFO.LD.Repositories.DynamoDB
                 entity.Id = Guid.NewGuid().ToString("N");
                 entity.Version = 0;
                 entity.CurrentVersion = 0;
-                entity.PK = $"TENANTID#{_tenantID}#LEADFILETEMPLATE#CAMPAIGNID#{entity.CampaignId}#FORMID#{entity.FormId.Value}";
+                entity.PK = $"TENANTID#{_tenantID}#LEADFILETEMPLATE#CAMPAIGNID#{entity.CampaignId}#FORMID#{entity.FormId}";
                 entity.SK = $"V#{entity.Version}";
                 entity.GSI1PK = $"TENANTID#{_tenantID}#LEADFILETEMPLATE#CAMPAIGN#{entity.CampaignId}";
-                entity.GSI2PK = $"TENANTID#{_tenantID}#LEADFILETEMPLATE";
                 entity.Type = EFOConstants.EFOEntityTypes.LEAD_FILE_TEMPLATE;
                 entity.CreatedOn = DateTime.UtcNow;
                 entity.UpdatedOn = DateTime.UtcNow;
@@ -343,7 +336,7 @@ namespace EFO.LD.Repositories.DynamoDB
 
             return new BaseChangeTrackedResponseModel<LeadFileTemplateDto>
             {
-                Data = _mapper.Map<LeadFileTemplateDto>(await GetLeadFileTemplate(entity.CampaignId, entity.FormId.Value)),
+                Data = _mapper.Map<LeadFileTemplateDto>(await GetLeadFileTemplate(entity.CampaignId, entity.FormId)),
                 HasChanges = true
             };
         }
