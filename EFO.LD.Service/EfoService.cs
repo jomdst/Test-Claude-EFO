@@ -134,7 +134,7 @@ namespace EFO.LD.Service
                 var serialized = JsonConvert.SerializeObject(submissionEntry);
 
                 var req = new SendMessageRequest();
-                req.QueueUrl = _efoSettings.EfoDataQueueUrl;
+                req.QueueUrl = _efoSettings.ProcessLeadQueueUrl;
                 req.MessageBody = serialized;
 
                 LogUtils.LogInfo($"Publishing: {serialized}");

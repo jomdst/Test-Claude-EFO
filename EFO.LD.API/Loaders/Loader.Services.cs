@@ -35,7 +35,7 @@ namespace EFO.LD.API.Loaders
               ConfigurationFactory.GetConfig<ContactSettings>("ContactSettings")
             );
 
-            services.AddSingleton<ConvertrSettings>((srv) =>
+            services.AddSingleton<IConvertrSettings>((srv) =>
               ConfigurationFactory.GetConfig<ConvertrSettings>("ConvertrSettings")
             );
 
