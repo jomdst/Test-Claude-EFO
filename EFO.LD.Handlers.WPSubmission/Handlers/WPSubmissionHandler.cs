@@ -115,7 +115,6 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                     submissionDto.JobTitle = contact.Contact.JobTitle;
                                     submissionDto.JobLevel = contact.Contact.JobLevel;
                                     submissionDto.LinkedInUrl = contact.Contact.LinkedInUrl;
-                                    submissionDto.IsProcess = true;
 
                                     // Update data of this submission entry
 
