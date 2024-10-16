@@ -256,15 +256,15 @@ Resources:
   CredentialsSecret:
     Type: AWS::SecretsManager::Secret
     Properties:
-      Description: 'content-hub credentials'
-      Name: 'contenthub-credentials-1'
+      Description: 'efo content-hub credentials'
+      Name: 'efo-credentials-1'
       SecretString: '{}'
 
   ConvertrAccessTokenSecret:
     Type: AWS::SecretsManager::Secret
     Properties:
-      Description: 'convertr accesstoken'
-      Name: 'contenthub-convertr-accesstoken-1'
+      Description: 'efo convertr accesstoken'
+      Name: 'efo-convertr-accesstoken-1'
       SecretString: '{}'
 
   HttpApi:
