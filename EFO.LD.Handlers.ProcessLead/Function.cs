@@ -1,0 +1,90 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Amazon.Lambda.Core;
+using Amazon.Lambda.SQSEvents;
+using AutoMapper;
+using DSG.Analaytics.Gateways.WordPress;
+using EFO.LD.Core.Interfaces;
+using EFO.LD.Core.Settings;
+using EFO.LD.Core.Transformation;
+using EFO.LD.Gateways.Contact;
+using EFO.LD.Gateways.Convertr;
+using EFO.LD.Lambda.Base;
+using EFO.LD.Repositories.DynamoDB;
+using EFO.LD.Service;
+using Microsoft.Extensions.DependencyInjection;
+
+// Assembly attribute to enable the Lambda function's JSON input to be converted into a .NET class.
+[assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
+
+namespace EFO.LD.Handlers.ProcessLead
+{
+    public class Function : BaseLambdaEntryPoint<IProcessLeadHandler>
+    {
+        protected override void RegisterServices(IServiceCollection services)
+        {
+
+            // AutoMapper Provider
+            Func<IServiceProvider, IMapper> autoMapperProviderFactory =
+                serviceFactory =>
+                {
+                    using (serviceFactory.CreateScope())
+                    {
+                        var config = new MapperConfigurationExpression();
+
+                        config.AddProfile<MappingProfiles>();
+
+                        var mapperConfig = new MapperConfiguration(config);
+                        mapperConfig.AssertConfigurationIsValid();
+
+                        return new Mapper(mapperConfig);
+                    }
+                };
+
+            services.AddSingleton(autoMapperProviderFactory);
+
+            // Configuration
+            services.AddSingleton<ContactSettings>((srv) =>
+              ConfigurationFactory.GetConfig<ContactSettings>("ContactSettings")
+            );
+
+            services.AddSingleton<ConvertrSettings>((srv) =>
+              ConfigurationFactory.GetConfig<ConvertrSettings>("ConvertrSettings")
+            );
+
+            services.AddSingleton<EfoSettings>((srv) =>
+              ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings")
+            );
+
+            // Handlers
+            services.AddScoped<IProcessLeadHandler, ProcessLeadHandler>();
+
+            // Services
+            services.AddScoped<IEfoService, EfoService>();
+
+            // Repositories
+            services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
+
+            // Gateways
+            services.AddScoped<IContactGateway, ContactGateway>();
+            services.AddScoped<IWordPressGateway, WordPressGateway>();
+            services.AddScoped<IConvertrGateway, ConvertrGateway>();
+        }
+
+        public void FunctionHandler(SQSEvent evnt, ILambdaContext context)
+        {
+            Execute<Task>(handler =>
+            {
+                foreach (var message in evnt.Records)
+                {
+                    handler.Handle(message, context, (x) => this.ResetAlarm(x));
+                }
+
+                return Task.CompletedTask;
+            });
+        }
+    }
+}

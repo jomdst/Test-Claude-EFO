@@ -11,7 +11,7 @@ namespace EFO.LD.Repositories.DynamoDB.Constants
         public sealed class EFOEntityTypes
         {
             public const string SUBMISSION = "SUBMISSION";
-
+            public const string LEAD_FILE_TEMPLATE = "LEAD_FILE_TEMPLATE";
         }
 
         public sealed class EFODBKeys
@@ -26,9 +26,11 @@ namespace EFO.LD.Repositories.DynamoDB.Constants
 
             public const string Email = "email";
             public const string PublisherCreatedDate = "publisher_created_date";
-            public const string IsProcess = "is_process";
+            public const string IsProcessed = "is_processed";
             public const string SubmissionJsonResult = "submission_json_result";
             public const string ContactJsonResult = "contact_json_result";
+            public const string MergedDetailsJson = "merged_details_json";
+            public const string FieldListString = "field_list_string";
             public const string FirstName = "first_name";
             public const string LastName = "last_name";
             public const string Address = "address";

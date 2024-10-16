@@ -12,5 +12,8 @@ namespace EFO.LD.Core.Interfaces
     {
         Task<EFOSubmissionDto> GetEfoSubmission(int campaignId, int formId, string email);
         Task<BaseChangeTrackedResponseModel<EFOSubmissionDto>> UpsertSubmission(EFOSubmissionDto dto);
+
+        Task<LeadFileTemplateDto> GetLeadFileTemplate(int campaignId, int formId);
+        Task<BaseChangeTrackedResponseModel<LeadFileTemplateDto>> UpsertLeadFileTemplate(LeadFileTemplateDto dto);
     }
 }

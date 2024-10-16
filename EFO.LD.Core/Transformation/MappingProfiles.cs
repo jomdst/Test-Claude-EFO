@@ -20,6 +20,7 @@ namespace EFO.LD.Core.Transformation
         {
             // DTO to Model
             CreateMap<EFOSubmissionDto, EFOSubmissionModel>(MemberList.None).ReverseMap();
+            CreateMap<LeadFileTemplateDto, LeadFileTemplateModel>(MemberList.None).ReverseMap();            
             //CreateMap<CompanyDto, CompanyModel>(MemberList.None).ReverseMap();
             //CreateMap<FormDto, FormModel>(MemberList.None).ReverseMap();
             //CreateMap<UserDto, UserModel>(MemberList.None).ReverseMap();

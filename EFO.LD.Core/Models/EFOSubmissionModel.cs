@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Amazon.DynamoDBv2.DataModel;
 
 namespace EFO.LD.Core.Models
 {
@@ -16,8 +17,12 @@ namespace EFO.LD.Core.Models
         public string Type { get; set; }
         public int CampaignId { get; set; }
         public string Email { get; set; }
+        public int? FormId { get; set; }
+        public DateTime? PublisherCreatedDate { get; set; }
+        public bool IsProcessed { get; set; }
         public string SubmissionJsonResult { get; set; }
         public string ContactJsonResult { get; set; }
+        public string MergedDetailsJson { get; set; }
         public string FirstName { get; set; }
         public string LastName { get; set; }
         public string Address { get; set; }
@@ -32,6 +37,7 @@ namespace EFO.LD.Core.Models
         public string JobLevel { get; set; }
         public string LinkedInUrl { get; set; }
         public string GSI1PK { get; set; }
+        public string GSI2PK { get; set; }
         public string Checksum { get; set; }
         public int? Version { get; set; }
         public int CurrentVersion { get; set; }
