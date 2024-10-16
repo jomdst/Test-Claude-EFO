@@ -51,7 +51,7 @@ namespace EFO.LD.Handlers.WPSubmission
               ConfigurationFactory.GetConfig<ContactSettings>("ContactSettings")
             );
 
-            services.AddSingleton<ConvertrSettings>((srv) =>
+            services.AddSingleton<IConvertrSettings>((srv) =>
               ConfigurationFactory.GetConfig<ConvertrSettings>("ConvertrSettings")
             );
 

@@ -80,7 +80,7 @@ namespace EFO.LD.Handlers.ProcessLead
             }
             catch (Exception ex)
             {
-                var messageRequest = new SendMessageRequest(_efoSettings.EfoDataQueueUrl, JsonConvert.SerializeObject(record));
+                var messageRequest = new SendMessageRequest(_efoSettings.ProcessLeadQueueUrl, JsonConvert.SerializeObject(record));
                 _client.SendMessageAsync(messageRequest).GetAwaiter().GetResult();
 
                 stopWatch.Stop();                
@@ -101,7 +101,7 @@ namespace EFO.LD.Handlers.ProcessLead
 
             _client.DeleteMessageAsync(new DeleteMessageRequest
             {
-                QueueUrl = _efoSettings.EfoDataQueueUrl,
+                QueueUrl = _efoSettings.ProcessLeadQueueUrl,
                 ReceiptHandle = receiptHandle
             });
         }
