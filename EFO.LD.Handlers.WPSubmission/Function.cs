@@ -15,6 +15,7 @@ using EFO.LD.Service;
 using EFO.LD.Gateways.Contact;
 using AutoMapper;
 using EFO.LD.Core.Transformation;
+using EFO.LD.Gateways.Convertr;
 
 // Assembly attribute to enable the Lambda function's JSON input to be converted into a .NET class.
 [assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
@@ -50,6 +51,10 @@ namespace EFO.LD.Handlers.WPSubmission
               ConfigurationFactory.GetConfig<ContactSettings>("ContactSettings")
             );
 
+            services.AddSingleton<ConvertrSettings>((srv) =>
+              ConfigurationFactory.GetConfig<ConvertrSettings>("ConvertrSettings")
+            );
+
             services.AddSingleton<EfoSettings>((srv) =>
               ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings")
             );
@@ -68,6 +73,7 @@ namespace EFO.LD.Handlers.WPSubmission
             // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();
             services.AddScoped<IWordPressGateway, WordPressGateway>();
+            services.AddScoped<IConvertrGateway, ConvertrGateway>();
         }
 
         public void FunctionHandler(object evnt, ILambdaContext context)

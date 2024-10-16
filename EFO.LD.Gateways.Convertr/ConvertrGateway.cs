@@ -7,6 +7,7 @@ using EFO.LD.Core.Extensions;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Convertr;
+using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using Newtonsoft.Json;
 using Polly;
@@ -16,18 +17,18 @@ namespace EFO.LD.Gateways.Convertr
 {
     public class ConvertrGateway : IConvertrGateway
     {
-        private readonly IConvertrSettings _settings;
-        private readonly IContentHubSettings _contentHubSettings;
+        private readonly IConvertrSettings _convertrSettings;
+        private readonly EfoSettings _efoSettings;        
 
         private AuthModel _authModel = new AuthModel();
         private Dictionary<string, string> _authHeaders = new Dictionary<string, string>();
 
         private const string ENABLEDWPROUTE = "&enabled=true";
 
-        public ConvertrGateway(IConvertrSettings convertrSettings, IContentHubSettings contentHubSettings)
+        public ConvertrGateway(EfoSettings efoSettings, IConvertrSettings convertrSettings)
         {
-            _settings = convertrSettings;
-            _contentHubSettings = contentHubSettings;
+            _convertrSettings = convertrSettings;
+            _efoSettings = efoSettings;
             AuthenticationModel = new AuthModel();
         }
 
@@ -39,7 +40,7 @@ namespace EFO.LD.Gateways.Convertr
                                       .WithRetryPolicy()
                                       .InvokeResiliently<AuthModel>(() =>
                                       {
-                                          return WebApiHelper.PostRestUrlEncoded2<AuthModel>(_settings.BaseApiUrl, "/api/login", $"username={_settings.Username}&password={_settings.Password}");
+                                          return WebApiHelper.PostRestUrlEncoded2<AuthModel>(_convertrSettings.BaseApiUrl, "/api/login", $"username={_convertrSettings.Username}&password={_convertrSettings.Password}");
                                       });
 
             if (result == null)
@@ -53,12 +54,11 @@ namespace EFO.LD.Gateways.Convertr
                 ExpiresIn = result.ExpiresIn
             };
 
-            if (string.IsNullOrWhiteSpace(_contentHubSettings.ConvertrTokenSecretName))
+            if (string.IsNullOrWhiteSpace(_efoSettings.ConvertrTokenSecretName))
                 throw new Exception("ConvertrTokenSecretName setting is missing");
 
-            Console.WriteLine($"Updating Convertr Token Secret. Name[{_contentHubSettings.ConvertrTokenSecretName}]");
-            SecretManagerHelper.UpdateSecret(_contentHubSettings.ConvertrTokenSecretName, JsonConvert.SerializeObject(authTokenLite)).GetAwaiter().GetResult();
-
+            Console.WriteLine($"Updating Convertr Token Secret. Name[{_efoSettings.ConvertrTokenSecretName}]");
+            SecretManagerHelper.UpdateSecret(_efoSettings.ConvertrTokenSecretName, JsonConvert.SerializeObject(authTokenLite)).GetAwaiter().GetResult();
 
             return result;
         }
@@ -108,7 +108,7 @@ namespace EFO.LD.Gateways.Convertr
         {
             var headers = new Dictionary<string, string>();
 
-            headers = GenerateAuthHeaders(this.AuthenticationModel.ExpiresIn, this.AuthenticationModel.AccessToken);
+            headers = GenerateAuthHeaders(AuthenticationModel.ExpiresIn, AuthenticationModel.AccessToken);
             //headers.Add("Authorization", $"Bearer {_authModel.AccessToken}");
 
             var response = Policy
@@ -116,10 +116,23 @@ namespace EFO.LD.Gateways.Convertr
                           .WithRetryPolicy()
                           .InvokeResiliently<RestResponse>(() =>
                           {
-                              return WebApiHelper.GetRestData(_settings.BaseApiUrl, route, headers);
+                              return WebApiHelper.GetRestData(_convertrSettings.BaseApiUrl, route, headers);
                           });
 
             return response;
+        }
+
+        private int ExtractIdFromNavigation(string navigationLink)
+        {
+            int id;
+
+            var last = navigationLink.Split('/').Last();
+
+            if (int.TryParse(last, out id))
+            {
+                return id;
+            }
+            return 0;
         }
 
         public Form? GetForm(int id)

@@ -22,6 +22,6 @@ namespace EFO.LD.Core.Interfaces
         JToken GetEntries(int timeInSeconds, int? campaignId);
         Task PublishSubmissionEntry(EFOSubmissionEntryModel submissionEntry);
 
-        bool ProcessLead(int campaignId, int formId, string email);
+        Task<bool> ProcessLead(int campaignId, int formId, string email);
     }
 }

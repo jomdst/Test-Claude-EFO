@@ -6,9 +6,11 @@ using System.Threading.Tasks;
 using Amazon.Lambda.Core;
 using Amazon.Lambda.SQSEvents;
 using AutoMapper;
+using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Transformation;
+using EFO.LD.Gateways.Contact;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.DynamoDB;
@@ -49,6 +51,10 @@ namespace EFO.LD.Handlers.ProcessLead
               ConfigurationFactory.GetConfig<ContactSettings>("ContactSettings")
             );
 
+            services.AddSingleton<ConvertrSettings>((srv) =>
+              ConfigurationFactory.GetConfig<ConvertrSettings>("ConvertrSettings")
+            );
+
             services.AddSingleton<EfoSettings>((srv) =>
               ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings")
             );
@@ -57,12 +63,14 @@ namespace EFO.LD.Handlers.ProcessLead
             services.AddScoped<IProcessLeadHandler, ProcessLeadHandler>();
 
             // Services
-            services.AddScoped<IEfoService, EfoService>();                        
+            services.AddScoped<IEfoService, EfoService>();
 
             // Repositories
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
 
             // Gateways
+            services.AddScoped<IContactGateway, ContactGateway>();
+            services.AddScoped<IWordPressGateway, WordPressGateway>();
             services.AddScoped<IConvertrGateway, ConvertrGateway>();
         }
 

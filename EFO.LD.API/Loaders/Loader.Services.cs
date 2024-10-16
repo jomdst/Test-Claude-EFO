@@ -3,6 +3,7 @@ using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Settings;
 using EFO.LD.Gateways.Contact;
+using EFO.LD.Gateways.Convertr;
 using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.DynamoDB;
 using EFO.LD.Service;
@@ -34,6 +35,10 @@ namespace EFO.LD.API.Loaders
               ConfigurationFactory.GetConfig<ContactSettings>("ContactSettings")
             );
 
+            services.AddSingleton<ConvertrSettings>((srv) =>
+              ConfigurationFactory.GetConfig<ConvertrSettings>("ConvertrSettings")
+            );
+
             services.AddSingleton<EfoSettings>((srv) =>
               ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings")
             );
@@ -48,7 +53,8 @@ namespace EFO.LD.API.Loaders
 
             // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();
-            services.AddScoped<IWordPressGateway, WordPressGateway>();
+            services.AddScoped<IConvertrGateway, ConvertrGateway>();
+            services.AddScoped<IWordPressGateway, WordPressGateway>();            
 
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
         }
