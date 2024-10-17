@@ -12,80 +12,118 @@ namespace EFO.LD.Repositories.DynamoDB.Entities
     {
         public EFOSubmissionEntity()
         {
-            Type = EFOConstants.EFOEntityTypes.SUBMISSION;
+            Type = EFODBConstants.EFOEntityTypes.SUBMISSION;
         }
 
-        [DynamoDBHashKey, DynamoDBProperty(EFOConstants.EFODBKeys.PK)]
+        [DynamoDBHashKey, DynamoDBProperty(EFODBConstants.EFODBKeys.PK)]
         public string PK { get; set; }
-        [DynamoDBRangeKey, DynamoDBGlobalSecondaryIndexHashKey, DynamoDBProperty(EFOConstants.EFODBKeys.SK)]
+        
+        [DynamoDBRangeKey, DynamoDBGlobalSecondaryIndexHashKey, DynamoDBProperty(EFODBConstants.EFODBKeys.SK)]
         public string SK { get; set; }
-        [DynamoDBProperty(ContentHubDBConstants.ContentHubDBKeys.Id)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Id)]
         public string Id { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.TenantId)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.TenantId)]
         public string TenantId { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.Type)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Type)]
         public string Type { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.CampaignId)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.CampaignId)]
         public int CampaignId { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.Email)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Email)]
         public string Email { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.FormId)]
-        public int? FormId { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.PublisherCreatedDate)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.FormId)]
+        public int FormId { get; set; }
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.PublisherCreatedDate)]
         public DateTime? PublisherCreatedDate { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.IsProcessed)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.IsProcessed)]
         public bool IsProcessed { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.SubmissionJsonResult)]
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.DateProcessed)]
+        public DateTime? DateProcessed { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.SubmissionJsonResult)]
         public string SubmissionJsonResult { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.ContactJsonResult)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.ContactJsonResult)]
         public string ContactJsonResult { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.MergedDetailsJson)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.MergedDetailsJson)]
         public string MergedDetailsJson { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.FirstName)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.FirstName)]
         public string FirstName { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.LastName)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.LastName)]
         public string LastName { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.Address)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Address)]
         public string Address { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.City)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.City)]
         public string City { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.Country)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Country)]
         public string Country { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.PostCode)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.PostCode)]
         public string PostCode { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.Telephone)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Telephone)]
         public string Telephone { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.CompanyName)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.CompanyName)]
         public string CompanyName { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.CompanySize)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.CompanySize)]
         public string CompanySize { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.CompanyRevenue)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.CompanyRevenue)]
         public string CompanyRevenue { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.Industry)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Industry)]
         public string Industry { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.JobTitle)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.JobTitle)]
         public string JobTitle { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.JobLevel)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.JobLevel)]
         public string JobLevel { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.LinkedInUrl)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.LinkedInUrl)]
         public string LinkedInUrl { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.GSI1PK)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.GSI1PK)]
         public string GSI1PK { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.GSI2PK)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.GSI2PK)]
         public string GSI2PK { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.Checksum)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Checksum)]
         public string Checksum { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.Version)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Version)]
         public int? Version { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.CurrentVersion)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.CurrentVersion)]
         public int CurrentVersion { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.CreatedOn)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.CreatedOn)]
         public DateTime CreatedOn { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.CreatedBy)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.CreatedBy)]
         public long CreatedBy { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.UpdatedOn)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.UpdatedOn)]
         public DateTime UpdatedOn { get; set; }
-        [DynamoDBProperty(EFOConstants.EFODBKeys.UpdatedBy)]
+        
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.UpdatedBy)]
         public long UpdatedBy { get; set; }
     }
 
@@ -93,49 +131,49 @@ namespace EFO.LD.Repositories.DynamoDB.Entities
     {
         public LeadFileTemplateEntity()
         {
-            Type = EFOConstants.EFOEntityTypes.LEAD_FILE_TEMPLATE;
+            Type = EFODBConstants.EFOEntityTypes.LEAD_FILE_TEMPLATE;
         }
 
-        [DynamoDBHashKey, DynamoDBProperty(EFOConstants.EFODBKeys.PK)]
+        [DynamoDBHashKey, DynamoDBProperty(EFODBConstants.EFODBKeys.PK)]
         public string PK { get; set; }
 
-        [DynamoDBRangeKey, DynamoDBGlobalSecondaryIndexHashKey, DynamoDBProperty(EFOConstants.EFODBKeys.SK)]
+        [DynamoDBRangeKey, DynamoDBGlobalSecondaryIndexHashKey, DynamoDBProperty(EFODBConstants.EFODBKeys.SK)]
         public string SK { get; set; }
 
-        [DynamoDBProperty(ContentHubDBConstants.ContentHubDBKeys.Id)]
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Id)]
         public string Id { get; set; }
 
-        [DynamoDBProperty(EFOConstants.EFODBKeys.TenantId)]
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.TenantId)]
         public string TenantId { get; set; }
 
-        [DynamoDBProperty(EFOConstants.EFODBKeys.Type)]
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Type)]
         public string Type { get; set; }
 
-        [DynamoDBProperty(EFOConstants.EFODBKeys.CampaignId)]
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.CampaignId)]
         public int CampaignId { get; set; }
 
-        [DynamoDBProperty(EFOConstants.EFODBKeys.FormId)]
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.FormId)]
         public int FormId { get; set; }
 
-        [DynamoDBProperty(EFOConstants.EFODBKeys.FieldListString)]
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.FieldListString)]
         public string FieldListString { get; set; }
 
-        [DynamoDBProperty(EFOConstants.EFODBKeys.GSI1PK)]
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.GSI1PK)]
         public string GSI1PK { get; set; }
 
-        [DynamoDBProperty(EFOConstants.EFODBKeys.Checksum)]
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Checksum)]
         public string Checksum { get; set; }
 
-        [DynamoDBProperty(EFOConstants.EFODBKeys.Version)]
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Version)]
         public int? Version { get; set; }
 
-        [DynamoDBProperty(EFOConstants.EFODBKeys.CurrentVersion)]
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.CurrentVersion)]
         public int CurrentVersion { get; set; }
 
-        [DynamoDBProperty(EFOConstants.EFODBKeys.CreatedOn)]
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.CreatedOn)]
         public DateTime CreatedOn { get; set; }
 
-        [DynamoDBProperty(EFOConstants.EFODBKeys.UpdatedOn)]
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.UpdatedOn)]
         public DateTime UpdatedOn { get; set; }
     }
 }

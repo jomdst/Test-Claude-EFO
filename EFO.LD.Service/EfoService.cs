@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Amazon.SQS.Model;
 using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
+using EFO.LD.Core.ContentHub;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
@@ -15,6 +16,7 @@ using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Convertr;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using static StackExchange.Redis.Role;
 
 namespace EFO.LD.Service
 {
@@ -75,6 +77,19 @@ namespace EFO.LD.Service
                 var response = await _efoSubmissionRepository.UpsertSubmission(dto);
 
                 return response;
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public async Task<PaginatedResultModel<EFOSubmissionModel>> GetSubmissions(EfoSubmissionListRequestModel request)
+        {
+            try
+            {
+                return _mapper.Map<PaginatedResultModel<EFOSubmissionModel>>(await _efoSubmissionRepository.GetSubmissions(request));
             }
             catch (Exception ex)
             {
@@ -202,6 +217,7 @@ namespace EFO.LD.Service
 
             lead.MergedDetailsJson = JsonConvert.SerializeObject(mergedData);
             lead.IsProcessed = true;
+            lead.DateProcessed = DateTime.Now;
 
             // update
             var result = await UpsertSubmission(_mapper.Map<EFOSubmissionDto>(lead));
