@@ -134,7 +134,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                         var payload = new EFOSubmissionEntryModel()
                                         {
                                             CampaignId = updateSubmission.Data.CampaignId,
-                                            FormId = updateSubmission.Data.FormId.HasValue ? updateSubmission.Data.FormId.Value : 0,
+                                            FormId = updateSubmission.Data.FormId,
                                             Email = updateSubmission.Data.Email
                                         };
 

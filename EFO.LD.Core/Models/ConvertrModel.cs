@@ -60,4 +60,13 @@ namespace EFO.LD.Core.Models.Convertr
         [JsonProperty(PropertyName = "choices")]
         public List<ConvertrDictionary> Choices { get; set; }
     }
+
+    public class ConvertrDictionary
+    {
+        [JsonProperty(PropertyName = "key")]
+        public string Key { get; set; }
+
+        [JsonProperty(PropertyName = "value")]
+        public string Value { get; set; }
+    }
 }

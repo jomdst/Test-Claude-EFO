@@ -1,19 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.Design;
 using System.Linq;
+using System.Security.Policy;
 using System.Text;
 using System.Threading.Tasks;
+using EFO.LD.Core.Constants;
 
 namespace EFO.LD.Repositories.DynamoDB.Constants
 {
-    public static class EFOConstants
+    public static class EFODBConstants
     {
-        public sealed class EFOEntityTypes
-        {
-            public const string SUBMISSION = "SUBMISSION";
-            public const string LEAD_FILE_TEMPLATE = "LEAD_FILE_TEMPLATE";
-        }
-
         public sealed class EFODBKeys
         {
             public const string PK = "pk";
@@ -21,12 +18,14 @@ namespace EFO.LD.Repositories.DynamoDB.Constants
             public const string Type = "type";
             public const string TenantId = "tenant_id";
             public const string Id = "id";
+            public const string SiteId = "site_id";
             public const string CampaignId = "campaign_id";
             public const string FormId = "form_id";
 
             public const string Email = "email";
             public const string PublisherCreatedDate = "publisher_created_date";
             public const string IsProcessed = "is_processed";
+            public const string DateProcessed = "date_processed";
             public const string SubmissionJsonResult = "submission_json_result";
             public const string ContactJsonResult = "contact_json_result";
             public const string MergedDetailsJson = "merged_details_json";
@@ -48,7 +47,6 @@ namespace EFO.LD.Repositories.DynamoDB.Constants
             public const string CompanySizeValidation = "company_size_validation";
             public const string CompanyRevenueValidation = "company_revenue_validation";
 
-
             public const string GSI1PK = "gsi1_pk";
             public const string GSI2PK = "gsi2_pk";
             public const string GSI2SK = "gsi2_sk";
@@ -61,7 +59,52 @@ namespace EFO.LD.Repositories.DynamoDB.Constants
             public const string CreatedOn = "created_on";
             public const string UpdatedOn = "updated_on";
             public const string UpdatedBy = "updated_by";
+
+            public static string GetFieldName(int fieldId)
+            {
+                switch (fieldId)
+                {
+                    case EfoFieldConstants.PK: return PK;
+                    case EfoFieldConstants.SK: return SK;
+                    case EfoFieldConstants.Type: return Type;
+                    case EfoFieldConstants.TenantId: return TenantId;
+                    case EfoFieldConstants.Id: return Id;
+                    case EfoFieldConstants.SiteId: return SiteId;
+                    case EfoFieldConstants.CampaignId: return CampaignId;
+                    case EfoFieldConstants.FormId: return FormId;
+                    case EfoFieldConstants.Email: return Email;
+                    case EfoFieldConstants.PublisherCreatedDate: return PublisherCreatedDate;
+                    case EfoFieldConstants.IsProcessed: return IsProcessed;
+                    case EfoFieldConstants.DateProcessed: return DateProcessed;
+                    case EfoFieldConstants.SubmissionJsonResult: return SubmissionJsonResult;
+                    case EfoFieldConstants.ContactJsonResult: return ContactJsonResult;
+                    case EfoFieldConstants.MergedDetailsJson: return MergedDetailsJson;
+                    case EfoFieldConstants.GSI1PK: return GSI1PK;
+                    case EfoFieldConstants.GSI2PK: return GSI2PK;
+                    case EfoFieldConstants.GSI2SK: return GSI2SK;
+                    case EfoFieldConstants.GSI3PK: return GSI3PK;
+                    case EfoFieldConstants.GSI4PK: return GSI4PK;
+                    case EfoFieldConstants.Version: return Version;
+                    case EfoFieldConstants.CurrentVersion: return CurrentVersion;
+                    case EfoFieldConstants.CreatedOn: return CreatedOn;
+                    case EfoFieldConstants.UpdatedOn: return UpdatedOn;
+                    default: return String.Empty;
+                }
+            }
+        }
+
+        public sealed class EFOEntityTypes
+        {
+            public const string SUBMISSION = "SUBMISSION";
+            public const string LEAD_FILE_TEMPLATE = "LEAD_FILE_TEMPLATE";
+        }
+
+        public sealed class EFODBIndexes
+        {
+            public const string GSI1 = "gsi1";
+            public const string GSI2 = "gsi2";
+            public const string GSI3 = "gsi3";
+            public const string GSI4 = "gsi4";
         }
     }
-
 }
