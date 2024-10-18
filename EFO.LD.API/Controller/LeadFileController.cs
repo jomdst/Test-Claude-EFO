@@ -43,12 +43,12 @@ namespace EFO.LD.API.Controller
         }
 
         [HttpPost("generateLeadFile")]
-        public IActionResult GenerateLeadFile([FromBody] LeadFileRequestModel request)
+        public async Task<IActionResult> GenerateLeadFile([FromBody] LeadFileRequestModel request)
         {
             try
             {
                 request.UserId = this.Email;
-                var response = _leadFileService.GenerateLeadFile(request);
+                var response = await _leadFileService.GenerateLeadFile(request);
 
                 return Ok(response);
             }
@@ -61,12 +61,12 @@ namespace EFO.LD.API.Controller
         }
 
         [HttpPost("downloadFile")]
-        public IActionResult DownloadFile([FromBody] LeadFileRequestModel request)
+        public async Task<IActionResult> DownloadFile([FromBody] LeadFileRequestModel request)
         {
             try
             {
                 request.UserId = this.Email;
-                var response = _leadFileService.GenerateLeadFile(request);
+                var response = await _leadFileService.DownloadFile("testId");
 
                 return Ok(response);
             }

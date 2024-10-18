@@ -11,5 +11,6 @@ namespace EFO.LD.Core.Interfaces
     {
         Task<LeadFileResponseModel> GenerateLeadFile(LeadFileRequestModel leadFileRequest);
         Task<LeadFileResponseModel> GetLeadFiles(LeadFileRequestModel leadFileRequest);
+        Task<string> DownloadFile(string id);
     }
 }
