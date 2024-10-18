@@ -17,9 +17,10 @@ namespace EFO.LD.Core.Models
         public string Type { get; set; }
         public int CampaignId { get; set; }
         public string Email { get; set; }
-        public int? FormId { get; set; }
+        public int FormId { get; set; }
         public DateTime? PublisherCreatedDate { get; set; }
         public bool IsProcessed { get; set; }
+        public DateTime? DateProcessed { get; set; }
         public string SubmissionJsonResult { get; set; }
         public string ContactJsonResult { get; set; }
         public string MergedDetailsJson { get; set; }
