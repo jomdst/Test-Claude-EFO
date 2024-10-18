@@ -55,9 +55,13 @@ namespace EFO.LD.Service
 
                 var response = _mapper.Map<EFOSubmissionModel>(result);
 
-                if (request.IsDeserialized.HasValue && request.IsDeserialized.Value)
+                if (!string.IsNullOrEmpty(response.SubmissionJsonResult))
                 {
-                    response.Submission = JsonConvert.DeserializeObject(response.SubmissionJsonResult);
+                    response.Submission = JsonConvert.DeserializeObject(response.SubmissionJsonResult); 
+                }
+
+                if(!string.IsNullOrEmpty(response.ContactJsonResult))
+                {
                     response.Contact = JsonConvert.DeserializeObject(response.ContactJsonResult);
                 }
 
@@ -201,7 +205,7 @@ namespace EFO.LD.Service
             var leadFileTemplate = await ProcessLeadFileTemplate(campaignId, formId);
 
             // get lead
-            var lead = await GetEfoSubmission(new GetEfoSubmissionRequestModel { CampaignId = campaignId, FormId=formId, Email = email, IsDeserialized = true });
+            var lead = await GetEfoSubmission(new GetEfoSubmissionRequestModel { CampaignId = campaignId, FormId=formId, Email = email });
 
             // merge/massage data
             var fields = leadFileTemplate.FieldListString.Split(',');
