@@ -13,11 +13,16 @@ namespace EFO.LD.API.Controller
 {
     [Route("[controller]")]
     [ApiController]
-    public class LeadFileController : ContentHubControllerBase
+    public class LeadFileController : ControllerBase
     {
         private ILeadFile _leadFileService;
 
-        public LeadFileController(ILeadFile leadFileService, IHttpContextAccessor httpContextAccessor) : base(httpContextAccessor)
+        //public LeadFileController(ILeadFile leadFileService, IHttpContextAccessor httpContextAccessor) : base(httpContextAccessor)
+        //{
+        //    _leadFileService = leadFileService;
+        //}
+
+        public LeadFileController(ILeadFile leadFileService)
         {
             _leadFileService = leadFileService;
         }
@@ -36,7 +41,7 @@ namespace EFO.LD.API.Controller
 
                 var response =  _leadFileService.GetLeadFiles(new LeadFileRequestModel
                 {
-                    UserId = this.Email
+                    UserId = "this.Email"
                 }).GetAwaiter().GetResult();
                 return Ok(response);
             }
@@ -53,7 +58,7 @@ namespace EFO.LD.API.Controller
         {
             try
             {
-                request.UserId = this.Email;
+                request.UserId = "this.Email";
                 var response = _leadFileService.GenerateLeadFile(request).GetAwaiter().GetResult();
 
                 return Ok(response);
@@ -71,7 +76,7 @@ namespace EFO.LD.API.Controller
         {
             try
             {
-                request.UserId = this.Email;
+                request.UserId = "this.Email";
                 var response =  _leadFileService.DownloadFile("testId").GetAwaiter().GetResult();
 
                 return Ok(response);
