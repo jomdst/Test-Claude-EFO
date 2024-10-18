@@ -23,15 +23,15 @@ namespace EFO.LD.API.Controller
         }
 
         [HttpGet("getLeadFileStatus")]
-        public async Task<IActionResult> GetLeadFileStatus()
+        public IActionResult GetLeadFileStatus()
         {
             try
             {
 
-                var response = await _leadFileService.GetLeadFiles(new LeadFileRequestModel
+                var response =  _leadFileService.GetLeadFiles(new LeadFileRequestModel
                 {
                     UserId = this.Email
-                });
+                }).GetAwaiter().GetResult();
                 return Ok(response);
             }
             catch (Exception ex)
@@ -43,12 +43,12 @@ namespace EFO.LD.API.Controller
         }
 
         [HttpPost("generateLeadFile")]
-        public async Task<IActionResult> GenerateLeadFile([FromBody] LeadFileRequestModel request)
+        public IActionResult GenerateLeadFile([FromBody] LeadFileRequestModel request)
         {
             try
             {
                 request.UserId = this.Email;
-                var response = await _leadFileService.GenerateLeadFile(request);
+                var response = _leadFileService.GenerateLeadFile(request).GetAwaiter().GetResult();
 
                 return Ok(response);
             }
@@ -61,12 +61,12 @@ namespace EFO.LD.API.Controller
         }
 
         [HttpPost("downloadFile")]
-        public async Task<IActionResult> DownloadFile([FromBody] LeadFileRequestModel request)
+        public IActionResult DownloadFile([FromBody] LeadFileRequestModel request)
         {
             try
             {
                 request.UserId = this.Email;
-                var response = await _leadFileService.DownloadFile("testId");
+                var response =  _leadFileService.DownloadFile("testId").GetAwaiter().GetResult();
 
                 return Ok(response);
             }
