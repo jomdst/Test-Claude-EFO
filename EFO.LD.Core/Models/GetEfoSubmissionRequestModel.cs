@@ -24,6 +24,7 @@ namespace EFO.LD.Core.Models
     public class EfoSubmissionListRequestModel : BaseListRequestModel
     {
         public int CampaignId { get; set; }
+        public int FormId { get; set; }
         public DateTime? DateFrom { get; set; }
         public bool? IsProcessed { get; set; }
     }

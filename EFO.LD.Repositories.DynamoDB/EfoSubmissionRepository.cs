@@ -6,9 +6,9 @@ using Amazon;
 using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.DataModel;
 using Amazon.DynamoDBv2.DocumentModel;
+using Amazon.DynamoDBv2.Model;
 using Amazon.XRay.Recorder.Core.Internal.Entities;
 using AutoMapper;
-using EFO.LD.Core.ContentHub;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
@@ -248,11 +248,23 @@ namespace EFO.LD.Repositories.DynamoDB
         {
             try
             {
-                var pk = $"TENANTID#{_tenantID}#CAMPAIGN#{request.CampaignId}";
-                var sk = $"V#0";
+                var filter = new QueryFilter();
+                string indexName = null;
 
-                var filter = new QueryFilter(EFODBKeys.GSI1PK, QueryOperator.Equal, pk);
-                filter.AddCondition(EFODBKeys.SK, QueryOperator.Equal, sk);
+                if (request.FormId > 0)
+                {
+                    var pk = $"TENANTID#{_tenantID}#CAMPAIGN#{request.CampaignId}#FORMID#{request.FormId}";
+                    filter.AddCondition(EFODBKeys.GSI1PK, QueryOperator.Equal, pk);
+                    indexName = EFODBIndexes.GSI2;
+                }
+                else
+                {
+                    var pk = $"TENANTID#{_tenantID}#CAMPAIGN#{request.CampaignId}";
+                    filter.AddCondition(EFODBKeys.GSI1PK, QueryOperator.Equal, pk);                    
+                    indexName = EFODBIndexes.GSI1;
+                }
+
+                filter.AddCondition(EFODBKeys.SK, QueryOperator.Equal, $"V#0");
 
                 if (request.DateFrom.HasValue)
                 {
@@ -264,7 +276,7 @@ namespace EFO.LD.Repositories.DynamoDB
                     filter.AddCondition(EFODBKeys.IsProcessed, QueryOperator.GreaterThanOrEqual, request.IsProcessed.Value);
                 }
 
-                return _mapper.Map<PaginatedResultModel<EFOSubmissionDto>>(await GetPaginatedResult<EFOSubmissionEntity>(request.Pagination.LastPaginationToken, request.Pagination.Take, filter, EFODBIndexes.GSI1));
+                return _mapper.Map<PaginatedResultModel<EFOSubmissionDto>>(await GetPaginatedResult<EFOSubmissionEntity>(request.Pagination.LastPaginationToken, request.Pagination.Take, filter, indexName));
             }
             catch (Exception ex)
             {
