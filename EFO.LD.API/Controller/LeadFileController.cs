@@ -22,6 +22,12 @@ namespace EFO.LD.API.Controller
             _leadFileService = leadFileService;
         }
 
+        [HttpGet("monitor")]
+        public IActionResult Monitor()
+        {
+            return new ContentResult() { ContentType = "application/json", Content = "Monitor " + System.DateTime.Now.ToLongTimeString(), StatusCode = 200 };
+        }
+
         [HttpGet("getLeadFileStatus")]
         public IActionResult GetLeadFileStatus()
         {
