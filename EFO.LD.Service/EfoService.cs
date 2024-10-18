@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using System.Dynamic;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
+using Amazon.DynamoDBv2.Model;
 using Amazon.SQS.Model;
 using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
@@ -11,11 +13,13 @@ using EFO.LD.Core.Dto;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
+using EFO.LD.Core.Models.Convertr;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Convertr;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Stripe.Forwarding;
 using static StackExchange.Redis.Role;
 
 namespace EFO.LD.Service
@@ -205,7 +209,7 @@ namespace EFO.LD.Service
             var leadFileTemplate = await ProcessLeadFileTemplate(campaignId, formId);
 
             // get lead
-            var lead = await GetEfoSubmission(new GetEfoSubmissionRequestModel { CampaignId = campaignId, FormId=formId, Email = email });
+            var lead = await GetEfoSubmission(new GetEfoSubmissionRequestModel { CampaignId = campaignId, FormId = formId, Email = email });
 
             // merge/massage data
             var fields = leadFileTemplate.FieldListString.Split(',');
@@ -227,6 +231,39 @@ namespace EFO.LD.Service
             var result = await UpsertSubmission(_mapper.Map<EFOSubmissionDto>(lead));
 
             return true;
+        }
+        #endregion
+
+        #region lead export
+        public async Task<string> ExportLeads(int campaignId, int formId, DateTime dateFrom)
+        {
+            var leadFileTemplate = await GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId, IsDeserialized = true });
+            var fields = leadFileTemplate.FieldListString.Split(',');
+
+            var leads = await GetSubmissions(new EfoSubmissionListRequestModel { CampaignId = campaignId, FormId = formId, DateFrom = dateFrom }); //TODO add pagination properties            
+
+            var exportedLeads = new StringBuilder();
+            var headers = new List<string>();
+
+            foreach (var field in fields) {
+                headers.Add(CSVHelper.SafelyEncodeToCsvField(field));
+            }
+            exportedLeads.AppendLine(string.Join(",", headers));
+
+            foreach (var lead in leads.Items)
+            {
+                var row = new List<string>();
+                var leadData = (lead.Contact != null) ? (IDictionary<string, object>)JsonConvert.DeserializeObject(lead.MergedDetailsJson) : new Dictionary<string, object>();
+
+                foreach (var field in fields)
+                {
+                    row.Add(CSVHelper.SafelyEncodeToCsvField($"{leadData[field]}"));
+                }
+
+                exportedLeads.AppendLine(string.Join(",", row));
+            }
+
+            return exportedLeads.ToString();
         }
         #endregion
     }
