@@ -43,6 +43,10 @@ namespace EFO.LD.API.Loaders
               ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings")
             );
 
+            services.AddSingleton<IS3Settings>((srv) =>
+               ConfigurationFactory.GetConfig<S3Settings>("S3Settings")
+            );
+
             // Services
             services.AddScoped<IContactService, ContactService>();
             services.AddScoped<IEfoService, EfoService>();
@@ -55,7 +59,7 @@ namespace EFO.LD.API.Loaders
             // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();
             services.AddScoped<IConvertrGateway, ConvertrGateway>();
-            services.AddScoped<IWordPressGateway, WordPressGateway>();            
+            services.AddScoped<IWordPressGateway, WordPressGateway>();
 
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
         }
