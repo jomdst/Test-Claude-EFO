@@ -6,6 +6,7 @@ using EFO.LD.Gateways.Contact;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.DynamoDB;
+using EFO.LD.Repositories.S3;
 using EFO.LD.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -53,8 +54,10 @@ namespace EFO.LD.API.Loaders
             services.AddScoped<ISQSPublisher, SQSPublisher>();
             services.AddScoped<ILeadFile, LeadFileService>();
 
+
             // Repositories
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
+            services.AddScoped<IFileRepository, S3Repository>();
 
             // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();
