@@ -4,23 +4,18 @@ using System.Dynamic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Amazon.DynamoDBv2.Model;
 using Amazon.SQS.Model;
 using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
-using EFO.LD.Core.ContentHub;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
-using EFO.LD.Core.Models.Convertr;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Convertr;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using Stripe.Forwarding;
-using static StackExchange.Redis.Role;
 
 namespace EFO.LD.Service
 {
@@ -240,7 +235,41 @@ namespace EFO.LD.Service
             var leadFileTemplate = await GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId, IsDeserialized = true });
             var fields = leadFileTemplate.FieldListString.Split(',');
 
-            var leads = await GetSubmissions(new EfoSubmissionListRequestModel { CampaignId = campaignId, FormId = formId, DateFrom = dateFrom }); //TODO add pagination properties            
+            int pagesize = 100;
+            var request = new EfoSubmissionListRequestModel
+            {
+                CampaignId = campaignId,
+                FormId = formId,
+                DateFrom = dateFrom,
+                IsProcessed = true,
+                Pagination = new PaginationModel
+                {
+                    IncludeTotal = true,
+                    Skip = 0,
+                    Take = pagesize,
+                    LastPaginationToken = ""
+                }
+            };
+
+            var leads = new List<EFOSubmissionModel>();
+            string paginationToken = "";
+            int currentPage = 0;
+
+            do
+            {
+                request.Pagination.Skip = pagesize * currentPage;
+                request.Pagination.LastPaginationToken = paginationToken;
+
+                var result = await GetSubmissions(request);
+
+                var itemCount = result.Items.Count();
+                leads.AddRange(result.Items);
+
+                if (itemCount < pagesize) break;
+
+                currentPage++;
+            }
+            while (!string.Equals(paginationToken, "{}", StringComparison.Ordinal));
 
             var exportedLeads = new StringBuilder();
             var headers = new List<string>();
@@ -250,7 +279,7 @@ namespace EFO.LD.Service
             }
             exportedLeads.AppendLine(string.Join(",", headers));
 
-            foreach (var lead in leads.Items)
+            foreach (var lead in leads)
             {
                 var row = new List<string>();
                 var leadData = (lead.Contact != null) ? (IDictionary<string, object>)JsonConvert.DeserializeObject(lead.MergedDetailsJson) : new Dictionary<string, object>();

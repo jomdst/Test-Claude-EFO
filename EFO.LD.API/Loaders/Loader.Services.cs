@@ -1,19 +1,13 @@
-﻿using Amazon.Extensions.CognitoAuthentication;
-using DSG.Analaytics.Gateways.WordPress;
+﻿using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Settings;
+using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Contact;
 using EFO.LD.Gateways.Convertr;
-using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.DynamoDB;
 using EFO.LD.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EFO.LD.API.Loaders
 {
@@ -31,16 +25,16 @@ namespace EFO.LD.API.Loaders
                 ConfigurationFactory.GetConfig<EventBridgeSettings>("EventBridgeSettings")
             );
 
+            // Configuration
+            var efoSettings = ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings");
+            services.AddSingleton<EfoSettings>(efoSettings);
+
             services.AddSingleton<ContactSettings>((srv) =>
-              ConfigurationFactory.GetConfig<ContactSettings>("ContactSettings")
+                SecretManagerHelper.GetAwsSecret<ContactSettings>(efoSettings.ContactCredentialsSecretName).GetAwaiter().GetResult()
             );
 
-            services.AddSingleton<IConvertrSettings>((srv) =>
-              ConfigurationFactory.GetConfig<ConvertrSettings>("ConvertrSettings")
-            );
-
-            services.AddSingleton<EfoSettings>((srv) =>
-              ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings")
+            services.AddSingleton<ConvertrSettings>((srv) =>
+                SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
             );
 
             // Services
