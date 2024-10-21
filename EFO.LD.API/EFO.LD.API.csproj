@@ -44,4 +44,8 @@
     <ProjectReference Include="..\EFO.LD.Service\EFO.LD.Service.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Properties\" />
+  </ItemGroup>
+
 </Project>
