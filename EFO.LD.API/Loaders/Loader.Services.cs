@@ -19,14 +19,21 @@ namespace EFO.LD.API.Loaders
             // Configuration
 
             services.AddSingleton<AuthServiceSettings>((srv) =>
-                ConfigurationFactory.GetConfig<AuthServiceSettings>("EventBridgeSettings")
+                ConfigurationFactory.GetConfig<AuthServiceSettings>("AuthServiceSettings")
             );
 
             services.AddSingleton<IEventBridgeSettings>((srv) =>
                 ConfigurationFactory.GetConfig<EventBridgeSettings>("EventBridgeSettings")
             );
 
-            // Configuration
+            services.AddSingleton<ConvertrSettings>((srv) =>
+              ConfigurationFactory.GetConfig<ConvertrSettings>("ConvertrSettings")
+            );
+
+            services.AddSingleton<IS3Settings>((srv) =>
+               ConfigurationFactory.GetConfig<S3Settings>("S3Settings")
+            );
+
             var efoSettings = ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings");
             services.AddSingleton<EfoSettings>(efoSettings);
 
@@ -36,10 +43,6 @@ namespace EFO.LD.API.Loaders
 
             services.AddSingleton<ConvertrSettings>((srv) =>
                 SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
-            );
-
-            services.AddSingleton<IS3Settings>((srv) =>
-               ConfigurationFactory.GetConfig<S3Settings>("S3Settings")
             );
 
             // Services

@@ -16,6 +16,7 @@ using EFO.LD.Gateways.Contact;
 using AutoMapper;
 using EFO.LD.Core.Transformation;
 using EFO.LD.Gateways.Convertr;
+using EFO.LD.Core.Utils;
 
 // Assembly attribute to enable the Lambda function's JSON input to be converted into a .NET class.
 [assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
