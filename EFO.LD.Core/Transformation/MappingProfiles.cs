@@ -20,8 +20,9 @@ namespace EFO.LD.Core.Transformation
         {
             // DTO to Model
             CreateMap<EFOSubmissionDto, EFOSubmissionModel>(MemberList.None).ReverseMap();
-            //CreateMap<CompanyDto, CompanyModel>(MemberList.None).ReverseMap();
-            //CreateMap<FormDto, FormModel>(MemberList.None).ReverseMap();
+            CreateMap<LeadFileTemplateDto, LeadFileTemplateModel>(MemberList.None).ReverseMap();
+            CreateMap<PaginatedResultModel<EFOSubmissionDto>, PaginatedResultModel<EFOSubmissionModel>>(MemberList.None).ReverseMap();
+            CreateMap<PaginatedResultModel<LeadFileTemplateDto>, PaginatedResultModel<EFOSubmissionModel>>(MemberList.None).ReverseMap();
             //CreateMap<UserDto, UserModel>(MemberList.None).ReverseMap();
             //CreateMap<GroupDto, GroupModel>(MemberList.None).ReverseMap();
             //CreateMap<OrganizationDto, OrganizationModel>(MemberList.None).ReverseMap();
@@ -30,16 +31,11 @@ namespace EFO.LD.Core.Transformation
             //CreateMap<ProductDto, ProductModel>(MemberList.None).ReverseMap();
             //CreateMap<UserGroupMappingDto, UserGroupMappingModel>(MemberList.None).ReverseMap();
             //CreateMap<GroupRoleMappingDto, GroupRoleMappingModel>(MemberList.None).ReverseMap();
-            //CreateMap<FilterCriteriaDto, FilterCriteriaModel>(MemberList.None).ReverseMap();
-            //CreateMap<PaginationDto, PaginationModel>(MemberList.None).ReverseMap();
-            //CreateMap<SortColumnDto, SortColumnModel>(MemberList.None).ReverseMap();
-            //CreateMap<FilterEnumTypeCriteriaDto, FilterEnumTypeCriteriaModel>(MemberList.None).ReverseMap();
+            CreateMap<FilterCriteriaDto, FilterCriteriaModel>(MemberList.None).ReverseMap();
+            CreateMap<PaginationDto, PaginationModel>(MemberList.None).ReverseMap();
+            CreateMap<SortColumnDto, SortColumnModel>(MemberList.None).ReverseMap();
+            CreateMap<FilterEnumTypeCriteriaDto, FilterEnumTypeCriteriaModel>(MemberList.None).ReverseMap();
             //CreateMap<GroupRolesDto, GroupRolesModel>(MemberList.None).ReverseMap();
-            //CreateMap<SAI_UserDto, SAI_UserModel>(MemberList.None).ReverseMap();
-            //CreateMap<SAI_SiteUrlDto, SAI_SiteUrlModel>(MemberList.None).ReverseMap();
-            //CreateMap<SAI_ProductDto, SAI_ProductModel>(MemberList.None).ReverseMap();
-            //CreateMap<SAI_MemberPressMembershipDto, SAI_MemberPressMembershipModel>(MemberList.None).ReverseMap();
-            //CreateMap<SAI_MemberPressMemberDto, SAI_MemberPressMemberModel>(MemberList.None).ReverseMap();
         }
     }
 }

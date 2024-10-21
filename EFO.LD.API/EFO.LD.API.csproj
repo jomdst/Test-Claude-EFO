@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <StartupObject>EFO.LD.API.LocalEntryPoint</StartupObject>
+    <AWSProjectType>Lambda</AWSProjectType>
   </PropertyGroup>
 
   <ItemGroup>
@@ -39,6 +40,7 @@
     <ProjectReference Include="..\EFO.LD.Gateways.WordPress\EFO.LD.Gateways.WordPress.csproj" />
     <ProjectReference Include="..\EFO.LD.Lambda.Base\EFO.LD.Lambda.Base.csproj" />
     <ProjectReference Include="..\EFO.LD.Repositories.DynamoDB\EFO.LD.Repositories.DynamoDB.csproj" />
+    <ProjectReference Include="..\EFO.LD.Repositories.S3\EFO.LD.Repositories.S3.csproj" />
     <ProjectReference Include="..\EFO.LD.Service\EFO.LD.Service.csproj" />
   </ItemGroup>
 

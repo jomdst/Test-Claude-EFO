@@ -1,23 +1,24 @@
-﻿using Amazon.DynamoDBv2.DataModel;
-using Amazon.DynamoDBv2.DocumentModel;
-using Amazon.DynamoDBv2;
-using AutoMapper;
-using EFO.LD.Core.Interfaces;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
-using EFO.LD.Core.ContentHub;
-using EFO.LD.Core.Models.Base;
-using EFO.LD.Repositories.DynamoDB.Entities;
 using Amazon;
-using EFO.LD.Core.Utils;
-using static EFO.LD.Repositories.DynamoDB.Constants.ContentHubDBConstants;
+using Amazon.DynamoDBv2;
+using Amazon.DynamoDBv2.DataModel;
+using Amazon.DynamoDBv2.DocumentModel;
+using Amazon.DynamoDBv2.Model;
+using Amazon.XRay.Recorder.Core.Internal.Entities;
+using AutoMapper;
 using EFO.LD.Core.Dto;
-using static EFO.LD.Repositories.DynamoDB.Entities.EFOEntities;
-using EFO.LD.Repositories.DynamoDB.Constants;
+using EFO.LD.Core.Enums;
+using EFO.LD.Core.Interfaces;
+using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Settings;
+using EFO.LD.Core.Utils;
+using EFO.LD.Repositories.DynamoDB.Constants;
+using EFO.LD.Repositories.DynamoDB.Entities;
+using static EFO.LD.Repositories.DynamoDB.Constants.EFODBConstants;
 
 namespace EFO.LD.Repositories.DynamoDB
 {
@@ -64,6 +65,10 @@ namespace EFO.LD.Repositories.DynamoDB
             var config = new MapperConfiguration(cfg =>
             {
                 cfg.CreateMap<EFOSubmissionDto, EFOSubmissionEntity>(MemberList.None).ReverseMap();
+                cfg.CreateMap<LeadFileTemplateDto, LeadFileTemplateEntity>(MemberList.None).ReverseMap();
+
+                cfg.CreateMap<PaginatedResultModel<EFOSubmissionDto>, PaginatedResultModel<EFOSubmissionEntity>>(MemberList.None).ReverseMap();
+                cfg.CreateMap<PaginatedResultModel<LeadFileTemplateDto>, PaginatedResultModel<LeadFileTemplateEntity>>(MemberList.None).ReverseMap();
             });
 
             _mapper = new Mapper(config);
@@ -115,7 +120,7 @@ namespace EFO.LD.Repositories.DynamoDB
         public async Task<BaseChangeTrackedResponseModel<EFOSubmissionDto>> UpsertSubmission(EFOSubmissionDto dto)
         {
             var entity = _mapper.Map<EFOSubmissionEntity>(dto);
-            var currentEntity = _mapper.Map<EFOSubmissionEntity>(await GetEfoSubmission(entity.CampaignId, entity.FormId.Value, entity.Email));
+            var currentEntity = _mapper.Map<EFOSubmissionEntity>(await GetEfoSubmission(entity.CampaignId, entity.FormId, entity.Email));
 
             if (currentEntity != null)
             {
@@ -137,10 +142,12 @@ namespace EFO.LD.Repositories.DynamoDB
                 currentEntity.JobTitle = entity.JobTitle;
                 currentEntity.JobLevel = entity.JobLevel;
                 currentEntity.LinkedInUrl = entity.LinkedInUrl;
-                currentEntity.IsProcess = entity.IsProcess;
+                currentEntity.IsProcessed = entity.IsProcessed;
+                currentEntity.DateProcessed = entity.DateProcessed;
 
                 currentEntity.SubmissionJsonResult = entity.SubmissionJsonResult;
                 currentEntity.ContactJsonResult = entity.ContactJsonResult;
+                currentEntity.MergedDetailsJson = entity.MergedDetailsJson;
 
                 if (currentEntity.Checksum == GenerateChecksum(currentEntity))
                 {
@@ -198,7 +205,9 @@ namespace EFO.LD.Repositories.DynamoDB
                     UpdatedBy = currentEntity.UpdatedBy,
                     SubmissionJsonResult = currentEntity.SubmissionJsonResult,
                     ContactJsonResult = currentEntity.ContactJsonResult,
-                    IsProcess = currentEntity.IsProcess,
+                    MergedDetailsJson = currentEntity.MergedDetailsJson,
+                    IsProcessed = currentEntity.IsProcessed,
+                    DateProcessed = currentEntity.DateProcessed
                 };
 
                 newEntity.Checksum = GenerateChecksum(newEntity);
@@ -210,11 +219,11 @@ namespace EFO.LD.Repositories.DynamoDB
                 entity.Id = Guid.NewGuid().ToString("N");
                 entity.Version = 0;
                 entity.CurrentVersion = 0;
-                entity.PK = $"TENANTID#{_tenantID}#CAMPAIGNID#{entity.CampaignId}#FORMID#{entity.FormId.Value}#EMAIL#{entity.Email}";
+                entity.PK = $"TENANTID#{_tenantID}#CAMPAIGNID#{entity.CampaignId}#FORMID#{entity.FormId}#EMAIL#{entity.Email}";
                 entity.SK = $"V#{entity.Version}";
                 entity.GSI1PK = $"TENANTID#{_tenantID}#CAMPAIGN#{entity.CampaignId}";
-                entity.GSI2PK = $"TENANTID#{_tenantID}#CAMPAIGN#{entity.CampaignId}#FORMID#{entity.FormId.Value}";
-                entity.Type = EFOConstants.EFOEntityTypes.SUBMISSION;
+                entity.GSI2PK = $"TENANTID#{_tenantID}#CAMPAIGN#{entity.CampaignId}#FORMID#{entity.FormId}";
+                entity.Type = EFODBConstants.EFOEntityTypes.SUBMISSION;
                 entity.CreatedOn = DateTime.UtcNow;
                 entity.UpdatedOn = DateTime.UtcNow;
 
@@ -230,9 +239,277 @@ namespace EFO.LD.Repositories.DynamoDB
 
             return new BaseChangeTrackedResponseModel<EFOSubmissionDto>
             {
-                Data = _mapper.Map<EFOSubmissionDto>(await GetEfoSubmission(entity.CampaignId, entity.FormId.Value, entity.Email)),
+                Data = _mapper.Map<EFOSubmissionDto>(await GetEfoSubmission(entity.CampaignId, entity.FormId, entity.Email)),
                 HasChanges = true
             };
+        }
+
+        public async Task<PaginatedResultModel<EFOSubmissionDto>> GetSubmissions(EfoSubmissionListRequestModel request)
+        {
+            try
+            {
+                var filter = new QueryFilter();
+                string indexName = null;
+
+                if (request.FormId > 0)
+                {
+                    var pk = $"TENANTID#{_tenantID}#CAMPAIGN#{request.CampaignId}#FORMID#{request.FormId}";
+                    filter.AddCondition(EFODBKeys.GSI1PK, QueryOperator.Equal, pk);
+                    indexName = EFODBIndexes.GSI2;
+                }
+                else
+                {
+                    var pk = $"TENANTID#{_tenantID}#CAMPAIGN#{request.CampaignId}";
+                    filter.AddCondition(EFODBKeys.GSI1PK, QueryOperator.Equal, pk);                    
+                    indexName = EFODBIndexes.GSI1;
+                }
+
+                filter.AddCondition(EFODBKeys.SK, QueryOperator.Equal, $"V#0");
+
+                if (request.DateFrom.HasValue && request.DateTo.HasValue)
+                {
+                    filter.AddCondition(EFODBKeys.PublisherCreatedDate, QueryOperator.Between, request.DateFrom.Value, request.DateTo.Value);
+                }
+
+                if (request.IsProcessed.HasValue)
+                {
+                    filter.AddCondition(EFODBKeys.IsProcessed, QueryOperator.Equal, request.IsProcessed.Value);
+                }
+
+                return _mapper.Map<PaginatedResultModel<EFOSubmissionDto>>(await GetPaginatedResult<EFOSubmissionEntity>(request.Pagination.LastPaginationToken, request.Pagination.Take, filter, indexName));
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        #region Lead File template
+        public async Task<LeadFileTemplateDto> GetLeadFileTemplate(int campaignId, int formId)
+        {
+            try
+            {
+                var pk = $"TENANTID#{_tenantID}#LEADFILETEMPLATE#CAMPAIGNID#{campaignId}#FORMID#{formId}";
+                var sk = $"V#0";
+
+                var query = _dynamoDBContext.QueryAsync<LeadFileTemplateEntity>(pk,
+                                       QueryOperator.Equal,
+                                       new object[] { sk },
+                                       new DynamoDBOperationConfig() { OverrideTableName = _tableName });
+
+                var results = await query.GetNextSetAsync();
+                var entity = results?.FirstOrDefault();
+
+                return _mapper.Map<LeadFileTemplateDto>(entity);
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public async Task<BaseChangeTrackedResponseModel<LeadFileTemplateDto>> UpsertLeadFileTemplate(LeadFileTemplateDto dto)
+        {
+            var entity = _mapper.Map<LeadFileTemplateEntity>(dto);
+            var currentEntity = _mapper.Map<LeadFileTemplateEntity>(await GetLeadFileTemplate(entity.CampaignId, entity.FormId));
+
+            if (currentEntity != null)
+            {
+                currentEntity.CampaignId = entity.CampaignId;
+                currentEntity.FormId = entity.FormId;
+                currentEntity.FieldListString = entity.FieldListString;
+
+                if (currentEntity.Checksum == GenerateChecksum(currentEntity))
+                {
+                    return new BaseChangeTrackedResponseModel<LeadFileTemplateDto>
+                    {
+                        Data = _mapper.Map<LeadFileTemplateDto>(currentEntity),
+                        HasChanges = false
+                    };
+                }
+
+                int increment = 1;
+                int newVersion = currentEntity.CurrentVersion += increment;
+
+                currentEntity.CurrentVersion = newVersion;
+                currentEntity.UpdatedOn = DateTime.UtcNow;
+                currentEntity.Checksum = GenerateChecksum(currentEntity);
+
+                await _dynamoDBContext.SaveAsync(currentEntity, _dbConfig);
+
+                var newEntity = new LeadFileTemplateEntity
+                {
+                    PK = currentEntity.PK,
+                    SK = $"V#{newVersion}",
+                    Type = currentEntity.Type,
+                    TenantId = currentEntity.TenantId,
+                    Id = currentEntity.Id,
+                    CampaignId = currentEntity.CampaignId,
+                    FormId = currentEntity.FormId,
+                    FieldListString = currentEntity.FieldListString,
+                    GSI1PK = currentEntity.GSI1PK,
+                    Version = newVersion,
+                    CurrentVersion = newVersion,
+                    CreatedOn = DateTime.UtcNow,
+                    UpdatedOn = DateTime.UtcNow,
+                };
+
+                newEntity.Checksum = GenerateChecksum(newEntity);
+                await _dynamoDBContext.SaveAsync(newEntity, _dbConfig);
+            }
+            else
+            {
+                entity.TenantId = _tenantID;
+                entity.Id = Guid.NewGuid().ToString("N");
+                entity.Version = 0;
+                entity.CurrentVersion = 0;
+                entity.PK = $"TENANTID#{_tenantID}#LEADFILETEMPLATE#CAMPAIGNID#{entity.CampaignId}#FORMID#{entity.FormId}";
+                entity.SK = $"V#{entity.Version}";
+                entity.GSI1PK = $"TENANTID#{_tenantID}#LEADFILETEMPLATE#CAMPAIGN#{entity.CampaignId}";
+                entity.Type = EFODBConstants.EFOEntityTypes.LEAD_FILE_TEMPLATE;
+                entity.CreatedOn = DateTime.UtcNow;
+                entity.UpdatedOn = DateTime.UtcNow;
+
+                entity.CurrentVersion = 1;
+                entity.Checksum = GenerateChecksum(entity);
+                await _dynamoDBContext.SaveAsync(entity, _dbConfig);
+
+                entity.Version = 1;
+                entity.SK = $"V#{entity.Version}";
+                entity.Checksum = GenerateChecksum(entity);
+                await _dynamoDBContext.SaveAsync(entity, _dbConfig);
+            }
+
+            return new BaseChangeTrackedResponseModel<LeadFileTemplateDto>
+            {
+                Data = _mapper.Map<LeadFileTemplateDto>(await GetLeadFileTemplate(entity.CampaignId, entity.FormId)),
+                HasChanges = true
+            };
+        }
+        #endregion
+
+        private async Task<PaginatedResultModel<T>> GetPaginatedResult<T>(string lastPaginationToken, int pageSize, QueryFilter filter, string indexName = null)
+        {
+            try
+            {
+                List<T> itemList = new List<T>();
+
+                string paginationToken = string.IsNullOrEmpty(lastPaginationToken) ? "{}" : lastPaginationToken;
+
+                //Get record count
+                var resultItem = Table.Query(new QueryOperationConfig
+                {
+                    BackwardSearch = true,
+                    IndexName = indexName,
+                    Filter = filter,
+                    Select = SelectValues.Count
+                });
+
+                var totalCount = resultItem.Count;
+                int limit = pageSize;
+
+                //Pagination
+                do
+                {
+                    var result = Table.Query(new QueryOperationConfig
+                    {
+                        PaginationToken = paginationToken,
+                        Limit = limit,
+                        BackwardSearch = true,
+                        IndexName = indexName,
+                        Filter = filter,
+                        Select = SelectValues.AllAttributes
+                    });
+
+                    var items = await result.GetNextSetAsync();
+                    paginationToken = result.PaginationToken;
+
+                    var results = _dynamoDBContext.FromDocuments<T>(items);
+
+                    //page size to return
+                    itemList.AddRange(results);
+
+                    if (itemList.Count < pageSize && !string.Equals(paginationToken, "{}", StringComparison.Ordinal))
+                    {
+                        //get discrepancy to be added on page size to return
+                        limit = pageSize - itemList.Count;
+                    }
+                    else
+                    {
+                        //page size to return == page size parameter
+                        if (itemList.Count == pageSize) break;
+                    }
+                }
+                while (!string.Equals(paginationToken, "{}", StringComparison.Ordinal));
+
+
+                //return PaginatedResult
+                return new PaginatedResultModel<T>()
+                {
+                    Items = itemList,
+                    TotalCount = totalCount,
+                    LastPaginationToken = paginationToken
+                };
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        private QueryFilter ApplyFilter(QueryFilter queryFilter, IEnumerable<FilterCriteriaModel> filterCriteria)
+        {
+            foreach (var filter in filterCriteria)
+            {
+                var keyAttributeName = EFODBKeys.GetFieldName(filter.FieldCode);
+                var queryOperator = ((FilterOperatorEnum)int.Parse(filter.Operator)).ToQueryOperator();
+
+                if (!string.IsNullOrEmpty(keyAttributeName) && queryOperator.HasValue)
+                {
+                    switch (keyAttributeName)
+                    {
+                        //int fields
+                        case EFODBKeys.SiteId:
+                        case EFODBKeys.CampaignId:
+                        case EFODBKeys.FormId:
+                            queryFilter.AddCondition(keyAttributeName, queryOperator.Value, Convert.ToInt32(filter.Value));
+                            break;
+
+                        //datetime fields
+                        case EFODBKeys.PublisherCreatedDate:
+                        case EFODBKeys.DateProcessed:
+                        case EFODBKeys.CreatedOn:
+                        case EFODBKeys.UpdatedOn:
+                            queryFilter.AddCondition(keyAttributeName, queryOperator.Value, Convert.ToDateTime(filter.Value));
+                            break;
+
+                        //boolean fields
+                        case EFODBKeys.IsProcessed:
+                            queryFilter.AddCondition(keyAttributeName, queryOperator.Value, Convert.ToBoolean(filter.Value));
+                            break;
+
+                        //case ContentHubDBKeys.BatchId:
+                        //case ContentHubDBKeys.PK:
+                        //case ContentHubDBKeys.SK:
+                        //case ContentHubDBKeys.Type:
+                        //case ContentHubDBKeys.TenantId:
+                        //case ContentHubDBKeys.Id:
+                        //case ContentHubDBKeys.GSI1PK:
+                        //case ContentHubDBKeys.GSI2PK:
+                        //case ContentHubDBKeys.GSI2SK:
+                        //case ContentHubDBKeys.GSI3PK:
+                        //case ContentHubDBKeys.GSI4PK:
+                        default:
+                            queryFilter.AddCondition(keyAttributeName, queryOperator.Value, filter.Value);
+                            break;
+                    }
+                }
+            }
+
+            return queryFilter;
         }
     }
 }

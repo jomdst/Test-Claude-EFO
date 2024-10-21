@@ -80,7 +80,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                 PublisherCreatedDate = result.PublisherCreatedDate,
                                 UpdatedBy = 1,
                                 CreatedBy = 1,
-                                IsProcess = false
+                                IsProcessed = false
                             };
 
                             var submission = _efoService.UpsertSubmission(submissionDto).GetAwaiter().GetResult();
@@ -115,6 +115,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                     submissionDto.JobTitle = contact.Contact.JobTitle;
                                     submissionDto.JobLevel = contact.Contact.JobLevel;
                                     submissionDto.LinkedInUrl = contact.Contact.LinkedInUrl;
+                                    submissionDto.IsProcessed = false;
 
                                     // Update data of this submission entry
 
@@ -133,7 +134,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                         var payload = new EFOSubmissionEntryModel()
                                         {
                                             CampaignId = updateSubmission.Data.CampaignId,
-                                            FormId = updateSubmission.Data.FormId.HasValue ? updateSubmission.Data.FormId.Value : 0,
+                                            FormId = updateSubmission.Data.FormId,
                                             Email = updateSubmission.Data.Email
                                         };
 

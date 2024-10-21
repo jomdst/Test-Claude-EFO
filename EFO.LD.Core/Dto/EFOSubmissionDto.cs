@@ -16,11 +16,13 @@ namespace EFO.LD.Core.Dto
         public string Type { get; set; }
         public int CampaignId { get; set; }
         public string Email { get; set; }
-        public int? FormId { get; set; }
+        public int FormId { get; set; }
         public DateTime? PublisherCreatedDate { get; set; }
-        public bool IsProcess { get; set; }
+        public bool IsProcessed { get; set; }
+        public DateTime? DateProcessed { get; set; }
         public string SubmissionJsonResult { get; set; }
         public string ContactJsonResult { get; set; }
+        public string MergedDetailsJson { get; set; }
         public string FirstName { get; set; }
         public string LastName { get; set; }
         public string Address { get; set; }
@@ -44,5 +46,23 @@ namespace EFO.LD.Core.Dto
         public long CreatedBy { get; set; }
         public DateTime UpdatedOn { get; set; }
         public long UpdatedBy { get; set; }
+    }
+
+    public class LeadFileTemplateDto
+    {
+        public string PK { get; set; }
+        public string SK { get; set; }
+        public string Id { get; set; }
+        public string TenantId { get; set; }
+        public string Type { get; set; }
+        public int CampaignId { get; set; }
+        public int FormId { get; set; }
+        public string FieldListString { get; set; }
+        public string GSI1PK { get; set; }
+        public string Checksum { get; set; }
+        public int? Version { get; set; }
+        public int CurrentVersion { get; set; }
+        public DateTime CreatedOn { get; set; }
+        public DateTime UpdatedOn { get; set; }
     }
 }

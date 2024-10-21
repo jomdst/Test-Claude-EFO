@@ -1,18 +1,14 @@
-﻿using Amazon.Extensions.CognitoAuthentication;
-using DSG.Analaytics.Gateways.WordPress;
+﻿using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Settings;
+using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Contact;
-using EFO.LD.Lambda.Base;
+using EFO.LD.Gateways.Convertr;
 using EFO.LD.Repositories.DynamoDB;
+using EFO.LD.Repositories.S3;
 using EFO.LD.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EFO.LD.API.Loaders
 {
@@ -30,24 +26,36 @@ namespace EFO.LD.API.Loaders
                 ConfigurationFactory.GetConfig<EventBridgeSettings>("EventBridgeSettings")
             );
 
+            // Configuration
+            var efoSettings = ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings");
+            services.AddSingleton<EfoSettings>(efoSettings);
+
             services.AddSingleton<ContactSettings>((srv) =>
-              ConfigurationFactory.GetConfig<ContactSettings>("ContactSettings")
+                SecretManagerHelper.GetAwsSecret<ContactSettings>(efoSettings.ContactCredentialsSecretName).GetAwaiter().GetResult()
             );
 
-            services.AddSingleton<EfoSettings>((srv) =>
-              ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings")
+            services.AddSingleton<ConvertrSettings>((srv) =>
+                SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
+            );
+
+            services.AddSingleton<IS3Settings>((srv) =>
+               ConfigurationFactory.GetConfig<S3Settings>("S3Settings")
             );
 
             // Services
             services.AddScoped<IContactService, ContactService>();
             services.AddScoped<IEfoService, EfoService>();
             services.AddScoped<ISQSPublisher, SQSPublisher>();
+            services.AddScoped<ILeadFile, LeadFileService>();
+
 
             // Repositories
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
+            services.AddScoped<IFileRepository, S3Repository>();
 
             // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();
+            services.AddScoped<IConvertrGateway, ConvertrGateway>();
             services.AddScoped<IWordPressGateway, WordPressGateway>();
 
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();

@@ -62,6 +62,23 @@ namespace EFO.LD.API.Controller
             }
         }
 
+        [HttpPost("getEfoSubmissions")]
+        public IActionResult GetEfoSubmissions([FromBody] EfoSubmissionListRequestModel request)
+        {
+            try
+            {
+                var response = _efoService.GetSubmissions(request).GetAwaiter().GetResult();
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
+
         [HttpPost("getEntries")]
         public IActionResult GetEntries([FromBody] EntryRequestModel request)
         {

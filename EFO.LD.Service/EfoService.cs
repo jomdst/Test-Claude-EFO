@@ -1,20 +1,21 @@
-﻿using Amazon.SQS.Model;
+﻿using System;
+using System.Collections.Generic;
+using System.Dynamic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Amazon.SQS.Model;
 using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
-using EFO.LD.Core.ContentHub;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
+using EFO.LD.Gateways.Convertr;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EFO.LD.Service
 {
@@ -25,6 +26,7 @@ namespace EFO.LD.Service
         IMapper _mapper;
 
         private readonly IWordPressGateway _wordPressGateway;
+        private readonly IConvertrGateway _convertrGateway;
         private readonly IEfoSubmissionRepository _efoSubmissionRepository;
         private readonly ISQSPublisher _sqsPublisher;
 
@@ -32,12 +34,14 @@ namespace EFO.LD.Service
             EfoSettings efoSettings,
             IMapper mapper,
             IWordPressGateway wordPressGateway,
+            IConvertrGateway convertrGateway,
             IEfoSubmissionRepository efoSubmissionRepository,
             ISQSPublisher sqsPublisher)
         {
             _mapper = mapper;
             _efoSettings = efoSettings;
             _wordPressGateway = wordPressGateway;
+            _convertrGateway = convertrGateway;
             _efoSubmissionRepository = efoSubmissionRepository;
             _sqsPublisher = sqsPublisher;
         }
@@ -50,9 +54,13 @@ namespace EFO.LD.Service
 
                 var response = _mapper.Map<EFOSubmissionModel>(result);
 
-                if (request.IsDeserialized.HasValue && request.IsDeserialized.Value)
+                if (!string.IsNullOrEmpty(response.SubmissionJsonResult))
                 {
-                    response.Submission = JsonConvert.DeserializeObject(response.SubmissionJsonResult);
+                    response.Submission = JsonConvert.DeserializeObject(response.SubmissionJsonResult); 
+                }
+
+                if(!string.IsNullOrEmpty(response.ContactJsonResult))
+                {
                     response.Contact = JsonConvert.DeserializeObject(response.ContactJsonResult);
                 }
 
@@ -72,6 +80,47 @@ namespace EFO.LD.Service
                 var response = await _efoSubmissionRepository.UpsertSubmission(dto);
 
                 return response;
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public async Task<PaginatedResultModel<EFOSubmissionModel>> GetSubmissions(EfoSubmissionListRequestModel request)
+        {
+            try
+            {
+                return _mapper.Map<PaginatedResultModel<EFOSubmissionModel>>(await _efoSubmissionRepository.GetSubmissions(request));
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public async Task<LeadFileTemplateModel> GetLeadFileTemplate(GetLeadFileTemplateRequestModel request)
+        {
+            try
+            {
+                var result = await _efoSubmissionRepository.GetLeadFileTemplate(request.CampaignId, request.FormId);
+
+                return _mapper.Map<LeadFileTemplateModel>(result);
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public async Task<BaseChangeTrackedResponseModel<LeadFileTemplateDto>> UpsertLeadFileTemplate(LeadFileTemplateDto dto)
+        {
+            try
+            {
+                return await _efoSubmissionRepository.UpsertLeadFileTemplate(dto);
             }
             catch (Exception ex)
             {
@@ -103,7 +152,7 @@ namespace EFO.LD.Service
                 var serialized = JsonConvert.SerializeObject(submissionEntry);
 
                 var req = new SendMessageRequest();
-                req.QueueUrl = _efoSettings.EfoDataQueueUrl;
+                req.QueueUrl = _efoSettings.ProcessLeadQueueUrl;
                 req.MessageBody = serialized;
 
                 LogUtils.LogInfo($"Publishing: {serialized}");
@@ -117,5 +166,135 @@ namespace EFO.LD.Service
                 throw;
             }
         }
+
+        #region Lead Processing
+        private async Task<LeadFileTemplateModel> ProcessLeadFileTemplate(int campaignId, int formId)
+        {
+            // get lead file template
+            var leadFileTemplate = await GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId, IsDeserialized = true });
+
+            if (leadFileTemplate == null)
+            {
+                return leadFileTemplate;
+            }
+
+            // get from convertr
+            var form = _convertrGateway.GetForm(formId);
+
+            if (form != null && form.Inputs != null && form.Inputs.Count > 0)
+            {
+                string fieldList = string.Join(",", form.Inputs.Where(x=>x.Enabled && x.Visible).Select(x=>x.Name));
+
+                var result = UpsertLeadFileTemplate(new LeadFileTemplateDto
+                {
+                    CampaignId = campaignId,
+                    FormId = formId,
+                    FieldListString = fieldList
+                }).GetAwaiter().GetResult();
+
+                return _mapper.Map<LeadFileTemplateModel>(result.Data);
+            }
+
+            return null;
+        }
+
+        public async Task<bool> ProcessLead(int campaignId, int formId, string email)
+        {
+            // get lead file template
+            var leadFileTemplate = await ProcessLeadFileTemplate(campaignId, formId);
+
+            // get lead
+            var lead = await GetEfoSubmission(new GetEfoSubmissionRequestModel { CampaignId = campaignId, FormId = formId, Email = email });
+
+            // merge/massage data
+            var fields = leadFileTemplate.FieldListString.Split(',');
+            var contactData = (lead.Contact != null) ? (IDictionary<string, object>)lead.Contact : new Dictionary<string, object>();
+            var submittedData = (lead.Submission != null) ? (IDictionary<string, object>)lead.Submission : new Dictionary<string, object>();
+
+            dynamic mergedData = new ExpandoObject();
+            var mergedDictionary = (IDictionary<string, object>)mergedData;
+            foreach (var field in fields)
+            {
+                mergedDictionary.Add(field, submittedData[field] ?? contactData[field]);
+            }
+
+            lead.MergedDetailsJson = JsonConvert.SerializeObject(mergedData);
+            lead.IsProcessed = true;
+            lead.DateProcessed = DateTime.Now;
+
+            // update
+            var result = await UpsertSubmission(_mapper.Map<EFOSubmissionDto>(lead));
+
+            return true;
+        }
+        #endregion
+
+        #region lead export
+        public async Task<string> ExportLeads(int campaignId, int formId, DateTime dateFrom, DateTime dateTo)
+        {
+            var leadFileTemplate = await GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId, IsDeserialized = true });
+            var fields = leadFileTemplate.FieldListString.Split(',');
+
+            int pagesize = 100;
+            var request = new EfoSubmissionListRequestModel
+            {
+                CampaignId = campaignId,
+                FormId = formId,
+                DateFrom = dateFrom,
+                DateTo = dateTo,
+                IsProcessed = true,
+                Pagination = new PaginationModel
+                {
+                    IncludeTotal = true,
+                    Skip = 0,
+                    Take = pagesize,
+                    LastPaginationToken = ""
+                }
+            };
+
+            var leads = new List<EFOSubmissionModel>();
+            string paginationToken = "";
+            int currentPage = 0;
+
+            do
+            {
+                request.Pagination.Skip = pagesize * currentPage;
+                request.Pagination.LastPaginationToken = paginationToken;
+
+                var result = await GetSubmissions(request);
+
+                var itemCount = result.Items.Count();
+                leads.AddRange(result.Items);
+
+                if (itemCount < pagesize) break;
+
+                currentPage++;
+            }
+            while (!string.Equals(paginationToken, "{}", StringComparison.Ordinal));
+
+            var exportedLeads = new StringBuilder();
+            var headers = new List<string>();
+
+            foreach (var field in fields) {
+                headers.Add(CSVHelper.SafelyEncodeToCsvField(field));
+            }
+            exportedLeads.AppendLine(string.Join(",", headers));
+
+            foreach (var lead in leads)
+            {
+                var row = new List<string>();
+                var leadData = (lead.Contact != null) ? (IDictionary<string, object>)JsonConvert.DeserializeObject(lead.MergedDetailsJson) : new Dictionary<string, object>();
+
+                foreach (var field in fields)
+                {
+                    row.Add(CSVHelper.SafelyEncodeToCsvField($"{leadData[field]}"));
+                }
+
+                exportedLeads.AppendLine(string.Join(",", row));
+            }
+
+            return exportedLeads.ToString();
+        }
+        #endregion
     }
 }
