@@ -37,6 +37,8 @@ namespace EFO.LD.Gateways.Contact
 
         public ContactResponseModel GetContactByCidAndEmail(ContactRequestModel request)
         {
+            Console.WriteLine($"Contactn URL: {_contactSettings.ContactUrl}, {_contactSettings.ContactToken}");
+
             ContactResponseModel response = null;
 
             this.ContactHeaders();
