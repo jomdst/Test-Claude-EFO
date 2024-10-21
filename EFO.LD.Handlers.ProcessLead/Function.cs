@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Amazon.Lambda.Core;
+﻿using Amazon.Lambda.Core;
 using Amazon.Lambda.SQSEvents;
 using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
@@ -47,16 +42,15 @@ namespace EFO.LD.Handlers.ProcessLead
             services.AddSingleton(autoMapperProviderFactory);
 
             // Configuration
+            var efoSettings = ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings");
+            services.AddSingleton<EfoSettings>(efoSettings);
+
             services.AddSingleton<ContactSettings>((srv) =>
-              ConfigurationFactory.GetConfig<ContactSettings>("ContactSettings")
+                Core.Utils.SecretManagerHelper.GetAwsSecret<ContactSettings>(efoSettings.ContactCredentialsSecretName).GetAwaiter().GetResult()
             );
 
             services.AddSingleton<ConvertrSettings>((srv) =>
-              ConfigurationFactory.GetConfig<ConvertrSettings>("ConvertrSettings")
-            );
-
-            services.AddSingleton<EfoSettings>((srv) =>
-              ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings")
+                Core.Utils.SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()            
             );
 
             // Handlers
