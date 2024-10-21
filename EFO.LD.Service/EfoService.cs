@@ -230,7 +230,7 @@ namespace EFO.LD.Service
         #endregion
 
         #region lead export
-        public async Task<string> ExportLeads(int campaignId, int formId, DateTime dateFrom)
+        public async Task<string> ExportLeads(int campaignId, int formId, DateTime dateFrom, DateTime dateTo)
         {
             var leadFileTemplate = await GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId, IsDeserialized = true });
             var fields = leadFileTemplate.FieldListString.Split(',');
@@ -241,6 +241,7 @@ namespace EFO.LD.Service
                 CampaignId = campaignId,
                 FormId = formId,
                 DateFrom = dateFrom,
+                DateTo = dateTo,
                 IsProcessed = true,
                 Pagination = new PaginationModel
                 {

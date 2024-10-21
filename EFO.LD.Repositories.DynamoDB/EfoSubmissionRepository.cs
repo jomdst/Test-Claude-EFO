@@ -266,9 +266,9 @@ namespace EFO.LD.Repositories.DynamoDB
 
                 filter.AddCondition(EFODBKeys.SK, QueryOperator.Equal, $"V#0");
 
-                if (request.DateFrom.HasValue)
+                if (request.DateFrom.HasValue && request.DateTo.HasValue)
                 {
-                    filter.AddCondition(EFODBKeys.PublisherCreatedDate, QueryOperator.GreaterThanOrEqual, request.DateFrom.Value);
+                    filter.AddCondition(EFODBKeys.PublisherCreatedDate, QueryOperator.Between, request.DateFrom.Value, request.DateTo.Value);
                 }
 
                 if (request.IsProcessed.HasValue)
