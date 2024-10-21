@@ -23,6 +23,7 @@ namespace EFO.LD.Repositories.S3
 
         private IAmazonS3 CreateS3Client()
         {
+            Console.WriteLine($"Settings:{_s3Settings.AWSRegion}");
             RegionEndpoint region = RegionEndpoint.GetBySystemName(_s3Settings.AWSRegion);
             IAmazonS3 client = null;
 
@@ -35,7 +36,7 @@ namespace EFO.LD.Repositories.S3
             {
                 client = new AmazonS3Client(region);
             }
-            
+
             return client;
         }
 
@@ -158,13 +159,13 @@ namespace EFO.LD.Repositories.S3
 
                 var request = new GetPreSignedUrlRequest
                 {
-                    BucketName = $"{s3Bucket}{directory}",
-                    Key = externalKey
+                    BucketName = $"{s3Bucket}",
+                    Key = $"{directory}/{externalKey}"
                 };
                 request.ResponseHeaderOverrides.ContentType = contentType;
                 request.ResponseHeaderOverrides.ContentDisposition = $"attachment; filename={safeFileName}";
                 request.Expires = expiry;
-
+             
                 IAmazonS3 client = CreateS3Client();
                 string url = client.GetPreSignedURL(request);
                 return url;
@@ -313,7 +314,7 @@ namespace EFO.LD.Repositories.S3
         {
             string bucketName = _s3Settings.BucketName;
             // to list out all the elements inside of a director [To know more][1]
-           // string prefix = "testDirectory/";
+            // string prefix = "testDirectory/";
             var _s3Client = CreateS3Client();
 
             ListObjectsV2Request request = new ListObjectsV2Request
@@ -326,13 +327,13 @@ namespace EFO.LD.Repositories.S3
             Console.WriteLine($"Bucket[{bucketName}], directory[{directory}]");
 
             var s3Objects = response.S3Objects.OrderByDescending(x => x.LastModified);
-            var fileList = new List<FilesModel>();  
+            var fileList = new List<FilesModel>();
             foreach (S3Object itemsInsideDirectory in s3Objects)
             {
                 fileList.Add(new FilesModel
                 {
-                     Name = itemsInsideDirectory.Key,
-                     CreatedDate = itemsInsideDirectory.LastModified
+                    Name = itemsInsideDirectory.Key,
+                    CreatedDate = itemsInsideDirectory.LastModified
                 });
             }
             return fileList;

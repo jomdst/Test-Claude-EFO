@@ -17,7 +17,7 @@ namespace EFO.LD.Gateways.Convertr
 {
     public class ConvertrGateway : IConvertrGateway
     {
-        private readonly IConvertrSettings _convertrSettings;
+        private readonly ConvertrSettings _convertrSettings;
         private readonly EfoSettings _efoSettings;        
 
         private AuthModel _authModel = new AuthModel();
@@ -25,7 +25,7 @@ namespace EFO.LD.Gateways.Convertr
 
         private const string ENABLEDWPROUTE = "&enabled=true";
 
-        public ConvertrGateway(EfoSettings efoSettings, IConvertrSettings convertrSettings)
+        public ConvertrGateway(EfoSettings efoSettings, ConvertrSettings convertrSettings)
         {
             _convertrSettings = convertrSettings;
             _efoSettings = efoSettings;

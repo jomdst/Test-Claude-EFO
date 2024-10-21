@@ -135,6 +135,76 @@ Resources:
         - Key: APPLICATION
           Value: CONTENT-HUB
 
+  EfoLeadFileTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      StreamSpecification: 
+        StreamViewType: NEW_AND_OLD_IMAGES
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+        - AttributeName: gsi1_pk
+          AttributeType: S
+        - AttributeName: gsi2_pk
+          AttributeType: S
+        - AttributeName: gsi2_sk
+          AttributeType: S
+        - AttributeName: gsi3_pk
+          AttributeType: S
+        - AttributeName: gsi4_pk
+          AttributeType: S
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: false
+      GlobalSecondaryIndexes: 
+        - IndexName: "gsi1"
+          KeySchema: 
+            - AttributeName: "gsi1_pk"
+              KeyType: "HASH"
+            - AttributeName: "sk"
+              KeyType: "RANGE"
+          Projection: 
+            ProjectionType: "ALL"
+        - IndexName: "gsi2"
+          KeySchema: 
+            - AttributeName: "gsi2_pk"
+              KeyType: "HASH"
+            - AttributeName: "gsi2_sk"
+              KeyType: "RANGE"
+          Projection: 
+            ProjectionType: "ALL"
+        - IndexName: "gsi3"
+          KeySchema: 
+            - AttributeName: "gsi3_pk"
+              KeyType: "HASH"
+            - AttributeName: "sk"
+              KeyType: "RANGE"
+          Projection: 
+            ProjectionType: "ALL"
+        - IndexName: "gsi4"
+          KeySchema: 
+            - AttributeName: "gsi4_pk"
+              KeyType: "HASH"
+            - AttributeName: "sk"
+              KeyType: "RANGE"
+          Projection: 
+            ProjectionType: "ALL"
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+
   WPSubmissionFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -158,7 +228,7 @@ Resources:
     Type: AWS::Events::Rule
     Properties:      
       Name: !Sub 'efo-wp-submission-scheduler-${AppEnvironment}'
-      ScheduleExpression: "cron(1 * ? * MON-FRI *)"
+      ScheduleExpression: "cron(*/5 * ? * MON,TUE,WED,THU,FRI *)"
       State: "DISABLED"
       Targets: 
         - Arn: !GetAtt WPSubmissionFunction.Arn
@@ -223,6 +293,58 @@ Resources:
     Properties:
       LogGroupName: !Sub '/aws/lambda/${ProcessLeadFunction}'
       RetentionInDays: 90
+
+  LeadFileDLQ:
+    Type: AWS::SQS::Queue
+    
+  LeadFileQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt LeadFileDLQ.Arn
+        maxReceiveCount : 5
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  LeadFileFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.Handlers.LeadFile
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:           
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LeadFileSettings__LeadFileTable: !Ref EfoLeadFileTable
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+      Handler: "EFO.LD.Handlers.LeadFile::EFO.LD.Handlers.LeadFile.Function::FunctionHandler"    
+      Events:
+        SQSEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt LeadFileQueue.Arn
+            BatchSize: 1
+            Enabled: true
+
+  LeadFileFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${LeadFileFunction}'
+      RetentionInDays: 180
 
   EFOApiFunction:
     Type: AWS::Serverless::Function
