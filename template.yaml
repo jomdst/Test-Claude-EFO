@@ -294,6 +294,58 @@ Resources:
       LogGroupName: !Sub '/aws/lambda/${ProcessLeadFunction}'
       RetentionInDays: 90
 
+  LeadFileDLQ:
+    Type: AWS::SQS::Queue
+    
+  LeadFileQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt LeadFileDLQ.Arn
+        maxReceiveCount : 5
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  LeadFileFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.Handlers.LeadFile
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:           
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LeadFileSettings__LeadFileTable: !Ref EfoLeadFileTable
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+      Handler: "EFO.LD.Handlers.LeadFile::EFO.LD.Handlers.LeadFile.Function::FunctionHandler"    
+      Events:
+        SQSEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt LeadFileQueue.Arn
+            BatchSize: 1
+            Enabled: true
+
+  LeadFileFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${LeadFileFunction}'
+      RetentionInDays: 180
+
   EFOApiFunction:
     Type: AWS::Serverless::Function
     Properties:

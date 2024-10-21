@@ -26,6 +26,7 @@ namespace EFO.LD.Core.Models
         public int CampaignId { get; set; }
         public int FormId { get; set; }
         public DateTime? DateFrom { get; set; }
+        public DateTime? DateTo { get; set; }
         public bool? IsProcessed { get; set; }
     }
 }
