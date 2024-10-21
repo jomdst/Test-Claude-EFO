@@ -35,7 +35,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EFO.LD.Handlers.WPSubmissio
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EFO.LD.Gateways.Convertr", "EFO.LD.Gateways.Convertr\EFO.LD.Gateways.Convertr.csproj", "{BCE15C64-A82F-4211-A44F-E1F02EB949EC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EFO.LD.Handlers.ProcessLead", "EFO.LD.Handlers.ProcessLead\EFO.LD.Handlers.ProcessLead.csproj", "{C45D427D-9D9C-47BB-9A4C-B1DD514C2666}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EFO.LD.Handlers.ProcessLead", "EFO.LD.Handlers.ProcessLead\EFO.LD.Handlers.ProcessLead.csproj", "{C45D427D-9D9C-47BB-9A4C-B1DD514C2666}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EFO.LD.Repositories.S3", "EFO.LD.Repositories.S3\EFO.LD.Repositories.S3.csproj", "{6282D878-A094-4653-AFD7-8D7EB2D2A88B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -87,6 +89,10 @@ Global
 		{C45D427D-9D9C-47BB-9A4C-B1DD514C2666}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C45D427D-9D9C-47BB-9A4C-B1DD514C2666}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C45D427D-9D9C-47BB-9A4C-B1DD514C2666}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6282D878-A094-4653-AFD7-8D7EB2D2A88B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6282D878-A094-4653-AFD7-8D7EB2D2A88B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6282D878-A094-4653-AFD7-8D7EB2D2A88B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6282D878-A094-4653-AFD7-8D7EB2D2A88B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
