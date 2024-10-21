@@ -243,7 +243,7 @@ Resources:
         DynamicProxy:
           Type: HttpApi
           Properties:
-            Path: "/api/efo/{proxy+}"
+            Path: "/api/{proxy+}"
             Method: any
             ApiId: !Ref HttpApi
 

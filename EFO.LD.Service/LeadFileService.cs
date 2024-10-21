@@ -1,4 +1,5 @@
-﻿using EFO.LD.Core.Enums;
+﻿using Amazon.S3.Model;
+using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using System;
@@ -11,6 +12,35 @@ namespace EFO.LD.Service
 {
     public class LeadFileService : ILeadFile
     {
+        private IFileRepository _fileRepository;
+        private IS3Settings _s3Settings;
+
+        public LeadFileService(IFileRepository fileRepository, IS3Settings s3Settings)
+        {
+            _fileRepository = fileRepository;
+            _s3Settings = s3Settings;
+        }
+
+        public async Task<string> DownloadFile(string id)
+        {
+            var fileId = id;
+
+            //var fileInfo = _repo.getFile(id);
+            var fileInfo = new FileInfoModel
+            {
+                Extension = "csv",
+                Id = "68080-20241003091735-DemandScienceTest",
+                ContentType = "text/csv",
+                FileName = $"{DateTime.Now.ToString()}.xlsx"
+            };
+
+            DateTime expiry = DateTime.UtcNow.AddHours(1);
+            var response = _fileRepository.GetPreSignedUrl(_s3Settings.LeadFilesDirectory, $"{fileInfo.Id}.{fileInfo.Extension}",
+                fileInfo.ContentType, fileInfo.FileName, expiry);
+
+            return response;
+        }
+
         public Task<LeadFileResponseModel> GenerateLeadFile(LeadFileRequestModel leadFileRequest)
         {
             throw new NotImplementedException();

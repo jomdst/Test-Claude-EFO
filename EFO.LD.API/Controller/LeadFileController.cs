@@ -13,25 +13,36 @@ namespace EFO.LD.API.Controller
 {
     [Route("[controller]")]
     [ApiController]
-    public class LeadFileController : ContentHubControllerBase
+    public class LeadFileController : ControllerBase
     {
         private ILeadFile _leadFileService;
 
-        public LeadFileController(ILeadFile leadFileService, IHttpContextAccessor httpContextAccessor) : base(httpContextAccessor)
+        //public LeadFileController(ILeadFile leadFileService, IHttpContextAccessor httpContextAccessor) : base(httpContextAccessor)
+        //{
+        //    _leadFileService = leadFileService;
+        //}
+
+        public LeadFileController(ILeadFile leadFileService)
         {
             _leadFileService = leadFileService;
         }
 
+        [HttpGet("monitor")]
+        public IActionResult Monitor()
+        {
+            return new ContentResult() { ContentType = "application/json", Content = "Monitor " + System.DateTime.Now.ToLongTimeString(), StatusCode = 200 };
+        }
+
         [HttpGet("getLeadFileStatus")]
-        public async Task<IActionResult> GetLeadFileStatus()
+        public IActionResult GetLeadFileStatus()
         {
             try
             {
 
-                var response = await _leadFileService.GetLeadFiles(new LeadFileRequestModel
+                var response =  _leadFileService.GetLeadFiles(new LeadFileRequestModel
                 {
-                    UserId = this.Email
-                });
+                    UserId = "this.Email"
+                }).GetAwaiter().GetResult();
                 return Ok(response);
             }
             catch (Exception ex)
@@ -47,8 +58,8 @@ namespace EFO.LD.API.Controller
         {
             try
             {
-                request.UserId = this.Email;
-                var response = _leadFileService.GenerateLeadFile(request);
+                request.UserId = "this.Email";
+                var response = _leadFileService.GenerateLeadFile(request).GetAwaiter().GetResult();
 
                 return Ok(response);
             }
@@ -65,8 +76,8 @@ namespace EFO.LD.API.Controller
         {
             try
             {
-                request.UserId = this.Email;
-                var response = _leadFileService.GenerateLeadFile(request);
+                request.UserId = "this.Email";
+                var response =  _leadFileService.DownloadFile("testId").GetAwaiter().GetResult();
 
                 return Ok(response);
             }

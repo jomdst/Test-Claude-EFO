@@ -5,6 +5,7 @@ using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Contact;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Repositories.DynamoDB;
+using EFO.LD.Repositories.S3;
 using EFO.LD.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -37,19 +38,25 @@ namespace EFO.LD.API.Loaders
                 SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
             );
 
+            services.AddSingleton<IS3Settings>((srv) =>
+               ConfigurationFactory.GetConfig<S3Settings>("S3Settings")
+            );
+
             // Services
             services.AddScoped<IContactService, ContactService>();
             services.AddScoped<IEfoService, EfoService>();
             services.AddScoped<ISQSPublisher, SQSPublisher>();
             services.AddScoped<ILeadFile, LeadFileService>();
 
+
             // Repositories
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
+            services.AddScoped<IFileRepository, S3Repository>();
 
             // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();
             services.AddScoped<IConvertrGateway, ConvertrGateway>();
-            services.AddScoped<IWordPressGateway, WordPressGateway>();            
+            services.AddScoped<IWordPressGateway, WordPressGateway>();
 
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
         }

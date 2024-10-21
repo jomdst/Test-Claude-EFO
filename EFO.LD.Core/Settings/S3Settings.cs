@@ -11,9 +11,7 @@ namespace EFO.LD.Core.Settings
         public string AWSSecretKey { get; set; }
         public string AWSRegion { get; set; }
         public string BucketName { get; set; }
-        public string LandingPageAssetsDirectory { get; set; }
-        public string WhitepaperDirectory { get; set; }
         public string BucketBaseUrl { get; set; }
-        public string LandingPageBackupDirectory { get; set; }
+        public string LeadFilesDirectory { get; set; }
     }
 }

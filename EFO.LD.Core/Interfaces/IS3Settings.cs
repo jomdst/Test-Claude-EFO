@@ -9,10 +9,8 @@ namespace EFO.LD.Core.Interfaces
         string AWSAccessKey { get; set; }
         string AWSSecretKey { get; set; }
         string AWSRegion { get; set; }
-        string BucketName { get; set; }
-        string LandingPageAssetsDirectory { get; set; }
-        string WhitepaperDirectory { get; set; }
+        string BucketName { get; set; }        
         string BucketBaseUrl { get; set; }
-        string LandingPageBackupDirectory { get; set; }
+        string LeadFilesDirectory { get; set; }
     }
 }

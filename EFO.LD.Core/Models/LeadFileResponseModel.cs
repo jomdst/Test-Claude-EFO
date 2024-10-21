@@ -20,6 +20,8 @@ namespace EFO.LD.Core.Models
         public int CampaignId { get; set; }
         public int FormId { get; set; }
         public DateTime DateInitiated { get; set; }
+        public string Extension { get; set; }
+        public string ContentType { get; set; }
         /// <summary>
         /// 0 - initiated , 1 - processing, 2 - complete
         /// </summary>
