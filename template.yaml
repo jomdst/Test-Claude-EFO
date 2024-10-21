@@ -260,6 +260,13 @@ Resources:
       Name: 'efo-credentials-1'
       SecretString: '{}'
 
+  ContactCredentialsSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: 'EFO Contact credentials'
+      Name: 'efo-contact-credentials'
+      SecretString: '{}'
+
   ConvertrCredentialsSecret:
     Type: AWS::SecretsManager::Secret
     Properties:

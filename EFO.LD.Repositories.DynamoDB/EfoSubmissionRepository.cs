@@ -268,12 +268,12 @@ namespace EFO.LD.Repositories.DynamoDB
 
                 if (request.DateFrom.HasValue)
                 {
-                    filter.AddCondition(EFODBKeys.PublisherCreatedDate, QueryOperator.Equal, request.DateFrom.Value);
+                    filter.AddCondition(EFODBKeys.PublisherCreatedDate, QueryOperator.GreaterThanOrEqual, request.DateFrom.Value);
                 }
 
                 if (request.IsProcessed.HasValue)
                 {
-                    filter.AddCondition(EFODBKeys.IsProcessed, QueryOperator.GreaterThanOrEqual, request.IsProcessed.Value);
+                    filter.AddCondition(EFODBKeys.IsProcessed, QueryOperator.Equal, request.IsProcessed.Value);
                 }
 
                 return _mapper.Map<PaginatedResultModel<EFOSubmissionDto>>(await GetPaginatedResult<EFOSubmissionEntity>(request.Pagination.LastPaginationToken, request.Pagination.Take, filter, indexName));
