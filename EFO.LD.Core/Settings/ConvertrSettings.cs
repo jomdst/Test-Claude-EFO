@@ -7,7 +7,7 @@ using EFO.LD.Core.Interfaces;
 
 namespace EFO.LD.Core.Settings
 {
-    public class ConvertrSettings : IConvertrSettings
+    public class ConvertrSettings 
     {
         public string Username { get; set; }
         public string Password { get; set; }
