@@ -57,7 +57,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                 var timeInSeconds = !string.IsNullOrEmpty(_efoSettings.EntryPayloadInSeconds) ? Convert.ToInt32(_efoSettings.EntryPayloadInSeconds) : 31536000; // Default 1 Hour
 
-                Console.WriteLine($"Check if theres a Submission Entry: {submissionTime}");
+                Console.WriteLine($"Check if theres a Submission Entry: {submissionTime} Trigger EntryPayloadInSeconds: {_efoSettings.EntryPayloadInSeconds}");
 
                 var entries = _efoService.GetEntries(timeInSeconds, null);
 
