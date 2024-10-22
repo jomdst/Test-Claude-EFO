@@ -10,5 +10,6 @@ namespace EFO.LD.Gateways.Convertr
     public interface IConvertrGateway
     {
         Form? GetForm(int id);
+        string? GetLeadFileTemplate(int campaignId, int formId);
     }
 }
