@@ -96,5 +96,23 @@ namespace EFO.LD.API.Controller
 
             }
         }
+
+        [HttpPost("getLeadFileTemplate")]
+        public IActionResult GetLeadFileTemplate([FromBody] GetLeadFileTemplateRequestModel request)
+        {
+            try
+            {
+
+                var response = _efoService.ProcessLeadFileTemplate(request.CampaignId, request.FormId);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
     }
 }
