@@ -171,18 +171,24 @@ namespace EFO.LD.Service
         public async Task<LeadFileTemplateModel> ProcessLeadFileTemplate(int campaignId, int formId)
         {
             // get lead file template
+            LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] GetLeadFileTemplate");
             var leadFileTemplate = await GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId, IsDeserialized = true });
 
-            if (leadFileTemplate == null)
+            if (leadFileTemplate != null)
             {
+                LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] leadFileTemplate != null");
                 return leadFileTemplate;
             }
 
+            LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] leadFileTemplate == null");
+
             // get from convertr
+            LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] _convertrGateway.GetLeadFileTemplate");
             var fields = _convertrGateway.GetLeadFileTemplate(campaignId, formId);
 
             if (!string.IsNullOrWhiteSpace(fields))
             {
+                LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] UpsertLeadFileTemplate");
                 var result = UpsertLeadFileTemplate(new LeadFileTemplateDto
                 {
                     CampaignId = campaignId,
