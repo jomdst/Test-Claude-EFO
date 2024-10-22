@@ -101,7 +101,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                         PublisherCreatedDate = result.PublisherCreatedDate,
                                         UpdatedBy = 1,
                                         CreatedBy = 1,
-                                        IsProcessed = false
+                                        IsProcessed = true
                                     };
                                 }
                                 else
