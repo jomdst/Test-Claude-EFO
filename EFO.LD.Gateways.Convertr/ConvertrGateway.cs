@@ -154,5 +154,20 @@ namespace EFO.LD.Gateways.Convertr
                 throw;
             }
         }
+
+        public string? GetLeadFileTemplate(int campaignId, int formId)
+        {
+            try
+            {
+                var response = GetRestData($"/campaign/{campaignId}/leads/import/downloadCSVTemplate?form={formId}");
+
+                return response?.Content;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Failed to retrieve lead file template CID[{campaignId}] FormId[{formId}]. Message:{ex.Message}. StackTrace :{ex.StackTrace}");
+                throw;
+            }
+        }
     }
 }

@@ -168,7 +168,7 @@ namespace EFO.LD.Service
         }
 
         #region Lead Processing
-        private async Task<LeadFileTemplateModel> ProcessLeadFileTemplate(int campaignId, int formId)
+        public async Task<LeadFileTemplateModel> ProcessLeadFileTemplate(int campaignId, int formId)
         {
             // get lead file template
             var leadFileTemplate = await GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId, IsDeserialized = true });
@@ -179,20 +179,22 @@ namespace EFO.LD.Service
             }
 
             // get from convertr
-            var form = _convertrGateway.GetForm(formId);
+            var fields = _convertrGateway.GetLeadFileTemplate(campaignId, formId);
 
-            if (form != null && form.Inputs != null && form.Inputs.Count > 0)
+            if (!string.IsNullOrWhiteSpace(fields))
             {
-                string fieldList = string.Join(",", form.Inputs.Where(x=>x.Enabled && x.Visible).Select(x=>x.Name));
-
                 var result = UpsertLeadFileTemplate(new LeadFileTemplateDto
                 {
                     CampaignId = campaignId,
                     FormId = formId,
-                    FieldListString = fieldList
+                    FieldListString = fields
                 }).GetAwaiter().GetResult();
 
                 return _mapper.Map<LeadFileTemplateModel>(result.Data);
+            }
+            else
+            {
+                Console.WriteLine($"Failed to retrieve lead file template CID[{campaignId}] FormId[{formId}].");
             }
 
             return null;

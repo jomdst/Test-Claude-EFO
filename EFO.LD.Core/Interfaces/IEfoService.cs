@@ -19,5 +19,6 @@ namespace EFO.LD.Core.Interfaces
         Task PublishSubmissionEntry(EFOSubmissionEntryModel submissionEntry);
 
         Task<bool> ProcessLead(int campaignId, int formId, string email);
+        Task<LeadFileTemplateModel> ProcessLeadFileTemplate(int campaignId, int formId);
     }
 }
