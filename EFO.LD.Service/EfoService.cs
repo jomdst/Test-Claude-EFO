@@ -54,14 +54,17 @@ namespace EFO.LD.Service
 
                 var response = _mapper.Map<EFOSubmissionModel>(result);
 
-                if (!string.IsNullOrEmpty(response.SubmissionJsonResult))
+                if(response != null)
                 {
-                    response.Submission = JsonConvert.DeserializeObject(response.SubmissionJsonResult); 
-                }
+                    if (!string.IsNullOrEmpty(response.SubmissionJsonResult))
+                    {
+                        response.Submission = JsonConvert.DeserializeObject(response.SubmissionJsonResult);
+                    }
 
-                if(!string.IsNullOrEmpty(response.ContactJsonResult))
-                {
-                    response.Contact = JsonConvert.DeserializeObject(response.ContactJsonResult);
+                    if (!string.IsNullOrEmpty(response.ContactJsonResult))
+                    {
+                        response.Contact = JsonConvert.DeserializeObject(response.ContactJsonResult);
+                    }
                 }
 
                 return response;
