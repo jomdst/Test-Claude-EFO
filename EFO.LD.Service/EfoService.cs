@@ -211,11 +211,18 @@ namespace EFO.LD.Service
 
         public async Task<bool> ProcessLead(int campaignId, int formId, string email)
         {
+            LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] START");
+
             // get lead file template
+            LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] ProcessLeadFileTemplate");
             var leadFileTemplate = await ProcessLeadFileTemplate(campaignId, formId);
 
+            LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] [leadFileTemplate]{JsonConvert.SerializeObject(leadFileTemplate)}");
+
             // get lead
+            LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] GetEfoSubmission");
             var lead = await GetEfoSubmission(new GetEfoSubmissionRequestModel { CampaignId = campaignId, FormId = formId, Email = email });
+            LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] [lead]{JsonConvert.SerializeObject(lead)}");
 
             // merge/massage data
             var fields = leadFileTemplate.FieldListString.Split(',');
@@ -230,11 +237,18 @@ namespace EFO.LD.Service
             }
 
             lead.MergedDetailsJson = JsonConvert.SerializeObject(mergedData);
+
+            LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] [MergedDetailsJson]{lead.MergedDetailsJson}");
+
             lead.IsProcessed = true;
             lead.DateProcessed = DateTime.Now;
 
             // update
             var result = await UpsertSubmission(_mapper.Map<EFOSubmissionDto>(lead));
+
+            LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] [result]{result}");
+
+            LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] START");
 
             return true;
         }
