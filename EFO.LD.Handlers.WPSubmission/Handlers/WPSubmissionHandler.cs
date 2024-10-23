@@ -144,7 +144,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                         submission.Data.JobTitle = contact.Contact.JobTitle;
                                         submission.Data.JobLevel = contact.Contact.JobLevel;
                                         submission.Data.LinkedInUrl = contact.Contact.LinkedInUrl;
-                                        submission.Data.IsProcessed = true;
+                                        submission.Data.IsProcessed = false;
 
                                         // Update data of this submission entry
 

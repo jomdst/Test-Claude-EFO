@@ -129,6 +129,7 @@ namespace EFO.LD.Repositories.DynamoDB
                 currentEntity.PublisherCreatedDate = entity.PublisherCreatedDate;
                 currentEntity.Email = entity.Email;
                 currentEntity.FirstName = entity.FirstName;
+                currentEntity.LastName = entity.LastName;
                 currentEntity.CompanyName = entity.CompanyName;
                 currentEntity.Address = entity.Address;
                 currentEntity.City = entity.City;
