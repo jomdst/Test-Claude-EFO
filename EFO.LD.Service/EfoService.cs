@@ -171,11 +171,11 @@ namespace EFO.LD.Service
         }
 
         #region Lead Processing
-        public async Task<LeadFileTemplateModel> ProcessLeadFileTemplate(int campaignId, int formId)
+        public LeadFileTemplateModel ProcessLeadFileTemplate(int campaignId, int formId)
         {
             // get lead file template
             LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] GetLeadFileTemplate");
-            var leadFileTemplate = await GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId, IsDeserialized = true });
+            var leadFileTemplate = GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId }).GetAwaiter().GetResult();
 
             if (leadFileTemplate != null)
             {
@@ -209,19 +209,19 @@ namespace EFO.LD.Service
             return null;
         }
 
-        public async Task<bool> ProcessLead(int campaignId, int formId, string email)
+        public bool ProcessLead(int campaignId, int formId, string email)
         {
             LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] START");
 
             // get lead file template
             LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] ProcessLeadFileTemplate");
-            var leadFileTemplate = await ProcessLeadFileTemplate(campaignId, formId);
+            var leadFileTemplate = ProcessLeadFileTemplate(campaignId, formId);
 
             LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] [leadFileTemplate]{JsonConvert.SerializeObject(leadFileTemplate)}");
 
             // get lead
             LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] GetEfoSubmission");
-            var lead = await GetEfoSubmission(new GetEfoSubmissionRequestModel { CampaignId = campaignId, FormId = formId, Email = email });
+            var lead = GetEfoSubmission(new GetEfoSubmissionRequestModel { CampaignId = campaignId, FormId = formId, Email = email }).GetAwaiter().GetResult();
             LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] [lead]{JsonConvert.SerializeObject(lead)}");
 
             // merge/massage data
@@ -244,7 +244,7 @@ namespace EFO.LD.Service
             lead.DateProcessed = DateTime.Now;
 
             // update
-            var result = await UpsertSubmission(_mapper.Map<EFOSubmissionDto>(lead));
+            var result = UpsertSubmission(_mapper.Map<EFOSubmissionDto>(lead)).GetAwaiter().GetResult();
 
             LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] [result]{result}");
 
@@ -257,7 +257,7 @@ namespace EFO.LD.Service
         #region lead export
         public async Task<string> ExportLeads(int campaignId, int formId, DateTime dateFrom, DateTime dateTo)
         {
-            var leadFileTemplate = await GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId, IsDeserialized = true });
+            var leadFileTemplate = await GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId });
             var fields = leadFileTemplate.FieldListString.Split(',');
 
             int pagesize = 100;
@@ -307,15 +307,18 @@ namespace EFO.LD.Service
 
             foreach (var lead in leads)
             {
-                var row = new List<string>();
-                var leadData = (lead.Contact != null) ? (IDictionary<string, object>)JsonConvert.DeserializeObject(lead.MergedDetailsJson) : new Dictionary<string, object>();
-
-                foreach (var field in fields)
+                if (!string.IsNullOrWhiteSpace(lead.MergedDetailsJson))
                 {
-                    row.Add(CSVHelper.SafelyEncodeToCsvField($"{leadData[field]}"));
-                }
+                    var row = new List<string>();
+                    var leadData = (IDictionary<string, object>)JsonConvert.DeserializeObject(lead.MergedDetailsJson);
 
-                exportedLeads.AppendLine(string.Join(",", row));
+                    foreach (var field in fields)
+                    {
+                        row.Add(CSVHelper.SafelyEncodeToCsvField($"{leadData[field]}"));
+                    }
+
+                    exportedLeads.AppendLine(string.Join(",", row));
+                }
             }
 
             return exportedLeads.ToString();

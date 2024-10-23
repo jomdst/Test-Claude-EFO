@@ -18,7 +18,6 @@ namespace EFO.LD.Core.Models
     {
         public int CampaignId { get; set; }
         public int FormId { get; set; }
-        public bool? IsDeserialized { get; set; }
     }
 
     public class EfoSubmissionListRequestModel : BaseListRequestModel
