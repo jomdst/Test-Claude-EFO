@@ -175,7 +175,7 @@ namespace EFO.LD.Service
         {
             // get lead file template
             LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] GetLeadFileTemplate");
-            var leadFileTemplate = GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId, IsDeserialized = true }).GetAwaiter().GetResult();
+            var leadFileTemplate = GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId }).GetAwaiter().GetResult();
 
             if (leadFileTemplate != null)
             {
@@ -257,7 +257,7 @@ namespace EFO.LD.Service
         #region lead export
         public async Task<string> ExportLeads(int campaignId, int formId, DateTime dateFrom, DateTime dateTo)
         {
-            var leadFileTemplate = await GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId, IsDeserialized = true });
+            var leadFileTemplate = await GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId });
             var fields = leadFileTemplate.FieldListString.Split(',');
 
             int pagesize = 100;
@@ -307,15 +307,18 @@ namespace EFO.LD.Service
 
             foreach (var lead in leads)
             {
-                var row = new List<string>();
-                var leadData = (lead.Contact != null) ? (IDictionary<string, object>)JsonConvert.DeserializeObject(lead.MergedDetailsJson) : new Dictionary<string, object>();
-
-                foreach (var field in fields)
+                if (!string.IsNullOrWhiteSpace(lead.MergedDetailsJson))
                 {
-                    row.Add(CSVHelper.SafelyEncodeToCsvField($"{leadData[field]}"));
-                }
+                    var row = new List<string>();
+                    var leadData = (IDictionary<string, object>)JsonConvert.DeserializeObject(lead.MergedDetailsJson);
 
-                exportedLeads.AppendLine(string.Join(",", row));
+                    foreach (var field in fields)
+                    {
+                        row.Add(CSVHelper.SafelyEncodeToCsvField($"{leadData[field]}"));
+                    }
+
+                    exportedLeads.AppendLine(string.Join(",", row));
+                }
             }
 
             return exportedLeads.ToString();
