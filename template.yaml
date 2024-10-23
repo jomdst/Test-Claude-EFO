@@ -229,7 +229,7 @@ Resources:
     Properties:      
       Name: !Sub 'efo-wp-submission-scheduler-${AppEnvironment}'
       ScheduleExpression: "cron(1 * ? * MON-FRI *)"
-      State: "DISABLED"
+      State: "ENABLED"
       Targets: 
         - Arn: !GetAtt WPSubmissionFunction.Arn
           Id: "Id12345"
