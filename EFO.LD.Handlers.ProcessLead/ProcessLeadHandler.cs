@@ -59,7 +59,7 @@ namespace EFO.LD.Handlers.ProcessLead
                     MetricConstants.ProcessLead.PROCESS_LEAD_HANDLER_DURATION,
                     async () =>
                     {
-                        var result = await _efoService.ProcessLead(message.CampaignId, message.FormId, message.Email);
+                        var result = _efoService.ProcessLead(message.CampaignId, message.FormId, message.Email);
                         stopWatch.Stop();
                         durationInSecods = stopWatch.Elapsed.TotalSeconds;
                         Console.WriteLine($"Done Processing CampaignId [{message.CampaignId}] FormId [{message.FormId}] Email [{message.Email}]. Errors[{!result}]. ElapsedInSeconds:[{durationInSecods}].");

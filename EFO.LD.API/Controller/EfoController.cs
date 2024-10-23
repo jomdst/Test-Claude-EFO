@@ -103,7 +103,7 @@ namespace EFO.LD.API.Controller
             try
             {
 
-                var response = _efoService.ProcessLeadFileTemplate(request.CampaignId, request.FormId).GetAwaiter().GetResult();
+                var response = _efoService.ProcessLeadFileTemplate(request.CampaignId, request.FormId);
 
                 return Ok(response);
             }
