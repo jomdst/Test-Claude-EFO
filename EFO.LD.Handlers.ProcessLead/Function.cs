@@ -59,6 +59,8 @@ namespace EFO.LD.Handlers.ProcessLead
 
             // Services
             services.AddScoped<IEfoService, EfoService>();
+            services.AddScoped<IContactService, ContactService>();
+            services.AddScoped<ISQSPublisher, SQSPublisher>();
 
             // Repositories
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
