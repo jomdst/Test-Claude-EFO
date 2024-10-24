@@ -173,89 +173,103 @@ namespace EFO.LD.Service
         #region Lead Processing
         public LeadFileTemplateModel ProcessLeadFileTemplate(int campaignId, int formId)
         {
-            // get lead file template
-            LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] GetLeadFileTemplate");
-            var leadFileTemplate = GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId }).GetAwaiter().GetResult();
-
-            if (leadFileTemplate != null)
+            try
             {
-                LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] leadFileTemplate != null");
-                return leadFileTemplate;
-            }
+                // get lead file template
+                LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] GetLeadFileTemplate");
+                var leadFileTemplate = GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId }).GetAwaiter().GetResult();
 
-            LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] leadFileTemplate == null");
-
-            // get from convertr
-            LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] _convertrGateway.GetLeadFileTemplate");
-            var fields = _convertrGateway.GetLeadFileTemplate(campaignId, formId);
-
-            if (!string.IsNullOrWhiteSpace(fields))
-            {
-                LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] UpsertLeadFileTemplate");
-                var result = UpsertLeadFileTemplate(new LeadFileTemplateDto
+                if (leadFileTemplate != null)
                 {
-                    CampaignId = campaignId,
-                    FormId = formId,
-                    FieldListString = fields
-                }).GetAwaiter().GetResult();
+                    LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] leadFileTemplate != null");
+                    return leadFileTemplate;
+                }
 
-                return _mapper.Map<LeadFileTemplateModel>(result.Data);
+                LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] leadFileTemplate == null");
+
+                // get from convertr
+                LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] _convertrGateway.GetLeadFileTemplate");
+                var fields = _convertrGateway.GetLeadFileTemplate(campaignId, formId);
+
+                if (!string.IsNullOrWhiteSpace(fields))
+                {
+                    LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] UpsertLeadFileTemplate");
+                    var result = UpsertLeadFileTemplate(new LeadFileTemplateDto
+                    {
+                        CampaignId = campaignId,
+                        FormId = formId,
+                        FieldListString = fields
+                    }).GetAwaiter().GetResult();
+
+                    return _mapper.Map<LeadFileTemplateModel>(result.Data);
+                }
+                else
+                {
+                    throw new Exception("Failed to retrieve lead file template.");
+                }
             }
-            else
+            catch (Exception ex)
             {
-                Console.WriteLine($"Failed to retrieve lead file template CID[{campaignId}] FormId[{formId}].");
+                LogUtils.LogERROR(ex, $"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}]");
+                return null;
             }
-
-            return null;
         }
 
         public bool ProcessLead(int campaignId, int formId, string email)
         {
-            LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] START");
-
-            // get lead file template
-            LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] ProcessLeadFileTemplate");
-            var leadFileTemplate = ProcessLeadFileTemplate(campaignId, formId);
-
-            LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] [leadFileTemplate]{JsonConvert.SerializeObject(leadFileTemplate)}");
-
-            // get lead
-            LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] GetEfoSubmission");
-            var lead = GetEfoSubmission(new GetEfoSubmissionRequestModel { CampaignId = campaignId, FormId = formId, Email = email }).GetAwaiter().GetResult();
-            LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] [lead]{JsonConvert.SerializeObject(lead)}");
-
-            // merge/massage data
-            var fields = leadFileTemplate.FieldListString.Split(',');
-            var contactData = (lead.ContactJsonResult != null)
-                ? new Dictionary<string, string>(JsonConvert.DeserializeObject<Dictionary<string, string>>(lead.ContactJsonResult), StringComparer.OrdinalIgnoreCase)
-                : new Dictionary<string, string>();
-            var submittedData = (lead.SubmissionJsonResult != null)
-                ? new Dictionary<string, string>(JsonConvert.DeserializeObject<Dictionary<string, string>>(lead.SubmissionJsonResult), StringComparer.OrdinalIgnoreCase)
-                : new Dictionary<string, string>();
-
-            var mergedDictionary = new Dictionary<string, string>();
-            foreach (var field in fields)
+            try
             {
-                var contactFieldValue = contactData.ContainsKey(field) ? contactData[field] : null;
-                var submittedFieldValue = submittedData.ContainsKey(field) ? submittedData[field] : null;
-                mergedDictionary.Add(field, string.IsNullOrWhiteSpace(submittedFieldValue) ? contactFieldValue : submittedFieldValue);
+                LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] START");
+
+                // get lead file template
+                LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] ProcessLeadFileTemplate");
+                var leadFileTemplate = ProcessLeadFileTemplate(campaignId, formId);
+
+                LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] [leadFileTemplate]{JsonConvert.SerializeObject(leadFileTemplate)}");
+
+                // get lead
+                LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] GetEfoSubmission");
+                var lead = GetEfoSubmission(new GetEfoSubmissionRequestModel { CampaignId = campaignId, FormId = formId, Email = email }).GetAwaiter().GetResult();
+                LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] [lead]{JsonConvert.SerializeObject(lead)}");
+
+                // merge/massage data
+                var fields = leadFileTemplate.FieldListString.Split(',');
+                var contactData = (lead.ContactJsonResult != null)
+                    ? new Dictionary<string, string>(JsonConvert.DeserializeObject<Dictionary<string, string>>(lead.ContactJsonResult), StringComparer.OrdinalIgnoreCase)
+                    : new Dictionary<string, string>();
+                var submittedData = (lead.SubmissionJsonResult != null)
+                    ? new Dictionary<string, string>(JsonConvert.DeserializeObject<Dictionary<string, string>>(lead.SubmissionJsonResult), StringComparer.OrdinalIgnoreCase)
+                    : new Dictionary<string, string>();
+
+                var mergedDictionary = new Dictionary<string, string>();
+                foreach (var field in fields)
+                {
+                    var contactFieldValue = contactData.ContainsKey(field) ? contactData[field] : null;
+                    var submittedFieldValue = submittedData.ContainsKey(field) ? submittedData[field] : null;
+                    mergedDictionary.Add(field, string.IsNullOrWhiteSpace(submittedFieldValue) ? contactFieldValue : submittedFieldValue);
+                }
+
+                lead.MergedDetailsJson = JsonConvert.SerializeObject(mergedDictionary);
+
+                LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] [MergedDetailsJson]{lead.MergedDetailsJson}");
+
+                lead.IsProcessed = true;
+                lead.DateProcessed = DateTime.Now;
+
+                // update
+                var result = UpsertSubmission(_mapper.Map<EFOSubmissionDto>(lead)).GetAwaiter().GetResult();
+
+                LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] [result]{result}");
+
+                LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] START");
+
+                return true;
             }
-
-            lead.MergedDetailsJson = JsonConvert.SerializeObject(mergedDictionary);
-
-            LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] [MergedDetailsJson]{lead.MergedDetailsJson}");
-
-            lead.IsProcessed = true;
-            lead.DateProcessed = DateTime.Now;
-
-            // update
-            var result = UpsertSubmission(_mapper.Map<EFOSubmissionDto>(lead)).GetAwaiter().GetResult();
-
-            LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] [result]{result}");
-
-            LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] START");
-
-            return true;
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex, $"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}]");
+                return false;
+            }
         }
         #endregion
 
