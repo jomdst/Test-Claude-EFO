@@ -57,8 +57,8 @@ namespace EFO.LD.Repositories.S3
             {
                 var request = new TransferUtilityUploadRequest
                 {
-                    BucketName = $"{_s3Settings.BucketName}{directory}",
-                    Key = externalKey,
+                    BucketName = $"{_s3Settings.BucketName}",
+                    Key = $"{directory}/{externalKey}",
                     InputStream = new MemoryStream(buffer)
                 };
 

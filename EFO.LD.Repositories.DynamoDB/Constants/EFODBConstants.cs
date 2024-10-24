@@ -60,6 +60,13 @@ namespace EFO.LD.Repositories.DynamoDB.Constants
             public const string UpdatedOn = "updated_on";
             public const string UpdatedBy = "updated_by";
 
+            public const string Status = "status";
+            public const string S3FileName = "s3_filename";
+            public const string DateRange = "date_range";
+            public const string Extension = "extension";
+            public const string ContentType = "content_type";
+            public const string Filename = "filename";
+
             public static string GetFieldName(int fieldId)
             {
                 switch (fieldId)

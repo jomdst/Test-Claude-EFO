@@ -23,14 +23,14 @@ namespace EFO.LD.API.Controller
         }
 
         [HttpGet("getLeadFileStatus")]
-        public async Task<IActionResult> GetLeadFileStatus()
+        public async Task<IActionResult> GetLeadFileStatus([FromQuery]string username)
         {
             try
             {
 
                 var response = await _leadFileService.GetLeadFiles(new LeadFileRequestModel
                 {
-                    UserId = this.Email
+                    Username = username
                 });
                 return Ok(response);
             }
@@ -47,7 +47,8 @@ namespace EFO.LD.API.Controller
         {
             try
             {
-                request.UserId = this.Email;
+                //request.Username = this.Email;
+                
                 var response = await _leadFileService.GenerateLeadFile(request);
 
                 return Ok(response);
@@ -65,7 +66,7 @@ namespace EFO.LD.API.Controller
         {
             try
             {
-                request.UserId = this.Email;
+                request.Username = this.Email;
                 var response = await _leadFileService.DownloadFile("testId");
 
                 return Ok(response);
