@@ -1,8 +1,11 @@
 ﻿using Amazon.Lambda.Core;
 using Amazon.Lambda.SQSEvents;
 using AutoMapper;
+using EFO.LD.Core.Settings;
 using EFO.LD.Core.Transformation;
+using EFO.LD.Core.Utils;
 using EFO.LD.Lambda.Base;
+using EFO.LD.Service;
 using Microsoft.Extensions.DependencyInjection;
 
 // Assembly attribute to enable the Lambda function's JSON input to be converted into a .NET class.
@@ -35,8 +38,9 @@ namespace EFO.LD.Handlers.LeadFile
             services.AddSingleton(autoMapperProviderFactory);
 
             // Configuration
-            //var efoSettings = ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings");
-            //services.AddSingleton<EfoSettings>(efoSettings);
+            services.AddSingleton<LeadFileSettings>((srv) =>
+                 ConfigurationFactory.GetConfig<LeadFileSettings>("LeadFileSettings")
+            );
 
             //services.AddSingleton<ContactSettings>((srv) =>
             //    Core.Utils.SecretManagerHelper.GetAwsSecret<ContactSettings>(efoSettings.ContactCredentialsSecretName).GetAwaiter().GetResult()
@@ -47,10 +51,10 @@ namespace EFO.LD.Handlers.LeadFile
             //);
 
             // Handlers
-            services.AddScoped<ILeadFileHandler,ILeadFileHandler>();
+            services.AddScoped<ILeadFileHandler,LeadFileHandler>();
 
             // Services
-            //services.AddScoped<IEfoService, EfoService>();
+            //services.AddScoped<LeadFileService, EfoService>();
 
             // Repositories
             //services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();

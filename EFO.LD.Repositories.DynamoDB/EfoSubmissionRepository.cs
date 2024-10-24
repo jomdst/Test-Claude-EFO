@@ -1,13 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Amazon;
+﻿using Amazon;
 using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.DataModel;
 using Amazon.DynamoDBv2.DocumentModel;
-using Amazon.DynamoDBv2.Model;
-using Amazon.XRay.Recorder.Core.Internal.Entities;
 using AutoMapper;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Enums;
@@ -18,6 +12,10 @@ using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Repositories.DynamoDB.Constants;
 using EFO.LD.Repositories.DynamoDB.Entities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using static EFO.LD.Repositories.DynamoDB.Constants.EFODBConstants;
 
 namespace EFO.LD.Repositories.DynamoDB
@@ -255,7 +253,7 @@ namespace EFO.LD.Repositories.DynamoDB
                 if (request.FormId > 0)
                 {
                     var pk = $"TENANTID#{_tenantID}#CAMPAIGN#{request.CampaignId}#FORMID#{request.FormId}";
-                    filter.AddCondition(EFODBKeys.GSI1PK, QueryOperator.Equal, pk);
+                    filter.AddCondition(EFODBKeys.GSI2PK, QueryOperator.Equal, pk);
                     indexName = EFODBIndexes.GSI2;
                 }
                 else
