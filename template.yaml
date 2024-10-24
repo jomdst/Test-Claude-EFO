@@ -164,6 +164,7 @@ Resources:
       TimeToLiveSpecification:
         AttributeName: ttl
         Enabled: false
+      DeletionProtectionEnabled: true
       GlobalSecondaryIndexes: 
         - IndexName: "gsi1"
           KeySchema: 
@@ -177,7 +178,7 @@ Resources:
           KeySchema: 
             - AttributeName: "gsi2_pk"
               KeyType: "HASH"
-            - AttributeName: "gsi2_sk"
+            - AttributeName: "sk"
               KeyType: "RANGE"
           Projection: 
             ProjectionType: "ALL"
