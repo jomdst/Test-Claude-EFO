@@ -115,8 +115,8 @@ namespace EFO.LD.API.Controller
             }
         }
 
-        [HttpPost("runProcessLead")]
-        public IActionResult RunProcessLead([FromBody] EFOSubmissionEntryModel request)
+        [HttpPost("processLead")]
+        public IActionResult ProcessLead([FromBody] EFOSubmissionEntryModel request)
         {
             try
             {
