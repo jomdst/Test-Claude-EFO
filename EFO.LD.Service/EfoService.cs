@@ -226,17 +226,22 @@ namespace EFO.LD.Service
 
             // merge/massage data
             var fields = leadFileTemplate.FieldListString.Split(',');
-            var contactData = (lead.Contact != null) ? (IDictionary<string, object>)lead.Contact : new Dictionary<string, object>();
-            var submittedData = (lead.Submission != null) ? (IDictionary<string, object>)lead.Submission : new Dictionary<string, object>();
+            var contactData = (lead.ContactJsonResult != null)
+                ? new Dictionary<string, string>(JsonConvert.DeserializeObject<Dictionary<string, string>>(lead.ContactJsonResult), StringComparer.OrdinalIgnoreCase)
+                : new Dictionary<string, string>();
+            var submittedData = (lead.SubmissionJsonResult != null)
+                ? new Dictionary<string, string>(JsonConvert.DeserializeObject<Dictionary<string, string>>(lead.SubmissionJsonResult), StringComparer.OrdinalIgnoreCase)
+                : new Dictionary<string, string>();
 
-            dynamic mergedData = new ExpandoObject();
-            var mergedDictionary = (IDictionary<string, object>)mergedData;
+            var mergedDictionary = new Dictionary<string, string>();
             foreach (var field in fields)
             {
-                mergedDictionary.Add(field, submittedData[field] ?? contactData[field]);
+                var contactFieldValue = contactData.ContainsKey(field) ? contactData[field] : null;
+                var submittedFieldValue = submittedData.ContainsKey(field) ? submittedData[field] : null;
+                mergedDictionary.Add(field, string.IsNullOrWhiteSpace(submittedFieldValue) ? contactFieldValue : submittedFieldValue);
             }
 
-            lead.MergedDetailsJson = JsonConvert.SerializeObject(mergedData);
+            lead.MergedDetailsJson = JsonConvert.SerializeObject(mergedDictionary);
 
             LogUtils.LogInfo($"ProcessLead CID[{campaignId}] FormID[{formId}] email[{email}] [MergedDetailsJson]{lead.MergedDetailsJson}");
 
@@ -310,7 +315,7 @@ namespace EFO.LD.Service
                 if (!string.IsNullOrWhiteSpace(lead.MergedDetailsJson))
                 {
                     var row = new List<string>();
-                    var leadData = (IDictionary<string, object>)JsonConvert.DeserializeObject(lead.MergedDetailsJson);
+                    var leadData = new Dictionary<string, string>(JsonConvert.DeserializeObject<Dictionary<string, string>>(lead.MergedDetailsJson), StringComparer.OrdinalIgnoreCase);
 
                     foreach (var field in fields)
                     {
