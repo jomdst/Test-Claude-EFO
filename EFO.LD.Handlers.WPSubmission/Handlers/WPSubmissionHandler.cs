@@ -171,7 +171,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                                 Email = updateSubmission.Data.Email
                                             };
 
-                                            await _efoService.PublishSubmissionEntry(payload);
+                                            _efoService.PublishSubmissionEntry(payload).GetAwaiter().GetResult();
 
                                             Console.WriteLine($"Successfully published efo submission entry CampaignId : {updateSubmission.Data.CampaignId} Email: {updateSubmission.Data.Email} FormId: {submission.Data.FormId}.");
                                         }
