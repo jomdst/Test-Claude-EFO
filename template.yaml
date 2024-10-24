@@ -155,8 +155,6 @@ Resources:
           AttributeType: S
         - AttributeName: gsi2_pk
           AttributeType: S
-        - AttributeName: gsi2_sk
-          AttributeType: S
         - AttributeName: gsi3_pk
           AttributeType: S
         - AttributeName: gsi4_pk
