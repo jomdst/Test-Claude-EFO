@@ -114,5 +114,22 @@ namespace EFO.LD.API.Controller
 
             }
         }
+
+        [HttpPost("processLead")]
+        public IActionResult ProcessLead([FromBody] EFOSubmissionEntryModel request)
+        {
+            try
+            {
+                _efoService.PublishSubmissionEntry(request).GetAwaiter().GetResult();
+
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
     }
 }
