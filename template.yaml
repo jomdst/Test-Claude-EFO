@@ -83,10 +83,6 @@ Resources:
           AttributeType: S
         - AttributeName: gsi1_pk
           AttributeType: S
-        - AttributeName: gsi2_pk
-          AttributeType: S
-        - AttributeName: gsi2_sk
-          AttributeType: S
         - AttributeName: gsi3_pk
           AttributeType: S
         - AttributeName: gsi4_pk
@@ -94,20 +90,13 @@ Resources:
       TimeToLiveSpecification:
         AttributeName: ttl
         Enabled: false
+      DeletionProtectionEnabled: true
       GlobalSecondaryIndexes: 
         - IndexName: "gsi1"
           KeySchema: 
             - AttributeName: "gsi1_pk"
               KeyType: "HASH"
             - AttributeName: "sk"
-              KeyType: "RANGE"
-          Projection: 
-            ProjectionType: "ALL"
-        - IndexName: "gsi2"
-          KeySchema: 
-            - AttributeName: "gsi2_pk"
-              KeyType: "HASH"
-            - AttributeName: "gsi2_sk"
               KeyType: "RANGE"
           Projection: 
             ProjectionType: "ALL"
@@ -153,6 +142,8 @@ Resources:
           AttributeType: S
         - AttributeName: gsi1_pk
           AttributeType: S
+        - AttributeName: gsi2_pk
+          AttributeType: S
         - AttributeName: gsi3_pk
           AttributeType: S
         - AttributeName: gsi4_pk
@@ -165,6 +156,14 @@ Resources:
         - IndexName: "gsi1"
           KeySchema: 
             - AttributeName: "gsi1_pk"
+              KeyType: "HASH"
+            - AttributeName: "sk"
+              KeyType: "RANGE"
+          Projection: 
+            ProjectionType: "ALL"
+        - IndexName: "gsi2"
+          KeySchema: 
+            - AttributeName: "gsi2_pk"
               KeyType: "HASH"
             - AttributeName: "sk"
               KeyType: "RANGE"
