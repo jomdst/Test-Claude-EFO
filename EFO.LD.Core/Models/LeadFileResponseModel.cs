@@ -10,7 +10,7 @@ namespace EFO.LD.Core.Models
     public class LeadFileResponseModel
     {
        public List<FileInfoModel> LeadFileList { get; set; }        
-        public string UserId { get; set; }
+        public string Username { get; set; }
     }
 
     public class FileInfoModel

@@ -1,16 +1,27 @@
+
 {
-  "Information": [
-    "This file provides default values for the deployment wizard inside Visual Studio and the AWS Lambda commands added to the .NET Core CLI.",
-    "To learn more about the Lambda commands with the .NET Core CLI execute the following command at the command line in the project root directory.",
-    "dotnet lambda help",
-    "All the command line options for the Lambda command can be specified in this file."
-  ],
-  "profile": "test",
-  "region": "us-east-2",
-  "configuration": "Release",
-  "function-architecture": "x86_64",
-  "function-runtime": "dotnet8",
-  "function-memory-size": 512,
-  "function-timeout": 30,
-  "function-handler": "EFO.LD.Handlers.LeadFile::EFO.LD.Handlers.LeadFile.Function::FunctionHandler"
+    "Information" : [
+        "This file provides default values for the deployment wizard inside Visual Studio and the AWS Lambda commands added to the .NET Core CLI.",
+        "To learn more about the Lambda commands with the .NET Core CLI execute the following command at the command line in the project root directory.",
+        "dotnet lambda help",
+        "All the command line options for the Lambda command can be specified in this file."
+    ],
+    "profile"     : "test",
+    "region"      : "us-east-2",
+    "configuration" : "Release",
+    "function-architecture" : "x86_64",
+    "function-runtime"      : "dotnet8",
+    "function-memory-size"  : 1024,
+    "function-timeout"      : 900,
+    "function-handler"      : "EFO.LD.Handlers.LeadFile::EFO.LD.Handlers.LeadFile.Function::FunctionHandler",
+    "framework"             : "net8.0",
+    "function-name"         : "develop-efo-LeadFileFunction-qZJuYklubNLw",
+    "package-type"          : "Zip",
+    "function-role"         : "arn:aws:iam::204118850905:role/develop-efo-LambdaRole-EVyHzlTdLs7B",
+    "function-subnets"      : "subnet-0d89e8524c0a6a3e0,subnet-074954da220bddfc6,subnet-0bf595ed234164c59",
+    "function-security-groups" : "sg-03f8cb5abe1d9d0cc",
+    "tracing-mode"             : "Active",
+    "function-description"     : "",
+    "environment-variables"    : "\"ASPNETCORE_ENVIRONMENT\"=\"DEVELOP\";\"LAMBDA_NET_SERIALIZER_DEBUG\"=\"true\";\"LeadFileSettings__LeadFileTable\"=\"develop-efo-EfoLeadFileTable-1J4T3TEP62FZ8\"",
+    "image-tag"                : ""
 }

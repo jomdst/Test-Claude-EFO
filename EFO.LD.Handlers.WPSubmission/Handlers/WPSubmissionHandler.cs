@@ -2,6 +2,7 @@
 using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Constants;
 using EFO.LD.Core.Dto;
+using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Settings;
@@ -54,23 +55,49 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
             _wordPressGateway = wordPressGateway;
         }
 
-        public async void Handle() 
+        public void Handle() 
         {
             try
             {
+                var entries = new List<JToken>();
+
                 var submissionTime = DateTime.Now;
 
                 var timeInSeconds = !string.IsNullOrEmpty(_efoSettings.EntryPayloadInSeconds) ? Convert.ToInt32(_efoSettings.EntryPayloadInSeconds) : 31536000; // Default 1 Hour
 
                 Console.WriteLine($"Check if theres a Submission Entry: {submissionTime} Trigger EntryPayloadInSeconds: {_efoSettings.EntryPayloadInSeconds}");
 
-                var entries = _efoService.GetEntries(timeInSeconds, null);
+                var submissionDataST = _efoService.GetEntries((int)SitesEnum.ST, timeInSeconds, null);
 
-                if(entries != null)
+                if(submissionDataST != null)
                 {
-                    foreach(var entry in entries)
+                    entries.Add(submissionDataST);
+
+                    Console.WriteLine($"Submission Data for ST {submissionDataST}");
+                }
+                else
+                {
+                    Console.WriteLine($"No Submission for ST. This time {submissionTime}");
+                }
+
+                var submissionDataEG = _efoService.GetEntries((int)SitesEnum.EG, timeInSeconds, null);
+
+                if (submissionDataEG != null)
+                {
+                    entries.Add(submissionDataEG);
+
+                    Console.WriteLine($"Submission Data for EG {submissionDataEG}");
+                }
+                else
+                {
+                    Console.WriteLine($"No Submission for EG. This time {submissionTime}");
+                }
+
+                if (entries != null)
+                {
+                    foreach (var entry in entries)
                     {
-                        var campaignId = entry.Path;
+                        var campaignId = entry.FirstOrDefault().Path;
 
                         var results = this.EntriesParseData(entries);
 
@@ -89,7 +116,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                             if (submissionData == null || (submissionData != null && !submissionData.IsProcessed))
                             {
-                                if(submissionData == null)
+                                if (submissionData == null)
                                 {
                                     submissionDto = new EFOSubmissionDto()
                                     {
@@ -209,50 +236,53 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
             }
         }
 
-        private List<EntryResultModel> EntriesParseData(JToken token)
+        private List<EntryResultModel> EntriesParseData(List<JToken> tokens)
         {
             var response = new List<EntryResultModel>();
 
-            var values = token.FirstOrDefault();
-
-            foreach (var innerValues in values)
+            foreach(var token in tokens)
             {
-                var fieldValues = innerValues.ToArray();
+                var values = token.FirstOrDefault();
 
-                foreach (var field in fieldValues)
+                foreach (var innerValues in values)
                 {
-                    var entry = new EntryResultModel();
+                    var fieldValues = innerValues.ToArray();
 
-                    entry.JsonResult = field.ToString().Trim();
-
-                    foreach (var item in ((JObject)field))
+                    foreach (var field in fieldValues)
                     {
-                        if (item.Key.ToLower() == "email")
-                        {
-                            entry.Email = item.Value.ToString();
-                        }
-                        
-                        if(item.Key.ToLower() == "publisher_created_date__c")
-                        {
-                            //var dt = DateTime.Parse(item.Value.ToString());
+                        var entry = new EntryResultModel();
 
-                            DateTime dt = DateTime.Parse(item.Value.ToString(), new System.Globalization.CultureInfo("en-US"));
+                        entry.JsonResult = field.ToString().Trim();
 
-                            entry.PublisherCreatedDate = dt;
-                        }
-
-                        if(item.Key.ToLower() == "form_id")
+                        foreach (var item in ((JObject)field))
                         {
-                            entry.FormId = Convert.ToInt32(item.Value);
+                            if (item.Key.ToLower() == "email")
+                            {
+                                entry.Email = item.Value.ToString();
+                            }
+
+                            if (item.Key.ToLower() == "publisher_created_date__c")
+                            {
+                                //var dt = DateTime.Parse(item.Value.ToString());
+
+                                DateTime dt = DateTime.Parse(item.Value.ToString(), new System.Globalization.CultureInfo("en-US"));
+
+                                entry.PublisherCreatedDate = dt;
+                            }
+
+                            if (item.Key.ToLower() == "form_id")
+                            {
+                                entry.FormId = Convert.ToInt32(item.Value);
+                            }
+
+                            if (entry.Email != null && entry.PublisherCreatedDate.HasValue && entry.FormId.HasValue)
+                            {
+                                break;
+                            }
                         }
 
-                        if(entry.Email != null && entry.PublisherCreatedDate.HasValue && entry.FormId.HasValue)
-                        {
-                            break;
-                        }
+                        response.Add(entry);
                     }
-
-                    response.Add(entry);
                 }
             }
 

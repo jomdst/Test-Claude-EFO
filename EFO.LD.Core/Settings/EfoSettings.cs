@@ -9,7 +9,8 @@ namespace EFO.LD.Core.Settings
     public class EfoSettings
     {
         public string EfoSubmissionTable { get; set; }
-        public string WordpressUrl { get; set; }
+        public string STWordpressUrl { get; set; }
+        public string EGWordpressUrl { get; set; }
         public string AWSRegion { get; set; }
         public string AccessKey { get; set; }
         public string SecretKey { get; set; }
