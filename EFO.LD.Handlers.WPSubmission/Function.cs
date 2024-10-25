@@ -47,25 +47,17 @@ namespace EFO.LD.Handlers.WPSubmission
 
             services.AddSingleton(autoMapperProviderFactory);
 
-            services.AddSingleton<ContactSettings>((srv) =>
-              ConfigurationFactory.GetConfig<ContactSettings>("ContactSettings")
-            );
-
-            services.AddSingleton<ConvertrSettings>((srv) =>
-              ConfigurationFactory.GetConfig<ConvertrSettings>("ConvertrSettings")
-            );
-
             // Configuration
             var efoSettings = ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings");
             services.AddSingleton<EfoSettings>(efoSettings);
 
-            //services.AddSingleton<ContactSettings>((srv) =>
-            //    Core.Utils.SecretManagerHelper.GetAwsSecret<ContactSettings>(efoSettings.ContactCredentialsSecretName).GetAwaiter().GetResult()
-            //);
+            services.AddSingleton<ContactSettings>((srv) =>
+                Core.Utils.SecretManagerHelper.GetAwsSecret<ContactSettings>(efoSettings.ContactCredentialsSecretName).GetAwaiter().GetResult()
+            );
 
-            //services.AddSingleton<ConvertrSettings>((srv) =>
-            //    Core.Utils.SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
-            //);
+            services.AddSingleton<ConvertrSettings>((srv) =>
+                Core.Utils.SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
+            );
 
             // Handlers
             services.AddScoped<IWPSubmissionHandler, WPSubmissionHandler>();

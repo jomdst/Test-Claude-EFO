@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
@@ -16,10 +17,11 @@ namespace EFO.LD.Core.Interfaces
         Task<LeadFileTemplateModel> GetLeadFileTemplate(GetLeadFileTemplateRequestModel request);
         Task<BaseChangeTrackedResponseModel<LeadFileTemplateDto>> UpsertLeadFileTemplate(LeadFileTemplateDto dto);
 
-        JToken GetEntries(int timeInSeconds, int? campaignId);
+        JToken GetEntries(int sites, int timeInSeconds, int? campaignId);
         Task PublishSubmissionEntry(EFOSubmissionEntryModel submissionEntry);
 
         bool ProcessLead(int campaignId, int formId, string email);
         LeadFileTemplateModel ProcessLeadFileTemplate(int campaignId, int formId);
+		Task<string> ExportLeads(int campaignId, int formId, DateTime dateFrom, DateTime dateTo);
     }
 }

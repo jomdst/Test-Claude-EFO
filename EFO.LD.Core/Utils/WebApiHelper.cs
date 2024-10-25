@@ -480,6 +480,67 @@ namespace EFO.LD.Core.Utils
             return data;
         }
 
+        public static T GetRestDataContent<T>(string baseUrl, string route, Dictionary<string, string> additionalHeaders, bool extendedTimeout = false)
+        {
+            T data = default(T);
+
+            var request = new RestRequest(route, Method.Get);
+
+            if (additionalHeaders != null)
+            {
+                foreach (var header in additionalHeaders)
+                    request.AddHeader(header.Key, header.Value);
+            }
+
+            RestClient client = null;
+            if (extendedTimeout)
+            {
+                client = NewRestClient(baseUrl);
+            }
+            else
+            {
+                client = new RestClient(baseUrl);
+            }
+            //client.BeginTrace(request);
+
+            var response = client.Execute(request);
+            try
+            {
+                response.ProcessResponseTraced();
+
+                ProcessResponse(response);
+
+                if (response.StatusCode != HttpStatusCode.OK && response.StatusCode != HttpStatusCode.NotFound && response.StatusCode != HttpStatusCode.NoContent)
+                {
+                    Console.WriteLine($"Status Code not OK: [{response.StatusCode}]");
+                    if (response.ErrorException != null)
+                        throw response.ErrorException;
+                    else
+                        throw new RestServerSideException((int)response.StatusCode, response.StatusDescription, response.Content);
+                }
+
+                if(response.StatusCode != HttpStatusCode.NotFound && response.StatusCode != HttpStatusCode.NoContent)
+                {
+                    // NotFound and NoContent dont error out
+
+                    if (!string.IsNullOrWhiteSpace(response.Content))
+                        data = JsonConvert.DeserializeObject<T>(response.Content);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                //client.TraceRecordException(ex);
+                throw;
+            }
+            finally
+            {
+                //client.EndTrace();
+            }
+
+            return data;
+        }
+
         public static WebAPIResponseModel<T> GetRestDataWithResponseHeaders<T>(string baseUrl, string route, Dictionary<string, string> additionalHeaders, bool extendedTimeout = false)
         {
             var request = new RestRequest(route, Method.Get);
