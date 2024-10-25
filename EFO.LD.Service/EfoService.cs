@@ -132,6 +132,19 @@ namespace EFO.LD.Service
             }
         }
 
+        public async Task DeleteAll()
+        {
+            try
+            {
+                await _efoSubmissionRepository.DeleteAll();
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex, "DeleteAll");
+                throw;
+            }
+        }
+
         public JToken GetEntries(int timeInSeconds, int? campaignId)
         {
             JToken response = null;

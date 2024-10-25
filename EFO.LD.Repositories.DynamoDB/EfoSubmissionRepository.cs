@@ -6,8 +6,6 @@ using Amazon;
 using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.DataModel;
 using Amazon.DynamoDBv2.DocumentModel;
-using Amazon.DynamoDBv2.Model;
-using Amazon.XRay.Recorder.Core.Internal.Entities;
 using AutoMapper;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Enums;
@@ -284,6 +282,19 @@ namespace EFO.LD.Repositories.DynamoDB
                 LogUtils.LogERROR(ex);
                 throw;
             }
+        }
+
+        public async Task DeleteAll()
+        {
+            var scanConditions = new List<ScanCondition>();
+            var allItems = await _dynamoDBContext.ScanAsync<Table>(scanConditions).GetRemainingAsync();
+
+            foreach (var item in allItems)
+            {
+                await _dynamoDBContext.DeleteAsync(item);
+            }
+
+            Console.WriteLine("All records deleted.");
         }
 
         #region Lead File template
