@@ -1,7 +1,9 @@
 ﻿using Amazon;
+using Amazon.DynamoDBv2;
 using Amazon.SecretsManager;
 using Amazon.SecretsManager.Model;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Settings;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -13,12 +15,32 @@ namespace EFO.LD.Core.Utils
 {
     public static class SecretManagerHelper
     {
+
         public static async Task<T> GetAwsSecret<T>(string secretName)
         {
             //string secretName = secretName;
             string region = "us-east-2";
+            string accesskey = "";
+            string secretkey = "";
+            string sessiontoken = "";
 
-            IAmazonSecretsManager client = new AmazonSecretsManagerClient(RegionEndpoint.GetBySystemName(region));
+            var awsRegion = RegionEndpoint.GetBySystemName(region);
+
+            IAmazonSecretsManager client;
+
+#if DEBUGX
+            // 
+#else
+            if (!string.IsNullOrWhiteSpace(accesskey) && !string.IsNullOrWhiteSpace(secretkey))
+            {
+
+                client = new AmazonSecretsManagerClient(accesskey, secretkey, sessiontoken, awsRegion);
+            }
+            else
+            {
+                client = new AmazonSecretsManagerClient(awsRegion);
+            }
+#endif
 
             GetSecretValueRequest request = new GetSecretValueRequest
             {
