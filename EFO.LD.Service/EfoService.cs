@@ -247,6 +247,15 @@ namespace EFO.LD.Service
                     var contactFieldValue = contactData.ContainsKey(field) ? contactData[field] : null;
                     var submittedFieldValue = submittedData.ContainsKey(field) ? submittedData[field] : null;
                     mergedDictionary.Add(field, string.IsNullOrWhiteSpace(submittedFieldValue) ? contactFieldValue : submittedFieldValue);
+
+                    if (string.Compare(field, "publisher_created_date__c", true) == 0 && !string.IsNullOrWhiteSpace(mergedDictionary[field]))
+                    {
+                        DateTime dateResult;
+                        if (DateTime.TryParse(mergedDictionary[field], out dateResult))
+                        {
+                            mergedDictionary[field] = dateResult.ToString("yyyy-MM-dd HH:mm:ss");
+                        }
+                    }
                 }
 
                 lead.MergedDetailsJson = JsonConvert.SerializeObject(mergedDictionary);
