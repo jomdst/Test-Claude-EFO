@@ -11,5 +11,8 @@ namespace EFO.LD.Core.Interfaces
 
         Task<PaginatedResultModel<LeadFileDownloadDto>> GetLeadFilesByUser(LeadFileRequestModel request);
 
+        Task<BaseChangeTrackedResponseModel<LeadFileDownloadDto>> UpdateLeadFile(LeadFileDownloadDto dto);
+
+        Task<LeadFileDownloadDto> GetFormByPk(string pk);
     }
 }

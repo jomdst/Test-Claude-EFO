@@ -1,8 +1,14 @@
-﻿using EFO.LD.Core.Interfaces;
+﻿using Amazon;
+using Amazon.SQS;
+using Amazon.SQS.Model;
+using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Settings;
 using EFO.LD.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
+using Stripe.Forwarding;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,21 +22,27 @@ namespace EFO.LD.API.Controller
     public class LeadFileController : ContentHubControllerBase
     {
         private ILeadFile _leadFileService;
+        private LeadFileSettings _leadFileSettings;
+        private AmazonSQSClient _sqsClient;
 
-        public LeadFileController(ILeadFile leadFileService, IHttpContextAccessor httpContextAccessor) : base(httpContextAccessor)
+        public LeadFileController(ILeadFile leadFileService, IHttpContextAccessor httpContextAccessor, LeadFileSettings leadFileSettings) : base(httpContextAccessor)
         {
             _leadFileService = leadFileService;
+            _leadFileSettings = leadFileSettings;
+
+            var region = RegionEndpoint.GetBySystemName(_leadFileSettings.AWSRegion);
+
+            _sqsClient = new AmazonSQSClient(region);
         }
 
         [HttpGet("getLeadFileStatus")]
         public async Task<IActionResult> GetLeadFileStatus([FromQuery]string username)
         {
             try
-            {
-
+            {               
                 var response = await _leadFileService.GetLeadFiles(new LeadFileRequestModel
                 {
-                    Username = username
+                    Username = (string.IsNullOrWhiteSpace(username)) ? this.Email : username
                 });
                 return Ok(response);
             }
@@ -38,7 +50,6 @@ namespace EFO.LD.API.Controller
             {
                 Console.WriteLine(ex.Message.ToString());
                 return BadRequest(ex);
-
             }
         }
 
@@ -47,9 +58,17 @@ namespace EFO.LD.API.Controller
         {
             try
             {
-                //request.Username = this.Email;
-                
-                var response = await _leadFileService.GenerateLeadFile(request);
+                if(string.IsNullOrWhiteSpace(request.Username))
+                    request.Username = this.Email;
+
+                Console.WriteLine($"Sending leadFileRequest to queue {_leadFileSettings.LeadFileQueueUrl}. {JsonConvert.SerializeObject(request)} ");
+
+                var messageRequest = new SendMessageRequest(_leadFileSettings.LeadFileQueueUrl, JsonConvert.SerializeObject(request));
+                await _sqsClient.SendMessageAsync(messageRequest);
+
+                Console.WriteLine($"Done Sending leadFileRequest");
+
+                var response = await _leadFileService.GetLeadFiles(request);
 
                 return Ok(response);
             }
@@ -66,8 +85,10 @@ namespace EFO.LD.API.Controller
         {
             try
             {
-                request.Username = this.Email;
-                var response = await _leadFileService.DownloadFile("testId");
+                if (string.IsNullOrWhiteSpace(request.Username))
+                    request.Username = this.Email;
+
+                var response = await _leadFileService.DownloadFile(request);
 
                 return Ok(response);
             }

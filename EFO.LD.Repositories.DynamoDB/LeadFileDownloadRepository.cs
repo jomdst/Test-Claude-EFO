@@ -65,9 +65,9 @@ namespace EFO.LD.Repositories.DynamoDB
 
             var config = new MapperConfiguration(cfg =>
             {
-                cfg.CreateMap<LeadFileDownloadDto, LeadFileDownloadEntity>(MemberList.None).ReverseMap();  
+                cfg.CreateMap<LeadFileDownloadDto, LeadFileDownloadEntity>(MemberList.None).ReverseMap();
                 cfg.CreateMap<PaginatedResultModel<LeadFileDownloadDto>, PaginatedResultModel<LeadFileDownloadEntity>>(MemberList.None).ReverseMap();
-              
+
             });
 
             _mapper = new Mapper(config);
@@ -119,13 +119,13 @@ namespace EFO.LD.Repositories.DynamoDB
         {
             var entity = _mapper.Map<LeadFileDownloadEntity>(dto);
 
-            var id_pk = Guid.NewGuid().ToString("N");
+            //var id_pk = Guid.NewGuid().ToString("N");
 
             entity.TenantId = _tenantID;
-            entity.Id = id_pk;           
-            entity.PK = id_pk;
+            entity.Id = dto.Id;
+            entity.PK = dto.Id;
             entity.SK = $"{DateTime.UtcNow:s}";
-            entity.GSI1PK = $"TENANTID#{_tenantID}#USERNAME#{dto.CreatedBy}";          
+            entity.GSI1PK = $"TENANTID#{_tenantID}#USERNAME#{dto.CreatedBy}";
             entity.CreatedOn = DateTime.UtcNow;
             entity.UpdatedOn = DateTime.UtcNow;
             //entity.CreatedBy = dto.CreatedBy;
@@ -140,6 +140,27 @@ namespace EFO.LD.Repositories.DynamoDB
             return new BaseChangeTrackedResponseModel<LeadFileDownloadDto>
             {
                 Data = _mapper.Map<LeadFileDownloadDto>(await GetLeadFileDownloadByPk(entity.PK)),
+                HasChanges = true
+            };
+        }
+
+        public async Task<BaseChangeTrackedResponseModel<LeadFileDownloadDto>> UpdateLeadFile(LeadFileDownloadDto dto)
+        {
+            var entity = _mapper.Map<LeadFileDownloadDto>(dto);
+            entity.PK = dto.Id;
+            var currentEntity = _mapper.Map<LeadFileDownloadEntity>(await GetFormByPk(dto.Id));
+
+            if (currentEntity != null)
+            {             
+                currentEntity.Status = dto.Status;
+                currentEntity.UpdatedOn = DateTime.UtcNow;
+
+                await _dynamoDBContext.SaveAsync(currentEntity, _dbConfig);
+            }
+
+            return new BaseChangeTrackedResponseModel<LeadFileDownloadDto>
+            {
+                Data = _mapper.Map<LeadFileDownloadDto>(await GetFormByPk(entity.PK)),
                 HasChanges = true
             };
         }
@@ -166,34 +187,29 @@ namespace EFO.LD.Repositories.DynamoDB
             }
         }
 
+        public async Task<LeadFileDownloadDto> GetFormByPk(string pk)
+        {
+            try
+            {
+                Console.WriteLine($"Searching for id[{pk}]");
 
-        //public async Task<BaseChangeTrackedResponseModel<LeadFileDownloadDto>> UpsertLeadFileDownload(LeadFileDownloadDto dto)
-        //{
-        //    var entity = _mapper.Map<LeadFileDownloadEntity>(dto);
-        //    var currentEntity = _mapper.Map<LeadFileDownloadEntity>(await GetLeadFileDownloadByPk(entity.PK));
+                var query = _dynamoDBContext.QueryAsync<LeadFileDownloadEntity>(pk,
+                                new DynamoDBOperationConfig()
+                                {
+                                    OverrideTableName = _tableName
+                                });
 
+                var results = await query.GetNextSetAsync();
+                var entity = results?.FirstOrDefault();
 
-        //    if (currentEntity != null)
-        //    { 
-        //        currentEntity.Status = entity.Status;
-        //        currentEntity.UpdatedOn = DateTime.UtcNow;
-
-        //        await _dynamoDBContext.SaveAsync(currentEntity, _dbConfig);
-        //    }
-        //    else
-        //    {
-        //        entity.TenantId = _tenantID;
-        //        entity.GSI1PK = "";
-
-        //    }
-
-        //    return new BaseChangeTrackedResponseModel<LeadFileDownloadDto>
-        //    {
-        //        Data = _mapper.Map<LeadFileDownloadDto>(await GetLeadFileDownloadRecord(entity.Id, entity.CreatedBy)),
-        //        HasChanges = true
-        //    };
-
-        //}
+                return _mapper.Map<LeadFileDownloadDto>(entity);
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
 
         private async Task<PaginatedResultModel<T>> GetPaginatedResult<T>(string lastPaginationToken, int pageSize, QueryFilter filter, string indexName = null)
         {
@@ -315,7 +331,7 @@ namespace EFO.LD.Repositories.DynamoDB
             }
 
             return queryFilter;
-        }      
+        }
     }
 }
 

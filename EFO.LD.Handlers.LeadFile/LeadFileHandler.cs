@@ -11,6 +11,7 @@ using EFO.LD.Service;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -29,10 +30,10 @@ namespace EFO.LD.Handlers.LeadFile
         LeadFileSettings _leadFileSettings;
         ILeadFile _leadFileService;
 
-        public LeadFileHandler(LeadFileSettings leadFileSettings)
-        {            
+        public LeadFileHandler(LeadFileSettings leadFileSettings, ILeadFile leadFileService)
+        {
             _leadFileSettings = leadFileSettings;
-            //_leadFileService = leadFileService;
+            _leadFileService = leadFileService;
 
             var region = RegionEndpoint.GetBySystemName(_leadFileSettings.AWSRegion);
             _client = new AmazonSQSClient(region);
@@ -40,6 +41,9 @@ namespace EFO.LD.Handlers.LeadFile
 
         public Task Handle(SQSMessage record, ILambdaContext context, Func<string, string> resetAlarm)
         {
+            double durationInSecods;
+            var stopWatch = new Stopwatch();
+            stopWatch.Start();
             var username = string.Empty;
             try
             {
@@ -52,13 +56,11 @@ namespace EFO.LD.Handlers.LeadFile
                     DeleteMessage(record.ReceiptHandle);
                     return Task.CompletedTask;
                 }
-
                 username = message.Username;
-
-
-
-
-
+                var result = _leadFileService.GenerateLeadFile(message).GetAwaiter().GetResult();
+                stopWatch.Stop();
+                durationInSecods = stopWatch.Elapsed.TotalSeconds;
+                Console.WriteLine($"DoneProcessing CID[{message.CampaignId}] FormId[{message.FormId}] Username:[{username}]. ElapsedInSeconds:[{durationInSecods}].");
 
                 DeleteMessage(record.ReceiptHandle);
             }
@@ -72,8 +74,6 @@ namespace EFO.LD.Handlers.LeadFile
 
                 var errrorMessage = (ex is RestServerSideException) ? $"{((RestServerSideException)ex).Content}. status[{((RestServerSideException)ex).HttpCode}]. {ex.Message}" : ex.Message;
                 Console.WriteLine($"Error executing record[{JsonConvert.SerializeObject(record)}]. Exception: {errrorMessage}, StackTrace: {ex.StackTrace}. Username:[{username}]");
-
-
             }
             return Task.CompletedTask;
         }
