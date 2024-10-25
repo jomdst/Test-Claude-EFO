@@ -67,6 +67,7 @@ Resources:
 
   EfoSubmissionTable:
     Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
     Properties:
       BillingMode: PAY_PER_REQUEST
       StreamSpecification: 
@@ -83,10 +84,6 @@ Resources:
           AttributeType: S
         - AttributeName: gsi1_pk
           AttributeType: S
-        - AttributeName: gsi2_pk
-          AttributeType: S
-        - AttributeName: gsi2_sk
-          AttributeType: S
         - AttributeName: gsi3_pk
           AttributeType: S
         - AttributeName: gsi4_pk
@@ -100,14 +97,6 @@ Resources:
             - AttributeName: "gsi1_pk"
               KeyType: "HASH"
             - AttributeName: "sk"
-              KeyType: "RANGE"
-          Projection: 
-            ProjectionType: "ALL"
-        - IndexName: "gsi2"
-          KeySchema: 
-            - AttributeName: "gsi2_pk"
-              KeyType: "HASH"
-            - AttributeName: "gsi2_sk"
               KeyType: "RANGE"
           Projection: 
             ProjectionType: "ALL"
@@ -137,6 +126,7 @@ Resources:
 
   EfoLeadFileTable:
     Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
     Properties:
       BillingMode: PAY_PER_REQUEST
       StreamSpecification: 
@@ -153,10 +143,6 @@ Resources:
           AttributeType: S
         - AttributeName: gsi1_pk
           AttributeType: S
-        - AttributeName: gsi2_pk
-          AttributeType: S
-        - AttributeName: gsi2_sk
-          AttributeType: S
         - AttributeName: gsi3_pk
           AttributeType: S
         - AttributeName: gsi4_pk
@@ -170,14 +156,6 @@ Resources:
             - AttributeName: "gsi1_pk"
               KeyType: "HASH"
             - AttributeName: "sk"
-              KeyType: "RANGE"
-          Projection: 
-            ProjectionType: "ALL"
-        - IndexName: "gsi2"
-          KeySchema: 
-            - AttributeName: "gsi2_pk"
-              KeyType: "HASH"
-            - AttributeName: "gsi2_sk"
               KeyType: "RANGE"
           Projection: 
             ProjectionType: "ALL"
