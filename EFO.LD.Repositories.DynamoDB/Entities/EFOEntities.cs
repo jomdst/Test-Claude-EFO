@@ -176,4 +176,55 @@ namespace EFO.LD.Repositories.DynamoDB.Entities
         [DynamoDBProperty(EFODBConstants.EFODBKeys.UpdatedOn)]
         public DateTime UpdatedOn { get; set; }
     }
+
+    public class LeadFileDownloadEntity
+    {       
+        [DynamoDBHashKey, DynamoDBProperty(EFODBConstants.EFODBKeys.PK)]
+        public string PK { get; set; }
+
+        [DynamoDBRangeKey, DynamoDBGlobalSecondaryIndexHashKey, DynamoDBProperty(EFODBConstants.EFODBKeys.SK)]
+        public string SK { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Id)]
+        public string Id { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.TenantId)]
+        public string TenantId { get; set; }      
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.CampaignId)]
+        public int CampaignId { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.FormId)]
+        public int FormId { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.DateRange)]
+        public string DateRange { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Status)]
+        public short Status { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.S3FileName)]
+        public string S3FileName { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.GSI1PK)]
+        public string GSI1PK { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.CreatedBy)]
+        public string CreatedBy { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Extension)]
+        public string Extension { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.ContentType)]
+        public string ContentType { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Filename)]
+        public string FileName { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.CreatedOn)]
+        public DateTime CreatedOn { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.UpdatedOn)]
+        public DateTime UpdatedOn { get; set; }
+    }
 }

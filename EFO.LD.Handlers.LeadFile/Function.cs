@@ -1,8 +1,17 @@
 ﻿using Amazon.Lambda.Core;
 using Amazon.Lambda.SQSEvents;
 using AutoMapper;
+using DSG.Analaytics.Gateways.WordPress;
+using EFO.LD.Core.Interfaces;
+using EFO.LD.Core.Settings;
 using EFO.LD.Core.Transformation;
+using EFO.LD.Core.Utils;
+using EFO.LD.Gateways.Contact;
+using EFO.LD.Gateways.Convertr;
 using EFO.LD.Lambda.Base;
+using EFO.LD.Repositories.DynamoDB;
+using EFO.LD.Repositories.S3;
+using EFO.LD.Service;
 using Microsoft.Extensions.DependencyInjection;
 
 // Assembly attribute to enable the Lambda function's JSON input to be converted into a .NET class.
@@ -35,27 +44,46 @@ namespace EFO.LD.Handlers.LeadFile
             services.AddSingleton(autoMapperProviderFactory);
 
             // Configuration
-            //var efoSettings = ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings");
-            //services.AddSingleton<EfoSettings>(efoSettings);
+            services.AddSingleton<LeadFileSettings>((srv) =>
+                 ConfigurationFactory.GetConfig<LeadFileSettings>("LeadFileSettings")
+            );
 
-            //services.AddSingleton<ContactSettings>((srv) =>
-            //    Core.Utils.SecretManagerHelper.GetAwsSecret<ContactSettings>(efoSettings.ContactCredentialsSecretName).GetAwaiter().GetResult()
-            //);
+            services.AddSingleton<IS3Settings>((srv) =>
+                ConfigurationFactory.GetConfig<S3Settings>("S3Settings")
+            );
 
-            //services.AddSingleton<ConvertrSettings>((srv) =>
-            //    Core.Utils.SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()            
-            //);
+            var efoSettings = ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings");
+            services.AddSingleton<EfoSettings>(efoSettings);
+
+
+            services.AddSingleton<ContactSettings>((srv) =>
+               SecretManagerHelper.GetAwsSecret<ContactSettings>(efoSettings.ContactCredentialsSecretName).GetAwaiter().GetResult()
+            );
+
+            services.AddSingleton<ConvertrSettings>((srv) =>
+                SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
+            );
+
 
             // Handlers
-            services.AddScoped<ILeadFileHandler,ILeadFileHandler>();
+            services.AddScoped<ILeadFileHandler, LeadFileHandler>();
 
             // Services
-            //services.AddScoped<IEfoService, EfoService>();
+            services.AddScoped<ILeadFile, LeadFileService>();
+            services.AddScoped<IContactService, ContactService>();
+            services.AddScoped<IEfoService, EfoService>();
+            services.AddScoped<ISQSPublisher, SQSPublisher>();
 
             // Repositories
-            //services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
+            services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
+            services.AddScoped<IFileRepository, S3Repository>();
+            services.AddScoped<ILeadFileDownloadRepository, LeadFileDownloadRepository>();
 
-          
+            // Gateways
+            services.AddScoped<IContactGateway, ContactGateway>();
+            services.AddScoped<IConvertrGateway, ConvertrGateway>();
+            services.AddScoped<IWordPressGateway, WordPressGateway>();
+
         }
 
         public void FunctionHandler(SQSEvent evnt, ILambdaContext context)

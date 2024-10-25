@@ -45,6 +45,9 @@ namespace EFO.LD.API.Loaders
                 SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
             );
 
+            services.AddSingleton<LeadFileSettings>((srv) =>
+              ConfigurationFactory.GetConfig<LeadFileSettings>("LeadFileSettings")
+            );
             // Services
             services.AddScoped<IContactService, ContactService>();
             services.AddScoped<IEfoService, EfoService>();
@@ -55,6 +58,7 @@ namespace EFO.LD.API.Loaders
             // Repositories
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
             services.AddScoped<IFileRepository, S3Repository>();
+            services.AddScoped<ILeadFileDownloadRepository, LeadFileDownloadRepository>();
 
             // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();

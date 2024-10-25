@@ -339,6 +339,8 @@ Resources:
             Queue: !GetAtt LeadFileQueue.Arn
             BatchSize: 1
             Enabled: true
+            ScalingConfig:
+              MaximumConcurrency: 10
 
   LeadFileFunctionLog:
     Type: AWS::Logs::LogGroup

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Amazon;
+﻿using Amazon;
 using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.DataModel;
 using Amazon.DynamoDBv2.DocumentModel;
@@ -16,6 +12,10 @@ using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Repositories.DynamoDB.Constants;
 using EFO.LD.Repositories.DynamoDB.Entities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using static EFO.LD.Repositories.DynamoDB.Constants.EFODBConstants;
 
 namespace EFO.LD.Repositories.DynamoDB
