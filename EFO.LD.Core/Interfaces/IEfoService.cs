@@ -11,6 +11,7 @@ namespace EFO.LD.Core.Interfaces
         Task<EFOSubmissionModel> GetEfoSubmission(GetEfoSubmissionRequestModel request);
         Task<BaseChangeTrackedResponseModel<EFOSubmissionDto>> UpsertSubmission(EFOSubmissionDto dto);
         Task<PaginatedResultModel<EFOSubmissionModel>> GetSubmissions(EfoSubmissionListRequestModel request);
+        Task DeleteAll();
 
         Task<LeadFileTemplateModel> GetLeadFileTemplate(GetLeadFileTemplateRequestModel request);
         Task<BaseChangeTrackedResponseModel<LeadFileTemplateDto>> UpsertLeadFileTemplate(LeadFileTemplateDto dto);

@@ -13,5 +13,7 @@ namespace EFO.LD.Core.Interfaces
 
         Task<LeadFileTemplateDto> GetLeadFileTemplate(int campaignId, int formId);
         Task<BaseChangeTrackedResponseModel<LeadFileTemplateDto>> UpsertLeadFileTemplate(LeadFileTemplateDto dto);
+
+        Task DeleteAll();
     }
 }
