@@ -1,9 +1,17 @@
-﻿using Amazon.S3.Model;
+﻿using Amazon;
+using Amazon.Runtime.Internal;
+using Amazon.S3;
+using Amazon.S3.Model;
+using Amazon.SQS;
+using Amazon.SQS.Model;
 using AutoMapper;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Settings;
+using Newtonsoft.Json;
+using Stripe.Forwarding;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,32 +27,44 @@ namespace EFO.LD.Service
         private IMapper _mapper;
         private ILeadFileDownloadRepository _leadFileDownloadRepository;
         private IEfoService _efoService;
+        private AmazonSQSClient _sqsClient;
+        private LeadFileSettings _leadFileSettings;
 
-        public LeadFileService(IFileRepository fileRepository, IS3Settings s3Settings, 
-            ILeadFileDownloadRepository leadFileDownloadRepository, IMapper mapper, IEfoService efoService)
+        public LeadFileService(IFileRepository fileRepository, IS3Settings s3Settings,
+            ILeadFileDownloadRepository leadFileDownloadRepository, IMapper mapper,
+            IEfoService efoService, LeadFileSettings leadFileSettings)
         {
             _fileRepository = fileRepository;
             _s3Settings = s3Settings;
             _leadFileDownloadRepository = leadFileDownloadRepository;
             _mapper = mapper;
             _efoService = efoService;
+            _leadFileSettings = leadFileSettings;
+
+
+            var region = RegionEndpoint.GetBySystemName(_leadFileSettings.AWSRegion);
+            _sqsClient = new AmazonSQSClient(region);
         }
 
-        public async Task<string> DownloadFile(string id)
+        public async Task<string> DownloadFile(LeadFileRequestModel request)
         {
-            var fileId = id;
+            var leadFile = await _leadFileDownloadRepository.GetFormByPk(request.Id);
 
+            if (leadFile == null)
+            {
+                throw new Exception("File doesn't exists");
+            }
             //var fileInfo = _repo.getFile(id);
             var fileInfo = new FileInfoModel
             {
-                Extension = "csv",
-                Id = "68080-20241003091735-DemandScienceTest",
-                ContentType = "text/csv",
-                FileName = $"{DateTime.Now.ToString()}.xlsx"
+                Extension = leadFile.Extension,
+                Id = leadFile.Id,
+                ContentType = leadFile.ContentType,
+                FileName = leadFile.FileName
             };
 
-            DateTime expiry = DateTime.UtcNow.AddHours(1);
-            var response = _fileRepository.GetPreSignedUrl(_s3Settings.LeadFilesDirectory, $"{fileInfo.Id}.{fileInfo.Extension}",
+            DateTime expiry = DateTime.UtcNow.AddMinutes(5);
+            var response = _fileRepository.GetPreSignedUrl(_s3Settings.LeadFilesDirectory, $"{request.Username}/{fileInfo.Id}",
                 fileInfo.ContentType, fileInfo.FileName, expiry);
 
             return response;
@@ -53,29 +73,36 @@ namespace EFO.LD.Service
         public async Task<LeadFileResponseModel> GenerateLeadFile(LeadFileRequestModel leadFileRequest)
         {
             var filename = $"{leadFileRequest.DateStart.ToString("yyyyMMdd")}-{leadFileRequest.DateEnd.ToString("yyyyMMdd")}";
+            var fileid = Guid.NewGuid().ToString("N");
 
-            var leadfiledownload = await _efoService.ExportLeads(leadFileRequest.CampaignId, leadFileRequest.FormId, leadFileRequest.DateStart, leadFileRequest.DateEnd);
-
-
-            var fileid = $"{Guid.NewGuid().ToString()}.csv";
-            await _fileRepository.UploadFile($"{_s3Settings.LeadFilesDirectory}/{leadFileRequest.Username}", fileid, UTF8Encoding.UTF8.GetBytes(leadfiledownload));
-
-
-            Console.WriteLine($"LeadFileExport: [{leadfiledownload}]");
-
+            Console.WriteLine($"saving fileInfo to db CID[{leadFileRequest.CampaignId}] formId[{leadFileRequest.FormId}] fileid[{fileid}]");
             await _leadFileDownloadRepository.Create(new LeadFileDownloadDto
             {
                 CreatedBy = leadFileRequest.Username,
                 CampaignId = leadFileRequest.CampaignId,
                 FormId = leadFileRequest.FormId,
                 DateRange = $"{leadFileRequest.DateStart.ToShortDateString()}-{leadFileRequest.DateEnd.ToShortDateString()}",
-                S3Filename = "s3filename",
-                Status = (short)LeadFileEnum.Processing,
+                S3Filename = fileid,
+                Status = (short)LeadFileEnum.Initiated,
                 FileName = $"{filename}.csv",
                 Extension = "csv",
-                ContentType = "text/csv"
-
+                ContentType = "text/csv",
+                Id = fileid
             });
+
+            Console.WriteLine($"constructing lead file CID[{leadFileRequest.CampaignId}] formId[{leadFileRequest.FormId}] fileid[{fileid}]");
+            var leadfiledownload = await _efoService.ExportLeads(leadFileRequest.CampaignId, leadFileRequest.FormId, leadFileRequest.DateStart, leadFileRequest.DateEnd);
+
+            Console.WriteLine("uploading lead file to s3");           
+            await _fileRepository.UploadFile($"{_s3Settings.LeadFilesDirectory}/{leadFileRequest.Username}", fileid, UTF8Encoding.UTF8.GetBytes(leadfiledownload));
+            Console.WriteLine($"done uploading file CID[{leadFileRequest.CampaignId}] formId[{leadFileRequest.FormId}] fileid[{fileid}] to s3");           
+
+            await _leadFileDownloadRepository.UpdateLeadFile(new LeadFileDownloadDto
+            {               
+                Id = fileid,
+                Status = (short)LeadFileEnum.Done,
+            });
+            Console.WriteLine($"done updating file status CID[{leadFileRequest.CampaignId}] formId[{leadFileRequest.FormId}] fileid[{fileid}]");
 
             return new LeadFileResponseModel
             {
