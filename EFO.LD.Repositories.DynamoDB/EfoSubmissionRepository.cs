@@ -16,6 +16,7 @@ using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Repositories.DynamoDB.Constants;
 using EFO.LD.Repositories.DynamoDB.Entities;
+using Polly;
 using static EFO.LD.Repositories.DynamoDB.Constants.EFODBConstants;
 
 namespace EFO.LD.Repositories.DynamoDB
@@ -287,12 +288,15 @@ namespace EFO.LD.Repositories.DynamoDB
         public async Task DeleteAll()
         {
             var scanConditions = new List<ScanCondition>();
-            var allItems = await _dynamoDBContext.ScanAsync<Table>(scanConditions).GetRemainingAsync();
+            var allItems = await _dynamoDBContext.ScanAsync<EFOSubmissionEntity>(scanConditions).GetRemainingAsync();
 
+            var batchWrite = _dynamoDBContext.CreateBatchWrite<EFOSubmissionEntity>();
             foreach (var item in allItems)
             {
-                await _dynamoDBContext.DeleteAsync(item);
+                batchWrite.AddDeleteItem(item);
             }
+
+            await batchWrite.ExecuteAsync();
 
             Console.WriteLine("All records deleted.");
         }
