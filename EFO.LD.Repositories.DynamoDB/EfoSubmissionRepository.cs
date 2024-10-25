@@ -284,6 +284,19 @@ namespace EFO.LD.Repositories.DynamoDB
             }
         }
 
+        public async Task DeleteAll()
+        {
+            var scanConditions = new List<ScanCondition>();
+            var allItems = await _dynamoDBContext.ScanAsync<Table>(scanConditions).GetRemainingAsync();
+
+            foreach (var item in allItems)
+            {
+                await _dynamoDBContext.DeleteAsync(item);
+            }
+
+            Console.WriteLine("All records deleted.");
+        }
+
         #region Lead File template
         public async Task<LeadFileTemplateDto> GetLeadFileTemplate(int campaignId, int formId)
         {
