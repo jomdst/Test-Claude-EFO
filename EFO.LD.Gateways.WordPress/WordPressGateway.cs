@@ -716,7 +716,7 @@ namespace DSG.Analaytics.Gateways.WordPress
                 .WithRetryPolicy()
                 .InvokeResiliently<JToken>(() =>
                 {
-                    return WebApiHelper.GetRestData2<JToken>(baseapiUrl, route, _authHeaders, true);
+                    return WebApiHelper.GetRestDataContent<JToken>(baseapiUrl, route, _authHeaders, true);
                 });
         }
     }

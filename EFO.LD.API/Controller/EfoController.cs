@@ -97,7 +97,7 @@ namespace EFO.LD.API.Controller
         {
             try
             {
-                var response = _efoService.GetEntries(request.TimeInSeconds, request.CampaignId);
+                var response = _efoService.GetEntries(request.Site, request.TimeInSeconds, request.CampaignId);
 
                 return Ok(response);
             }
