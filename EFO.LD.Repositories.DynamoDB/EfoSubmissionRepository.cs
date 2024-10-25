@@ -286,16 +286,23 @@ namespace EFO.LD.Repositories.DynamoDB
 
         public async Task DeleteAll()
         {
-            var scanConditions = new List<ScanCondition>();
-            var allItems = await _dynamoDBContext.ScanAsync<EFOSubmissionEntity>(scanConditions).GetRemainingAsync();
 
-            var batchWrite = _dynamoDBContext.CreateBatchWrite<EFOSubmissionEntity>();
-            foreach (var item in allItems)
+            string paginationToken = "{}";
+
+            do
             {
-                batchWrite.AddDeleteItem(item);
-            }
+                var result = Table.Scan(new ScanOperationConfig { PaginationToken = paginationToken });
 
-            await batchWrite.ExecuteAsync();
+                var items = await result.GetNextSetAsync();
+
+                paginationToken = result.PaginationToken;
+
+                foreach (var item in items)
+                {
+                    var r = Table.DeleteItemAsync(item).GetAwaiter().GetResult();
+                }
+            }
+            while (!string.Equals(paginationToken, "{}", StringComparison.Ordinal));
 
             Console.WriteLine("All records deleted.");
         }
