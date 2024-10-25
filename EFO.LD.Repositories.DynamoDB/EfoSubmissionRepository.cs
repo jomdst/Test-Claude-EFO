@@ -255,7 +255,7 @@ namespace EFO.LD.Repositories.DynamoDB
                 if (request.FormId > 0)
                 {
                     var pk = $"TENANTID#{_tenantID}#CAMPAIGN#{request.CampaignId}#FORMID#{request.FormId}";
-                    filter.AddCondition(EFODBKeys.GSI1PK, QueryOperator.Equal, pk);
+                    filter.AddCondition(EFODBKeys.GSI2PK, QueryOperator.Equal, pk);
                     indexName = EFODBIndexes.GSI2;
                 }
                 else
