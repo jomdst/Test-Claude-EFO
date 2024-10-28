@@ -1,6 +1,7 @@
 ﻿using Amazon;
 using Amazon.SQS;
 using Amazon.SQS.Model;
+using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Settings;
@@ -36,10 +37,10 @@ namespace EFO.LD.API.Controller
         }
 
         [HttpGet("getLeadFileStatus")]
-        public async Task<IActionResult> GetLeadFileStatus([FromQuery]string username)
+        public async Task<IActionResult> GetLeadFileStatus([FromQuery] string username)
         {
             try
-            {               
+            {
                 var response = await _leadFileService.GetLeadFiles(new LeadFileRequestModel
                 {
                     Username = (string.IsNullOrWhiteSpace(username)) ? this.Email : username
@@ -58,8 +59,10 @@ namespace EFO.LD.API.Controller
         {
             try
             {
-                if(string.IsNullOrWhiteSpace(request.Username))
-                    request.Username = this.Email;
+                if (string.IsNullOrWhiteSpace(request.Username))
+                    request.Username = this.Email;              
+               
+                request = await _leadFileService.CreateFile(request);
 
                 Console.WriteLine($"Sending leadFileRequest to queue {_leadFileSettings.LeadFileQueueUrl}. {JsonConvert.SerializeObject(request)} ");
 

@@ -55,7 +55,7 @@ namespace EFO.LD.Service
 
                 var response = _mapper.Map<EFOSubmissionModel>(result);
 
-                if(response != null)
+                if (response != null)
                 {
                     if (!string.IsNullOrEmpty(response.SubmissionJsonResult))
                     {
@@ -182,7 +182,7 @@ namespace EFO.LD.Service
                             response = _wordPressGateway.WordPressGet(_efoSettings.EGWordpressUrl, $"/entries?time={timeInSeconds}");
                             break;
                         }
-                } 
+                }
             }
 
             return response;
@@ -325,7 +325,19 @@ namespace EFO.LD.Service
         #region lead export
         public async Task<string> ExportLeads(int campaignId, int formId, DateTime dateFrom, DateTime dateTo)
         {
-            var leadFileTemplate = await GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId });
+            //var leadFileTemplate = await GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId });
+            var leadFileTemplate = ProcessLeadFileTemplate(campaignId, formId);
+
+            if (leadFileTemplate == null)
+            {
+                LogUtils.LogERROR(new Exception("ProcessLeadFileTemplate return null"));
+                return string.Empty;
+            }
+            if (leadFileTemplate.FieldListString == null)
+            {
+                LogUtils.LogERROR(new Exception("leadFileTemplate.FieldListString return null"));
+                return string.Empty;
+            }
             var fields = leadFileTemplate.FieldListString.Split(',');
 
             int pagesize = 100;
@@ -368,7 +380,8 @@ namespace EFO.LD.Service
             var exportedLeads = new StringBuilder();
             var headers = new List<string>();
 
-            foreach (var field in fields) {
+            foreach (var field in fields)
+            {
                 headers.Add(CSVHelper.SafelyEncodeToCsvField(field));
             }
             exportedLeads.AppendLine(string.Join(",", headers));
