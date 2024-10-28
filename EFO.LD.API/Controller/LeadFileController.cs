@@ -93,7 +93,11 @@ namespace EFO.LD.API.Controller
 
                 var response = await _leadFileService.DownloadFile(request);
 
-                return Ok(response);
+                var result = new
+                {
+                    PresignedUrl = response
+                };
+                return Ok(result);
             }
             catch (Exception ex)
             {
