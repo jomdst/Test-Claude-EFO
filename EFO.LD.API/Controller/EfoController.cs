@@ -140,5 +140,22 @@ namespace EFO.LD.API.Controller
 
             }
         }
+
+        [HttpPost("updateEventBridgeRule")]
+        public IActionResult UpdateEventBridgeRule([FromBody] EventBridgeScheduleRequestModel request)
+        {
+            try
+            {
+                var response = _efoService.UpdateEventBridgeRule(request);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
     }
 }
