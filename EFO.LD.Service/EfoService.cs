@@ -8,6 +8,7 @@ using Amazon.SQS.Model;
 using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Dto;
+using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
@@ -132,17 +133,56 @@ namespace EFO.LD.Service
             }
         }
 
-        public JToken GetEntries(int timeInSeconds, int? campaignId)
+        public async Task DeleteAll()
+        {
+            try
+            {
+                await _efoSubmissionRepository.DeleteAll();
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex, "DeleteAll");
+                throw;
+            }
+        }
+
+        public JToken GetEntries(int sites, int timeInSeconds, int? campaignId)
         {
             JToken response = null;
 
+            SitesEnum siteEnum = (SitesEnum)sites;
+
             if (campaignId.HasValue)
             {
-                response = _wordPressGateway.WordPressGet(_efoSettings.WordpressUrl, $"/entries?time={timeInSeconds}&campaignid={campaignId.Value}");
+                switch (siteEnum)
+                {
+                    case SitesEnum.ST:
+                        {
+                            response = _wordPressGateway.WordPressGet(_efoSettings.STWordpressUrl, $"/entries?time={timeInSeconds}&campaignid={campaignId.Value}");
+                            break;
+                        }
+                    case SitesEnum.EG:
+                        {
+                            response = _wordPressGateway.WordPressGet(_efoSettings.EGWordpressUrl, $"/entries?time={timeInSeconds}&campaignid={campaignId.Value}");
+                            break;
+                        }
+                }
             }
             else
             {
-                response = _wordPressGateway.WordPressGet(_efoSettings.WordpressUrl, $"/entries?time={timeInSeconds}");
+                switch (siteEnum)
+                {
+                    case SitesEnum.ST:
+                        {
+                            response = _wordPressGateway.WordPressGet(_efoSettings.STWordpressUrl, $"/entries?time={timeInSeconds}");
+                            break;
+                        }
+                    case SitesEnum.EG:
+                        {
+                            response = _wordPressGateway.WordPressGet(_efoSettings.EGWordpressUrl, $"/entries?time={timeInSeconds}");
+                            break;
+                        }
+                } 
             }
 
             return response;
@@ -247,6 +287,15 @@ namespace EFO.LD.Service
                     var contactFieldValue = contactData.ContainsKey(field) ? contactData[field] : null;
                     var submittedFieldValue = submittedData.ContainsKey(field) ? submittedData[field] : null;
                     mergedDictionary.Add(field, string.IsNullOrWhiteSpace(submittedFieldValue) ? contactFieldValue : submittedFieldValue);
+
+                    if (string.Compare(field, "publisher_created_date__c", true) == 0 && !string.IsNullOrWhiteSpace(mergedDictionary[field]))
+                    {
+                        DateTime dateResult;
+                        if (DateTime.TryParse(mergedDictionary[field], out dateResult))
+                        {
+                            mergedDictionary[field] = dateResult.ToString("yyyy-MM-dd HH:mm:ss");
+                        }
+                    }
                 }
 
                 lead.MergedDetailsJson = JsonConvert.SerializeObject(mergedDictionary);

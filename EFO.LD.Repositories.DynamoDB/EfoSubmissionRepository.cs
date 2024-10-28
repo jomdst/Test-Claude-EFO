@@ -284,6 +284,29 @@ namespace EFO.LD.Repositories.DynamoDB
             }
         }
 
+        public async Task DeleteAll()
+        {
+
+            string paginationToken = "{}";
+
+            do
+            {
+                var result = Table.Scan(new ScanOperationConfig { PaginationToken = paginationToken });
+
+                var items = await result.GetNextSetAsync();
+
+                paginationToken = result.PaginationToken;
+
+                foreach (var item in items)
+                {
+                    var r = Table.DeleteItemAsync(item).GetAwaiter().GetResult();
+                }
+            }
+            while (!string.Equals(paginationToken, "{}", StringComparison.Ordinal));
+
+            Console.WriteLine("All records deleted.");
+        }
+
         #region Lead File template
         public async Task<LeadFileTemplateDto> GetLeadFileTemplate(int campaignId, int formId)
         {

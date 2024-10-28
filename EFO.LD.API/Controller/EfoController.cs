@@ -39,7 +39,6 @@ namespace EFO.LD.API.Controller
             {
                 Console.WriteLine(ex.Message.ToString());
                 return BadRequest(ex);
-
             }
         }
 
@@ -58,7 +57,6 @@ namespace EFO.LD.API.Controller
             {
                 Console.WriteLine(ex.Message.ToString());
                 return BadRequest(ex);
-
             }
         }
 
@@ -75,7 +73,22 @@ namespace EFO.LD.API.Controller
             {
                 Console.WriteLine(ex.Message.ToString());
                 return BadRequest(ex);
+            }
+        }
 
+        [HttpDelete("deleteAll")]
+        public IActionResult DeleteAll()
+        {
+            try
+            {
+                _efoService.DeleteAll().GetAwaiter().GetResult();
+
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
             }
         }
 
@@ -84,8 +97,7 @@ namespace EFO.LD.API.Controller
         {
             try
             {
-
-                var response = _efoService.GetEntries(request.TimeInSeconds, request.CampaignId);
+                var response = _efoService.GetEntries(request.Site, request.TimeInSeconds, request.CampaignId);
 
                 return Ok(response);
             }
@@ -93,7 +105,6 @@ namespace EFO.LD.API.Controller
             {
                 Console.WriteLine(ex.Message.ToString());
                 return BadRequest(ex);
-
             }
         }
 
@@ -102,7 +113,6 @@ namespace EFO.LD.API.Controller
         {
             try
             {
-
                 var response = _efoService.ProcessLeadFileTemplate(request.CampaignId, request.FormId);
 
                 return Ok(response);
@@ -111,7 +121,6 @@ namespace EFO.LD.API.Controller
             {
                 Console.WriteLine(ex.Message.ToString());
                 return BadRequest(ex);
-
             }
         }
 
