@@ -4,6 +4,14 @@ using System.Dynamic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Amazon;
+using Amazon.EventBridge;
+using Amazon.EventBridge.Model;
+using Amazon.Runtime;
+using Amazon.S3;
+using Amazon.Scheduler;
+using Amazon.Scheduler.Model;
+using Amazon.SecretsManager;
 using Amazon.SQS.Model;
 using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
@@ -391,6 +399,71 @@ namespace EFO.LD.Service
 
             return exportedLeads.ToString();
         }
+        #endregion
+
+        #region EventBridgeRule
+        
+        public BoolResponseModel UpdateEventBridgeRule(EventBridgeScheduleRequestModel request)
+        {
+            var response = new BoolResponseModel();
+
+            var awsRegion = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);
+
+            AmazonEventBridgeClient eventBridgeClient;
+
+#if DEBUGX
+            // 
+#else
+            if (!string.IsNullOrWhiteSpace(_efoSettings.AccessKey) && !string.IsNullOrWhiteSpace(_efoSettings.SecretKey))
+            {
+
+                eventBridgeClient = new AmazonEventBridgeClient(_efoSettings.AccessKey, _efoSettings.SecretKey, _efoSettings.SessionToken, awsRegion);
+            }
+            else
+            {
+                eventBridgeClient = new AmazonEventBridgeClient(awsRegion);
+            }
+#endif
+
+            var listRulesRequest = new ListRulesRequest()
+            {
+                NamePrefix = request.RuleName,
+                EventBusName = request.EventBusName
+            };
+
+            var eventBridgeRules = eventBridgeClient.ListRulesAsync(listRulesRequest).GetAwaiter().GetResult();
+
+            if (eventBridgeRules != null)
+            {
+                var rule = eventBridgeRules.Rules.FirstOrDefault();
+
+                var putRuleRequest = new PutRuleRequest()
+                {
+                    Name = rule.Name,
+                    State = request.State ? RuleState.ENABLED : RuleState.DISABLED,
+                    ScheduleExpression = request.CronExpression,
+                    EventBusName = rule.EventBusName,
+                    RoleArn = rule.RoleArn,
+                    Description = rule.Description,
+                    EventPattern = rule.EventPattern
+                };
+                
+
+                var updateScheduler = eventBridgeClient.PutRuleAsync(putRuleRequest).GetAwaiter().GetResult();
+
+                if(updateScheduler == null && updateScheduler.HttpStatusCode != System.Net.HttpStatusCode.OK)
+                {
+                    response.Data.Success = false;
+                }
+            }
+            else
+            {
+                response.Data.Success = false;
+            }
+
+            return response;
+        }
+
         #endregion
     }
 }
