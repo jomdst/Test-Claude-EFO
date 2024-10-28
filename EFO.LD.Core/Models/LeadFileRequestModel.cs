@@ -12,6 +12,7 @@ namespace EFO.LD.Core.Models
         public string Id { get; set; }
         public int CampaignId { get; set; }
         public int FormId { get; set; }
+        public string Filename { get; set; }
         public DateTime DateStart { get; set; }
         public DateTime DateEnd { get; set; }
         public string Username { get; set; }
