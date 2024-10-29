@@ -37,7 +37,7 @@ namespace EFO.LD.Core.Models.Contact
         public string CompanyRevenue { get; set; }
         public string Industry { get; set; }
         public string JobTitle { get; set; }
-        [JsonProperty(PropertyName = "job_level_c")]
+        [JsonProperty(PropertyName = "job_level__c")]
         public string JobLevel { get; set; }
         [JsonProperty(PropertyName = "linkedinurl__c")]
         public string LinkedInUrl { get; set; }
