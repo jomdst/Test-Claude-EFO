@@ -141,7 +141,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                                 var submission = _efoService.UpsertSubmission(submissionDto).GetAwaiter().GetResult();
 
-                                if (!submission.HasErrors)
+                                if (!submission.HasErrors && submission.Data != null)
                                 {
                                     Console.WriteLine($"Successfully Inserted EFO Submission Entry. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email} FormId: {submission.Data.FormId}");
 
