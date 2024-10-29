@@ -48,7 +48,10 @@ namespace EFO.LD.Service
 
         public async Task<LeadFileRequestModel> CreateFile(LeadFileRequestModel leadFileRequest)
         {
-            var filename = $"{leadFileRequest.DateStart.ToString("yyyyMMdd")}-{leadFileRequest.DateEnd.ToString("yyyyMMdd")}";
+            var userfiles = await _leadFileDownloadRepository.GetLeadFilesByUser(leadFileRequest);
+            var files = userfiles.Items.Where(x => x.CreatedOn.Date == DateTime.UtcNow.Date).ToList();
+
+            var filename = $"{leadFileRequest.CampaignId}_{leadFileRequest.FormId}_{leadFileRequest.DateStart.ToString("yyyyMMdd")}-{leadFileRequest.DateEnd.ToString("yyyyMMdd")}_{DateTime.UtcNow.ToString("MMddyyyy")}_{files.Count + 1}";
             var fileid = Guid.NewGuid().ToString("N");
 
             Console.WriteLine($"saving fileInfo to db CID[{leadFileRequest.CampaignId}] formId[{leadFileRequest.FormId}] fileid[{leadFileRequest.Id}]");
@@ -109,7 +112,7 @@ namespace EFO.LD.Service
 
             Console.WriteLine($"constructing lead file CID[{leadFileRequest.CampaignId}] formId[{leadFileRequest.FormId}] fileid[{leadFileRequest.Id}]");
             var leadfiledownload = await _efoService.ExportLeads(leadFileRequest.CampaignId, leadFileRequest.FormId, leadFileRequest.DateStart, leadFileRequest.DateEnd);
-
+            Console.WriteLine($"from exportleads : [{leadfiledownload}]");
             if (!String.IsNullOrEmpty(leadfiledownload))
             {
                 Console.WriteLine("uploading lead file to s3");
@@ -157,7 +160,7 @@ namespace EFO.LD.Service
             {
                 Id = Id,
                 Status = (short)status,
-            });           
+            });
         }
     }
 }
