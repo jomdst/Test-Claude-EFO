@@ -1,17 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Dynamic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Amazon;
 using Amazon.EventBridge;
 using Amazon.EventBridge.Model;
-using Amazon.Runtime;
-using Amazon.S3;
-using Amazon.Scheduler;
-using Amazon.Scheduler.Model;
-using Amazon.SecretsManager;
 using Amazon.SQS.Model;
 using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
@@ -378,6 +372,8 @@ namespace EFO.LD.Service
 
                 var itemCount = result.Items.Count();
                 leads.AddRange(result.Items);
+
+                paginationToken = result.LastPaginationToken;
 
                 if (itemCount < pagesize) break;
 

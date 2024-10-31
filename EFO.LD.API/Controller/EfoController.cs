@@ -2,13 +2,7 @@
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
-using EFO.LD.Service;
 using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EFO.LD.API.Controller
 {
@@ -147,6 +141,23 @@ namespace EFO.LD.API.Controller
             try
             {
                 var response = _efoService.UpdateEventBridgeRule(request);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
+
+        [HttpPost("exportLeads")]
+        public async Task<IActionResult> ExportLeads([FromBody] LeadFileRequestModel request)
+        {
+            try
+            {
+                var response = await _efoService.ExportLeads(request.CampaignId, request.FormId, request.DateStart, request.DateEnd);
 
                 return Ok(response);
             }
