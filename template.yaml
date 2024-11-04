@@ -228,7 +228,7 @@ Resources:
     Type: AWS::Events::Rule
     Properties:      
       Name: !Sub 'efo-wp-submission-scheduler-${AppEnvironment}'
-      ScheduleExpression: "cron(*/15 * ? * MON,TUE,WED,THU,FRI *)"
+      ScheduleExpression: "cron(*/5 * ? * MON,TUE,WED,THU,FRI *)"
       State: "ENABLED"
       Targets: 
         - Arn: !GetAtt WPSubmissionFunction.Arn
