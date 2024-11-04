@@ -5,6 +5,7 @@ using EFO.LD.Core.Dto;
 using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.Contact;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Contact;
@@ -156,21 +157,23 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                                     if (contact != null && contact.Contact != null)
                                     {
-                                        submission.Data.ContactJsonResult = JsonConvert.SerializeObject(contact.Contact.JsonResponse);
-                                        submission.Data.FirstName = contact.Contact.FirstName;
-                                        submission.Data.LastName = contact.Contact.LastName;
-                                        submission.Data.Address = contact.Contact.Address;
-                                        submission.Data.City = contact.Contact.City;
-                                        submission.Data.Country = contact.Contact.Country;
-                                        submission.Data.PostCode = contact.Contact.PostCode;
-                                        submission.Data.Telephone = contact.Contact.Telephone;
-                                        submission.Data.CompanyName = contact.Contact.CompanyName;
-                                        submission.Data.CompanySize = contact.Contact.CompanySize;
-                                        submission.Data.CompanyRevenue = contact.Contact.CompanyRevenue;
-                                        submission.Data.Industry = contact.Contact.Industry;
-                                        submission.Data.JobTitle = contact.Contact.JobTitle;
-                                        submission.Data.JobLevel = contact.Contact.JobLevel;
-                                        submission.Data.LinkedInUrl = contact.Contact.LinkedInUrl;
+                                        var contactData = JsonConvert.DeserializeObject<ContactModel>(contact.Contact.ToString());
+
+                                        submission.Data.ContactJsonResult = JsonConvert.SerializeObject(contact.Contact);
+                                        submission.Data.FirstName = contactData.FirstName;
+                                        submission.Data.LastName = contactData.LastName;
+                                        submission.Data.Address = contactData.Address;
+                                        submission.Data.City = contactData.City;
+                                        submission.Data.Country = contactData.Country;
+                                        submission.Data.PostCode = contactData.PostCode;
+                                        submission.Data.Telephone = contactData.Telephone;
+                                        submission.Data.CompanyName = contactData.CompanyName;
+                                        submission.Data.CompanySize = contactData.CompanySize;
+                                        submission.Data.CompanyRevenue = contactData.CompanyRevenue;
+                                        submission.Data.Industry = contactData.Industry;
+                                        submission.Data.JobTitle = contactData.JobTitle;
+                                        submission.Data.JobLevel = contactData.JobLevel;
+                                        submission.Data.LinkedInUrl = contactData.LinkedInUrl;
                                         submission.Data.IsProcessed = false;
 
                                         // Update data of this submission entry

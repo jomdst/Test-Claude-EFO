@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Primitives;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,12 +17,11 @@ namespace EFO.LD.Core.Models.Contact
 
     public class ContactResponseModel
     {
-        public ContactModel Contact { get; set; }
+        public dynamic Contact { get; set; }
     }
 
     public class ContactModel
     {
-        public dynamic JsonResponse { get; set; }
         public long CampaignId { get; set; }
         public long Id { get; set; }
         public string Email { get; set; }
