@@ -330,6 +330,10 @@ Resources:
         Variables:           
           ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
           LeadFileSettings__LeadFileTable: !Ref EfoLeadFileTable
+          LeadFileSettings__LeadFileQueueUrl: !Ref LeadFileQueue
+          LeadFileSettings__LeadFileDlqUrl: !Ref LeadFileDLQ
+          EfoSettings__EfoSubmissionTable: !Ref EfoSubmissionTable
+          EfoSettings__ProcessLeadQueueUrl: !Ref ProcessLeadQueue
           LAMBDA_NET_SERIALIZER_DEBUG: true
       Handler: "EFO.LD.Handlers.LeadFile::EFO.LD.Handlers.LeadFile.Function::FunctionHandler"    
       Events:
@@ -648,7 +652,9 @@ Resources:
           Version: '2012-10-17'
           Statement:
             Action:
-              - events:PutEvents              
+              - events:PutEvents
+              - events:ListRules
+              - events:PutRule
             Effect: Allow
             Resource:
               - !Sub 'arn:aws:events:*:${AWS::AccountId}:event-bus/*'
