@@ -658,6 +658,7 @@ Resources:
             Effect: Allow
             Resource:
               - !Sub 'arn:aws:events:*:${AWS::AccountId}:event-bus/*'
+              - !Sub 'arn:aws:events:*:${AWS::AccountId}:rule/*'
       - PolicyName: SecretsManagerContentHub
         PolicyDocument:
           Version: '2012-10-17'
