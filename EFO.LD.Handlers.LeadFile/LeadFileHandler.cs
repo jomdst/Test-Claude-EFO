@@ -45,6 +45,12 @@ namespace EFO.LD.Handlers.LeadFile
             var stopWatch = new Stopwatch();
             stopWatch.Start();
             var username = string.Empty;
+
+            if (_leadFileService == null)            
+                throw new Exception("undefined settings");            
+
+            Console.WriteLine($"Settings : {JsonConvert.SerializeObject(_leadFileService)}");
+           
             try
             {
                 var message = JsonConvert.DeserializeObject<LeadFileRequestModel>(record.Body);
