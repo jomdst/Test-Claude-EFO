@@ -21,6 +21,7 @@ namespace EFO.LD.Core.Models.Contact
 
     public class ContactModel
     {
+        public dynamic JsonResponse { get; set; }
         public long CampaignId { get; set; }
         public long Id { get; set; }
         public string Email { get; set; }

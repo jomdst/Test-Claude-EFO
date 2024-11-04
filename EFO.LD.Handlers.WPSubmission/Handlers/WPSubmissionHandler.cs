@@ -156,7 +156,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                                     if (contact != null && contact.Contact != null)
                                     {
-                                        submission.Data.ContactJsonResult = JsonConvert.SerializeObject(contact.Contact);
+                                        submission.Data.ContactJsonResult = JsonConvert.SerializeObject(contact.Contact.JsonResponse);
                                         submission.Data.FirstName = contact.Contact.FirstName;
                                         submission.Data.LastName = contact.Contact.LastName;
                                         submission.Data.Address = contact.Contact.Address;
