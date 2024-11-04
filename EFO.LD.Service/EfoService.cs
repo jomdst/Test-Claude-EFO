@@ -160,11 +160,15 @@ namespace EFO.LD.Service
                 {
                     case SitesEnum.ST:
                         {
+                            Console.WriteLine($"API Endpoint: {_efoSettings.STWordpressUrl}");
+
                             response = _wordPressGateway.WordPressGet(_efoSettings.STWordpressUrl, $"/entries?time={timeInSeconds}&campaignid={campaignId.Value}");
                             break;
                         }
                     case SitesEnum.EG:
                         {
+                            Console.WriteLine($"API Endpoint: {_efoSettings.EGWordpressUrl}");
+
                             response = _wordPressGateway.WordPressGet(_efoSettings.EGWordpressUrl, $"/entries?time={timeInSeconds}&campaignid={campaignId.Value}");
                             break;
                         }
@@ -176,11 +180,15 @@ namespace EFO.LD.Service
                 {
                     case SitesEnum.ST:
                         {
+                            Console.WriteLine($"API Endpoint: {_efoSettings.STWordpressUrl}");
+
                             response = _wordPressGateway.WordPressGet(_efoSettings.STWordpressUrl, $"/entries?time={timeInSeconds}");
                             break;
                         }
                     case SitesEnum.EG:
                         {
+                            Console.WriteLine($"API Endpoint: {_efoSettings.EGWordpressUrl}");
+
                             response = _wordPressGateway.WordPressGet(_efoSettings.EGWordpressUrl, $"/entries?time={timeInSeconds}");
                             break;
                         }
