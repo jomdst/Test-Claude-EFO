@@ -11,6 +11,7 @@ using Polly;
 using RestSharp;
 using EFO.LD.Core.Models.Contact;
 using ContactRequestModel = EFO.LD.Core.Models.Contact.ContactRequestModel;
+using Newtonsoft.Json.Linq;
 
 namespace EFO.LD.Gateways.Contact
 {
@@ -56,9 +57,7 @@ namespace EFO.LD.Gateways.Contact
 
             if(response != null && response.Contact != null)
             {
-                response.Contact.CampaignId = request.CampaignId;
-
-                Console.WriteLine($"Successfully retrieved contact API. CampaignId: {response.Contact.CampaignId} Email: {response.Contact.Email}");
+                Console.WriteLine($"Successfully retrieved contact API. CampaignId: {request.CampaignId} Email: {request.Email}");
             }
 
             return response;
