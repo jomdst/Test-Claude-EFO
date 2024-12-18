@@ -24,6 +24,7 @@ namespace EFO.LD.Repositories.DynamoDB.Constants
 
             public const string Email = "email";
             public const string PublisherCreatedDate = "publisher_created_date";
+            public const string IsNotInContactDB = "is_not_in_contact_db";
             public const string IsProcessed = "is_processed";
             public const string DateProcessed = "date_processed";
             public const string SubmissionJsonResult = "submission_json_result";
@@ -81,6 +82,7 @@ namespace EFO.LD.Repositories.DynamoDB.Constants
                     case EfoFieldConstants.FormId: return FormId;
                     case EfoFieldConstants.Email: return Email;
                     case EfoFieldConstants.PublisherCreatedDate: return PublisherCreatedDate;
+                    case EfoFieldConstants.IsNotInContactDB: return IsNotInContactDB;
                     case EfoFieldConstants.IsProcessed: return IsProcessed;
                     case EfoFieldConstants.DateProcessed: return DateProcessed;
                     case EfoFieldConstants.SubmissionJsonResult: return SubmissionJsonResult;
