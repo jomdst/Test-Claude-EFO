@@ -18,6 +18,7 @@ namespace EFO.LD.Core.Dto
         public string Email { get; set; }
         public int FormId { get; set; }
         public DateTime? PublisherCreatedDate { get; set; }
+        public bool? IsNotInContactDB { get; set; }
         public bool IsProcessed { get; set; }
         public DateTime? DateProcessed { get; set; }
         public string SubmissionJsonResult { get; set; }

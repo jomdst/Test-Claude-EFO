@@ -1,20 +1,8 @@
-﻿using AutoMapper;
-using EFO.LD.Core.Constants;
-using EFO.LD.Core.ContentHub;
+﻿using System.Collections.Generic;
 using EFO.LD.Core.Extensions;
-using EFO.LD.Core.Interfaces;
-using EFO.LD.Core.Models;
 using EFO.LD.Core.Utils;
-using EFO.LD.Core.Interfaces;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Polly;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Security.Policy;
-using System.Web;
 
 namespace DSG.Analaytics.Gateways.WordPress
 {

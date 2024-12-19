@@ -1,17 +1,9 @@
-﻿
-
-using Amazon.Runtime.Internal;
-using EFO.LD.Core.Extensions;
-using EFO.LD.Core.Models;
+﻿using EFO.LD.Core.Extensions;
+using EFO.LD.Core.Models.Contact;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
-using EFO.LD.Core.Settings;
-using Newtonsoft.Json;
 using Polly;
-using RestSharp;
-using EFO.LD.Core.Models.Contact;
 using ContactRequestModel = EFO.LD.Core.Models.Contact.ContactRequestModel;
-using Newtonsoft.Json.Linq;
 
 namespace EFO.LD.Gateways.Contact
 {
