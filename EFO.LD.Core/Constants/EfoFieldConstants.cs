@@ -23,6 +23,7 @@ namespace EFO.LD.Core.Constants
         public const int SubmissionJsonResult = 13;
         public const int ContactJsonResult = 14;
         public const int MergedDetailsJson = 15;
+        public const int IsNotInContactDB = 16;
 
         public const int GSI1PK = 1001;
         public const int GSI2PK = 1002;

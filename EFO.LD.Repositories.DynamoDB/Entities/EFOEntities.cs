@@ -41,7 +41,10 @@ namespace EFO.LD.Repositories.DynamoDB.Entities
         
         [DynamoDBProperty(EFODBConstants.EFODBKeys.PublisherCreatedDate)]
         public DateTime? PublisherCreatedDate { get; set; }
-        
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.IsNotInContactDB)]
+        public bool? IsNotInContactDB { get; set; }
+
         [DynamoDBProperty(EFODBConstants.EFODBKeys.IsProcessed)]
         public bool IsProcessed { get; set; }
 
