@@ -10,15 +10,8 @@ using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Contact;
 using EFO.LD.Lambda.Base;
-using Microsoft.AspNetCore.Http;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EFO.LD.Handlers.WPSubmission.Handlers
 {
@@ -30,9 +23,9 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
     public class WPSubmissionHandler : IWPSubmissionHandler
     {
-        IMapper _mapper;
+        private readonly IMapper _mapper;
 
-        EfoSettings _efoSettings;
+        private readonly EfoSettings _efoSettings;
 
         private readonly IEfoService _efoService;
         private readonly ISQSPublisher _sqsPublisher;
@@ -110,12 +103,12 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                             {
                                 CampaignId = Int32.Parse(campaignId),
                                 Email = result.Email,
-                                FormId = result.FormId.HasValue ? result.FormId.Value : 0,
+                                FormId = result.FormId ?? 0,
                             };
 
                             var submissionData = _efoService.GetEfoSubmission(request).GetAwaiter().GetResult();
 
-                            if (submissionData == null || (submissionData != null && !submissionData.IsProcessed))
+                            if (submissionData == null || (submissionData != null && !submissionData.IsProcessed && !(submissionData.IsNotInContactDB ?? false)))
                             {
                                 if (submissionData == null)
                                 {
@@ -124,10 +117,11 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                         CampaignId = Int32.Parse(campaignId),
                                         Email = result.Email,
                                         SubmissionJsonResult = result.JsonResult.ToString().Trim(),
-                                        FormId = result.FormId.HasValue ? result.FormId.Value : 0,
+                                        FormId = result.FormId ?? 0,
                                         PublisherCreatedDate = result.PublisherCreatedDate,
                                         UpdatedBy = 1,
                                         CreatedBy = 1,
+                                        IsNotInContactDB = false,
                                         IsProcessed = false
                                     };
                                 }
@@ -174,6 +168,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                         submission.Data.JobTitle = contactData.JobTitle;
                                         submission.Data.JobLevel = contactData.JobLevel;
                                         submission.Data.LinkedInUrl = contactData.LinkedInUrl;
+                                        submission.Data.IsNotInContactDB = false;
                                         submission.Data.IsProcessed = false;
 
                                         // Update data of this submission entry
@@ -209,6 +204,19 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                     else
                                     {
                                         Console.WriteLine($"No Contact API Result. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email} FormId: {submission.Data.FormId}");
+
+                                        submission.Data.IsNotInContactDB = true;
+
+                                        var updateSubmission = _efoService.UpsertSubmission(submission.Data).GetAwaiter().GetResult();
+
+                                        if (updateSubmission.HasErrors)
+                                        {
+                                            Console.WriteLine($"Error in updating using contact api. CampaignId: {submissionDto.CampaignId} Email: {submissionDto.Email} FormId: {submission.Data.FormId}");
+                                        }
+                                        else
+                                        {
+                                            Console.WriteLine($"Successfully Updated EFO Submission Entry. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email} FormId: {submission.Data.FormId}");
+                                        }
                                     }
                                 }
                                 else
@@ -216,12 +224,27 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                     Console.WriteLine($"Error in updating dynamodb using Wordpress api. CampaignId: {submissionDto.CampaignId} Email: {submissionDto.Email} FormId: {submission.Data.FormId}");
                                 }
                             }
+                            else
+                            {
+                                if (submissionData.IsProcessed)
+                                {
+                                    Console.WriteLine($"Entry skipped, it was previously processed. CampaignId: {campaignId} Email: {result.Email} FormId: {result.FormId}");
+                                }
+                                if (submissionData.IsNotInContactDB ?? false)
+                                {
+                                    Console.WriteLine($"Entry skipped, it is flagged as No Contact API Result. CampaignId: {campaignId} Email: {result.Email} FormId: {result.FormId}");
+                                }
+                                else
+                                {
+                                    Console.WriteLine($"Entry skipped. CampaignId: {campaignId} Email: {result.Email} FormId: {result.FormId}");
+                                }
+                                
+                            }
 
-                            Console.WriteLine($"Camapign is Processed : {campaignId} Email: {result.Email} FormId: {result.FormId}");
-
+                            Console.WriteLine($"Campaign entry is processed. CampaignId: {campaignId} Email: {result.Email} FormId: {result.FormId}");
                         }
 
-                        Console.WriteLine($"Done processing CamapignId: {campaignId}");
+                        Console.WriteLine($"Done processing CampaignId: {campaignId}");
                     }
 
                     Console.WriteLine($"Finish processing all data.");

@@ -141,6 +141,7 @@ namespace EFO.LD.Repositories.DynamoDB
                 currentEntity.JobTitle = entity.JobTitle;
                 currentEntity.JobLevel = entity.JobLevel;
                 currentEntity.LinkedInUrl = entity.LinkedInUrl;
+                currentEntity.IsNotInContactDB = entity.IsNotInContactDB;
                 currentEntity.IsProcessed = entity.IsProcessed;
                 currentEntity.DateProcessed = entity.DateProcessed;
 
@@ -205,6 +206,7 @@ namespace EFO.LD.Repositories.DynamoDB
                     SubmissionJsonResult = currentEntity.SubmissionJsonResult,
                     ContactJsonResult = currentEntity.ContactJsonResult,
                     MergedDetailsJson = currentEntity.MergedDetailsJson,
+                    IsNotInContactDB = currentEntity.IsNotInContactDB,
                     IsProcessed = currentEntity.IsProcessed,
                     DateProcessed = currentEntity.DateProcessed
                 };
