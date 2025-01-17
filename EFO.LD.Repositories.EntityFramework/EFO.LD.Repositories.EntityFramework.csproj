@@ -15,9 +15,4 @@
     <ProjectReference Include="..\EFO.LD.Core\EFO.LD.Core.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Interfaces\" />
-    <Folder Include="Repositories\" />
-  </ItemGroup>
-
 </Project>
