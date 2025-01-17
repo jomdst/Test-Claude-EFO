@@ -224,9 +224,24 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                     Console.WriteLine($"Error in updating dynamodb using Wordpress api. CampaignId: {submissionDto.CampaignId} Email: {submissionDto.Email} FormId: {submission.Data.FormId}");
                                 }
                             }
+                            else
+                            {
+                                if (submissionData.IsProcessed)
+                                {
+                                    Console.WriteLine($"Entry skipped, it was previously processed. CampaignId: {campaignId} Email: {result.Email} FormId: {result.FormId}");
+                                }
+                                if (submissionData.IsNotInContactDB ?? false)
+                                {
+                                    Console.WriteLine($"Entry skipped, it is flagged as No Contact API Result. CampaignId: {campaignId} Email: {result.Email} FormId: {result.FormId}");
+                                }
+                                else
+                                {
+                                    Console.WriteLine($"Entry skipped. CampaignId: {campaignId} Email: {result.Email} FormId: {result.FormId}");
+                                }
+                                
+                            }
 
                             Console.WriteLine($"Campaign entry is processed. CampaignId: {campaignId} Email: {result.Email} FormId: {result.FormId}");
-
                         }
 
                         Console.WriteLine($"Done processing CampaignId: {campaignId}");
