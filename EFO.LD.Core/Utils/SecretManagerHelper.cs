@@ -15,15 +15,14 @@ namespace EFO.LD.Core.Utils
 {
     public static class SecretManagerHelper
     {
+        static string region = "us-east-2";
+        static string accesskey = "";
+        static string secretkey = "";
+        static string sessiontoken = "";
 
         public static async Task<T> GetAwsSecret<T>(string secretName)
         {
             //string secretName = secretName;
-            string region = "us-east-2";
-            string accesskey = "";
-            string secretkey = "";
-            string sessiontoken = "";
-
             var awsRegion = RegionEndpoint.GetBySystemName(region);
 
             IAmazonSecretsManager client;
@@ -60,9 +59,23 @@ namespace EFO.LD.Core.Utils
         public static async Task UpdateSecret(string secretName, string secretValue)
         {
             //string secretName = secretName;
-            string region = "us-east-2";
+            var awsRegion = RegionEndpoint.GetBySystemName(region);
 
-            IAmazonSecretsManager client = new AmazonSecretsManagerClient(RegionEndpoint.GetBySystemName(region));
+            IAmazonSecretsManager client;
+
+#if DEBUGX
+            // 
+#else
+            if (!string.IsNullOrWhiteSpace(accesskey) && !string.IsNullOrWhiteSpace(secretkey))
+            {
+
+                client = new AmazonSecretsManagerClient(accesskey, secretkey, sessiontoken, awsRegion);
+            }
+            else
+            {
+                client = new AmazonSecretsManagerClient(awsRegion);
+            }
+#endif
 
             UpdateSecretRequest request = new UpdateSecretRequest
             {

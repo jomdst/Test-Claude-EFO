@@ -17,6 +17,8 @@ using AutoMapper;
 using EFO.LD.Core.Transformation;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Core.Utils;
+using EFO.LD.Repositories.EntityFramework.Interfaces;
+using EFO.LD.Repositories.EntityFramework.Repositories;
 
 // Assembly attribute to enable the Lambda function's JSON input to be converted into a .NET class.
 [assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
@@ -66,9 +68,11 @@ namespace EFO.LD.Handlers.WPSubmission
             services.AddScoped<IEfoService, EfoService>();
             services.AddScoped<IContactService, ContactService>();
             services.AddScoped<ISQSPublisher, SQSPublisher>();
+            services.AddScoped<ICampaignService, CampaignService>();
 
             // Repositories
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
+            services.AddScoped<ICampaignRepository, CampaignRepository>();
 
             // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();

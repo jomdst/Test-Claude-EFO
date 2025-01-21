@@ -13,6 +13,6 @@ namespace EFO.LD.Core.Models.Contact
 
     public class CIDContactResponseModel
     {
-        public Dictionary<string, string> Contact { get; set; }
+        public string Contact { get; set; }
     }
 }

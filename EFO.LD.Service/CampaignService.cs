@@ -1,9 +1,11 @@
 ﻿using AutoMapper;
+using AutoMapper.Internal;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Contact;
 using EFO.LD.Core.Settings;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -78,11 +80,11 @@ namespace EFO.LD.Service
 
             if (contact != null)
             {
-                response.Contact = contact;
+                response.Contact = JsonConvert.SerializeObject(contact);
             }
             else
             {
-                errorList.Add("Table don't exist");
+                response.Contact = null;
             }
 
             return response;
