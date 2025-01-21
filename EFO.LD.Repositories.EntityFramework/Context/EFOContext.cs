@@ -48,12 +48,11 @@ namespace EFO.LD.Repositories.EntityFramework
 
         }
 
-        //public DbSet<User> User { get; set; }
+        public DbSet<CID70523> CID70523 { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            //modelBuilder.ApplyConfiguration(new UserMap());
-           
+            modelBuilder.ApplyConfiguration(new CID70523Map());
         }
     }
 }

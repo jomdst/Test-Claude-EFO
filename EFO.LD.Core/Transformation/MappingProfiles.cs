@@ -36,6 +36,7 @@ namespace EFO.LD.Core.Transformation
             CreateMap<SortColumnDto, SortColumnModel>(MemberList.None).ReverseMap();
             CreateMap<FilterEnumTypeCriteriaDto, FilterEnumTypeCriteriaModel>(MemberList.None).ReverseMap();
             //CreateMap<GroupRolesDto, GroupRolesModel>(MemberList.None).ReverseMap();
+            CreateMap<CID70251Dto, CID70523Model>(MemberList.None).ReverseMap();
         }
     }
 }

@@ -8,6 +8,15 @@ namespace EFO.LD.Core.Settings
 {
     public class EfoSettings
     {
+        public string ConnectionStringWriter { get; set; }
+        public string ConnectionStringReader { get; set; }
+        public int DatabaseMajorVersion { get; set; }
+        public int DatabaseMinorVersion { get; set; }
+        public int DatabaseBuild { get; set; }
+        public int DatabaseMaxRetryCount { get; set; }
+        public int DatabaseMaxRetryDelayInSeconds { get; set; }
+        public int WriteThresholdInSeconds { get; set; }
+        public int ReadThresholdInSeconds { get; set; }
         public string EfoSubmissionTable { get; set; }
         public string STWordpressUrl { get; set; }
         public string EGWordpressUrl { get; set; }

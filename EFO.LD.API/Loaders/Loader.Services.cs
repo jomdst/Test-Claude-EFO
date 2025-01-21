@@ -5,6 +5,8 @@ using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Contact;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Repositories.DynamoDB;
+using EFO.LD.Repositories.EntityFramework.Interfaces;
+using EFO.LD.Repositories.EntityFramework.Repositories;
 using EFO.LD.Repositories.S3;
 using EFO.LD.Service;
 using Microsoft.AspNetCore.Http;
@@ -48,17 +50,19 @@ namespace EFO.LD.API.Loaders
             services.AddSingleton<LeadFileSettings>((srv) =>
               ConfigurationFactory.GetConfig<LeadFileSettings>("LeadFileSettings")
             );
+
             // Services
             services.AddScoped<IContactService, ContactService>();
             services.AddScoped<IEfoService, EfoService>();
             services.AddScoped<ISQSPublisher, SQSPublisher>();
             services.AddScoped<ILeadFile, LeadFileService>();
-
+            services.AddScoped<ICampaignService, CampaignService>();
 
             // Repositories
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
             services.AddScoped<IFileRepository, S3Repository>();
             services.AddScoped<ILeadFileDownloadRepository, LeadFileDownloadRepository>();
+            services.AddScoped<ICampaignRepository, CampaignRepository>();
 
             // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();
