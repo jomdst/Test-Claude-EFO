@@ -163,6 +163,8 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                                     if(tableExist.Data.Success)
                                     {
+                                        Console.WriteLine($"Table exist. cid_{submission.Data.CampaignId}");
+
                                         var contact = _campaignService.GetContactByCIDAndEmail(contactPayload.CampaignId.ToString(), contactPayload.Email);
 
                                         if (contact != null && contact.Contact != null)
@@ -237,6 +239,8 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                     }
                                     else
                                     {
+                                        Console.WriteLine($"Table dont exist. cid_{submission.Data.CampaignId}");
+
                                         Console.WriteLine($"No Contact API Result. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email} FormId: {submission.Data.FormId}");
 
                                         submission.Data.IsNotInContactDB = true;
