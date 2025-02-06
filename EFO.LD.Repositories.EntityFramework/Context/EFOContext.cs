@@ -49,10 +49,12 @@ namespace EFO.LD.Repositories.EntityFramework
         }
 
         public DbSet<CID70523> CID70523 { get; set; }
+        public DbSet<AdestraConfiguration> AdestraConfiguration { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfiguration(new CID70523Map());
+            modelBuilder.ApplyConfiguration(new AdestraConfigurationMap());
         }
     }
 }

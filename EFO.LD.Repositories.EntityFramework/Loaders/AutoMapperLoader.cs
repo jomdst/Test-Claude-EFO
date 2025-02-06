@@ -16,6 +16,7 @@ namespace EFO.LD.Repositories.EntityFramework.Loaders
 
             // Entity to DTO
             config.CreateMap<CID70523, CID70251Dto>(MemberList.None).ReverseMap();
+            config.CreateMap<AdestraConfiguration, AdestraConfigurationDto>(MemberList.None).ReverseMap();
 
             var mapperConfig = new MapperConfiguration(config);
             mapperConfig.AssertConfigurationIsValid();

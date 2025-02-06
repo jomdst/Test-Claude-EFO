@@ -2,6 +2,7 @@
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
+using EFO.LD.Gateways.Adestra;
 using EFO.LD.Gateways.Contact;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Repositories.DynamoDB;
@@ -57,17 +58,20 @@ namespace EFO.LD.API.Loaders
             services.AddScoped<ISQSPublisher, SQSPublisher>();
             services.AddScoped<ILeadFile, LeadFileService>();
             services.AddScoped<ICampaignService, CampaignService>();
+            services.AddScoped<IAdestraService, AdestraService>();
 
             // Repositories
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
             services.AddScoped<IFileRepository, S3Repository>();
             services.AddScoped<ILeadFileDownloadRepository, LeadFileDownloadRepository>();
             services.AddScoped<ICampaignRepository, CampaignRepository>();
+            services.AddScoped<IAdestraRepository, AdestraRepository>();
 
             // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();
             services.AddScoped<IConvertrGateway, ConvertrGateway>();
             services.AddScoped<IWordPressGateway, WordPressGateway>();
+            services.AddScoped<IAdestraGateway, AdestraGateway>();
 
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
         }
