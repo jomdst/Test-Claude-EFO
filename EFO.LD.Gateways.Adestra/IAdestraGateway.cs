@@ -11,5 +11,10 @@ namespace EFO.LD.Gateways.Adestra
     {
         AdestraContactModel GetContactByContactId(int contactId);
         AdestraEventModel GetEvents(AdestraEventSearchRequestModel request);
+        AdestraLaunchModel GetLaunchByLaunchId(int launchId);
+        AdestraCampaignModel GetCampaignByCampaignId(int campaignId);
+        AdestraLeadsListModel GetListByCampaignId(string campaignId);
+        IEnumerable<AdestraContactModel> GetContactByListId(int listId);
+        AdestraContactListModel GetContactByListIdAndEmail(int listId, string email);
     }
 }

@@ -90,7 +90,107 @@ namespace EFO.LD.Gateways.Adestra
                        {
                            return WebApiHelper.GetRestData<AdestraEventModel>(
                            _efoSettings.AdestraApiUrl,
-                           $"/events?{searchPayload}&paging:page_size=250&paging:page={request.Pagination}",
+                           $"/events?{searchPayload}&paging:page_size=250&paging:page={request.Pagination}&options:include_link_url=true&options:include_form_link_url=true",
+                           _authHeaders);
+                       });
+
+            return response;
+        }
+
+        public AdestraLaunchModel GetLaunchByLaunchId(int launchId)
+        {
+            AdestraLaunchModel response = null;
+
+            this.GenerateRequestHeaders();
+
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<AdestraLaunchModel>(() =>
+                       {
+                           return WebApiHelper.GetRestData<AdestraLaunchModel>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/launches/{launchId}",
+                           _authHeaders);
+                       });
+
+            return response;
+        }
+
+        public AdestraCampaignModel GetCampaignByCampaignId(int campaignId)
+        {
+            AdestraCampaignModel response = null;
+
+            this.GenerateRequestHeaders();
+
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<AdestraCampaignModel>(() =>
+                       {
+                           return WebApiHelper.GetRestData<AdestraCampaignModel>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/campaigns/{campaignId}",
+                           _authHeaders);
+                       });
+
+            return response;
+        }
+
+        public AdestraLeadsListModel GetListByCampaignId(string campaignId)
+        {
+            AdestraLeadsListModel response = null;
+
+            this.GenerateRequestHeaders();
+
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<AdestraLeadsListModel>(() =>
+                       {
+                           return WebApiHelper.GetRestData<AdestraLeadsListModel>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/lists?search:name={campaignId} Leads List",
+                           _authHeaders);
+                       });
+
+            return response;
+        }
+
+        public IEnumerable<AdestraContactModel> GetContactByListId(int listId)
+        {
+            IEnumerable<AdestraContactModel> response = Enumerable.Empty<AdestraContactModel>();
+
+            this.GenerateRequestHeaders();
+
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<IEnumerable<AdestraContactModel>>(() =>
+                       {
+                           return WebApiHelper.GetRestData<IEnumerable<AdestraContactModel>>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/core_tables/1/contacts?search:_list_id={listId}",
+                           _authHeaders);
+                       });
+
+            return response;
+        }
+
+        public AdestraContactListModel GetContactByListIdAndEmail(int listId, string email)
+        {
+            AdestraContactListModel response = null;
+
+            this.GenerateRequestHeaders();
+
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<AdestraContactListModel>(() =>
+                       {
+                           return WebApiHelper.GetRestData<AdestraContactListModel>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/core_tables/1/contacts?search:_list_id={listId}&search:email={email}",
                            _authHeaders);
                        });
 

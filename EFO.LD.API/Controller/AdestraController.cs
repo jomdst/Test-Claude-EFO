@@ -1,6 +1,7 @@
 ﻿using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Adestra;
+using EFO.LD.Core.Models.Formidable;
 using EFO.LD.Service;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -80,6 +81,57 @@ namespace EFO.LD.API.Controller
             {
 
                 var response = _adestraService.CreateConfig(request);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
+
+        [HttpGet("searchCampaignByCampaignId/{campaignId}")]
+        public IActionResult SearchCampaignByCampaignId(int campaignId)
+        {
+            try
+            {
+
+                var response = _adestraService.SearchCampaignByCampaignId(campaignId);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
+
+        [HttpGet("getFormFields/{formId}")]
+        public IActionResult GetFormFields(int formId)
+        {
+            try
+            {
+
+                var response = _adestraService.GetFormFields(formId);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
+
+        [HttpPost("postToWordpress")]
+        public IActionResult PostToWordpress([FromBody] PostFieldModel request)
+        {
+            try
+            {
+
+                var response = _adestraService.PostToWordpress(request);
 
                 return Ok(response);
             }

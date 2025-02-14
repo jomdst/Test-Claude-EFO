@@ -1,15 +1,27 @@
 ﻿using AutoMapper;
+using DSG.Analaytics.Gateways.WordPress;
+using EFO.LD.Core.Constants;
 using EFO.LD.Core.Dto;
+using EFO.LD.Core.Extensions;
 using EFO.LD.Core.Interfaces;
+using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Adestra;
+using EFO.LD.Core.Models.Convertr;
+using EFO.LD.Core.Models.Formidable;
 using EFO.LD.Core.Settings;
+using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Adestra;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
+using System.Reflection.Metadata.Ecma335;
 using System.Text;
 using System.Threading.Tasks;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace EFO.LD.Service
 {
@@ -17,18 +29,24 @@ namespace EFO.LD.Service
     {
         IMapper _mapper;
         EfoSettings _efoSettings;
+        ICmsSiteListSettings _siteListSettings;
         private readonly IAdestraGateway _adestraGateway;
+        private readonly IWordPressGateway _wordPressGateway;
         private readonly IAdestraRepository _adestraRepository;
 
         public AdestraService(
             IMapper mapper,
-            EfoSettings efoSettings, 
+            EfoSettings efoSettings,
+            ICmsSiteListSettings cmsSiteListSettings,
             IAdestraGateway adestraGateway,
+            IWordPressGateway wordPressGateway,
             IAdestraRepository adestraRepository) 
         {
             _mapper = mapper;
             _efoSettings = efoSettings;
+            _siteListSettings = cmsSiteListSettings;
             _adestraGateway = adestraGateway;
+            _wordPressGateway = wordPressGateway;
             _adestraRepository = adestraRepository;
         }
 
@@ -139,6 +157,121 @@ namespace EFO.LD.Service
                 errorList.Add("Bad request");
             }
             
+            if (errorList.Any())
+            {
+                response.Data.Success = false;
+                response.Errors = errorList;
+            }
+
+            return response;
+        }
+
+        public StringResponseModel SearchCampaignByCampaignId(int campaignId)
+        {
+            var response = new StringResponseModel();
+
+            var errorList = new List<string>();
+
+            JToken formId = null;
+
+            formId = _wordPressGateway.SearchCampaignByCampaignId(_efoSettings.STWordpressUrl, $"custom/v1/forms/search/?name={campaignId}");
+
+            if(formId != null)
+            {
+                formId = _wordPressGateway.SearchCampaignByCampaignId(_efoSettings.EGWordpressUrl, $"custom/v1/forms/search/?name={campaignId}");
+            }
+
+            if(formId != null)
+            {
+                response.Data.Result = formId.ToString();
+            }
+            else
+            {
+                errorList.Add($"CampaignId: [{campaignId}] dont exist");
+            }
+
+            if (errorList.Any())
+            {
+                response.Data.Success = false;
+                response.Errors = errorList;
+            }
+
+            return response;
+        }
+
+        public IEnumerable<FormidableFieldModel> GetFormFields(int formId)
+        {
+            IEnumerable<FormidableFieldModel> response = Enumerable.Empty<FormidableFieldModel>();
+
+            var result = _wordPressGateway.GetFormFields(_efoSettings.STWordpressUrl, $"frm/v2/forms/{formId}/fields");
+
+            if (result == null)
+            {
+                result = _wordPressGateway.GetFormFields(_efoSettings.EGWordpressUrl, $"frm/v2/forms/{formId}/fields");
+            }
+
+            var fields = FormidableFormsHelper.MapFormidableFields(result);
+
+            if(fields.Any())
+            {
+                response = fields;
+            }
+
+            return response;
+        }
+
+        public BoolResponseModel PostToWordpress(PostFieldModel request)
+        {
+            var response = new BoolResponseModel();
+
+            var errorList = new List<string>();
+
+            string sites = SiteConstants.ST;
+
+            var result = _wordPressGateway.GetFormFields(_efoSettings.STWordpressUrl, $"frm/v2/forms/{request.FormId}/fields");
+
+            if (result == null)
+            {
+                result = _wordPressGateway.GetFormFields(_efoSettings.EGWordpressUrl, $"frm/v2/forms/{request.FormId}/fields");
+                sites = SiteConstants.EG;
+
+            }
+
+            var fields = FormidableFormsHelper.MapFormidableFields(result);
+
+            if (fields.Any())
+            {
+
+                var payload = PropertyHelper.GetObjectJson(request, Convert.ToInt32(request.FormId));
+
+                if(payload != null)
+                { 
+                    var serializedPayload = JsonConvert.SerializeObject(payload);
+
+                    if(!string.IsNullOrEmpty(serializedPayload))
+                    {
+                        JToken published = null;
+
+                        if(sites == SiteConstants.ST)
+                        {
+                            _wordPressGateway.SiteSettings = _siteListSettings.Sites.FirstOrDefault(s => s.Id == 1);
+                            _wordPressGateway.GenerateRequestHeaders();
+                            published = _wordPressGateway.WordPressPost(_efoSettings.STWordpressUrl, "frm/v2/entries", serializedPayload);
+                        }
+                        else
+                        {
+                            _wordPressGateway.SiteSettings = _siteListSettings.Sites.FirstOrDefault(s => s.Id == 2);
+                            _wordPressGateway.GenerateRequestHeaders();
+                            published = _wordPressGateway.WordPressPost(_efoSettings.EGWordpressUrl, "frm/v2/entries", serializedPayload);
+                        }  
+                    }
+                }
+            }
+            else
+            {
+                errorList.Add("No result");
+            }
+
             if (errorList.Any())
             {
                 response.Data.Success = false;

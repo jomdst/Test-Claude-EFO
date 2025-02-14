@@ -40,6 +40,10 @@ namespace EFO.LD.API.Loaders
             var efoSettings = ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings");
             services.AddSingleton<EfoSettings>(efoSettings);
 
+            services.AddSingleton<ICmsSiteListSettings>((srv) =>
+               ConfigurationFactory.GetConfig<CmsSiteListSettings>("CmsSiteListSettings")
+            );
+
             services.AddSingleton<ContactSettings>((srv) =>
                 SecretManagerHelper.GetAwsSecret<ContactSettings>(efoSettings.ContactCredentialsSecretName).GetAwaiter().GetResult()
             );

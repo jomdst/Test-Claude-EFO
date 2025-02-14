@@ -7,10 +7,16 @@ using System.Threading.Tasks;
 
 namespace EFO.LD.Core.Models.Adestra
 {
+    public class AdestraContactListModel
+    {
+        [JsonProperty(PropertyName = "contacts")]
+        public IEnumerable<AdestraContactModel> contactList { get; set; }
+    }
+
     public class AdestraContactModel
     {
         [JsonProperty(PropertyName = "id")]
-        public Int64 Id { get; set; }
+        public int Id { get; set; }
 
         [JsonProperty(PropertyName = "email")]
         public string Email { get; set; }

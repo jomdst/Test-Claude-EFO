@@ -11,6 +11,8 @@ namespace EFO.LD.Repositories.EntityFramework.Interfaces
     public interface IAdestraRepository : IBaseRepository<EFOContext>
     {
         AdestraConfigurationDto GetLatestConfiguration();
+        AdestraConfigurationDto GetConfigurationById(long configId);
         AdestraConfigurationDto CreateConfiguration(AdestraConfigurationDto config);
+        AdestraConfigurationDto UpdateConfiguration(AdestraConfigurationDto config);
     }
 }

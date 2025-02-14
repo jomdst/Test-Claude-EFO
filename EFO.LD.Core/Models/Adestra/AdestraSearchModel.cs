@@ -16,18 +16,21 @@ namespace EFO.LD.Core.Models.Adestra
     public class AdestraSearchModel
     {
         [JsonProperty(PropertyName = "id")]
-        public Int64 Id { get; set; }
+        public int Id { get; set; }
 
         [JsonProperty(PropertyName = "launch_id")]
-        public Int64 LaunchId { get; set; }
+        public int LaunchId { get; set; }
 
         [JsonProperty(PropertyName = "contact_id")]
-        public Int64 ContactId { get; set; }
+        public int ContactId { get; set; }
 
         [JsonProperty(PropertyName = "type")]
         public string Type { get; set; }
 
         [JsonProperty(PropertyName = "timestamp")]
         public DateTime? TimeStamp { get; set; }
+
+        [JsonProperty(PropertyName = "link_url")]
+        public string LinkUrl { get; set; }
     }
 }

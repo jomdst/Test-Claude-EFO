@@ -70,6 +70,25 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
+        public AdestraConfigurationDto GetConfigurationById(long configId)
+        {
+            AdestraConfigurationDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                var foundConfiguration = ctx.AdestraConfiguration.AsNoTracking()
+                                            .Where(w => !w.IsDeleted && w.Id == configId)
+                                            .FirstOrDefault();
+
+                if (foundConfiguration != null)
+                {
+                    response = _mapper.Map<AdestraConfigurationDto>(foundConfiguration);
+                }
+            });
+
+            return response;
+        }
+
         public AdestraConfigurationDto CreateConfiguration(AdestraConfigurationDto config)
         {
             long createdBy = config.CreatedBy == 0 ? 1 : config.CreatedBy;
@@ -96,6 +115,38 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             });
 
             return createdConfig;
+        }
+
+        public AdestraConfigurationDto UpdateConfiguration(AdestraConfigurationDto config)
+        {
+            long createdBy = config.CreatedBy == 0 ? 1 : config.CreatedBy;
+            AdestraConfigurationDto updatedConfig = null;
+
+            UseWriterDataContext(ctx =>
+            {
+                var foundConfig = ctx.AdestraConfiguration
+                                     .AsNoTracking()
+                                     .Where(w => w.Id == config.Id && !w.IsDeleted)
+                                     .FirstOrDefault();
+
+                if (foundConfig != null)
+                {
+                    foundConfig.PageSize = config.PageSize == 0 ? foundConfig.PageSize : config.PageSize;
+                    foundConfig.PageResult = config.PageResult == 0 ? foundConfig.PageResult : config.PageResult;
+                    foundConfig.JsonResult = string.IsNullOrEmpty(config.JsonResult) ? foundConfig.JsonResult : config.JsonResult;
+                    foundConfig.IsDeleted = config.IsDeleted;
+
+                    foundConfig.FillUpdated(createdBy);
+
+                    ctx.AdestraConfiguration.Update(foundConfig);
+
+                    ctx.SaveChanges();
+
+                    updatedConfig = _mapper.Map<AdestraConfigurationDto>(foundConfig);
+                }
+            });
+
+            return updatedConfig;
         }
     }
 }

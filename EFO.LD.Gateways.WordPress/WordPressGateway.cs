@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
 using EFO.LD.Core.Extensions;
+using EFO.LD.Core.Interfaces;
+using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using Newtonsoft.Json.Linq;
 using Polly;
@@ -9,10 +11,10 @@ namespace DSG.Analaytics.Gateways.WordPress
     public class WordPressGateway : IWordPressGateway
     {
         private Dictionary<string, string> _authHeaders = new();
-        //public ICmsSettings SiteSettings { get; set; }
+        public ICmsSettings SiteSettings { get; set; }
         //private readonly IContentHubManager _contentHubManager;
         public WordPressGateway()
-        {           
+        {
             //_authHeaders = GenerateRequestHeaders();
             //_contentHubManager = contentHubManager;
         }
@@ -361,7 +363,7 @@ namespace DSG.Analaytics.Gateways.WordPress
         //            }
         //            //FeaturedMediaId = (featuredMedia is null) ? 0 : featuredMedia.FeaturedMediaId
         //        };
-              
+
 
         //        string route = $"/landing-pages";
         //        string exceptionMessage;
@@ -515,19 +517,6 @@ namespace DSG.Analaytics.Gateways.WordPress
         //        {
         //            return WebApiHelper.DeleteRestJson<JToken>(SiteSettings.BaseApiUrl, route, serializedPayload, _authHeaders);
         //        });
-        //}
-
-        //public Dictionary<string, string> GenerateRequestHeaders()
-        //{
-        //    var plainTextBytes = System.Text.Encoding.UTF8.GetBytes($"{SiteSettings.Username}:{SiteSettings.Password}");
-        //    var authToken = System.Convert.ToBase64String(plainTextBytes);
-        //    var cmsHeaders = new Dictionary<string, string>
-        //    {
-        //        { "Authorization", $"Basic {authToken}" }
-        //    };
-
-        //    _authHeaders = cmsHeaders;
-        //    return cmsHeaders;
         //}
 
         //public IEnumerable<WhitePaperCMSModel> GetWhitePaperLandingPageIdsByCid(int campaignId, string route, int page = 1)
@@ -697,6 +686,19 @@ namespace DSG.Analaytics.Gateways.WordPress
         //    };
         //}
 
+        public Dictionary<string, string> GenerateRequestHeaders()
+        {
+            var plainTextBytes = System.Text.Encoding.UTF8.GetBytes($"{SiteSettings.Username}:{SiteSettings.Password}");
+            var authToken = System.Convert.ToBase64String(plainTextBytes);
+            var cmsHeaders = new Dictionary<string, string>
+            {
+                { "Authorization", $"Basic {authToken}" }
+            };
+
+            _authHeaders = cmsHeaders;
+            return cmsHeaders;
+        }
+
         public JToken WordPressGet(string baseapiUrl, string route)
         {
             return Policy
@@ -705,6 +707,39 @@ namespace DSG.Analaytics.Gateways.WordPress
                 .InvokeResiliently<JToken>(() =>
                 {
                     return WebApiHelper.GetRestDataContent<JToken>(baseapiUrl, route, _authHeaders, true);
+                });
+        }
+
+        public JToken SearchCampaignByCampaignId(string baseapiUrl, string route)
+        {
+            return Policy
+                .Handle<RestTimeoutException>()
+                .WithRetryPolicy()
+                .InvokeResiliently<JToken>(() =>
+                {
+                    return WebApiHelper.GetRestDataContent<JToken>(baseapiUrl, route, _authHeaders, true);
+                });
+        }
+
+        public JToken GetFormFields(string baseapiUrl, string route)
+        {
+            return Policy
+                .Handle<RestTimeoutException>()
+                .WithRetryPolicy()
+                .InvokeResiliently<JToken>(() =>
+                {
+                    return WebApiHelper.GetRestDataContent<JToken>(baseapiUrl, route, _authHeaders, true);
+                });
+        }
+
+        public JToken WordPressPost(string baseapiUrl, string route, string serializedPayload)
+        {
+            return Policy
+                .Handle<RestTimeoutException>()
+                .WithRetryPolicy()
+                .InvokeResiliently<JToken>(() =>
+                {
+                    return WebApiHelper.PostRestJson<JToken>(baseapiUrl, route, serializedPayload, _authHeaders);
                 });
         }
     }

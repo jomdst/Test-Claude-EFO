@@ -162,14 +162,14 @@ namespace EFO.LD.Service
                         {
                             Console.WriteLine($"API Endpoint: {_efoSettings.STWordpressUrl}");
 
-                            response = _wordPressGateway.WordPressGet(_efoSettings.STWordpressUrl, $"/entries?time={timeInSeconds}&campaignid={campaignId.Value}");
+                            response = _wordPressGateway.WordPressGet(_efoSettings.STWordpressUrl, $"formidable/v1/entries?time={timeInSeconds}&campaignid={campaignId.Value}");
                             break;
                         }
                     case SitesEnum.EG:
                         {
                             Console.WriteLine($"API Endpoint: {_efoSettings.EGWordpressUrl}");
 
-                            response = _wordPressGateway.WordPressGet(_efoSettings.EGWordpressUrl, $"/entries?time={timeInSeconds}&campaignid={campaignId.Value}");
+                            response = _wordPressGateway.WordPressGet(_efoSettings.EGWordpressUrl, $"formidable/v1/entries?time={timeInSeconds}&campaignid={campaignId.Value}");
                             break;
                         }
                 }
@@ -182,14 +182,14 @@ namespace EFO.LD.Service
                         {
                             Console.WriteLine($"API Endpoint: {_efoSettings.STWordpressUrl}");
 
-                            response = _wordPressGateway.WordPressGet(_efoSettings.STWordpressUrl, $"/entries?time={timeInSeconds}");
+                            response = _wordPressGateway.WordPressGet(_efoSettings.STWordpressUrl, $"formidable/v1/entries?time={timeInSeconds}");
                             break;
                         }
                     case SitesEnum.EG:
                         {
                             Console.WriteLine($"API Endpoint: {_efoSettings.EGWordpressUrl}");
 
-                            response = _wordPressGateway.WordPressGet(_efoSettings.EGWordpressUrl, $"/entries?time={timeInSeconds}");
+                            response = _wordPressGateway.WordPressGet(_efoSettings.EGWordpressUrl, $"formidable/v1/entries?time={timeInSeconds}");
                             break;
                         }
                 }
