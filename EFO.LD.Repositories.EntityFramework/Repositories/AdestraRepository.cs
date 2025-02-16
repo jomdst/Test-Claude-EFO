@@ -148,5 +148,45 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
             return updatedConfig;
         }
+
+        public AdestraWorkspaceDto GetWorkspaceByWorkspaceId(long workspaceId)
+        {
+            AdestraWorkspaceDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                var foundWorkspace = ctx.AdestraWorkspace
+                                            .AsNoTracking()
+                                            .Where(w => !w.IsDeleted && w.WorkspaceId == workspaceId)
+                                            .FirstOrDefault();
+
+                if (foundWorkspace != null)
+                {
+                    response = _mapper.Map<AdestraWorkspaceDto>(foundWorkspace);
+                }
+            });
+
+            return response;
+        }
+
+        public IEnumerable<AdestraWorkspaceDto> GetAllWorkspace()
+        {
+            IEnumerable<AdestraWorkspaceDto> response = Enumerable.Empty<AdestraWorkspaceDto>();
+
+            UseReaderDataContext(ctx =>
+            {
+                var foundWorkspace = ctx.AdestraWorkspace
+                                            .AsNoTracking()
+                                            .Where(w => !w.IsDeleted && w.IsActive.Value)
+                                            .ToList();
+
+                if (foundWorkspace != null && foundWorkspace.Any())
+                {
+                    response = _mapper.Map<IEnumerable<AdestraWorkspaceDto>>(foundWorkspace);
+                }
+            });
+
+            return response;
+        }
     }
 }

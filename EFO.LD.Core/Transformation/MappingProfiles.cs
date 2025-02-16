@@ -39,6 +39,7 @@ namespace EFO.LD.Core.Transformation
             //CreateMap<GroupRolesDto, GroupRolesModel>(MemberList.None).ReverseMap();
             CreateMap<CID70251Dto, CID70523Model>(MemberList.None).ReverseMap();
             CreateMap<AdestraConfigurationDto, AdestraConfigurationModel>(MemberList.None).ReverseMap();
+            CreateMap<AdestraWorkspaceDto, AdestraWorkspaceModel>(MemberList.None).ReverseMap();
         }
     }
 }

@@ -196,5 +196,26 @@ namespace EFO.LD.Gateways.Adestra
 
             return response;
         }
+
+        public AdestraEventModel GetEventsByContactIdAndLaunchId(int contactId, int launchId)
+        {
+            AdestraEventModel response = null;
+
+            this.GenerateRequestHeaders();
+
+
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<AdestraEventModel>(() =>
+                       {
+                           return WebApiHelper.GetRestData<AdestraEventModel>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/events?search:type=click&options:include_link_url=true&search:contact_id={contactId}&search:launch_id={launchId}",
+                           _authHeaders);
+                       });
+
+            return response;
+        }
     }
 }

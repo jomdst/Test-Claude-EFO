@@ -20,5 +20,11 @@ namespace EFO.LD.Core.Models.Formidable
 
         [JsonProperty(PropertyName = "lastname")]
         public string LastName { get; set; }
+
+        [JsonProperty(PropertyName = "cq_response1__c")]
+        public string cq1 { get; set; }
+
+        [JsonProperty(PropertyName = "cq_response1__c")]
+        public string cq2 { get; set; }
     }
 }

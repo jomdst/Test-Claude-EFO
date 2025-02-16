@@ -10,9 +10,11 @@ namespace EFO.LD.Repositories.EntityFramework.Interfaces
 {
     public interface IAdestraRepository : IBaseRepository<EFOContext>
     {
+        AdestraWorkspaceDto GetWorkspaceByWorkspaceId(long workspaceId);
         AdestraConfigurationDto GetLatestConfiguration();
         AdestraConfigurationDto GetConfigurationById(long configId);
         AdestraConfigurationDto CreateConfiguration(AdestraConfigurationDto config);
         AdestraConfigurationDto UpdateConfiguration(AdestraConfigurationDto config);
+        IEnumerable<AdestraWorkspaceDto> GetAllWorkspace();
     }
 }

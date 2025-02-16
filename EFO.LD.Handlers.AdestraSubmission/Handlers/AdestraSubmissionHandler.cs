@@ -68,6 +68,10 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
             string formId = string.Empty;
             string site = string.Empty;
             string wordpressEndpoint = string.Empty;
+            string cq1Answer = string.Empty;
+            string cq2Answer = string.Empty;
+
+            bool isCustomQuestion = false;
 
             if (adestraConfig != null) 
             {
@@ -124,6 +128,8 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                         if(campaignId != null)
                                         {
                                             // Check workspace query in the database
+                                            var workspace = _adestraRepository.GetAllWorkspace();
+
                                             // Search List via CampaignId Leads List
                                             var list = _adestraGateway.GetListByCampaignId(campaignId);
 
@@ -131,26 +137,69 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                             {
                                                 int workspaceId = 0;
 
-                                                if (contact.LinkUrl.ToLower().Contains("softwaretrends"))
+                                                if (contact.LinkUrl.ToLower().Contains(SiteConstants.ST))
                                                 {
                                                     // Workspace Id ST = 25
-                                                    workspaceId = 25;
-                                                    site = "SoftwareTrends";
+                                                    workspaceId = (int)workspace.Where(w => w.SiteName.ToLower() == SiteConstants.ST).Select(s => s.WorkspaceId).FirstOrDefault();
+                                                    site = SiteConstants.ST;
                                                     wordpressEndpoint = _efoSettings.STWordpressUrl;
                                                     Console.WriteLine($"Site to Endpoint: {wordpressEndpoint}");
                                                     _wordPressGateway.SiteSettings = _siteListSettings.Sites.FirstOrDefault(s => s.Id == 1);
                                                     _wordPressGateway.GenerateRequestHeaders();
                                                 }
 
-                                                if (contact.LinkUrl.ToLower().Contains("enterpriseguide"))
+                                                if (contact.LinkUrl.ToLower().Contains(SiteConstants.EG))
                                                 {
                                                     // Workpsace Id EG = 26
-                                                    workspaceId = 26;
-                                                    site = "EnterpriseGuide";
+                                                    workspaceId = (int)workspace.Where(w => w.SiteName.ToLower() == SiteConstants.EG).Select(s => s.WorkspaceId).FirstOrDefault(); ;
+                                                    site = SiteConstants.EG;
                                                     wordpressEndpoint = _efoSettings.EGWordpressUrl;
                                                     Console.WriteLine($"Site to Endpoint: {wordpressEndpoint}");
                                                     _wordPressGateway.SiteSettings = _siteListSettings.Sites.FirstOrDefault(s => s.Id == 2);
                                                     _wordPressGateway.GenerateRequestHeaders();
+                                                }
+
+                                                // https://app.adestra.com/api/rest/1/events?search:type=click&search:contact_id=52827&search:launch_id=25892&options:include_link_url=true
+                                                if (contact.LinkUrl.ToLower().Contains("cq1"))
+                                                {
+                                                    var cq1Event = _adestraGateway.GetEventsByContactIdAndLaunchId(contact.ContactId, contact.LaunchId);
+
+                                                    var cq1Link = cq1Event.Events.FirstOrDefault();
+
+                                                    string[]? cq1;
+
+                                                    if (cq1Link != null && cq1Link.LinkUrl.Contains("cq1"))
+                                                    {
+                                                        cq1 = cq1Link.LinkUrl.Split("cq1=");
+                                                    }
+                                                    else
+                                                    {
+                                                        cq1 = contact.LinkUrl.Split("cq1=");
+                                                    }
+                                                    
+                                                    isCustomQuestion = true;
+                                                    cq1Answer = cq1[1];
+                                                }
+
+                                                if (contact.LinkUrl.ToLower().Contains("cq2"))
+                                                {
+                                                    var cq2Event = _adestraGateway.GetEventsByContactIdAndLaunchId(contact.ContactId, contact.LaunchId);
+
+                                                    var cq2Link = cq2Event.Events.FirstOrDefault();
+
+                                                    string[]? cq2;
+
+                                                    if (cq2Link != null && cq2Link.LinkUrl.Contains("cq2"))
+                                                    {
+                                                        cq2 = cq2Link.LinkUrl.Split("cq2=");
+                                                    }
+                                                    else
+                                                    {
+                                                        cq2 = contact.LinkUrl.Split("cq2=");
+                                                    }
+
+                                                    isCustomQuestion = true;
+                                                    cq2Answer = cq2[2];
                                                 }
 
                                                 var siteLeadsList = list.LeadsList.Where(w => w.WorkspaceId == workspaceId).FirstOrDefault();
@@ -199,32 +248,67 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                                                                 // Create form fields
 
+                                                                var formFieldList = new List<FormFieldModel>()
+                                                                {
+                                                                    //new FormFieldModel()                                                                  new FormFieldModel()
+                                                                    //{
+                                                                    //    Name = "form_id",
+                                                                    //    FieldKey = $"{newForm.Id}_form_id",
+                                                                    //    Text = "text"
+                                                                    //},
+
+                                                                    new FormFieldModel()
+                                                                    {
+                                                                        Name = "email",
+                                                                        FieldKey = $"{newForm.Id}_email",
+                                                                        Text = "text"
+                                                                    },
+
+                                                                    new FormFieldModel()
+                                                                    {
+                                                                        Name = "firstname",
+                                                                        FieldKey = $"{newForm.Id}_firstname",
+                                                                        Text = "text"
+                                                                    },
+
+                                                                    new FormFieldModel()
+                                                                    {
+                                                                        Name = "lastname",
+                                                                        FieldKey = $"{newForm.Id}_lastname",
+                                                                        Text = "text"
+                                                                    }
+                                                                };
+
                                                                 var fields = new CreateFormFieldModel()
                                                                 {
                                                                     Fields = new List<FormFieldModel>()
-                                                                        {
-                                                                            new FormFieldModel()
-                                                                            {
-                                                                                Name = "email",
-                                                                                FieldKey = $"{newForm.Id}_email",
-                                                                                Text = "text"
-                                                                            },
-
-                                                                            new FormFieldModel()
-                                                                            {
-                                                                                Name = "firstname",
-                                                                                FieldKey = $"{newForm.Id}_firstname",
-                                                                                Text = "text"
-                                                                            },
-
-                                                                            new FormFieldModel()
-                                                                            {
-                                                                                Name = "lastname",
-                                                                                FieldKey = $"{newForm.Id}_lastname",
-                                                                                Text = "text"
-                                                                            }
-                                                                        }
                                                                 };
+
+                                                                if(!string.IsNullOrEmpty(cq1Answer))
+                                                                {
+                                                                    var cq1Field = new FormFieldModel()
+                                                                    {
+                                                                        Name = "cq_response1__c",
+                                                                        FieldKey = $"{newForm.Id}_cq_response1__c",
+                                                                        Text = "text"
+                                                                    };
+
+                                                                    formFieldList.Add(cq1Field);
+                                                                }
+
+                                                                if (!string.IsNullOrEmpty(cq2Answer))
+                                                                {
+                                                                    var cq2Field = new FormFieldModel()
+                                                                    {
+                                                                        Name = "cq_response2__c",
+                                                                        FieldKey = $"{newForm.Id}_cq_response2__c",
+                                                                        Text = "text"
+                                                                    };
+
+                                                                    formFieldList.Add(cq2Field);
+                                                                }
+
+                                                                fields.Fields = formFieldList;
 
                                                                 var formFieldPayload = JsonConvert.SerializeObject(fields);
 
@@ -266,9 +350,20 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                                     postFields.LastName = lead.LastName;
                                                                     postFields.FirstName = lead.FirstName;
 
+                                                                    if(!string.IsNullOrEmpty(cq1Answer))
+                                                                    {
+                                                                        postFields.cq1 = cq1Answer;
+                                                                    }
+
+                                                                    if (!string.IsNullOrEmpty(cq2Answer))
+                                                                    {
+                                                                        postFields.cq2 = cq2Answer;
+                                                                    }
+
                                                                     var payload = PropertyHelper.GetObjectJson(postFields, Convert.ToInt32(formId));
 
                                                                     var serializedPayload = JsonConvert.SerializeObject(payload);
+
                                                                     // API call to post data to Form Fields
 
                                                                     JToken published = null;
@@ -343,16 +438,17 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                         {
                             int pageResult = events.Events.Count();
 
-                            adestraConfig.PageSize = pageResult == 250 ? (pageSize + 1) : pageSize;
+                            adestraConfig.PageSize = pageSize;
                             adestraConfig.PageResult = pageResult;
                             adestraConfig.JsonResult = JsonConvert.SerializeObject(events.Events.ToString());
+                            adestraConfig.IsDeleted = false;
 
-                            var updateConfig = _adestraRepository.UpdateConfiguration(adestraConfig);
+                            var updateConfig = _adestraRepository.CreateConfiguration(adestraConfig);
 
                             if(updateConfig != null)
                             {
                                 // Success log
-                                Console.WriteLine($"Successfully Updated Adestra config");
+                                Console.WriteLine($"Successfully Added Adestra config");
                             }
                             else
                             {
