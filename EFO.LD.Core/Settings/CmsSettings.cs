@@ -1,8 +1,9 @@
-﻿using System;
+﻿using EFO.LD.Core.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace EFO.LD.Core.Interfaces
+namespace EFO.LD.Core.Settings
 {
     public class CmsSettings : ICmsSettings
     {
@@ -11,6 +12,7 @@ namespace EFO.LD.Core.Interfaces
         public string BaseApiUrl { get; set; }
         public int Id { get; set; }       
     }
+
     public class CmsSiteListSettings : ICmsSiteListSettings
     {
         public List<CmsSettings> Sites { get; set; }

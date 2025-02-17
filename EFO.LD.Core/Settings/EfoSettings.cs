@@ -31,5 +31,9 @@ namespace EFO.LD.Core.Settings
         public string ContactCredentialsSecretName { get; set; }
         public string ConvertrCredentialsSecretName { get; set; }
         public string ConvertrTokenSecretName { get; set; }
+        public string AdestraApiUrl { get; set; }
+        public string AdestraApiToken { get; set; }
+        public string AdestraConnectionStringWriter { get; set; }
+        public string AdestraConnectionStringReader { get; set; }
     }
 }

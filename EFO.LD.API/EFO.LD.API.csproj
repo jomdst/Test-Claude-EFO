@@ -36,6 +36,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\EFO.LD.Core\EFO.LD.Core.csproj" />
+    <ProjectReference Include="..\EFO.LD.Gateways.Adestra\EFO.LD.Gateways.Adestra.csproj" />
     <ProjectReference Include="..\EFO.LD.Gateways.Contact\EFO.LD.Gateways.Contact.csproj" />
     <ProjectReference Include="..\EFO.LD.Gateways.WordPress\EFO.LD.Gateways.WordPress.csproj" />
     <ProjectReference Include="..\EFO.LD.Lambda.Base\EFO.LD.Lambda.Base.csproj" />
