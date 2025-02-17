@@ -224,7 +224,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                             formId = JsonConvert.DeserializeObject<string>(searchFormId.ToString());
                                                         }
 
-                                                        Console.WriteLine($"Site For: [{site}] CampaignId: [{campaignId}] LaunchId: [{contact.LaunchId}] Contact Email: [{lead.Email}] FormId: [{formId}]");
+                                                        Console.WriteLine($"Site For: [{site}] CampaignId: [{campaignId}] LaunchId: [{contact.LaunchId}] Contact Email: [{lead.Email}]");
 
                                                         if(string.IsNullOrEmpty(formId))
                                                         {
