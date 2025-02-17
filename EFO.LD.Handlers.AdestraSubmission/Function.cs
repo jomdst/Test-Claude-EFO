@@ -1,0 +1,61 @@
+﻿using Amazon.Lambda.Core;
+using DSG.Analaytics.Gateways.WordPress;
+using EFO.LD.Core.Interfaces;
+using EFO.LD.Core.Settings;
+using EFO.LD.Core.Utils;
+using EFO.LD.Gateways.Adestra;
+using EFO.LD.Handlers.AdestraSubmission.Handlers;
+using EFO.LD.Lambda.Base;
+using EFO.LD.Repositories.EntityFramework.Interfaces;
+using EFO.LD.Repositories.EntityFramework.Repositories;
+using EFO.LD.Service;
+using Microsoft.Extensions.DependencyInjection;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using static EFO.LD.Handlers.AdestraSubmission.Handlers.AdestraSubmissionHandler;
+
+// Assembly attribute to enable the Lambda function's JSON input to be converted into a .NET class.
+[assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
+namespace EFO.LD.Handlers.AdestraSubmission
+{
+    public class Function : BaseLambdaEntryPoint<IAdestraSubmissionHandler>
+    {
+        protected override void RegisterServices(IServiceCollection services)
+        {
+
+            // Configuration
+            var efoSettings = ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings");
+            services.AddSingleton<EfoSettings>(efoSettings);
+
+            services.AddSingleton<ICmsSiteListSettings>((srv) =>
+               ConfigurationFactory.GetConfig<CmsSiteListSettings>("CmsSiteListSettings")
+            );
+
+            // Handlers
+            services.AddScoped<IAdestraSubmissionHandler, AdestraSubmissionHandler>();
+
+            // Services
+            services.AddScoped<IAdestraService, AdestraService>();
+
+            // Repositories
+            services.AddScoped<IAdestraRepository, AdestraRepository>();
+
+            // Gateways
+            services.AddScoped<IAdestraGateway, AdestraGateway>();
+            services.AddScoped<IWordPressGateway, WordPressGateway>();
+        }
+
+        public void FunctionHandler(object evnt, ILambdaContext context)
+        {
+            Execute<Task>(handler =>
+            {
+                handler.Handle((x) => this.ResetAlarm(x));
+
+                return Task.CompletedTask;
+            });
+        }
+    }
+}

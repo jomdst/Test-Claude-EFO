@@ -11,6 +11,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using EFO.LD.Core.Interfaces;
+using EFO.LD.Core.Models.Adestra;
 
 namespace EFO.LD.Core.Transformation
 {
@@ -37,6 +38,8 @@ namespace EFO.LD.Core.Transformation
             CreateMap<FilterEnumTypeCriteriaDto, FilterEnumTypeCriteriaModel>(MemberList.None).ReverseMap();
             //CreateMap<GroupRolesDto, GroupRolesModel>(MemberList.None).ReverseMap();
             CreateMap<CID70251Dto, CID70523Model>(MemberList.None).ReverseMap();
+            CreateMap<AdestraConfigurationDto, AdestraConfigurationModel>(MemberList.None).ReverseMap();
+            CreateMap<AdestraWorkspaceDto, AdestraWorkspaceModel>(MemberList.None).ReverseMap();
         }
     }
 }

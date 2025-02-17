@@ -1,0 +1,21 @@
+﻿using EFO.LD.Core.Models.Adestra;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EFO.LD.Gateways.Adestra
+{
+    public interface IAdestraGateway
+    {
+        AdestraContactModel GetContactByContactId(int contactId);
+        AdestraEventModel GetEvents(AdestraEventSearchRequestModel request);
+        AdestraLaunchModel GetLaunchByLaunchId(int launchId);
+        AdestraCampaignModel GetCampaignByCampaignId(int campaignId);
+        AdestraLeadsListModel GetListByCampaignId(string campaignId);
+        IEnumerable<AdestraContactModel> GetContactByListId(int listId);
+        AdestraContactListModel GetContactByListIdAndEmail(int listId, string email);
+        AdestraEventModel GetEventsByContactIdAndLaunchId(int contactId, int launchId);
+    }
+}

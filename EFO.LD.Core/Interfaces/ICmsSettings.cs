@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EFO.LD.Core.Settings;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -8,6 +9,7 @@ namespace EFO.LD.Core.Interfaces
     {
         List<CmsSettings> Sites { get; set; }
     }
+
     public interface ICmsSettings
     {
         int Id { get; set; }
