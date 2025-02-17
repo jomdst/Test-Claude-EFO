@@ -252,6 +252,9 @@ Resources:
           ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
           LAMBDA_NET_SERIALIZER_DEBUG: true
       Handler: "EFO.LD.Handlers.AdestraSubmission::EFO.LD.Handlers.AdestraSubmission.Function::FunctionHandler"      
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
 
   AdestraSubmissionFunctionLog:
     Type: AWS::Logs::LogGroup
