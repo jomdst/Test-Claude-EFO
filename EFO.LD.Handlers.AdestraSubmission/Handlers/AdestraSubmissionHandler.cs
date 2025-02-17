@@ -2,6 +2,7 @@
 using Amazon.SQS.Model;
 using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Constants;
+using EFO.LD.Core.Dto;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models.Adestra;
 using EFO.LD.Core.Models.Formidable;
@@ -436,16 +437,18 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                         if(adestraConfig != null)
                         {
+                            var newConfig = new AdestraConfigurationDto();
+
                             int pageResult = events.Events.Count();
 
-                            adestraConfig.PageSize = pageSize;
-                            adestraConfig.PageResult = pageResult;
-                            adestraConfig.JsonResult = JsonConvert.SerializeObject(events.Events.ToString());
-                            adestraConfig.IsDeleted = false;
+                            newConfig.PageSize = pageSize;
+                            newConfig.PageResult = pageResult;
+                            newConfig.JsonResult = JsonConvert.SerializeObject(events.Events);
+                            newConfig.IsDeleted = false;
 
-                            var updateConfig = _adestraRepository.CreateConfiguration(adestraConfig);
+                            var config = _adestraRepository.CreateConfiguration(newConfig);
 
-                            if(updateConfig != null)
+                            if(config != null)
                             {
                                 // Success log
                                 Console.WriteLine($"Successfully Added Adestra config");
@@ -453,7 +456,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                             else
                             {
                                 // Error log
-                                Console.WriteLine($"Failed Updated Adestra config");
+                                Console.WriteLine($"Failed Added Adestra config");
                             }
                         }
                     }
@@ -467,7 +470,9 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                     Console.WriteLine($"No Event is trigger");
                 }
             }
-            
+
+            Console.WriteLine($"Done Processing Adestra Events");
+
             return Task.CompletedTask;
         }
     }
