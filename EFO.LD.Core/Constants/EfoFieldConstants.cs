@@ -25,6 +25,9 @@ namespace EFO.LD.Core.Constants
         public const int MergedDetailsJson = 15;
         public const int IsNotInContactDB = 16;
 
+        public const int IsUploadedToConvertr = 17;
+        public const int Remarks = 18;
+
         public const int GSI1PK = 1001;
         public const int GSI2PK = 1002;
         public const int GSI2SK = 1003;

@@ -48,6 +48,9 @@ namespace EFO.LD.Repositories.DynamoDB.Constants
             public const string CompanySizeValidation = "company_size_validation";
             public const string CompanyRevenueValidation = "company_revenue_validation";
 
+            public const string IsUploadedToConvertr = "is_uploaded_to_convertr";
+            public const string Remarks = "remarks";
+
             public const string GSI1PK = "gsi1_pk";
             public const string GSI2PK = "gsi2_pk";
             public const string GSI2SK = "gsi2_sk";
@@ -95,6 +98,8 @@ namespace EFO.LD.Repositories.DynamoDB.Constants
                     case EfoFieldConstants.GSI4PK: return GSI4PK;
                     case EfoFieldConstants.Version: return Version;
                     case EfoFieldConstants.CurrentVersion: return CurrentVersion;
+                    case EfoFieldConstants.IsUploadedToConvertr: return IsUploadedToConvertr;
+                    case EfoFieldConstants.Remarks : return Remarks;
                     case EfoFieldConstants.CreatedOn: return CreatedOn;
                     case EfoFieldConstants.UpdatedOn: return UpdatedOn;
                     default: return String.Empty;

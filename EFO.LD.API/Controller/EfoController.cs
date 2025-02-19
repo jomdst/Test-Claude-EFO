@@ -168,5 +168,39 @@ namespace EFO.LD.API.Controller
 
             }
         }
+
+        [HttpPost("getEfoRecords")]
+        public IActionResult GetEfoRecords([FromBody] EfoRecordsListRequestModel request)
+        {
+            try
+            {
+
+                var response = _efoService.GetEfoRecords(request).GetAwaiter().GetResult();
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
+
+        [HttpPost("updateEfoConvertrUpload")]
+        public IActionResult UpdateEfoConvertrUpload([FromBody] UpdateEfoConvertrUpload request)
+        {
+            try
+            {
+
+                var response = _efoService.UpdateEfoConvertrUpload(request).GetAwaiter().GetResult();
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
     }
 }
