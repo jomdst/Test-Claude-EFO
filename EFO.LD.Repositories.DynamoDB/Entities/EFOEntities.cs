@@ -113,7 +113,10 @@ namespace EFO.LD.Repositories.DynamoDB.Entities
         
         [DynamoDBProperty(EFODBConstants.EFODBKeys.GSI2PK)]
         public string GSI2PK { get; set; }
-        
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.GSI3PK)]
+        public string GSI3PK { get; set; }
+
         [DynamoDBProperty(EFODBConstants.EFODBKeys.Checksum)]
         public string Checksum { get; set; }
         
