@@ -217,6 +217,9 @@ Resources:
           EfoSettings__ProcessLeadQueueUrl: !Ref ProcessLeadQueue
           LAMBDA_NET_SERIALIZER_DEBUG: true
       Handler: "EFO.LD.Handlers.WPSubmission::EFO.LD.Handlers.WPSubmission.Function::FunctionHandler"      
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
 
   WPSubmissionFunctionLog:
     Type: AWS::Logs::LogGroup
