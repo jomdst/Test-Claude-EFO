@@ -482,5 +482,33 @@ namespace EFO.LD.Service
         }
 
         #endregion
+
+        public async Task<PaginatedResultModel<EFOSubmissionModel>> GetEfoRecords(EfoRecordsListRequestModel request)
+        {
+            try
+            {
+                return _mapper.Map<PaginatedResultModel<EFOSubmissionModel>>(await _efoSubmissionRepository.GetEfoRecords(request));
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public async Task<BaseChangeTrackedResponseModel<EFOSubmissionDto>> UpdateEfoConvertrUpload(UpdateEfoConvertrUpload dto)
+        {
+            try
+            {
+                var response = await _efoSubmissionRepository.UpdateEfoConvertrUpload(dto);
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
     }
 }

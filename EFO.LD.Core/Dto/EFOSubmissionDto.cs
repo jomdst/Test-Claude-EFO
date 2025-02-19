@@ -24,6 +24,8 @@ namespace EFO.LD.Core.Dto
         public string SubmissionJsonResult { get; set; }
         public string ContactJsonResult { get; set; }
         public string MergedDetailsJson { get; set; }
+        public bool IsUploadedToConvertr { get; set; } = false;
+        public string Remarks { get; set; }
         public string FirstName { get; set; }
         public string LastName { get; set; }
         public string Address { get; set; }

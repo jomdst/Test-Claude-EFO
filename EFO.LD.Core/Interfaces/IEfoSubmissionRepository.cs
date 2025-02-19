@@ -10,6 +10,8 @@ namespace EFO.LD.Core.Interfaces
         Task<EFOSubmissionDto> GetEfoSubmission(int campaignId, int formId, string email);
         Task<BaseChangeTrackedResponseModel<EFOSubmissionDto>> UpsertSubmission(EFOSubmissionDto dto);
         Task<PaginatedResultModel<EFOSubmissionDto>> GetSubmissions(EfoSubmissionListRequestModel request);
+        Task<PaginatedResultModel<EFOSubmissionDto>> GetEfoRecords(EfoRecordsListRequestModel request);
+        Task<BaseChangeTrackedResponseModel<EFOSubmissionDto>> UpdateEfoConvertrUpload(UpdateEfoConvertrUpload request);
 
         Task<LeadFileTemplateDto> GetLeadFileTemplate(int campaignId, int formId);
         Task<BaseChangeTrackedResponseModel<LeadFileTemplateDto>> UpsertLeadFileTemplate(LeadFileTemplateDto dto);

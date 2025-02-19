@@ -28,4 +28,21 @@ namespace EFO.LD.Core.Models
         public DateTime? DateTo { get; set; }
         public bool? IsProcessed { get; set; }
     }
+
+    public class EfoRecordsListRequestModel : BaseListRequestModel
+    {
+        public int CampaignId { get; set; }
+        public bool? IsUploadedToConvertr { get; set; }
+        public string Remarks { get; set; }
+
+    }
+
+    public class UpdateEfoConvertrUpload
+    {
+        public int CampaignId { get; set; }
+        public int FormId { get; set; }
+        public string Email { get; set; }
+        public bool? IsUploadedToConvertr { get; set; }
+        public string Remarks { get; set; }
+    }
 }
