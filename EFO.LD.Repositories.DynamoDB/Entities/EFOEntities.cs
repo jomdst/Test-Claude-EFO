@@ -59,7 +59,13 @@ namespace EFO.LD.Repositories.DynamoDB.Entities
         
         [DynamoDBProperty(EFODBConstants.EFODBKeys.MergedDetailsJson)]
         public string MergedDetailsJson { get; set; }
-        
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.IsUploadedToConvertr)]
+        public bool IsUploadedToConvertr { get; set; } = false;
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Remarks)]
+        public string Remarks { get; set; }
+
         [DynamoDBProperty(EFODBConstants.EFODBKeys.FirstName)]
         public string FirstName { get; set; }
         

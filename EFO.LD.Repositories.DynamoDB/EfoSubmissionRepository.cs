@@ -149,6 +149,9 @@ namespace EFO.LD.Repositories.DynamoDB
                 currentEntity.ContactJsonResult = entity.ContactJsonResult;
                 currentEntity.MergedDetailsJson = entity.MergedDetailsJson;
 
+                currentEntity.IsUploadedToConvertr = entity.IsUploadedToConvertr;
+                currentEntity.Remarks = entity.Remarks;
+
                 if (currentEntity.Checksum == GenerateChecksum(currentEntity))
                 {
                     return new BaseChangeTrackedResponseModel<EFOSubmissionDto>
@@ -208,7 +211,9 @@ namespace EFO.LD.Repositories.DynamoDB
                     MergedDetailsJson = currentEntity.MergedDetailsJson,
                     IsNotInContactDB = currentEntity.IsNotInContactDB,
                     IsProcessed = currentEntity.IsProcessed,
-                    DateProcessed = currentEntity.DateProcessed
+                    DateProcessed = currentEntity.DateProcessed,
+                    IsUploadedToConvertr = currentEntity.IsUploadedToConvertr,
+                    Remarks = currentEntity.Remarks
                 };
 
                 newEntity.Checksum = GenerateChecksum(newEntity);
@@ -534,6 +539,115 @@ namespace EFO.LD.Repositories.DynamoDB
             }
 
             return queryFilter;
+        }
+
+        public async Task<PaginatedResultModel<EFOSubmissionDto>> GetEfoRecords(EfoRecordsListRequestModel request)
+        {
+            try
+            {
+                var filter = new QueryFilter();
+                string indexName = null;
+
+                var pk = $"TENANTID#{_tenantID}#CAMPAIGN#{request.CampaignId}";
+                filter.AddCondition(EFODBKeys.GSI1PK, QueryOperator.Equal, pk);
+                indexName = EFODBIndexes.GSI1;
+
+                filter.AddCondition(EFODBKeys.SK, QueryOperator.Equal, $"V#0");
+
+                if (request.IsUploadedToConvertr.HasValue)
+                {
+                    filter.AddCondition(EFODBKeys.IsUploadedToConvertr, QueryOperator.Equal, request.IsUploadedToConvertr.Value);
+                }
+
+                return _mapper.Map<PaginatedResultModel<EFOSubmissionDto>>(await GetPaginatedResult<EFOSubmissionEntity>(request.Pagination.LastPaginationToken, request.Pagination.Take, filter, indexName));
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public async Task<BaseChangeTrackedResponseModel<EFOSubmissionDto>> UpdateEfoConvertrUpload(UpdateEfoConvertrUpload request)
+        {
+            var currentEntity = _mapper.Map<EFOSubmissionEntity>(await GetEfoSubmission(request.CampaignId, request.FormId, request.Email));
+
+            if (currentEntity != null)
+            {
+                currentEntity.IsUploadedToConvertr = request.IsUploadedToConvertr.HasValue ? request.IsUploadedToConvertr.Value : currentEntity.IsUploadedToConvertr;
+                currentEntity.Remarks = !string.IsNullOrEmpty(request.Remarks) ? request.Remarks : currentEntity.Remarks;
+
+                if (currentEntity.Checksum == GenerateChecksum(currentEntity))
+                {
+                    return new BaseChangeTrackedResponseModel<EFOSubmissionDto>
+                    {
+                        Data = _mapper.Map<EFOSubmissionDto>(currentEntity),
+                        HasChanges = false
+                    };
+                }
+
+                int increment = 1;
+                int newVersion = currentEntity.CurrentVersion += increment;
+
+                currentEntity.CurrentVersion = newVersion;
+                currentEntity.UpdatedOn = DateTime.UtcNow;
+                currentEntity.CreatedOn = DateTime.UtcNow;
+                currentEntity.Checksum = GenerateChecksum(currentEntity);
+
+                await _dynamoDBContext.SaveAsync(currentEntity, _dbConfig);
+
+                var newEntity = new EFOSubmissionEntity
+                {
+                    PK = currentEntity.PK,
+                    SK = $"V#{newVersion}",
+                    Type = currentEntity.Type,
+                    TenantId = currentEntity.TenantId,
+                    Id = currentEntity.Id,
+                    CampaignId = currentEntity.CampaignId,
+                    FormId = currentEntity.FormId,
+                    PublisherCreatedDate = currentEntity.PublisherCreatedDate,
+                    Email = currentEntity.Email,
+                    FirstName = currentEntity.FirstName,
+                    LastName = currentEntity.LastName,
+                    Address = currentEntity.Address,
+                    City = currentEntity.City,
+                    Country = currentEntity.Country,
+                    PostCode = currentEntity.PostCode,
+                    Telephone = currentEntity.Telephone,
+                    CompanyName = currentEntity.CompanyName,
+                    CompanyRevenue = currentEntity.CompanyRevenue,
+                    CompanySize = currentEntity.CompanySize,
+                    Industry = currentEntity.Industry,
+                    JobTitle = currentEntity.JobTitle,
+                    JobLevel = currentEntity.JobLevel,
+                    LinkedInUrl = currentEntity.LinkedInUrl,
+                    GSI1PK = currentEntity.GSI1PK,
+                    GSI2PK = currentEntity.GSI2PK,
+                    Version = newVersion,
+                    CurrentVersion = newVersion,
+                    CreatedOn = DateTime.UtcNow,
+                    CreatedBy = currentEntity.CreatedBy,
+                    UpdatedOn = DateTime.UtcNow,
+                    UpdatedBy = currentEntity.UpdatedBy,
+                    SubmissionJsonResult = currentEntity.SubmissionJsonResult,
+                    ContactJsonResult = currentEntity.ContactJsonResult,
+                    MergedDetailsJson = currentEntity.MergedDetailsJson,
+                    IsNotInContactDB = currentEntity.IsNotInContactDB,
+                    IsProcessed = currentEntity.IsProcessed,
+                    DateProcessed = currentEntity.DateProcessed,
+                    IsUploadedToConvertr = currentEntity.IsUploadedToConvertr,
+                    Remarks = currentEntity.Remarks
+                };
+
+                newEntity.Checksum = GenerateChecksum(newEntity);
+                await _dynamoDBContext.SaveAsync(newEntity, _dbConfig);
+            }
+           
+            return new BaseChangeTrackedResponseModel<EFOSubmissionDto>
+            {
+                Data = _mapper.Map<EFOSubmissionDto>(await GetEfoSubmission(request.CampaignId, request.FormId, request.Email)),
+                HasChanges = true
+            };
         }
     }
 }
