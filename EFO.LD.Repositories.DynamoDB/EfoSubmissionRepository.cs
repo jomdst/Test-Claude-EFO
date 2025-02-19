@@ -588,7 +588,7 @@ namespace EFO.LD.Repositories.DynamoDB
             {
                 currentEntity.IsUploadedToConvertr = request.IsUploadedToConvertr.HasValue ? request.IsUploadedToConvertr.Value : currentEntity.IsUploadedToConvertr;
                 currentEntity.Remarks = !string.IsNullOrEmpty(request.Remarks) ? request.Remarks : currentEntity.Remarks;
-
+                currentEntity.GSI3PK = $"TENANTID#{_tenantID}#ISUPLOADEDTOCONVERTR#{(request.IsUploadedToConvertr.HasValue ? request.IsUploadedToConvertr.Value : false)}";
                 if (currentEntity.Checksum == GenerateChecksum(currentEntity))
                 {
                     return new BaseChangeTrackedResponseModel<EFOSubmissionDto>
@@ -635,7 +635,7 @@ namespace EFO.LD.Repositories.DynamoDB
                     LinkedInUrl = currentEntity.LinkedInUrl,
                     GSI1PK = currentEntity.GSI1PK,
                     GSI2PK = currentEntity.GSI2PK,
-                    GSI3PK = currentEntity.GSI3PK,
+                    GSI3PK = $"TENANTID#{_tenantID}#ISUPLOADEDTOCONVERTR#{(request.IsUploadedToConvertr.HasValue ? request.IsUploadedToConvertr.Value : false)}",
                     Version = newVersion,
                     CurrentVersion = newVersion,
                     CreatedOn = DateTime.UtcNow,
