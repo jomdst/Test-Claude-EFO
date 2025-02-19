@@ -2,6 +2,7 @@
 using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.DataModel;
 using Amazon.DynamoDBv2.DocumentModel;
+using Amazon.XRay.Recorder.Core.Internal.Entities;
 using AutoMapper;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Enums;
@@ -200,6 +201,7 @@ namespace EFO.LD.Repositories.DynamoDB
                     LinkedInUrl = currentEntity.LinkedInUrl,
                     GSI1PK = currentEntity.GSI1PK,
                     GSI2PK = currentEntity.GSI2PK,
+                    GSI3PK = currentEntity.GSI3PK,
                     Version = newVersion,
                     CurrentVersion = newVersion,
                     CreatedOn = DateTime.UtcNow,
@@ -229,6 +231,7 @@ namespace EFO.LD.Repositories.DynamoDB
                 entity.SK = $"V#{entity.Version}";
                 entity.GSI1PK = $"TENANTID#{_tenantID}#CAMPAIGN#{entity.CampaignId}";
                 entity.GSI2PK = $"TENANTID#{_tenantID}#CAMPAIGN#{entity.CampaignId}#FORMID#{entity.FormId}";
+                entity.GSI3PK = $"TENANTID#{_tenantID}#ISUPLOADEDTOCONVERTR#{entity.IsUploadedToConvertr}";
                 entity.Type = EFODBConstants.EFOEntityTypes.SUBMISSION;
                 entity.CreatedOn = DateTime.UtcNow;
                 entity.UpdatedOn = DateTime.UtcNow;
@@ -548,9 +551,18 @@ namespace EFO.LD.Repositories.DynamoDB
                 var filter = new QueryFilter();
                 string indexName = null;
 
-                var pk = $"TENANTID#{_tenantID}#CAMPAIGN#{request.CampaignId}";
-                filter.AddCondition(EFODBKeys.GSI1PK, QueryOperator.Equal, pk);
-                indexName = EFODBIndexes.GSI1;
+                if(request.CampaignId.HasValue)
+                {
+                    var pk = $"TENANTID#{_tenantID}#CAMPAIGN#{request.CampaignId}";
+                    filter.AddCondition(EFODBKeys.GSI1PK, QueryOperator.Equal, pk);
+                    indexName = EFODBIndexes.GSI1;
+                }
+                else
+                {
+                    var pk = $"TENANTID#{_tenantID}#ISUPLOADEDTOCONVERTR#{(request.IsUploadedToConvertr.HasValue ? request.IsUploadedToConvertr.Value : false)}";
+                    filter.AddCondition(EFODBKeys.GSI3PK, QueryOperator.Equal, pk);
+                    indexName = EFODBIndexes.GSI3;
+                }
 
                 filter.AddCondition(EFODBKeys.SK, QueryOperator.Equal, $"V#0");
 
@@ -623,6 +635,7 @@ namespace EFO.LD.Repositories.DynamoDB
                     LinkedInUrl = currentEntity.LinkedInUrl,
                     GSI1PK = currentEntity.GSI1PK,
                     GSI2PK = currentEntity.GSI2PK,
+                    GSI3PK = currentEntity.GSI3PK,
                     Version = newVersion,
                     CurrentVersion = newVersion,
                     CreatedOn = DateTime.UtcNow,
