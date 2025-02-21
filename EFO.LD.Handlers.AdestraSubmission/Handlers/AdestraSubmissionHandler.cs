@@ -69,8 +69,6 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
             string formId = string.Empty;
             string site = string.Empty;
             string wordpressEndpoint = string.Empty;
-            string cq1Answer = string.Empty;
-            string cq2Answer = string.Empty;
 
             bool isCustomQuestion = false;
 
@@ -112,6 +110,9 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                     {
                         foreach(var contact in events.Events)
                         {
+                            string cq1Answer = string.Empty;
+                            string cq2Answer = string.Empty;
+
                             var lead = _adestraGateway.GetContactByContactId(contact.ContactId);
 
                             if(lead != null)
