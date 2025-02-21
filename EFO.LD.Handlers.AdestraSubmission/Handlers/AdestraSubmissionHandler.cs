@@ -400,32 +400,32 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                     }
                                                     else
                                                     {
-                                                        Console.WriteLine($"Failed - Contact was not found in {campaignId} Leads List");
+                                                        Console.WriteLine($"Email: [{lead.Email}] Failed - Contact was not found in {campaignId} Leads List");
                                                     }
                                                 }
                                                 else
                                                 {
-                                                    Console.WriteLine($"Failed - Workspace {workspaceId} dont exist");
+                                                    Console.WriteLine($"Email: [{lead.Email}] Failed - Workspace {workspaceId} dont exist");
                                                 }  
                                             }
                                             else
                                             {
-                                                Console.WriteLine($"Failed - No {campaignId} Leads List");
+                                                Console.WriteLine($"Email: [{lead.Email}] Failed - No {campaignId} Leads List");
                                             }
                                         }
                                         else
                                         {
-                                            Console.WriteLine($"Failed - No campaign id found in adestra");
+                                            Console.WriteLine($"Email: [{lead.Email}] Failed - No campaign id found in adestra");
                                         }
                                     }
                                     else
                                     {
-                                        Console.WriteLine($"Failed - No campaign result in adestra");
+                                        Console.WriteLine($"Email: [{lead.Email}] Failed - No campaign result in adestra");
                                     }
                                 }
                                 else
                                 {
-                                    Console.WriteLine($"Failed - No launch result in adestra");
+                                    Console.WriteLine($"Email: [{lead.Email}] Failed - No launch result in adestra");
                                 }
                             }
                             else
