@@ -101,15 +101,19 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                 if(events.Events.Any())
                 {
-                    if(skipPagination)
+                    int pageResult = events.Events.Count();
+
+                    if (skipPagination)
                     {
                         events.Events = events.Events.Skip(adestraConfig.PageResult);
                     }
 
                     if (events.Events.Any())
                     {
-                        foreach(var contact in events.Events)
+
+                        foreach (var contact in events.Events)
                         {
+
                             string cq1Answer = string.Empty;
                             string cq2Answer = string.Empty;
 
@@ -436,14 +440,23 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                         // Update adestra configuration
 
-                        if(adestraConfig != null)
+                        if(adestraConfig != null && events.Events.Any())
                         {
-                            var newConfig = new AdestraConfigurationDto();
+                            int totalPageResult = 0;
 
-                            int pageResult = events.Events.Count();
+                            var newConfig = new AdestraConfigurationDto();
+                            
+                            if(pageResult < 250)
+                            {
+                                totalPageResult = pageResult;
+                            }
+                            else if (pageResult == 250)
+                            {
+                                totalPageResult = pageResult;
+                            }
 
                             newConfig.PageSize = pageSize;
-                            newConfig.PageResult = pageResult;
+                            newConfig.PageResult = totalPageResult;
                             newConfig.JsonResult = JsonConvert.SerializeObject(events.Events);
                             newConfig.IsDeleted = false;
 
