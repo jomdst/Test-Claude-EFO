@@ -69,8 +69,6 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
             string formId = string.Empty;
             string site = string.Empty;
             string wordpressEndpoint = string.Empty;
-            string cq1Answer = string.Empty;
-            string cq2Answer = string.Empty;
 
             bool isCustomQuestion = false;
 
@@ -103,15 +101,22 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                 if(events.Events.Any())
                 {
-                    if(skipPagination)
+                    int pageResult = events.Events.Count();
+
+                    if (skipPagination)
                     {
                         events.Events = events.Events.Skip(adestraConfig.PageResult);
                     }
 
                     if (events.Events.Any())
                     {
-                        foreach(var contact in events.Events)
+
+                        foreach (var contact in events.Events)
                         {
+
+                            string cq1Answer = string.Empty;
+                            string cq2Answer = string.Empty;
+
                             var lead = _adestraGateway.GetContactByContactId(contact.ContactId);
 
                             if(lead != null)
@@ -399,32 +404,32 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                     }
                                                     else
                                                     {
-                                                        Console.WriteLine($"Failed - Contact was not found in {campaignId} Leads List");
+                                                        Console.WriteLine($"Email: [{lead.Email}] Failed - Contact was not found in {campaignId} Leads List");
                                                     }
                                                 }
                                                 else
                                                 {
-                                                    Console.WriteLine($"Failed - Workspace {workspaceId} dont exist");
+                                                    Console.WriteLine($"Email: [{lead.Email}] Failed - Workspace {workspaceId} dont exist");
                                                 }  
                                             }
                                             else
                                             {
-                                                Console.WriteLine($"Failed - No {campaignId} Leads List");
+                                                Console.WriteLine($"Email: [{lead.Email}] Failed - No {campaignId} Leads List");
                                             }
                                         }
                                         else
                                         {
-                                            Console.WriteLine($"Failed - No campaign id found in adestra");
+                                            Console.WriteLine($"Email: [{lead.Email}] Failed - No campaign id found in adestra");
                                         }
                                     }
                                     else
                                     {
-                                        Console.WriteLine($"Failed - No campaign result in adestra");
+                                        Console.WriteLine($"Email: [{lead.Email}] Failed - No campaign result in adestra");
                                     }
                                 }
                                 else
                                 {
-                                    Console.WriteLine($"Failed - No launch result in adestra");
+                                    Console.WriteLine($"Email: [{lead.Email}] Failed - No launch result in adestra");
                                 }
                             }
                             else
@@ -435,14 +440,23 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                         // Update adestra configuration
 
-                        if(adestraConfig != null)
+                        if(adestraConfig != null && events.Events.Any())
                         {
-                            var newConfig = new AdestraConfigurationDto();
+                            int totalPageResult = 0;
 
-                            int pageResult = events.Events.Count();
+                            var newConfig = new AdestraConfigurationDto();
+                            
+                            if(pageResult < 250)
+                            {
+                                totalPageResult = pageResult;
+                            }
+                            else if (pageResult == 250)
+                            {
+                                totalPageResult = pageResult;
+                            }
 
                             newConfig.PageSize = pageSize;
-                            newConfig.PageResult = pageResult;
+                            newConfig.PageResult = totalPageResult;
                             newConfig.JsonResult = JsonConvert.SerializeObject(events.Events);
                             newConfig.IsDeleted = false;
 
