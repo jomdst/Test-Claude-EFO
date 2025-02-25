@@ -99,7 +99,10 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                 var events = _adestraGateway.GetEvents(adestraPayload);
 
-                if(events.Events.Any())
+                // Check workspace query in the database
+                var workspace = _adestraRepository.GetAllWorkspace();
+
+                if (events.Events.Any())
                 {
                     int pageResult = events.Events.Count();
 
@@ -113,6 +116,12 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                         foreach (var contact in events.Events)
                         {
+                            if (contact.LinkUrl.EndsWith("/"))
+                            {
+                                // skip this to filter out the adestra api
+                                Console.WriteLine($"Skip This Url: {contact.LinkUrl}");
+                                continue;
+                            }
 
                             string cq1Answer = string.Empty;
                             string cq2Answer = string.Empty;
@@ -133,8 +142,6 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                                         if(campaignId != null)
                                         {
-                                            // Check workspace query in the database
-                                            var workspace = _adestraRepository.GetAllWorkspace();
 
                                             // Search List via CampaignId Leads List
                                             var list = _adestraGateway.GetListByCampaignId(campaignId);
@@ -157,55 +164,12 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                 if (contact.LinkUrl.ToLower().Contains(SiteConstants.EG))
                                                 {
                                                     // Workpsace Id EG = 26
-                                                    workspaceId = (int)workspace.Where(w => w.SiteName.ToLower() == SiteConstants.EG).Select(s => s.WorkspaceId).FirstOrDefault(); ;
+                                                    workspaceId = (int)workspace.Where(w => w.SiteName.ToLower() == SiteConstants.EG).Select(s => s.WorkspaceId).FirstOrDefault();
                                                     site = SiteConstants.EG;
                                                     wordpressEndpoint = _efoSettings.EGWordpressUrl;
                                                     Console.WriteLine($"Site to Endpoint: {wordpressEndpoint}");
                                                     _wordPressGateway.SiteSettings = _siteListSettings.Sites.FirstOrDefault(s => s.Id == 2);
                                                     _wordPressGateway.GenerateRequestHeaders();
-                                                }
-
-                                                // https://app.adestra.com/api/rest/1/events?search:type=click&search:contact_id=52827&search:launch_id=25892&options:include_link_url=true
-                                                if (contact.LinkUrl.ToLower().Contains("cq1"))
-                                                {
-                                                    var cq1Event = _adestraGateway.GetEventsByContactIdAndLaunchId(contact.ContactId, contact.LaunchId);
-
-                                                    var cq1Link = cq1Event.Events.FirstOrDefault();
-
-                                                    string[]? cq1;
-
-                                                    if (cq1Link != null && cq1Link.LinkUrl.Contains("cq1"))
-                                                    {
-                                                        cq1 = cq1Link.LinkUrl.Split("cq1=");
-                                                    }
-                                                    else
-                                                    {
-                                                        cq1 = contact.LinkUrl.Split("cq1=");
-                                                    }
-                                                    
-                                                    isCustomQuestion = true;
-                                                    cq1Answer = cq1[1];
-                                                }
-
-                                                if (contact.LinkUrl.ToLower().Contains("cq2"))
-                                                {
-                                                    var cq2Event = _adestraGateway.GetEventsByContactIdAndLaunchId(contact.ContactId, contact.LaunchId);
-
-                                                    var cq2Link = cq2Event.Events.FirstOrDefault();
-
-                                                    string[]? cq2;
-
-                                                    if (cq2Link != null && cq2Link.LinkUrl.Contains("cq2"))
-                                                    {
-                                                        cq2 = cq2Link.LinkUrl.Split("cq2=");
-                                                    }
-                                                    else
-                                                    {
-                                                        cq2 = contact.LinkUrl.Split("cq2=");
-                                                    }
-
-                                                    isCustomQuestion = true;
-                                                    cq2Answer = cq2[2];
                                                 }
 
                                                 var siteLeadsList = list.LeadsList.Where(w => w.WorkspaceId == workspaceId).FirstOrDefault();
@@ -218,6 +182,50 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                                                     if (leadsInLeadsList != null && leadsInLeadsList.contactList.Any())
                                                     {
+                                                       
+                                                        // https://app.adestra.com/api/rest/1/events?search:type=click&search:contact_id=52827&search:launch_id=25892&options:include_link_url=true
+                                                        if (contact.LinkUrl.ToLower().Contains("cq1"))
+                                                        {
+                                                            var cq1Event = _adestraGateway.GetEventsByContactIdAndLaunchId(contact.ContactId, contact.LaunchId);
+
+                                                            var cq1Link = cq1Event.Events.FirstOrDefault();
+
+                                                            string[]? cq1;
+
+                                                            if (cq1Link != null && cq1Link.LinkUrl.Contains("cq1"))
+                                                            {
+                                                                cq1 = cq1Link.LinkUrl.Split("cq1=");
+                                                            }
+                                                            else
+                                                            {
+                                                                cq1 = contact.LinkUrl.Split("cq1=");
+                                                            }
+
+                                                            isCustomQuestion = true;
+                                                            cq1Answer = cq1[1];
+                                                        }
+
+                                                        if (contact.LinkUrl.ToLower().Contains("cq2"))
+                                                        {
+                                                            var cq2Event = _adestraGateway.GetEventsByContactIdAndLaunchId(contact.ContactId, contact.LaunchId);
+
+                                                            var cq2Link = cq2Event.Events.FirstOrDefault();
+
+                                                            string[]? cq2;
+
+                                                            if (cq2Link != null && cq2Link.LinkUrl.Contains("cq2"))
+                                                            {
+                                                                cq2 = cq2Link.LinkUrl.Split("cq2=");
+                                                            }
+                                                            else
+                                                            {
+                                                                cq2 = contact.LinkUrl.Split("cq2=");
+                                                            }
+
+                                                            isCustomQuestion = true;
+                                                            cq2Answer = cq2[2];
+                                                        }
+
                                                         // API call to get formId
                                                         var searchFormId = _wordPressGateway.SearchCampaignByCampaignId(wordpressEndpoint, $"custom/v1/forms/search/?name={campaignId}");
 
@@ -282,6 +290,20 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                                         Name = "lastname",
                                                                         FieldKey = $"{newForm.Id}_lastname",
                                                                         Text = "text"
+                                                                    },
+
+                                                                    new FormFieldModel()
+                                                                    {
+                                                                        Name = "cq_response1__c",
+                                                                        FieldKey = $"{newForm.Id}_cq_response1__c",
+                                                                        Text = "text"
+                                                                    },
+
+                                                                    new FormFieldModel()
+                                                                    {
+                                                                        Name = "cq_response2__c",
+                                                                        FieldKey = $"{newForm.Id}_cq_response2__c",
+                                                                        Text = "text"
                                                                     }
                                                                 };
 
@@ -289,30 +311,6 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                                 {
                                                                     Fields = new List<FormFieldModel>()
                                                                 };
-
-                                                                if(!string.IsNullOrEmpty(cq1Answer))
-                                                                {
-                                                                    var cq1Field = new FormFieldModel()
-                                                                    {
-                                                                        Name = "cq_response1__c",
-                                                                        FieldKey = $"{newForm.Id}_cq_response1__c",
-                                                                        Text = "text"
-                                                                    };
-
-                                                                    formFieldList.Add(cq1Field);
-                                                                }
-
-                                                                if (!string.IsNullOrEmpty(cq2Answer))
-                                                                {
-                                                                    var cq2Field = new FormFieldModel()
-                                                                    {
-                                                                        Name = "cq_response2__c",
-                                                                        FieldKey = $"{newForm.Id}_cq_response2__c",
-                                                                        Text = "text"
-                                                                    };
-
-                                                                    formFieldList.Add(cq2Field);
-                                                                }
 
                                                                 fields.Fields = formFieldList;
 
