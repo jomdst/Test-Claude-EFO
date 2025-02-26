@@ -63,28 +63,47 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                 Console.WriteLine($"Create new adestra configuration");
             }
 
-            int pageSize = 0;
-            bool skipPagination = false;
+            int take = 0;
+            int skip = 0;
+            int pagination = 0;
 
             string formId = string.Empty;
             string site = string.Empty;
             string wordpressEndpoint = string.Empty;
 
-            bool isCustomQuestion = false;
+            int pageResult = 0;
 
             if (adestraConfig != null) 
             {
-                if(adestraConfig.PageResult == 250)
+                if(adestraConfig.PageResult == 250 && adestraConfig.Skip == 250)
                 {
-                    pageSize = adestraConfig.PageSize + 1;
+                    pagination = adestraConfig.Pagination + 1;
+                    skip = 0;
+                    take = 100;                
                 }
                 else
                 {
-                    pageSize = adestraConfig.PageSize;
-                    skipPagination = true;
+                    pagination = adestraConfig.Pagination;
+                    // Skip item take done to iterate
+                    if (adestraConfig.Skip == 0)
+                    {
+                        skip = adestraConfig.Take; 
+                    }
+                    else
+                    {
+                        skip = adestraConfig.Skip;
+                    }    
+
+                    take = 100; // always take 100
                 }
 
-                Console.WriteLine($"PageSize = {pageSize}");
+                // Max page result in adestra is 250
+                if (skip >= 200)
+                {
+                    take = 50;
+                }
+
+                Console.WriteLine($"Pagination = [{pagination}] Take = [{take}] Skip = [{skip}]");
 
                 var adestraPayload = new AdestraEventSearchRequestModel()
                 {
@@ -92,7 +111,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                     {
                         "click"
                     },
-                    Pagination = pageSize
+                    Pagination = pagination
                 };
 
                 Console.WriteLine($"API Call Adestra Events");
@@ -104,11 +123,11 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                 if (events.Events.Any())
                 {
-                    int pageResult = events.Events.Count();
+                    pageResult = events.Events.Count();
 
-                    if (skipPagination)
+                    if (take > 0)
                     {
-                        events.Events = events.Events.Skip(adestraConfig.PageResult);
+                        events.Events = events.Events.Skip(skip).Take(take);
                     }
 
                     if (events.Events.Any())
@@ -116,6 +135,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                         foreach (var contact in events.Events)
                         {
+
                             if (contact.LinkUrl.EndsWith("/"))
                             {
                                 // skip this to filter out the adestra api
@@ -201,7 +221,6 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                                 cq1 = contact.LinkUrl.Split("cq1=");
                                                             }
 
-                                                            isCustomQuestion = true;
                                                             cq1Answer = cq1[1];
                                                         }
 
@@ -222,7 +241,6 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                                 cq2 = contact.LinkUrl.Split("cq2=");
                                                             }
 
-                                                            isCustomQuestion = true;
                                                             cq2Answer = cq2[2];
                                                         }
 
@@ -440,21 +458,22 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                         if(adestraConfig != null && events.Events.Any())
                         {
-                            int totalPageResult = 0;
 
                             var newConfig = new AdestraConfigurationDto();
+                           
+                            newConfig.Pagination = pagination;
+                            newConfig.Take = take;
                             
-                            if(pageResult < 250)
+                            if(adestraConfig.Pagination == pagination)
                             {
-                                totalPageResult = pageResult;
+                                newConfig.Skip = take + skip;
                             }
-                            else if (pageResult == 250)
+                            else
                             {
-                                totalPageResult = pageResult;
+                                newConfig.Skip = skip;
                             }
-
-                            newConfig.PageSize = pageSize;
-                            newConfig.PageResult = totalPageResult;
+                            
+                            newConfig.PageResult = pageResult;
                             newConfig.JsonResult = JsonConvert.SerializeObject(events.Events);
                             newConfig.IsDeleted = false;
 

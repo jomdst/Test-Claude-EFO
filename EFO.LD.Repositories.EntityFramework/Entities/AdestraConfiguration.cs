@@ -9,7 +9,9 @@ namespace EFO.LD.Repositories.EntityFramework.Entities
 {
     public class AdestraConfiguration : BaseTracked
     {
-        public int PageSize { get; set; }
+        public int Pagination { get; set; }
+        public int Take { get; set; }
+        public int Skip { get; set; }
         public int PageResult { get; set; }
         public string JsonResult { get; set; }
     }
