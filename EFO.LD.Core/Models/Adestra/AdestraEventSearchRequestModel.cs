@@ -10,5 +10,6 @@ namespace EFO.LD.Core.Models.Adestra
     {
         public IEnumerable<string> SearchTypes { get; set; }
         public int Pagination { get; set; }
+        public int PageSize { get; set; }
     }
 }

@@ -17,7 +17,9 @@ namespace EFO.LD.Repositories.EntityFramework.Mappings
         {
             builder.ToTable("adestra_configurations");
 
-            builder.Property(t => t.PageSize).HasColumnName("page_size");
+            builder.Property(t => t.Pagination).HasColumnName("pagination");
+            builder.Property(t => t.Take).HasColumnName("take");
+            builder.Property(t => t.Skip).HasColumnName("skip");
             builder.Property(t => t.PageResult).HasColumnName("page_result");
             builder.Property(t => t.JsonResult).HasColumnName("json_result");
 
