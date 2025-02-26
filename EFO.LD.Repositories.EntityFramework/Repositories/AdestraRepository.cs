@@ -131,7 +131,9 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
                 if (foundConfig != null)
                 {
-                    foundConfig.PageSize = config.PageSize == 0 ? foundConfig.PageSize : config.PageSize;
+                    foundConfig.Pagination = config.Pagination == 0 ? foundConfig.Pagination : config.Pagination;
+                    foundConfig.Take = config.Take == 0 ? foundConfig.Take : config.Take;
+                    foundConfig.Skip = config.Skip == 0 ? foundConfig.Skip : config.Skip;
                     foundConfig.PageResult = config.PageResult == 0 ? foundConfig.PageResult : config.PageResult;
                     foundConfig.JsonResult = string.IsNullOrEmpty(config.JsonResult) ? foundConfig.JsonResult : config.JsonResult;
                     foundConfig.IsDeleted = config.IsDeleted;
