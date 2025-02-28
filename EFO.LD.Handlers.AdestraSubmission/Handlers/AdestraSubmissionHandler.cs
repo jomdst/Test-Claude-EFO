@@ -1,4 +1,5 @@
 ﻿using Amazon.Lambda.Core;
+using Amazon.Lambda.SQSEvents;
 using Amazon.SQS.Model;
 using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Constants;
@@ -13,6 +14,7 @@ using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Stripe;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -221,7 +223,28 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                                 cq1 = contact.LinkUrl.Split("cq1=");
                                                             }
 
-                                                            cq1Answer = cq1[1];
+                                                            if(cq1.Length > 1)
+                                                            {
+                                                                cq1Answer = cq1[1];
+                                                            }
+
+                                                            var cq2Link = cq1Event.Events.Where(w => w.LinkUrl.Contains("cq2")).FirstOrDefault();
+
+                                                            string[]? cq2;
+
+                                                            if (cq2Link != null && cq2Link.LinkUrl.Contains("cq2"))
+                                                            {
+                                                                cq2 = cq2Link.LinkUrl.Split("cq2=");
+                                                            }
+                                                            else
+                                                            {
+                                                                cq2 = null;
+                                                            }
+
+                                                            if (cq2 != null &&cq2.Length > 1)
+                                                            {
+                                                                cq2Answer = cq2[1];
+                                                            }
                                                         }
 
                                                         if (contact.LinkUrl.ToLower().Contains("cq2"))
@@ -241,7 +264,28 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                                 cq2 = contact.LinkUrl.Split("cq2=");
                                                             }
 
-                                                            cq2Answer = cq2[2];
+                                                            if(cq2.Length > 1)
+                                                            {
+                                                                cq2Answer = cq2[1];
+                                                            }
+
+                                                            var cq1Link = cq2Event.Events.Where(w => w.LinkUrl.Contains("cq1")).FirstOrDefault();
+
+                                                            string[]? cq1;
+
+                                                            if (cq1Link != null && cq1Link.LinkUrl.Contains("cq1"))
+                                                            {
+                                                                cq1 = cq1Link.LinkUrl.Split("cq1=");
+                                                            }
+                                                            else
+                                                            {
+                                                                cq1 = null;
+                                                            }
+
+                                                            if (cq1 != null && cq1.Length > 1)
+                                                            {
+                                                                cq1Answer = cq1[1];
+                                                            }
                                                         }
 
                                                         // API call to get formId
