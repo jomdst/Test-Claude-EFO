@@ -73,6 +73,8 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                 var submissionDataST = _efoService.GetEntries((int)SitesEnum.ST, timeInSeconds, null);
 
+                int campaignId = 0;
+
                 if(submissionDataST != null)
                 {
                     entries.Add(submissionDataST);
@@ -101,17 +103,18 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                 {
                     foreach (var entry in entries)
                     {
-                        var campaignId = entry.FirstOrDefault().Path;
 
                         var results = this.EntriesParseData(entries);
 
                         foreach (var result in results)
                         {
+                            campaignId = result.CampaignId;
+
                             var submissionDto = new EFOSubmissionDto();
 
                             var request = new GetEfoSubmissionRequestModel()
                             {
-                                CampaignId = Int32.Parse(campaignId),
+                                CampaignId = campaignId,
                                 Email = result.Email,
                                 FormId = result.FormId ?? 0,
                             };
@@ -124,7 +127,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                 {
                                     submissionDto = new EFOSubmissionDto()
                                     {
-                                        CampaignId = Int32.Parse(campaignId),
+                                        CampaignId = campaignId,
                                         Email = result.Email,
                                         SubmissionJsonResult = result.JsonResult.ToString().Trim(),
                                         FormId = result.FormId ?? 0,
@@ -282,7 +285,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                             Console.WriteLine($"Campaign entry is processed. CampaignId: {campaignId} Email: {result.Email} FormId: {result.FormId}");
                         }
 
-                        Console.WriteLine($"Done processing CampaignId: {campaignId}");
+                        Console.WriteLine($"Done processing this batch.");
                     }
 
                     Console.WriteLine($"Finish processing all data.");
@@ -307,46 +310,59 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
             foreach(var token in tokens)
             {
-                var values = token.FirstOrDefault();
+                var values = token.ToList();
 
                 foreach (var innerValues in values)
                 {
-                    var fieldValues = innerValues.ToArray();
+                    var fieldValues = innerValues.ToList();
+
+                    int campaignId = Int32.Parse(innerValues.Path);
 
                     foreach (var field in fieldValues)
                     {
-                        var entry = new EntryResultModel();
+                        //var entry = new EntryResultModel();
 
-                        entry.JsonResult = field.ToString().Trim();
+                        //entry.JsonResult = field.ToString().Trim();
 
-                        foreach (var item in ((JObject)field))
+                        //foreach (var item in ((JObject)field))
+                        //{
+                        //    if (item.Key.ToLower() == "email")
+                        //    {
+                        //        entry.Email = item.Value.ToString();
+                        //    }
+
+                        //    if (item.Key.ToLower() == "publisher_created_date__c")
+                        //    {
+                        //        //var dt = DateTime.Parse(item.Value.ToString());
+
+                        //        DateTime dt = DateTime.Parse(item.Value.ToString(), new System.Globalization.CultureInfo("en-US"));
+
+                        //        entry.PublisherCreatedDate = dt;
+                        //    }
+
+                        //    if (item.Key.ToLower() == "form_id")
+                        //    {
+                        //        entry.FormId = Convert.ToInt32(item.Value);
+                        //    }
+
+                        //    if (entry.Email != null && entry.PublisherCreatedDate.HasValue && entry.FormId.HasValue)
+                        //    {
+                        //        break;
+                        //    }
+                        //}
+
+                        var items = field.ToObject<List<EntryResultModel>>();
+
+                        if (items.Any())
                         {
-                            if (item.Key.ToLower() == "email")
+                            foreach(var item in items)
                             {
-                                entry.Email = item.Value.ToString();
+                                item.CampaignId = campaignId;
+                                item.JsonResult = field.ToString().Trim();
                             }
 
-                            if (item.Key.ToLower() == "publisher_created_date__c")
-                            {
-                                //var dt = DateTime.Parse(item.Value.ToString());
-
-                                DateTime dt = DateTime.Parse(item.Value.ToString(), new System.Globalization.CultureInfo("en-US"));
-
-                                entry.PublisherCreatedDate = dt;
-                            }
-
-                            if (item.Key.ToLower() == "form_id")
-                            {
-                                entry.FormId = Convert.ToInt32(item.Value);
-                            }
-
-                            if (entry.Email != null && entry.PublisherCreatedDate.HasValue && entry.FormId.HasValue)
-                            {
-                                break;
-                            }
+                            response.AddRange(items);
                         }
-
-                        response.Add(entry);
                     }
                 }
             }

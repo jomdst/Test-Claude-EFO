@@ -78,7 +78,7 @@ namespace EFO.LD.Service
 
             var contact = _campaignRepository.GetContactByCIDAndEmail(cid, email);
 
-            if (contact != null)
+            if (contact != null && contact.Any())
             {
                 response.Contact = JsonConvert.SerializeObject(contact);
             }
