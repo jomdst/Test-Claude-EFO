@@ -18,6 +18,7 @@ using Stripe;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -147,6 +148,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                             string cq1Answer = string.Empty;
                             string cq2Answer = string.Empty;
+                            int projectId = 0;
 
                             var lead = _adestraGateway.GetContactByContactId(contact.ContactId);
 
@@ -161,6 +163,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                     if(adestaCampaign != null)
                                     {
                                         var campaignId = adestaCampaign.Name.Split(' ')[0];
+                                        projectId = adestaCampaign.ProjectId.Value;
 
                                         if(campaignId != null)
                                         {
@@ -204,13 +207,14 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                                                     if (leadsInLeadsList != null && leadsInLeadsList.contactList.Any())
                                                     {
-                                                       
+
                                                         // https://app.adestra.com/api/rest/1/events?search:type=click&search:contact_id=52827&search:launch_id=25892&options:include_link_url=true
                                                         if (contact.LinkUrl.ToLower().Contains("cq1"))
                                                         {
+
                                                             var cq1Event = _adestraGateway.GetEventsByContactIdAndLaunchId(contact.ContactId, contact.LaunchId);
 
-                                                            var cq1Link = cq1Event.Events.FirstOrDefault();
+                                                            var cq1Link = cq1Event.Events.LastOrDefault();
 
                                                             string[]? cq1;
 
@@ -228,7 +232,22 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                                 cq1Answer = cq1[1];
                                                             }
 
-                                                            var cq2Link = cq1Event.Events.Where(w => w.LinkUrl.Contains("cq2")).FirstOrDefault();
+                                                            AdestraSearchModel cq2Link = null;
+
+                                                            int counter = 1;
+                                                            for (int i = 1; i <= 15; i++)
+                                                            {
+                                                                var cq2Event = _adestraGateway.GetEventsByContactId(contact.ContactId, i);
+                                                                
+                                                                if(!cq2Event.Events.Any())
+                                                                {
+                                                                    break;
+                                                                }
+
+                                                                cq2Link = cq2Event.Events
+                                                                                  .Where(w => w.TimeStamp > cq1Link.TimeStamp && w.LinkUrl.ToLower().Contains("cq2"))
+                                                                                  .LastOrDefault();
+                                                            }
 
                                                             string[]? cq2;
 
@@ -251,7 +270,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                         {
                                                             var cq2Event = _adestraGateway.GetEventsByContactIdAndLaunchId(contact.ContactId, contact.LaunchId);
 
-                                                            var cq2Link = cq2Event.Events.FirstOrDefault();
+                                                            var cq2Link = cq2Event.Events.LastOrDefault();
 
                                                             string[]? cq2;
 
@@ -269,7 +288,22 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                                 cq2Answer = cq2[1];
                                                             }
 
-                                                            var cq1Link = cq2Event.Events.Where(w => w.LinkUrl.Contains("cq1")).FirstOrDefault();
+                                                            AdestraSearchModel cq1Link = null;
+
+                                                            int counter = 1;
+                                                            for (int i = 1; i <= 15; i++)
+                                                            {
+                                                                var cq1Event = _adestraGateway.GetEventsByContactId(contact.ContactId, i);
+
+                                                                if (!cq1Event.Events.Any())
+                                                                {
+                                                                    break;
+                                                                }
+
+                                                                cq1Link = cq1Event.Events
+                                                                                  .Where(w => w.TimeStamp < cq2Link.TimeStamp && w.LinkUrl.ToLower().Contains("cq1"))
+                                                                                  .LastOrDefault();
+                                                            }
 
                                                             string[]? cq1;
 
@@ -498,7 +532,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                             }
                         }
 
-                        // Update adestra configuration
+                        // Add adestra configuration
 
                         if(adestraConfig != null && events.Events.Any())
                         {
@@ -542,7 +576,20 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                 }
                 else
                 {
-                    Console.WriteLine($"No Event is trigger");
+                    Console.WriteLine($"No Result");
+
+                    adestraConfig.IsDeleted = true;
+
+                    var updatedConfig = _adestraRepository.UpdateConfiguration(adestraConfig);
+
+                    if (updatedConfig != null)
+                    {
+                        Console.WriteLine($"Set this pagination: [{pagination}] to isdeleted setting back to previous pagination.");
+                    }
+                    else
+                    {
+                        Console.WriteLine($"Failed to update pagination: [{pagination}] to isdeleted.");
+                    }
                 }
             }
 
