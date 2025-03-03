@@ -532,7 +532,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                             }
                         }
 
-                        // Update adestra configuration
+                        // Add adestra configuration
 
                         if(adestraConfig != null && events.Events.Any())
                         {
