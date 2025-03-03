@@ -217,5 +217,26 @@ namespace EFO.LD.Gateways.Adestra
 
             return response;
         }
+
+        public AdestraEventModel GetEventsByContactId(int contactId, int page)
+        {
+            AdestraEventModel response = null;
+
+            this.GenerateRequestHeaders();
+
+
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<AdestraEventModel>(() =>
+                       {
+                           return WebApiHelper.GetRestData<AdestraEventModel>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/events?search:type=click&options:include_link_url=true&paging:page={page}&search:contact_id={contactId}",
+                           _authHeaders);
+                       });
+
+            return response;
+        }
     }
 }
