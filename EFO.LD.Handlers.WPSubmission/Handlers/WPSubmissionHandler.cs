@@ -349,10 +349,21 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                         if (items.Any())
                         {
-                            foreach(var item in items)
+                            var jsonResults = JsonConvert.DeserializeObject<JToken>(field.ToString()).ToList();
+
+                            int counter = 0;
+
+                            foreach (var item in items)
                             {
+                                string removeExcessString = string.Empty;
+
                                 item.CampaignId = campaignId;
-                                item.JsonResult = field.ToString().Trim();
+
+                                removeExcessString = jsonResults[counter].ToString().Replace("{[", "").Replace("]}", "").Trim();
+
+                                item.JsonResult = removeExcessString.ToString().Replace("[", "").Replace("]", "").Trim();
+
+                                counter++;
                             }
 
                             response.AddRange(items);
