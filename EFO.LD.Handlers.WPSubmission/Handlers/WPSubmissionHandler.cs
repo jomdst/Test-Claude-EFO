@@ -101,149 +101,126 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                 if (entries != null)
                 {
-                    foreach (var entry in entries)
+                    var results = this.EntriesParseData(entries);
+
+                    foreach (var result in results)
                     {
+                        campaignId = result.CampaignId;
 
-                        var results = this.EntriesParseData(entries);
+                        var submissionDto = new EFOSubmissionDto();
 
-                        foreach (var result in results)
+                        var request = new GetEfoSubmissionRequestModel()
                         {
-                            campaignId = result.CampaignId;
+                            CampaignId = campaignId,
+                            Email = result.Email,
+                            FormId = result.FormId ?? 0,
+                        };
 
-                            var submissionDto = new EFOSubmissionDto();
+                        var submissionData = _efoService.GetEfoSubmission(request).GetAwaiter().GetResult();
 
-                            var request = new GetEfoSubmissionRequestModel()
+                        if (submissionData == null || (submissionData != null && !submissionData.IsProcessed && !(submissionData.IsNotInContactDB ?? false)))
+                        {
+                            if (submissionData == null)
                             {
-                                CampaignId = campaignId,
-                                Email = result.Email,
-                                FormId = result.FormId ?? 0,
-                            };
-
-                            var submissionData = _efoService.GetEfoSubmission(request).GetAwaiter().GetResult();
-
-                            if (submissionData == null || (submissionData != null && !submissionData.IsProcessed && !(submissionData.IsNotInContactDB ?? false)))
+                                submissionDto = new EFOSubmissionDto()
+                                {
+                                    CampaignId = campaignId,
+                                    Email = result.Email,
+                                    SubmissionJsonResult = result.JsonResult.ToString().Trim(),
+                                    FormId = result.FormId ?? 0,
+                                    PublisherCreatedDate = result.PublisherCreatedDate,
+                                    UpdatedBy = 1,
+                                    CreatedBy = 1,
+                                    IsNotInContactDB = false,
+                                    IsProcessed = false
+                                };
+                            }
+                            else
                             {
-                                if (submissionData == null)
+                                submissionDto = _mapper.Map<EFOSubmissionDto>(submissionData);
+                            }
+
+                            var submissionDataPayload = JsonConvert.SerializeObject(submissionDto);
+
+                            Console.WriteLine($"Entry Payload: {submissionDataPayload}");
+
+                            var submission = _efoService.UpsertSubmission(submissionDto).GetAwaiter().GetResult();
+
+                            if (!submission.HasErrors && submission.Data != null)
+                            {
+                                Console.WriteLine($"Successfully Inserted EFO Submission Entry. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email} FormId: {submission.Data.FormId}");
+
+                                // TODO: CALL John Wallace API
+                                var contactPayload = new EFO.LD.Core.Models.Contact.ContactRequestModel
                                 {
-                                    submissionDto = new EFOSubmissionDto()
-                                    {
-                                        CampaignId = campaignId,
-                                        Email = result.Email,
-                                        SubmissionJsonResult = result.JsonResult.ToString().Trim(),
-                                        FormId = result.FormId ?? 0,
-                                        PublisherCreatedDate = result.PublisherCreatedDate,
-                                        UpdatedBy = 1,
-                                        CreatedBy = 1,
-                                        IsNotInContactDB = false,
-                                        IsProcessed = false
-                                    };
-                                }
-                                else
+                                    Email = submission.Data.Email,
+                                    CampaignId = submission.Data.CampaignId
+                                };
+
+                                //var contact = _contactGateway.GetContactByCidAndEmail(contactPayload);
+
+                                var tableExist = _campaignService.TableExists(contactPayload.CampaignId.ToString());
+
+                                if (tableExist.Data.Success)
                                 {
-                                    submissionDto = _mapper.Map<EFOSubmissionDto>(submissionData);
-                                }
+                                    Console.WriteLine($"Table exist. cid_{submission.Data.CampaignId}");
 
-                                var submissionDataPayload = JsonConvert.SerializeObject(submissionDto);
+                                    var contact = _campaignService.GetContactByCIDAndEmail(contactPayload.CampaignId.ToString(), contactPayload.Email);
 
-                                Console.WriteLine($"Entry Payload: {submissionDataPayload}");
-
-                                var submission = _efoService.UpsertSubmission(submissionDto).GetAwaiter().GetResult();
-
-                                if (!submission.HasErrors && submission.Data != null)
-                                {
-                                    Console.WriteLine($"Successfully Inserted EFO Submission Entry. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email} FormId: {submission.Data.FormId}");
-
-                                    // TODO: CALL John Wallace API
-                                    var contactPayload = new EFO.LD.Core.Models.Contact.ContactRequestModel
+                                    if (contact != null && contact.Contact != null)
                                     {
-                                        Email = submission.Data.Email,
-                                        CampaignId = submission.Data.CampaignId
-                                    };
+                                        var contactData = JsonConvert.DeserializeObject<ContactModel>(contact.Contact);
 
-                                    //var contact = _contactGateway.GetContactByCidAndEmail(contactPayload);
+                                        submission.Data.ContactJsonResult = contact.Contact;
+                                        submission.Data.FirstName = contactData.FirstName;
+                                        submission.Data.LastName = contactData.LastName;
+                                        submission.Data.Address = contactData.Address;
+                                        submission.Data.City = contactData.City;
+                                        submission.Data.Country = contactData.Country;
+                                        submission.Data.PostCode = contactData.PostCode;
+                                        submission.Data.Telephone = contactData.Telephone;
+                                        submission.Data.CompanyName = contactData.CompanyName;
+                                        submission.Data.CompanySize = contactData.CompanySize;
+                                        submission.Data.CompanyRevenue = contactData.CompanyRevenue;
+                                        submission.Data.Industry = contactData.Industry;
+                                        submission.Data.JobTitle = contactData.JobTitle;
+                                        submission.Data.JobLevel = contactData.JobLevel;
+                                        submission.Data.LinkedInUrl = contactData.LinkedInUrl;
+                                        submission.Data.IsNotInContactDB = false;
+                                        submission.Data.IsProcessed = false;
 
-                                    var tableExist = _campaignService.TableExists(contactPayload.CampaignId.ToString());
+                                        // Update data of this submission entry
 
-                                    if(tableExist.Data.Success)
-                                    {
-                                        Console.WriteLine($"Table exist. cid_{submission.Data.CampaignId}");
+                                        var contactDataPayload = JsonConvert.SerializeObject(submission.Data);
 
-                                        var contact = _campaignService.GetContactByCIDAndEmail(contactPayload.CampaignId.ToString(), contactPayload.Email);
+                                        Console.WriteLine($"Contact Payload: {contactDataPayload}");
 
-                                        if (contact != null && contact.Contact != null)
+                                        var updateSubmission = _efoService.UpsertSubmission(submission.Data).GetAwaiter().GetResult();
+
+                                        if (updateSubmission.HasErrors)
                                         {
-                                            var contactData = JsonConvert.DeserializeObject<ContactModel>(contact.Contact);
-
-                                            submission.Data.ContactJsonResult = contact.Contact;
-                                            submission.Data.FirstName = contactData.FirstName;
-                                            submission.Data.LastName = contactData.LastName;
-                                            submission.Data.Address = contactData.Address;
-                                            submission.Data.City = contactData.City;
-                                            submission.Data.Country = contactData.Country;
-                                            submission.Data.PostCode = contactData.PostCode;
-                                            submission.Data.Telephone = contactData.Telephone;
-                                            submission.Data.CompanyName = contactData.CompanyName;
-                                            submission.Data.CompanySize = contactData.CompanySize;
-                                            submission.Data.CompanyRevenue = contactData.CompanyRevenue;
-                                            submission.Data.Industry = contactData.Industry;
-                                            submission.Data.JobTitle = contactData.JobTitle;
-                                            submission.Data.JobLevel = contactData.JobLevel;
-                                            submission.Data.LinkedInUrl = contactData.LinkedInUrl;
-                                            submission.Data.IsNotInContactDB = false;
-                                            submission.Data.IsProcessed = false;
-
-                                            // Update data of this submission entry
-
-                                            var contactDataPayload = JsonConvert.SerializeObject(submission.Data);
-
-                                            Console.WriteLine($"Contact Payload: {contactDataPayload}");
-
-                                            var updateSubmission = _efoService.UpsertSubmission(submission.Data).GetAwaiter().GetResult();
-
-                                            if (updateSubmission.HasErrors)
-                                            {
-                                                Console.WriteLine($"Error in updating using contact api. CampaignId: {submissionDto.CampaignId} Email: {submissionDto.Email} FormId: {submission.Data.FormId}");
-                                            }
-                                            else
-                                            {
-                                                Console.WriteLine($"Successfully Updated EFO Submission Entry. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email} FormId: {submission.Data.FormId}");
-
-                                                // Publish to SQS
-
-                                                var payload = new EFOSubmissionEntryModel()
-                                                {
-                                                    CampaignId = updateSubmission.Data.CampaignId,
-                                                    FormId = updateSubmission.Data.FormId,
-                                                    Email = updateSubmission.Data.Email
-                                                };
-
-                                                _efoService.PublishSubmissionEntry(payload).GetAwaiter().GetResult();
-
-                                                Console.WriteLine($"Successfully published efo submission entry CampaignId : {updateSubmission.Data.CampaignId} Email: {updateSubmission.Data.Email} FormId: {submission.Data.FormId}.");
-                                            }
+                                            Console.WriteLine($"Error in updating using contact api. CampaignId: {submissionDto.CampaignId} Email: {submissionDto.Email} FormId: {submission.Data.FormId}");
                                         }
                                         else
                                         {
-                                            Console.WriteLine($"No Contact API Result. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email} FormId: {submission.Data.FormId}");
+                                            Console.WriteLine($"Successfully Updated EFO Submission Entry. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email} FormId: {submission.Data.FormId}");
 
-                                            submission.Data.IsNotInContactDB = true;
+                                            // Publish to SQS
 
-                                            var updateSubmission = _efoService.UpsertSubmission(submission.Data).GetAwaiter().GetResult();
-
-                                            if (updateSubmission.HasErrors)
+                                            var payload = new EFOSubmissionEntryModel()
                                             {
-                                                Console.WriteLine($"Error in updating using contact api. CampaignId: {submissionDto.CampaignId} Email: {submissionDto.Email} FormId: {submission.Data.FormId}");
-                                            }
-                                            else
-                                            {
-                                                Console.WriteLine($"Successfully Updated EFO Submission Entry. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email} FormId: {submission.Data.FormId}");
-                                            }
+                                                CampaignId = updateSubmission.Data.CampaignId,
+                                                FormId = updateSubmission.Data.FormId,
+                                                Email = updateSubmission.Data.Email
+                                            };
+
+                                            _efoService.PublishSubmissionEntry(payload).GetAwaiter().GetResult();
+
+                                            Console.WriteLine($"Successfully published efo submission entry CampaignId : {updateSubmission.Data.CampaignId} Email: {updateSubmission.Data.Email} FormId: {submission.Data.FormId}.");
                                         }
                                     }
                                     else
                                     {
-                                        Console.WriteLine($"Table dont exist. cid_{submission.Data.CampaignId}");
-
                                         Console.WriteLine($"No Contact API Result. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email} FormId: {submission.Data.FormId}");
 
                                         submission.Data.IsNotInContactDB = true;
@@ -258,34 +235,51 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                         {
                                             Console.WriteLine($"Successfully Updated EFO Submission Entry. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email} FormId: {submission.Data.FormId}");
                                         }
-                                    }    
+                                    }
                                 }
                                 else
                                 {
-                                    Console.WriteLine($"Error in updating dynamodb using Wordpress api. CampaignId: {submissionDto.CampaignId} Email: {submissionDto.Email} FormId: {submission.Data.FormId}");
+                                    Console.WriteLine($"Table dont exist. cid_{submission.Data.CampaignId}");
+
+                                    Console.WriteLine($"No Contact API Result. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email} FormId: {submission.Data.FormId}");
+
+                                    submission.Data.IsNotInContactDB = true;
+
+                                    var updateSubmission = _efoService.UpsertSubmission(submission.Data).GetAwaiter().GetResult();
+
+                                    if (updateSubmission.HasErrors)
+                                    {
+                                        Console.WriteLine($"Error in updating using contact api. CampaignId: {submissionDto.CampaignId} Email: {submissionDto.Email} FormId: {submission.Data.FormId}");
+                                    }
+                                    else
+                                    {
+                                        Console.WriteLine($"Successfully Updated EFO Submission Entry. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email} FormId: {submission.Data.FormId}");
+                                    }
                                 }
                             }
                             else
                             {
-                                if (submissionData.IsProcessed)
-                                {
-                                    Console.WriteLine($"Entry skipped, it was previously processed. CampaignId: {campaignId} Email: {result.Email} FormId: {result.FormId}");
-                                }
-                                if (submissionData.IsNotInContactDB ?? false)
-                                {
-                                    Console.WriteLine($"Entry skipped, it is flagged as No Contact API Result. CampaignId: {campaignId} Email: {result.Email} FormId: {result.FormId}");
-                                }
-                                else
-                                {
-                                    Console.WriteLine($"Entry skipped. CampaignId: {campaignId} Email: {result.Email} FormId: {result.FormId}");
-                                }
-                                
+                                Console.WriteLine($"Error in updating dynamodb using Wordpress api. CampaignId: {submissionDto.CampaignId} Email: {submissionDto.Email} FormId: {submission.Data.FormId}");
+                            }
+                        }
+                        else
+                        {
+                            if (submissionData.IsProcessed)
+                            {
+                                Console.WriteLine($"Entry skipped, it was previously processed. CampaignId: {campaignId} Email: {result.Email} FormId: {result.FormId}");
+                            }
+                            if (submissionData.IsNotInContactDB ?? false)
+                            {
+                                Console.WriteLine($"Entry skipped, it is flagged as No Contact API Result. CampaignId: {campaignId} Email: {result.Email} FormId: {result.FormId}");
+                            }
+                            else
+                            {
+                                Console.WriteLine($"Entry skipped. CampaignId: {campaignId} Email: {result.Email} FormId: {result.FormId}");
                             }
 
-                            Console.WriteLine($"Campaign entry is processed. CampaignId: {campaignId} Email: {result.Email} FormId: {result.FormId}");
                         }
 
-                        Console.WriteLine($"Done processing this batch.");
+                        Console.WriteLine($"Campaign entry is processed. CampaignId: {campaignId} Email: {result.Email} FormId: {result.FormId}");
                     }
 
                     Console.WriteLine($"Finish processing all data.");
@@ -355,10 +349,21 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                         if (items.Any())
                         {
-                            foreach(var item in items)
+                            var jsonResults = JsonConvert.DeserializeObject<JToken>(field.ToString()).ToList();
+
+                            int counter = 0;
+
+                            foreach (var item in items)
                             {
+                                string removeExcessString = string.Empty;
+
                                 item.CampaignId = campaignId;
-                                item.JsonResult = field.ToString().Trim();
+
+                                removeExcessString = jsonResults[counter].ToString().Replace("{[", "").Replace("]}", "").Trim();
+
+                                item.JsonResult = removeExcessString.ToString().Replace("[", "").Replace("]", "").Trim();
+
+                                counter++;
                             }
 
                             response.AddRange(items);
