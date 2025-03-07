@@ -77,6 +77,40 @@ namespace EFO.LD.Core.Utils
             }
 #endif
 
+            var secretVersionRequest = new ListSecretVersionIdsRequest
+            {
+                IncludeDeprecated = false,
+                SecretId = secretName
+            };
+
+            var versionList = await client.ListSecretVersionIdsAsync(secretVersionRequest);
+
+            if(versionList != null && versionList.Versions.Any())
+            {
+                Console.WriteLine($"Get Secret[{secretName}] versions total : [{versionList.Versions.Count()}] ");
+
+                var previousVersion = versionList.Versions.Where(w => w.VersionStages.FirstOrDefault() == "AWSPREVIOUS").FirstOrDefault();
+
+                if(previousVersion != null)
+                {
+                    Console.WriteLine($"Get Secret[{secretName}] versions label: [{previousVersion.VersionStages.FirstOrDefault()}] ");
+
+                    var removeVersionRequest = new UpdateSecretVersionStageRequest
+                    {
+                        RemoveFromVersionId = previousVersion.VersionId,
+                        SecretId = secretName,
+                        VersionStage = "AWSPREVIOUS"
+                    };
+
+                    var removeVersion = await client.UpdateSecretVersionStageAsync(removeVersionRequest);
+
+                    if(removeVersion.HttpStatusCode == System.Net.HttpStatusCode.OK)
+                    {
+                        Console.WriteLine($"Successfully Remove Secret[{secretName}] versions label: [{previousVersion.VersionStages.FirstOrDefault()}] ");
+                    }
+                }
+            }
+
             UpdateSecretRequest request = new UpdateSecretRequest
             {
                 SecretId = secretName,
