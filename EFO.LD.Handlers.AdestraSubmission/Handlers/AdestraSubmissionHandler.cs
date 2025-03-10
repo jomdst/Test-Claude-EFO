@@ -1,5 +1,6 @@
 ﻿using Amazon.Lambda.Core;
 using Amazon.Lambda.SQSEvents;
+using Amazon.Runtime.Internal.Util;
 using Amazon.SQS.Model;
 using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Constants;
@@ -22,6 +23,7 @@ using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Web;
 using static Amazon.Lambda.SQSEvents.SQSEvent;
 using static EFO.LD.Handlers.AdestraSubmission.Handlers.AdestraSubmissionHandler;
 using static System.Net.Mime.MediaTypeNames;
@@ -149,6 +151,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                             string cq1Answer = string.Empty;
                             string cq2Answer = string.Empty;
                             int projectId = 0;
+                            int queryStringFormId = 0;
 
                             var lead = _adestraGateway.GetContactByContactId(contact.ContactId);
 
@@ -208,6 +211,17 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                     if (leadsInLeadsList != null && leadsInLeadsList.contactList.Any())
                                                     {
 
+                                                        // Extract formId 
+                                                        if(contact.LinkUrl.ToLower().Contains("frm="))
+                                                        {
+                                                            var parseFormId = HttpUtility.ParseQueryString(contact.LinkUrl.ToString()).Get("frm");
+
+                                                            if(parseFormId != null)
+                                                            {
+                                                                queryStringFormId = Int32.Parse(parseFormId);
+                                                            }
+                                                        }
+
                                                         // https://app.adestra.com/api/rest/1/events?search:type=click&search:contact_id=52827&search:launch_id=25892&options:include_link_url=true
                                                         if (contact.LinkUrl.ToLower().Contains("cq1"))
                                                         {
@@ -216,20 +230,20 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                                                             var cq1Link = cq1Event.Events.LastOrDefault();
 
-                                                            string[]? cq1;
+                                                            string cq1 = string.Empty;
 
                                                             if (cq1Link != null && cq1Link.LinkUrl.Contains("cq1"))
                                                             {
-                                                                cq1 = cq1Link.LinkUrl.Split("cq1=");
+                                                                cq1 = HttpUtility.ParseQueryString(cq1Link.LinkUrl.ToString()).Get("cq1");
                                                             }
                                                             else
                                                             {
-                                                                cq1 = contact.LinkUrl.Split("cq1=");
+                                                                cq1 = HttpUtility.ParseQueryString(contact.LinkUrl.ToString()).Get("cq1");
                                                             }
 
-                                                            if(cq1.Length > 1)
+                                                            if(!string.IsNullOrEmpty(cq1))
                                                             {
-                                                                cq1Answer = cq1[1];
+                                                                cq1Answer = cq1;
                                                             }
 
                                                             AdestraSearchModel cq2Link = null;
@@ -244,25 +258,26 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                                     break;
                                                                 }
 
-                                                                cq2Link = cq2Event.Events
-                                                                                  .Where(w => w.TimeStamp > cq1Link.TimeStamp && w.LinkUrl.ToLower().Contains("cq2"))
-                                                                                  .LastOrDefault();
+                                                                var cq2Response = cq2Event.Events
+                                                                                          .Where(w => w.TimeStamp > cq1Link.TimeStamp && w.LinkUrl.ToLower().Contains("cq2"))
+                                                                                          .LastOrDefault();
+
+                                                                if (cq2Response != null)
+                                                                {
+                                                                    cq2Link = cq2Response;
+                                                                }
                                                             }
 
-                                                            string[]? cq2;
+                                                            string cq2 = string.Empty;
 
                                                             if (cq2Link != null && cq2Link.LinkUrl.Contains("cq2"))
                                                             {
-                                                                cq2 = cq2Link.LinkUrl.Split("cq2=");
-                                                            }
-                                                            else
-                                                            {
-                                                                cq2 = null;
+                                                                cq2 = HttpUtility.ParseQueryString(cq2Link.LinkUrl.ToString()).Get("cq2");
                                                             }
 
-                                                            if (cq2 != null &&cq2.Length > 1)
+                                                            if (!string.IsNullOrEmpty(cq2))
                                                             {
-                                                                cq2Answer = cq2[1];
+                                                                cq2Answer = cq2;
                                                             }
                                                         }
 
@@ -272,20 +287,20 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                                                             var cq2Link = cq2Event.Events.LastOrDefault();
 
-                                                            string[]? cq2;
+                                                            string cq2 = string.Empty;
 
                                                             if (cq2Link != null && cq2Link.LinkUrl.Contains("cq2"))
                                                             {
-                                                                cq2 = cq2Link.LinkUrl.Split("cq2=");
+                                                                cq2 = HttpUtility.ParseQueryString(cq2Link.LinkUrl.ToString()).Get("cq2");
                                                             }
                                                             else
                                                             {
-                                                                cq2 = contact.LinkUrl.Split("cq2=");
+                                                                cq2 = HttpUtility.ParseQueryString(contact.LinkUrl.ToString()).Get("cq2");
                                                             }
 
-                                                            if(cq2.Length > 1)
+                                                            if(!string.IsNullOrEmpty(cq2))
                                                             {
-                                                                cq2Answer = cq2[1];
+                                                                cq2Answer = cq2;
                                                             }
 
                                                             AdestraSearchModel cq1Link = null;
@@ -300,25 +315,26 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                                     break;
                                                                 }
 
-                                                                cq1Link = cq1Event.Events
-                                                                                  .Where(w => w.TimeStamp < cq2Link.TimeStamp && w.LinkUrl.ToLower().Contains("cq1"))
-                                                                                  .LastOrDefault();
+                                                                var cq1Response = cq1Event.Events
+                                                                                          .Where(w => w.TimeStamp < cq2Link.TimeStamp && w.LinkUrl.ToLower().Contains("cq1"))
+                                                                                          .LastOrDefault();
+
+                                                                if (cq1Response != null)
+                                                                {
+                                                                    cq1Link = cq1Response;
+                                                                }
                                                             }
 
-                                                            string[]? cq1;
+                                                            string cq1 = string.Empty;
 
                                                             if (cq1Link != null && cq1Link.LinkUrl.Contains("cq1"))
                                                             {
-                                                                cq1 = cq1Link.LinkUrl.Split("cq1=");
-                                                            }
-                                                            else
-                                                            {
-                                                                cq1 = null;
+                                                                cq1 = HttpUtility.ParseQueryString(cq1Link.LinkUrl.ToString()).Get("cq1");
                                                             }
 
-                                                            if (cq1 != null && cq1.Length > 1)
+                                                            if (!string.IsNullOrEmpty(cq1))
                                                             {
-                                                                cq1Answer = cq1[1];
+                                                                cq1Answer = cq1;
                                                             }
                                                         }
 
@@ -360,12 +376,12 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                                                                 var formFieldList = new List<FormFieldModel>()
                                                                 {
-                                                                    //new FormFieldModel()                                                                  new FormFieldModel()
-                                                                    //{
-                                                                    //    Name = "form_id",
-                                                                    //    FieldKey = $"{newForm.Id}_form_id",
-                                                                    //    Text = "text"
-                                                                    //},
+                                                                    new FormFieldModel()
+                                                                    {
+                                                                        Name = "form_id",
+                                                                        FieldKey = $"{newForm.Id}_form_id",
+                                                                        Text = "text"
+                                                                    },
 
                                                                     new FormFieldModel()
                                                                     {
@@ -445,7 +461,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                                 if (formFields.Any())
                                                                 {
                                                                     var postFields = new PostFieldModel();
-                                                                    postFields.FormId = formId;
+                                                                    postFields.FormId = queryStringFormId.ToString();
                                                                     postFields.Email = lead.Email;
                                                                     postFields.LastName = lead.LastName;
                                                                     postFields.FirstName = lead.FirstName;
