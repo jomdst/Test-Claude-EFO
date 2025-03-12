@@ -45,6 +45,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EFO.LD.Gateways.Adestra", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EFO.LD.Handlers.AdestraSubmission", "EFO.LD.Handlers.AdestraSubmission\EFO.LD.Handlers.AdestraSubmission.csproj", "{B5EDAB87-D197-4A3D-B9FB-0B592D07A87A}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "EFO.LD.Handlers.ProcessTALSuppression", "EFO.LD.Handlers.ProcessTALSuppression", "{3F55B805-75ED-4702-BFFE-88424FB80AA7}"
+	ProjectSection(SolutionItems) = preProject
+		EFO.LD.Handlers.ProcessTALSuppression\process_tal_suppression.py = EFO.LD.Handlers.ProcessTALSuppression\process_tal_suppression.py
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -125,6 +130,7 @@ Global
 		{0807E3DB-59F5-4A09-A0E2-BF5B796FCC5B} = {58AC42B3-B05C-4DDE-B285-1721CD6A50E7}
 		{3EBB2DEA-F013-44B5-9BE2-3773A2B62657} = {E04176DC-CCBB-4E55-9E9C-72E1D3814765}
 		{B5EDAB87-D197-4A3D-B9FB-0B592D07A87A} = {58AC42B3-B05C-4DDE-B285-1721CD6A50E7}
+		{3F55B805-75ED-4702-BFFE-88424FB80AA7} = {58AC42B3-B05C-4DDE-B285-1721CD6A50E7}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E3DDDEFC-2C73-4C9D-BAF2-7908EBEA5383}
