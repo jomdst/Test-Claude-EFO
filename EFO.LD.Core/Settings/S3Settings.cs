@@ -13,5 +13,6 @@ namespace EFO.LD.Core.Settings
         public string BucketName { get; set; }
         public string BucketBaseUrl { get; set; }
         public string LeadFilesDirectory { get; set; }
+        public string TALSuppressionDirectory { get; set; }
     }
 }
