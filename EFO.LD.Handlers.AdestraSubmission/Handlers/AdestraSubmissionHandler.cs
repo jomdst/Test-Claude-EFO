@@ -84,7 +84,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                 {
                     pagination = adestraConfig.Pagination + 1;
                     skip = 0;
-                    take = 100;                
+                    take = 50;                
                 }
                 else
                 {
@@ -99,7 +99,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                         skip = adestraConfig.Skip;
                     }    
 
-                    take = 100; // always take 100
+                    take = 50; // always take 50
                 }
 
                 // Max page result in adestra is 250
@@ -165,7 +165,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                                     if(adestaCampaign != null)
                                     {
-                                        var campaignId = adestaCampaign.Name.Split(' ')[0];
+                                        var campaignId = adestaCampaign.ClientRef; //adestaCampaign.Name.Split(' ')[0];
                                         projectId = adestaCampaign.ProjectId.Value;
 
                                         if(campaignId != null)
@@ -456,7 +456,72 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                                                             if (jToken != null)
                                                             {
+                                                                var updatedformFieldList = new List<FormFieldModel>();
+
                                                                 var formFields = FormidableFormsHelper.MapFormidableFields(jToken);
+
+                                                                var f_Id = formFields.Where(w => w.Name.ToLower() == "form_id").FirstOrDefault();
+                                                                var f_cq1 = formFields.Where(w => w.Name.ToLower() == "cq_response1__c").FirstOrDefault();
+                                                                var f_cq2 = formFields.Where(w => w.Name.ToLower() == "cq_response2__c").FirstOrDefault();
+
+                                                                if (f_Id == null)
+                                                                {
+                                                                    var u_formId = new FormFieldModel()
+                                                                    {
+                                                                        Name = "form_id",
+                                                                        FieldKey = $"{formId}_form_id",
+                                                                        Text = "text"
+                                                                    };
+
+                                                                    updatedformFieldList.Add(u_formId);
+                                                                }
+
+                                                                if (f_cq1 == null)
+                                                                {
+                                                                    var u_cq1 = new FormFieldModel()
+                                                                    {
+                                                                        Name = "cq_response1__c",
+                                                                        FieldKey = $"{formId}_cq_response1__c",
+                                                                        Text = "text"
+                                                                    };
+
+                                                                    updatedformFieldList.Add(u_cq1);
+                                                                }
+
+                                                                if (f_cq2 == null)
+                                                                {
+                                                                    var u_cq2 = new FormFieldModel()
+                                                                    {
+                                                                        Name = "cq_response2__c",
+                                                                        FieldKey = $"{formId}_cq_response2__c",
+                                                                        Text = "text"
+                                                                    };
+
+                                                                    updatedformFieldList.Add(u_cq2);
+                                                                }
+
+                                                                if(updatedformFieldList.Any())
+                                                                {
+                                                                    // update this fields in formidable
+
+                                                                    var fields = new CreateFormFieldModel()
+                                                                    {
+                                                                        Fields = new List<FormFieldModel>()
+                                                                    };
+
+                                                                    fields.Fields = updatedformFieldList;
+
+                                                                    var updatedFieldPayload = JsonConvert.SerializeObject(fields);
+
+                                                                    JToken updatedFieldsInForm = null;
+
+                                                                    updatedFieldsInForm = _wordPressGateway.WordPressPost(wordpressEndpoint, $"frm/v2/forms/{formId}/fields", updatedFieldPayload);
+
+                                                                    if(updatedFieldsInForm != null)
+                                                                    {
+                                                                        Console.WriteLine($"Successfully - updated Formidable Form Fields. Site [{site}] CampaignId: [{campaignId}] LaunchId: [{contact.LaunchId}] Contact Email: [{lead.Email}] FormId: [{formId}]");
+                                                                    }
+                                                                }
 
                                                                 if (formFields.Any())
                                                                 {
@@ -492,7 +557,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                                         }
                                                                     }
 
-                                                                    if (published != null)
+                                                                    if (published != null && !published.ToString().ToLower().Contains("error"))
                                                                     {
                                                                         Console.WriteLine($"Published to [{site}] CampaignId: [{campaignId}] LaunchId: [{contact.LaunchId}] Contact Email: [{lead.Email}] FormId: [{formId}]");
                                                                     }

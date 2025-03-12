@@ -231,7 +231,7 @@ Resources:
     Type: AWS::Events::Rule
     Properties:      
       Name: !Sub 'efo-wp-submission-scheduler-${AppEnvironment}'
-      ScheduleExpression: "cron(*/5 * ? * MON,TUE,WED,THU,FRI *)"
+      ScheduleExpression: "cron(*/10 * ? * MON,TUE,WED,THU,FRI *)"
       State: "ENABLED"
       Targets: 
         - Arn: !GetAtt WPSubmissionFunction.Arn
@@ -269,7 +269,7 @@ Resources:
     Type: AWS::Events::Rule
     Properties:      
       Name: !Sub 'efo-adestra-submission-scheduler-${AppEnvironment}'
-      ScheduleExpression: "cron(*/59 * ? * MON,TUE,WED,THU,FRI *)"
+      ScheduleExpression: "cron(*/15 * ? * MON,TUE,WED,THU,FRI *)"
       State: "ENABLED"
       Targets: 
         - Arn: !GetAtt AdestraSubmissionFunction.Arn
