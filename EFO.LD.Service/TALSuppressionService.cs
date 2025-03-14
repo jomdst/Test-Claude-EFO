@@ -173,7 +173,54 @@ namespace EFO.LD.Service
             return response;
         }
 
-        public async Task<bool> ApplySuppression(string id)
+        public async Task<bool> PublishSuppression(string id)
+        {
+            try
+            {
+                LogUtils.LogInfo($"Publish suppression request: [{id}]");
+
+                var talSuppression = _talSuppressionRepository.GetById(id).GetAwaiter().GetResult();
+
+                if (talSuppression == null)
+                {
+                    throw new Exception("TAL Suppression record doesn't exist.");
+                }
+
+                if (!talSuppression.IsTALFileUploaded)
+                    throw new Exception("No uploaded TAL file yet.");
+
+                var serialized = JsonConvert.SerializeObject(new TALSuppressionProcessModel
+                {
+                    Id = talSuppression.Id,
+                    TALFilePath = GetFilePath(talSuppression, TALSuppressionFileTypeEnum.TALFile),
+                    RawTALFilePath = GetFilePath(talSuppression, TALSuppressionFileTypeEnum.RawTALFile),
+                    SuppressionFilePath = (!talSuppression.IsSuppressionFileUploaded) ? GetFilePath(talSuppression, TALSuppressionFileTypeEnum.SuppressionFile) : string.Empty,
+                    SuppressionFieldName = talSuppression.SuppressionFieldName,
+                    DomainFieldName = talSuppression.DomainFieldName
+                });
+
+                var request = new SendMessageRequest
+                {
+                    QueueUrl = _leadFileSettings.LeadFileQueueUrl,
+                    MessageBody = serialized
+                };
+
+                LogUtils.LogInfo($"Publishing: {serialized}");
+
+                await _sqsPublisher.PublishMessage(request);
+
+                LogUtils.LogInfo($"Successfully published TAL Suppression process entry.");
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public async Task<bool> ProcessSuppression(string id)
         {
             try
             {

@@ -15,6 +15,7 @@ namespace EFO.LD.Core.Interfaces
         Task<BaseChangeTrackedResponseModel<TALSuppressionDto>> UpsertTALSuppression(TALSuppressionDto dto);
         Task<TALSuppressionModel> UploadFile(TALFileUploadRequestModel request);
         Task<string> GetDownloadUrl(TALSuppressionRequestModel request);
-        Task<bool> ApplySuppression(string id);
+        Task<bool> PublishSuppression(string id);
+        Task<bool> ProcessSuppression(string id);        
     }
 }

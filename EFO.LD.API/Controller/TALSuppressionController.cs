@@ -108,14 +108,14 @@ namespace EFO.LD.API.Controller
             }
         }
 
-        [HttpPost("applySuppression")]
-        public async Task<IActionResult> ApplySuppression(string id)
+        [HttpPost("publishSuppression")]
+        public async Task<IActionResult> PublishSuppression(string id)
         {
             try
             {
                 Console.WriteLine($"Apply TAL suppression for id:[{id}].");
 
-                var response = await _talSuppressionService.ApplySuppression(id);
+                var response = await _talSuppressionService.PublishSuppression(id);
 
                 return Ok(response);
             }
