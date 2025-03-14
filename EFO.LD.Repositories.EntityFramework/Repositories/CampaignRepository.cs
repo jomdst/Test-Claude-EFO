@@ -120,7 +120,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                 var conn = ctx.Database.GetDbConnection();
                 conn.Open();
                 var command = conn.CreateCommand();
-                string query = $"SELECT * FROM email_marketing.{cidTableName} WHERE email = '" + email + "' ";
+                string query = $"SELECT * FROM email_marketing.{cidTableName} WHERE email = '" + email + "' order by id desc limit 1";
 
                 command.CommandText = query;
                 command.ExecuteNonQuery();
@@ -140,7 +140,14 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                         {
                             foreach (DataColumn column in dt.Columns)
                             {
-                                response.Add(column.ColumnName, row[column].ToString());
+                                if(response.ContainsKey(column.ToString()))
+                                {
+                                    Console.WriteLine($"Column name already exist: {column}");
+                                }
+                                else
+                                {
+                                    response.Add(column.ColumnName, row[column].ToString());
+                                }   
                             }
                         }
                     }

@@ -707,6 +707,9 @@ Resources:
             Action:
               - secretsmanager:GetSecretValue
               - secretsmanager:UpdateSecret
+              - secretsmanager:ListSecretVersionIds
+              - secretsmanager:UpdateSecretVersionStage
+              - secretsmanager:PutSecretValue
             Effect: Allow
             Resource:
               - '*'
