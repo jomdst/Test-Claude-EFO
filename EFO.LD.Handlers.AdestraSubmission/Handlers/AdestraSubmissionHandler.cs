@@ -416,6 +416,13 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                                         Name = "cq_response2__c",
                                                                         FieldKey = $"{newForm.Id}_cq_response2__c",
                                                                         Text = "text"
+                                                                    },
+
+                                                                    new FormFieldModel()
+                                                                    {
+                                                                        Name = "publisher_created_date__c",
+                                                                        FieldKey = $"{newForm.Id}_publisher_created_date__c",
+                                                                        Text = "text"
                                                                     }
                                                                 };
 
@@ -463,6 +470,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                                 var f_Id = formFields.Where(w => w.Name.ToLower() == "form_id").FirstOrDefault();
                                                                 var f_cq1 = formFields.Where(w => w.Name.ToLower() == "cq_response1__c").FirstOrDefault();
                                                                 var f_cq2 = formFields.Where(w => w.Name.ToLower() == "cq_response2__c").FirstOrDefault();
+                                                                var f_publishedDate = formFields.Where(w => w.Name.ToLower() == "publisher_created_date__c").FirstOrDefault();
 
                                                                 if (f_Id == null)
                                                                 {
@@ -500,6 +508,18 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                                     updatedformFieldList.Add(u_cq2);
                                                                 }
 
+                                                                if (f_publishedDate == null)
+                                                                {
+                                                                    var u_pdate = new FormFieldModel()
+                                                                    {
+                                                                        Name = "publisher_created_date__c",
+                                                                        FieldKey = $"{formId}_publisher_created_date__c",
+                                                                        Text = "text"
+                                                                    };
+
+                                                                    updatedformFieldList.Add(u_pdate);
+                                                                }
+
                                                                 if(updatedformFieldList.Any())
                                                                 {
                                                                     // update this fields in formidable
@@ -530,15 +550,16 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                                     postFields.Email = lead.Email;
                                                                     postFields.LastName = lead.LastName;
                                                                     postFields.FirstName = lead.FirstName;
+                                                                    postFields.PublisherCreatedDate = DateTime.Now;
 
                                                                     if(!string.IsNullOrEmpty(cq1Answer))
                                                                     {
-                                                                        postFields.cq1 = cq1Answer;
+                                                                        postFields.Cq1 = cq1Answer;
                                                                     }
 
                                                                     if (!string.IsNullOrEmpty(cq2Answer))
                                                                     {
-                                                                        postFields.cq2 = cq2Answer;
+                                                                        postFields.Cq2 = cq2Answer;
                                                                     }
 
                                                                     var payload = PropertyHelper.GetObjectJson(postFields, Convert.ToInt32(formId));

@@ -22,9 +22,12 @@ namespace EFO.LD.Core.Models.Formidable
         public string LastName { get; set; }
 
         [JsonProperty(PropertyName = "cq_response1__c")]
-        public string cq1 { get; set; }
+        public string Cq1 { get; set; }
 
         [JsonProperty(PropertyName = "cq_response2__c")]
-        public string cq2 { get; set; }
+        public string Cq2 { get; set; }
+
+        [JsonProperty(PropertyName = "publisher_created_date__c")]
+        public DateTime PublisherCreatedDate { get; set; }
     }
 }
