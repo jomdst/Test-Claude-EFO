@@ -475,19 +475,16 @@ Resources:
     Properties:
       CodeUri: ./EFO.LD.Handlers.ProcessTALSuppression      
       Role: !GetAtt LambdaRole.Arn
+      MemorySize: 8192
       Environment: 
         Variables:           
           ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
           LeadFileSettings__TALSuppressionTable: !Ref TALSuppressionTable
           LeadFileSettings__TALSuppressionQueueUrl: !Ref TALSuppressionQueue
           LAMBDA_NET_SERIALIZER_DEBUG: true
-      Handler: "ProcessTALSuppression.process_handler"
-      Runtime: 'python3.13'
-      MemorySize: 128
-      Timeout: 30
+      Handler: "EFO.LD.Handlers.ProcessTALSuppression::EFO.LD.Handlers.ProcessTALSuppression.Function::FunctionHandler"
       Events:
         SQSEvent:
-
           Type: SQS
           Properties:
             Queue: !GetAtt TALSuppressionQueue.Arn
