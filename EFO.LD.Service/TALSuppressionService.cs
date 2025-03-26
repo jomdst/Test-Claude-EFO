@@ -10,7 +10,6 @@ using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using Newtonsoft.Json;
-using Stripe.Forwarding;
 
 namespace EFO.LD.Service
 {
@@ -120,6 +119,9 @@ namespace EFO.LD.Service
                     default:
                         throw new Exception("Invalid TAL Suppression file type.");
                 }
+
+                talSuppression.SuppressionFieldName = request.SuppressionFieldName;
+                talSuppression.DomainFieldName = request.DomainFieldName;
 
                 var updatedRecord = await _talSuppressionRepository.Upsert(talSuppression);
 

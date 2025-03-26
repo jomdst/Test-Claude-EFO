@@ -20,5 +20,7 @@ namespace EFO.LD.Core.Models
         public TALSuppressionFileTypeEnum FileType { get; set; }
         public string FileName { get; set; }
         public string FileContent { get; set; }
+        public string SuppressionFieldName { get; set; }
+        public string DomainFieldName { get; set; }
     }
 }

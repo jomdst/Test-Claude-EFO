@@ -66,7 +66,7 @@ namespace EFO.LD.API.Controller
             }
         }
 
-        [HttpPost("gettaldownloadurl")]
+        [HttpGet("gettaldownloadurl")]
         public async Task<IActionResult> GeTALDownloadUrl(string id)
         {
             try
@@ -80,7 +80,7 @@ namespace EFO.LD.API.Controller
             }
         }
 
-        [HttpPost("getsuppressiondownloadurl")]
+        [HttpGet("getsuppressiondownloadurl")]
         public async Task<IActionResult> GeSuppressionDownloadUrl(string id)
         {
             try
@@ -94,7 +94,7 @@ namespace EFO.LD.API.Controller
             }
         }
 
-        [HttpPost("getrawtaldownloadurl")]
+        [HttpGet("getrawtaldownloadurl")]
         public async Task<IActionResult> GeRawTALDownloadUrl(string id)
         {
             try
