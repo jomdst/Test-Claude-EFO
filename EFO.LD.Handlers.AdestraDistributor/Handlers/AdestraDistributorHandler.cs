@@ -105,6 +105,12 @@ namespace EFO.LD.Handlers.AdestraDistributor.Handlers
                 {
                     pageResult = events.Events.Count();
 
+                    if(pageResult < adestraConfig.PageResult)
+                    {
+                        // Previous page result was 182 then suddenly turns to 5
+                        skip = 0;
+                    }
+
                     events.Events = events.Events.Take(take).Skip(skip);
 
                     // filter those with legit url
