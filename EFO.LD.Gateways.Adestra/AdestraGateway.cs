@@ -90,7 +90,7 @@ namespace EFO.LD.Gateways.Adestra
                        {
                            return WebApiHelper.GetRestData<AdestraEventModel>(
                            _efoSettings.AdestraApiUrl,
-                           $"/events?{searchPayload}&paging:page_size=250&paging:page={request.Pagination}&options:include_link_url=true&options:include_form_link_url=true",
+                           $"/events?{searchPayload}&paging:page_size=250&paging:page={request.Pagination}&options:include_link_url=true",
                            _authHeaders);
                        });
 

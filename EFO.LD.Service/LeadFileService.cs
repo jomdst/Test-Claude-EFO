@@ -83,7 +83,7 @@ namespace EFO.LD.Service
 
             if (leadFile == null)
             {
-                throw new Exception("File doesn't exists");
+                throw new Exception("File doesn't exist.");
             }
             //var fileInfo = _repo.getFile(id);
             var fileInfo = new FileInfoModel

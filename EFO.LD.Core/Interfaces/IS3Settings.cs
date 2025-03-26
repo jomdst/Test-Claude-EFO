@@ -12,5 +12,6 @@ namespace EFO.LD.Core.Interfaces
         string BucketName { get; set; }        
         string BucketBaseUrl { get; set; }
         string LeadFilesDirectory { get; set; }
+        string TALSuppressionDirectory { get; set; }
     }
 }

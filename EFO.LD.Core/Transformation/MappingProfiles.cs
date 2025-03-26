@@ -22,6 +22,7 @@ namespace EFO.LD.Core.Transformation
             // DTO to Model
             CreateMap<EFOSubmissionDto, EFOSubmissionModel>(MemberList.None).ReverseMap();
             CreateMap<LeadFileTemplateDto, LeadFileTemplateModel>(MemberList.None).ReverseMap();
+            CreateMap<TALSuppressionDto, TALSuppressionModel>(MemberList.None).ReverseMap();
             CreateMap<PaginatedResultModel<EFOSubmissionDto>, PaginatedResultModel<EFOSubmissionModel>>(MemberList.None).ReverseMap();
             CreateMap<PaginatedResultModel<LeadFileTemplateDto>, PaginatedResultModel<EFOSubmissionModel>>(MemberList.None).ReverseMap();
             //CreateMap<UserDto, UserModel>(MemberList.None).ReverseMap();

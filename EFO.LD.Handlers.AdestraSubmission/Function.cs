@@ -1,4 +1,5 @@
 ﻿using Amazon.Lambda.Core;
+using Amazon.Lambda.SQSEvents;
 using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Settings;
@@ -48,11 +49,14 @@ namespace EFO.LD.Handlers.AdestraSubmission
             services.AddScoped<IWordPressGateway, WordPressGateway>();
         }
 
-        public void FunctionHandler(object evnt, ILambdaContext context)
+        public void FunctionHandler(SQSEvent evnt, ILambdaContext context)
         {
             Execute<Task>(handler =>
             {
-                handler.Handle((x) => this.ResetAlarm(x));
+                foreach (var message in evnt.Records)
+                {
+                    handler.Handle(message, context, (x) => this.ResetAlarm(x));
+                }
 
                 return Task.CompletedTask;
             });

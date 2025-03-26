@@ -71,6 +71,14 @@ namespace EFO.LD.Repositories.DynamoDB.Constants
             public const string ContentType = "content_type";
             public const string Filename = "filename";
 
+            public const string TALFileName = "tal_filename";            
+            public const string SuppressionFileName = "suppression_filename";
+            public const string SuppressionFieldName = "suppression_field_name";
+            public const string DomainFieldName = "domain_field_name";
+            public const string IsTALFileUploaded = "is_tal_file_uploaded";
+            public const string IsSuppressionFileUploaded = "is_suppression_file_uploaded";
+            public const string ErrorsJson = "errors_json";
+
             public static string GetFieldName(int fieldId)
             {
                 switch (fieldId)
@@ -111,6 +119,7 @@ namespace EFO.LD.Repositories.DynamoDB.Constants
         {
             public const string SUBMISSION = "SUBMISSION";
             public const string LEAD_FILE_TEMPLATE = "LEAD_FILE_TEMPLATE";
+            public const string TAL_SUPPRESSION = "TAL_SUPPRESSION";
         }
 
         public sealed class EFODBIndexes

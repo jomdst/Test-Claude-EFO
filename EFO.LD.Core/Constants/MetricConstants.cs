@@ -17,5 +17,12 @@ namespace EFO.LD.Core.Constants
             public static string PROCESS_LEAD_HANDLER_DURATION = "PROCESS_LEAD_HANDLER_DURATION ";
             public static string PROCESS_LEAD_GENERAL_ERROR_COUNT = "PROCESS_LEAD_GENERAL_ERROR_COUNT";
         }
+
+        public sealed class TALSuppression
+        {
+            public static string PROCESS_TALSUPPRESSION_COUNT = "PROCESS_TALSUPPRESSION_COUNT";
+            public static string PROCESS_TALSUPPRESSION_HANDLER_DURATION = "PROCESS_TALSUPPRESSION_HANDLER_DURATION ";
+            public static string PROCESS_TALSUPPRESSION_GENERAL_ERROR_COUNT = "PROCESS_TALSUPPRESSION_GENERAL_ERROR_COUNT";
+        }
     }
 }

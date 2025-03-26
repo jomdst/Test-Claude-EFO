@@ -239,4 +239,72 @@ namespace EFO.LD.Repositories.DynamoDB.Entities
         [DynamoDBProperty(EFODBConstants.EFODBKeys.UpdatedOn)]
         public DateTime UpdatedOn { get; set; }
     }
+
+    public class TALSuppressionEntity
+    {
+        public TALSuppressionEntity()
+        {
+            Type = EFODBConstants.EFOEntityTypes.TAL_SUPPRESSION;
+        }
+
+        [DynamoDBHashKey, DynamoDBProperty(EFODBConstants.EFODBKeys.PK)]
+        public string PK { get; set; }
+
+        [DynamoDBRangeKey, DynamoDBGlobalSecondaryIndexHashKey, DynamoDBProperty(EFODBConstants.EFODBKeys.SK)]
+        public string SK { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Id)]
+        public string Id { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.TenantId)]
+        public string TenantId { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Type)]
+        public string Type { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Status)]
+        public string Status { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.TALFileName)]
+        public string TALFileName { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.IsTALFileUploaded)]
+        public bool IsTALFileUploaded { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.SuppressionFileName)]
+        public string SuppressionFileName { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.IsSuppressionFileUploaded)]
+        public bool IsSuppressionFileUploaded { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.SuppressionFieldName)]
+        public string SuppressionFieldName { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.DomainFieldName)]
+        public string DomainFieldName { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.ErrorsJson)]
+        public string ErrorsJson { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Checksum)]
+        public string Checksum { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Version)]
+        public int? Version { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.CurrentVersion)]
+        public int CurrentVersion { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.CreatedOn)]
+        public DateTime CreatedOn { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.CreatedBy)]
+        public long CreatedBy { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.UpdatedOn)]
+        public DateTime UpdatedOn { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.UpdatedBy)]
+        public long UpdatedBy { get; set; }
+    }
 }
