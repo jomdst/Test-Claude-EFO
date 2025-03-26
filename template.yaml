@@ -295,16 +295,51 @@ Resources:
       Principal: events.amazonaws.com
       SourceArn: !GetAtt WPSubmissionScheduler.Arn
 
+  AdestraSubmissionDLQ:
+    Type: AWS::SQS::Queue
+    
+  AdestraSubmissionQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt AdestraSubmissionDLQ.Arn
+        maxReceiveCount : 5
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
   AdestraSubmissionFunction:
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: ./EFO.LD.Handlers.AdestraSubmission
       Role: !GetAtt LambdaRole.Arn
       Environment: 
-        Variables:           
-          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+        Variables:     
           LAMBDA_NET_SERIALIZER_DEBUG: true
-      Handler: "EFO.LD.Handlers.AdestraSubmission::EFO.LD.Handlers.AdestraSubmission.Function::FunctionHandler"      
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          EfoSettings__AdestraQueueUrl: !Ref AdestraSubmissionQueue
+      Handler: "EFO.LD.Handlers.AdestraSubmission::EFO.LD.Handlers.AdestraSubmission.Function::FunctionHandler"
+      Events:
+        SQSEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt AdestraSubmissionQueue.Arn
+            BatchSize: 1
+            Enabled: true
       VpcConfig:
         SecurityGroupIds: !Ref VPCSecurityGroupIds
         SubnetIds: !Ref VPCSubnetIds
@@ -323,6 +358,36 @@ Resources:
       State: "ENABLED"
       Targets: 
         - Arn: !GetAtt AdestraSubmissionFunction.Arn
+          Id: "Id123456"
+
+  AdestraDistributorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.Handlers.AdestraDistributor
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:           
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+      Handler: "EFO.LD.Handlers.AdestraDistributor::EFO.LD.Handlers.AdestraDistributor.Function::FunctionHandler"      
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
+
+  AdestraDistributorFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AdestraDistributorFunction}'
+      RetentionInDays: 90
+
+  AdestraDistributorScheduler:
+    Type: AWS::Events::Rule
+    Properties:      
+      Name: !Sub 'efo-adestra-distributor-scheduler-${AppEnvironment}'
+      ScheduleExpression: "cron(*/2 * ? * MON,TUE,WED,THU,FRI,SAT,SUN *)"
+      State: "ENABLED"
+      Targets: 
+        - Arn: !GetAtt AdestraDistributorFunction.Arn
           Id: "Id123456"
 
   EventBridgeAdestraSubmissionPermission:
@@ -510,6 +575,7 @@ Resources:
           EfoSettings__ProcessLeadQueueUrl: !Ref ProcessLeadQueue
           LeadFileSettings__TALSuppressionTable: !Ref TALSuppressionTable
           LeadFileSettings__TALSuppressionQueueUrl: !Ref TALSuppressionQueue
+          EfoSettings__AdestraQueueUrl: !Ref AdestraSubmissionQueue
       Handler: "EFO.LD.API::EFO.LD.API.LambdaEntryPoint::FunctionHandlerAsync"
       VpcConfig:
         SecurityGroupIds: !Ref VPCSecurityGroupIds

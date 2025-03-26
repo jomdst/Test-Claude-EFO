@@ -19,5 +19,6 @@ namespace EFO.LD.Core.Interfaces
         StringResponseModel SearchCampaignByCampaignId(int campaignId);
         IEnumerable<FormidableFieldModel> GetFormFields(int formId);
         BoolResponseModel PostToWordpress(PostFieldModel request);
+        Task PublishAdestraEntry(AdestraEntryModel adestraEntry);
     }
 }
