@@ -152,7 +152,7 @@ namespace EFO.LD.Handlers.AdestraDistributor.Handlers
 
                         _adestraService.PublishAdestraEntry(sqsPayload).GetAwaiter().GetResult();
 
-                        Console.WriteLine($"Successfully published to Adestra SQS");
+                        Console.WriteLine($"Successfully published to Adestra SQS ContactId: [{sqsPayload.ContactId}] LaunchId: [{sqsPayload.LaunchId}] LinkUrl: [{sqsPayload.LinkUrl}]");
 
                     }
                 }
