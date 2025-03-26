@@ -340,6 +340,8 @@ Resources:
             Queue: !GetAtt AdestraSubmissionQueue.Arn
             BatchSize: 1
             Enabled: true
+            ScalingConfig:
+              MaximumConcurrency: 10
       VpcConfig:
         SecurityGroupIds: !Ref VPCSecurityGroupIds
         SubnetIds: !Ref VPCSubnetIds
