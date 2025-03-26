@@ -366,9 +366,10 @@ Resources:
       CodeUri: ./EFO.LD.Handlers.AdestraDistributor
       Role: !GetAtt LambdaRole.Arn
       Environment: 
-        Variables:           
-          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+        Variables:   
           LAMBDA_NET_SERIALIZER_DEBUG: true
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          EfoSettings__AdestraQueueUrl: !Ref AdestraSubmissionQueue
       Handler: "EFO.LD.Handlers.AdestraDistributor::EFO.LD.Handlers.AdestraDistributor.Function::FunctionHandler"      
       VpcConfig:
         SecurityGroupIds: !Ref VPCSecurityGroupIds
