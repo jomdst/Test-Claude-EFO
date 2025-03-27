@@ -291,6 +291,19 @@ namespace EFO.LD.Service
                     ? new Dictionary<string, string>(JsonConvert.DeserializeObject<Dictionary<string, string>>(lead.SubmissionJsonResult), StringComparer.OrdinalIgnoreCase)
                     : new Dictionary<string, string>();
 
+                
+                var contactDataFields = contactData.SelectMany(d => d.Key).ToHashSet();
+
+                // special case handler for job_level_c and job_level__c
+                if (fields.Any(x => string.Compare(x, "job_level__c", true) == 0) && !contactData.ContainsKey("job_level__c") && contactData.ContainsKey("job_level_c"))
+                {
+                    contactData.Add("job_level__c", contactData["job_level_c"]);
+                }
+                else if (fields.Any(x => string.Compare(x, "job_level_c", true) == 0) && !contactData.ContainsKey("job_level_c") && contactData.ContainsKey("job_level__c"))
+                {
+                    contactData.Add("job_level_c", contactData["job_level__c"]);
+                }
+
                 var mergedDictionary = new Dictionary<string, string>();
                 foreach (var field in fields)
                 {
