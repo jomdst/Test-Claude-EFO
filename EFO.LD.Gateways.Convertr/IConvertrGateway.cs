@@ -11,5 +11,6 @@ namespace EFO.LD.Gateways.Convertr
     {
         Form? GetForm(int id);
         string? GetLeadFileTemplate(int campaignId, int formId);
+        Dictionary<string, string> GenerateAuthHeaders(long expiresIn = 0, string token = null);
     }
 }

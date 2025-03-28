@@ -443,6 +443,15 @@ Resources:
       LogGroupName: !Sub '/aws/lambda/${ProcessLeadFunction}'
       RetentionInDays: 90
 
+  ProcessLeadEventSourceMap:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      EventSourceArn: !GetAtt ProcessLeadQueue.Arn
+      ScalingConfig:
+        MaximumConcurrency: 10
+      FunctionName: !GetAtt ProcessLeadFunction.Arn
+      BatchSize: 1
+
   LeadFileDLQ:
     Type: AWS::SQS::Queue
     
