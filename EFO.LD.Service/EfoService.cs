@@ -221,6 +221,18 @@ namespace EFO.LD.Service
         }
 
         #region Lead Processing
+        private AuthModelLite GetCurrentSecretAccessToken()
+        {
+            try
+            {
+                return SecretManagerHelper.GetAwsSecret<AuthModelLite>(_efoSettings.ConvertrTokenSecretName).GetAwaiter().GetResult();
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
         public LeadFileTemplateModel ProcessLeadFileTemplate(int campaignId, int formId)
         {
             try
@@ -238,6 +250,13 @@ namespace EFO.LD.Service
                 LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] leadFileTemplate == null");
 
                 // get from convertr
+                var authModelLite = GetCurrentSecretAccessToken();
+
+                if (authModelLite != null)
+                    _convertrGateway.GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
+                else
+                    _convertrGateway.GenerateAuthHeaders();
+
                 LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] _convertrGateway.GetLeadFileTemplate");
                 var fields = _convertrGateway.GetLeadFileTemplate(campaignId, formId);
 
