@@ -6,6 +6,7 @@ using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Contact;
+using EFO.LD.Core.Models.ContentHub;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Contact;
@@ -15,6 +16,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using StackExchange.Redis;
 using System.Security.Claims;
+using System.Web;
 
 namespace EFO.LD.Handlers.WPSubmission.Handlers
 {
@@ -362,6 +364,52 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                 removeExcessString = jsonResults[counter].ToString().Replace("{[", "").Replace("]}", "").Trim();
 
                                 item.JsonResult = removeExcessString.ToString().Replace("[", "").Replace("]", "").Trim();
+
+                                // add asset download if dont exist
+
+                                if(string.IsNullOrEmpty(item.AssetDownloaded))
+                                {
+                                    var payload = new ContentHubListRequestModel()
+                                    {
+                                        CampaignId = item.CampaignId,
+                                        Pagination = new Core.Models.Base.PaginationModel()
+                                        {
+                                            Take = 1000,
+                                            Skip = 0
+                                        }
+                                    };
+
+                                    var whitePapers = _contactGateway.GetWhitePapers(payload);
+
+                                    //item.LinkUrl = "https://sqa.theenterpriseguide.com/whitepaper/keeping-employee-records-everything-you-need-to-know-4";
+
+                                    if (whitePapers.Data.Items.Any() && !string.IsNullOrEmpty(item.LinkUrl))
+                                    {
+                                        var campaign = whitePapers.Data.Items.Where(w => w.LandingPages.Any(a => a.DDGLinksJson.ToLower().Contains(item.LinkUrl.ToLower()))).FirstOrDefault();
+
+                                        if(campaign != null)
+                                        {
+                                            item.AssetDownloaded = campaign.Title;
+                                        }
+
+                                        if (item.FormId.HasValue && item.FormId.Value == 0 && campaign != null)
+                                        {
+                                            if(campaign.LandingPages.Select(s => s.DDGLinksJson).FirstOrDefault() != null)
+                                            {
+                                                var httpFormId = HttpUtility.ParseQueryString(campaign.LandingPages.Select(s => s.DDGLinksJson).FirstOrDefault()).Get("frm=");
+
+                                                if (httpFormId.Contains(","))
+                                                {
+                                                    item.FormId = Int32.Parse(httpFormId.Split(",")[0]);
+                                                }
+                                                else
+                                                {
+                                                    item.FormId = Int32.Parse(httpFormId);
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
 
                                 counter++;
                             }

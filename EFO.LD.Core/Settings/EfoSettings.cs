@@ -36,5 +36,6 @@ namespace EFO.LD.Core.Settings
         public string AdestraConnectionStringWriter { get; set; }
         public string AdestraConnectionStringReader { get; set; }
         public string AdestraQueueUrl { get; set; }
+        public string ContentHubApiUrl { get; set; }
     }
 }
