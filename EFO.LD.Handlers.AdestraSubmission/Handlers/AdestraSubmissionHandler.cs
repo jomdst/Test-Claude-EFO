@@ -149,6 +149,17 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                         _wordPressGateway.GenerateRequestHeaders();
                                     }
 
+                                    if(message.LinkUrl.ToLower().Contains(SiteConstants.TTI))
+                                    {
+                                        // Workpsace Id TTI = 27
+                                        workspaceId = message.WorkspaceId;
+                                        site = SiteConstants.TTI;
+                                        wordpressEndpoint = message.WordpressEndpoint;
+                                        Console.WriteLine($"Site to Endpoint: {wordpressEndpoint}");
+                                        _wordPressGateway.SiteSettings = _siteListSettings.Sites.FirstOrDefault(s => s.Id == 3);
+                                        _wordPressGateway.GenerateRequestHeaders();
+                                    }
+
                                     var siteLeadsList = list.LeadsList.Where(w => w.WorkspaceId == workspaceId).FirstOrDefault();
 
                                     if (siteLeadsList != null)
@@ -372,6 +383,20 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                             Name = "publisher_created_date__c",
                                                             FieldKey = $"{newForm.Id}_publisher_created_date__c",
                                                             Text = "text"
+                                                        },
+
+                                                        new FormFieldModel()
+                                                        {
+                                                            Name = "asset_downloaded__c",
+                                                            FieldKey = $"{newForm.Id}_asset_downloaded__c",
+                                                            Text = "text"
+                                                        },
+
+                                                        new FormFieldModel()
+                                                        {
+                                                            Name = "link_url",
+                                                            FieldKey = $"{newForm.Id}_link_url",
+                                                            Text = "text"
                                                         }
                                                     };
 
@@ -420,6 +445,9 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                     var f_cq1 = formFields.Where(w => w.Name.ToLower() == "cq_response1__c").FirstOrDefault();
                                                     var f_cq2 = formFields.Where(w => w.Name.ToLower() == "cq_response2__c").FirstOrDefault();
                                                     var f_publishedDate = formFields.Where(w => w.Name.ToLower() == "publisher_created_date__c").FirstOrDefault();
+                                                    var f_assetDownloaded = formFields.Where(w => w.Name.ToLower() == "asset_downloaded__c").FirstOrDefault();
+                                                    var f_linkUrl = formFields.Where(w => w.Name.ToLower() == "link_url").FirstOrDefault();
+
 
                                                     if (f_Id == null)
                                                     {
@@ -469,6 +497,30 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                         updatedformFieldList.Add(u_pdate);
                                                     }
 
+                                                    if (f_assetDownloaded == null)
+                                                    {
+                                                        var u_assetDownloaded = new FormFieldModel()
+                                                        {
+                                                            Name = "asset_downloaded__c",
+                                                            FieldKey = $"{formId}_asset_downloaded__c",
+                                                            Text = "text"
+                                                        };
+
+                                                        updatedformFieldList.Add(u_assetDownloaded);
+                                                    }
+
+                                                    if (f_linkUrl == null)
+                                                    {
+                                                        var u_linkUrl = new FormFieldModel()
+                                                        {
+                                                            Name = "link_url",
+                                                            FieldKey = $"{formId}_link_url",
+                                                            Text = "text"
+                                                        };
+
+                                                        updatedformFieldList.Add(u_linkUrl);
+                                                    }
+
                                                     if (updatedformFieldList.Any())
                                                     {
                                                         // update this fields in formidable
@@ -500,6 +552,11 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                         postFields.LastName = lead.LastName;
                                                         postFields.FirstName = lead.FirstName;
                                                         postFields.PublisherCreatedDate = DateTime.Now;
+                                                        postFields.AssetDownloaded = string.Empty;
+
+                                                        var link = message.LinkUrl.Split("/?ddg");
+
+                                                        postFields.LinkUrl = link[0] != null ? link[0] : string.Empty;
 
                                                         if (!string.IsNullOrEmpty(cq1Answer))
                                                         {

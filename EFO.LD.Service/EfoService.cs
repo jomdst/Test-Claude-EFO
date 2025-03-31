@@ -172,6 +172,13 @@ namespace EFO.LD.Service
                             response = _wordPressGateway.WordPressGet(_efoSettings.EGWordpressUrl, $"formidable/v1/entries?time={timeInSeconds}&campaignid={campaignId.Value}");
                             break;
                         }
+                    case SitesEnum.TTI:
+                        {
+                            Console.WriteLine($"API Endpoint: {_efoSettings.TTIWordpressUrl}");
+
+                            response = _wordPressGateway.WordPressGet(_efoSettings.TTIWordpressUrl, $"formidable/v1/entries?time={timeInSeconds}&campaignid={campaignId.Value}");
+                            break;
+                        }
                 }
             }
             else
@@ -190,6 +197,13 @@ namespace EFO.LD.Service
                             Console.WriteLine($"API Endpoint: {_efoSettings.EGWordpressUrl}");
 
                             response = _wordPressGateway.WordPressGet(_efoSettings.EGWordpressUrl, $"formidable/v1/entries?time={timeInSeconds}");
+                            break;
+                        }
+                    case SitesEnum.TTI:
+                        {
+                            Console.WriteLine($"API Endpoint: {_efoSettings.TTIWordpressUrl}");
+
+                            response = _wordPressGateway.WordPressGet(_efoSettings.TTIWordpressUrl, $"formidable/v1/entries?time={timeInSeconds}");
                             break;
                         }
                 }
