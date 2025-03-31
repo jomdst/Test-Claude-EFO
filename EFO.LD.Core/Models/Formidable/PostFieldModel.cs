@@ -29,5 +29,11 @@ namespace EFO.LD.Core.Models.Formidable
 
         [JsonProperty(PropertyName = "publisher_created_date__c")]
         public DateTime PublisherCreatedDate { get; set; }
+
+        [JsonProperty(PropertyName = "asset_downloaded__c")]
+        public string AssetDownloaded { get; set; }
+
+        [JsonProperty(PropertyName = "link_url")]
+        public string LinkUrl { get; set; }
     }
 }

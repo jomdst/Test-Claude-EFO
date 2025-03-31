@@ -142,6 +142,14 @@ namespace EFO.LD.Handlers.AdestraDistributor.Handlers
                             wordpressEndpoint = _efoSettings.EGWordpressUrl;
                         }
 
+                        if (contact.LinkUrl.ToLower().Contains(SiteConstants.TTI))
+                        {
+                            // Workpsace Id TTI = 27
+                            workspaceId = (int)workspace.Where(w => w.SiteName.ToLower() == SiteConstants.TTI).Select(s => s.WorkspaceId).FirstOrDefault();
+                            site = SiteConstants.TTI;
+                            wordpressEndpoint = _efoSettings.TTIWordpressUrl;
+                        }
+
                         // send to sqs 
                         // launchId, contactId, workspaceId, siteUrl, wordpressEndpoint
 
