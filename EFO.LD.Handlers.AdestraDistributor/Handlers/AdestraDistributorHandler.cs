@@ -117,8 +117,15 @@ namespace EFO.LD.Handlers.AdestraDistributor.Handlers
 
                     events.Events = events.Events.Take(take).Skip(skip);
 
+                    var listOfValidUrl = new List<string>()
+                    { 
+                        SiteConstants.ST,
+                        SiteConstants.EG,
+                        SiteConstants.TTI
+                    };
+
                     // filter those with legit url
-                    events.Events = events.Events.Where(w => !w.LinkUrl.EndsWith("/")).ToList();
+                    events.Events = events.Events.Where(w => !w.LinkUrl.EndsWith("/") && listOfValidUrl.Any(a => w.LinkUrl.ToLower().Contains(a))).ToList();
 
                     Console.WriteLine($"Filter List with proper Link Url Total Result: {events.Events.Count()}");
 
