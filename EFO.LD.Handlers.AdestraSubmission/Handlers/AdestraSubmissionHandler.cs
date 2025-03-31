@@ -149,6 +149,17 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                         _wordPressGateway.GenerateRequestHeaders();
                                     }
 
+                                    if(message.LinkUrl.ToLower().Contains(SiteConstants.TTI))
+                                    {
+                                        // Workpsace Id TTI = 27
+                                        workspaceId = message.WorkspaceId;
+                                        site = SiteConstants.TTI;
+                                        wordpressEndpoint = message.WordpressEndpoint;
+                                        Console.WriteLine($"Site to Endpoint: {wordpressEndpoint}");
+                                        _wordPressGateway.SiteSettings = _siteListSettings.Sites.FirstOrDefault(s => s.Id == 3);
+                                        _wordPressGateway.GenerateRequestHeaders();
+                                    }
+
                                     var siteLeadsList = list.LeadsList.Where(w => w.WorkspaceId == workspaceId).FirstOrDefault();
 
                                     if (siteLeadsList != null)

@@ -69,13 +69,13 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                 var submissionTime = DateTime.Now;
 
+                int campaignId = 0;
+
                 var timeInSeconds = !string.IsNullOrEmpty(_efoSettings.EntryPayloadInSeconds) ? Convert.ToInt32(_efoSettings.EntryPayloadInSeconds) : 31536000; // Default 1 Hour
 
                 Console.WriteLine($"Check if theres a Submission Entry: {submissionTime} Trigger EntryPayloadInSeconds: {_efoSettings.EntryPayloadInSeconds}");
 
                 var submissionDataST = _efoService.GetEntries((int)SitesEnum.ST, timeInSeconds, null);
-
-                int campaignId = 0;
 
                 if(submissionDataST != null)
                 {
@@ -95,6 +95,19 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                     entries.Add(submissionDataEG);
 
                     Console.WriteLine($"Submission Data for EG {submissionDataEG}");
+                }
+                else
+                {
+                    Console.WriteLine($"No Submission for EG. This time {submissionTime}");
+                }
+
+                var submissionDataTTI = _efoService.GetEntries((int)SitesEnum.TTI, timeInSeconds, null);
+
+                if (submissionDataTTI != null)
+                {
+                    entries.Add(submissionDataTTI);
+
+                    Console.WriteLine($"Submission Data for EG {submissionDataTTI}");
                 }
                 else
                 {

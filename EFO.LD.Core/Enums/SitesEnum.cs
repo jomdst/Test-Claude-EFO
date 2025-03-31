@@ -10,6 +10,7 @@ namespace EFO.LD.Core.Enums
     {
         None = 0,
         ST = 1,
-        EG = 2
+        EG = 2,
+        TTI = 3
     }
 }
