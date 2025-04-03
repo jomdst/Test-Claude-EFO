@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Models;
@@ -27,5 +28,7 @@ namespace EFO.LD.Core.Interfaces
 		Task<string> ExportLeads(int campaignId, int formId, DateTime dateFrom, DateTime dateTo);
 
         BoolResponseModel UpdateEventBridgeRule(EventBridgeScheduleRequestModel request);
+
+        List<int> GetFormIds(int cid);
     }
 }

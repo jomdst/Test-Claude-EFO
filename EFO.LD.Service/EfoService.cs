@@ -556,5 +556,22 @@ namespace EFO.LD.Service
                 throw;
             }
         }
+
+        public List<int> GetFormIds(int cid)
+        {
+            var authModelLite = GetCurrentSecretAccessToken();
+
+            if (authModelLite != null)
+                _convertrGateway.GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
+            else
+                _convertrGateway.GenerateAuthHeaders();
+
+            var forms = _convertrGateway.GetFormByCid(cid);
+
+            if (forms == null)
+                return new List<int>();
+
+            return forms.Select(form => form.Id).ToList();
+        }
     }
 }

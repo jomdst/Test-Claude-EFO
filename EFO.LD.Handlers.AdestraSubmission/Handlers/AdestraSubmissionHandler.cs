@@ -551,7 +551,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                         postFields.Email = lead.Email;
                                                         postFields.LastName = lead.LastName;
                                                         postFields.FirstName = lead.FirstName;
-                                                        postFields.PublisherCreatedDate = DateTime.Now;
+                                                        postFields.PublisherCreatedDate = DateTime.UtcNow;
                                                         postFields.AssetDownloaded = string.Empty;
 
                                                         var link = message.LinkUrl.Split("/?ddg");
