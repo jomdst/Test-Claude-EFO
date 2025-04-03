@@ -376,13 +376,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                             foreach (var item in items)
                             {
-                                string removeExcessString = string.Empty;
-
                                 item.CampaignId = campaignId;
-
-                                removeExcessString = jsonResults[counter].ToString().Replace("{[", "").Replace("]}", "").Trim();
-
-                                item.JsonResult = removeExcessString.ToString().Replace("[", "").Replace("]", "").Trim();
 
                                 if (!item.PublisherCreatedDate.HasValue)
                                 {
@@ -464,6 +458,8 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                         item.FormId = _efoService.GetFormIds(item.CampaignId).FirstOrDefault();
                                     }
                                 }
+
+                                item.JsonResult = JsonConvert.SerializeObject(item);
 
                                 counter++;
                             }
