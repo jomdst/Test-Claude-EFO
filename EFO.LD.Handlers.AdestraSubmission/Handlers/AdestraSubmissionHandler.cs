@@ -338,15 +338,15 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                     {
                                                         new FormFieldModel()
                                                         {
-                                                            Name = "form_id",
-                                                            FieldKey = $"{newForm.Id}_form_id",
+                                                            Name = "email",
+                                                            FieldKey = $"{newForm.Id}_email",
                                                             Text = "text"
                                                         },
 
                                                         new FormFieldModel()
                                                         {
-                                                            Name = "email",
-                                                            FieldKey = $"{newForm.Id}_email",
+                                                            Name = "form_id",
+                                                            FieldKey = $"{newForm.Id}_form_id",
                                                             Text = "text"
                                                         },
 
