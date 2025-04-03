@@ -155,6 +155,10 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                             else
                             {
                                 submissionDto = _mapper.Map<EFOSubmissionDto>(submissionData);
+                                submissionDto.SubmissionJsonResult = result.JsonResult.ToString().Trim();
+                                submissionDto.FormId = result.FormId ?? 0;
+                                submissionDto.CampaignId = campaignId;
+                                submissionDto.Email = result.Email;
                             }
 
                             var submissionDataPayload = JsonConvert.SerializeObject(submissionDto);
