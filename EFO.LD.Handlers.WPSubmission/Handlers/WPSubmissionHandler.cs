@@ -7,6 +7,7 @@ using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Contact;
 using EFO.LD.Core.Models.ContentHub;
+using EFO.LD.Core.Models.Convertr;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Contact;
@@ -17,6 +18,7 @@ using Newtonsoft.Json.Linq;
 using StackExchange.Redis;
 using System.Security.Claims;
 using System.Web;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace EFO.LD.Handlers.WPSubmission.Handlers
 {
@@ -77,7 +79,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                 var submissionDataST = _efoService.GetEntries((int)SitesEnum.ST, timeInSeconds, null);
 
-                if(submissionDataST != null)
+                if (submissionDataST != null)
                 {
                     entries.Add(submissionDataST);
 
@@ -153,6 +155,13 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                             else
                             {
                                 submissionDto = _mapper.Map<EFOSubmissionDto>(submissionData);
+                                submissionDto.SubmissionJsonResult = result.JsonResult.ToString().Trim();
+                                submissionDto.PublisherCreatedDate = result.PublisherCreatedDate;
+                                submissionDto.FormId = result.FormId ?? 0;
+                                submissionDto.CampaignId = campaignId;
+                                submissionDto.Email = result.Email;
+                                submissionDto.IsProcessed = false;
+                                submissionDto.IsNotInContactDB = false;
                             }
 
                             var submissionDataPayload = JsonConvert.SerializeObject(submissionDto);
@@ -370,17 +379,15 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                             foreach (var item in items)
                             {
-                                string removeExcessString = string.Empty;
-
                                 item.CampaignId = campaignId;
 
-                                removeExcessString = jsonResults[counter].ToString().Replace("{[", "").Replace("]}", "").Trim();
-
-                                item.JsonResult = removeExcessString.ToString().Replace("[", "").Replace("]", "").Trim();
+                                if (!item.PublisherCreatedDate.HasValue)
+                                {
+                                    item.PublisherCreatedDate = DateTime.UtcNow;
+                                }
 
                                 // add asset download if dont exist
-
-                                if(string.IsNullOrEmpty(item.AssetDownloaded))
+                                if (string.IsNullOrEmpty(item.AssetDownloaded))
                                 {
                                     var payload = new ContentHubListRequestModel()
                                     {
@@ -398,31 +405,64 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                                     if (whitePapers.Data.Items.Any() && !string.IsNullOrEmpty(item.LinkUrl))
                                     {
-                                        var campaign = whitePapers.Data.Items.Where(w => w.LandingPages.Any(a => a.DDGLinksJson.ToLower().Contains(item.LinkUrl.ToLower()))).FirstOrDefault();
+                                        var url = item.LinkUrl.Split("whitepaper/");
 
-                                        if(campaign != null)
+                                        Console.WriteLine($"Current Url: [{item.LinkUrl}]");
+                                        Console.WriteLine($"Split Url: [{url[1]}]");
+
+                                        var campaign = whitePapers.Data.Items.Where(w => w.LandingPages.Any(a => a.DDGLinksJson.ToLower().Contains(url[1].ToLower()))).FirstOrDefault();
+
+                                        if (campaign != null)
                                         {
                                             item.AssetDownloaded = campaign.Title;
                                         }
 
                                         if (item.FormId.HasValue && item.FormId.Value == 0 && campaign != null)
                                         {
-                                            if(campaign.LandingPages.Select(s => s.DDGLinksJson).FirstOrDefault() != null)
+                                            if(campaign.LandingPages.Select(s => s.DDGLinksJson).Any())
                                             {
-                                                var httpFormId = HttpUtility.ParseQueryString(campaign.LandingPages.Select(s => s.DDGLinksJson).FirstOrDefault()).Get("frm=");
 
-                                                if (httpFormId.Contains(","))
+                                                var whitePaperUrl = JsonConvert.DeserializeObject<JToken>(campaign.LandingPages.Select(s => s.DDGLinksJson).FirstOrDefault().ToString());
+
+                                                var urls = whitePaperUrl.ToObject<List<Formlinks>>();
+
+                                                if(urls.Any())
                                                 {
-                                                    item.FormId = Int32.Parse(httpFormId.Split(",")[0]);
+                                                    var httpFormId = HttpUtility.ParseQueryString(urls.FirstOrDefault().Url).Get("frm");
+
+                                                    if (httpFormId != null)
+                                                    {
+                                                        if (httpFormId == urls.FirstOrDefault().FormId.ToString())
+                                                        {
+                                                            item.FormId = urls.FirstOrDefault().FormId;
+                                                        }
+                                                        else
+                                                        {
+                                                            item.FormId = Int32.Parse(httpFormId);
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        item.FormId = urls.FirstOrDefault().FormId;
+                                                    }
                                                 }
                                                 else
                                                 {
-                                                    item.FormId = Int32.Parse(httpFormId);
+                                                    Console.WriteLine($"No url to parse formid");
                                                 }
+                                                
                                             }
                                         }
                                     }
+
+                                    // no formid not yet sync in CH. get formid in convertr thru api call
+                                    if (item.FormId.HasValue && item.FormId.Value == 0)
+                                    {
+                                        item.FormId = _efoService.GetFormIds(item.CampaignId).FirstOrDefault();
+                                    }
                                 }
+
+                                item.JsonResult = JsonConvert.SerializeObject(item);
 
                                 counter++;
                             }
