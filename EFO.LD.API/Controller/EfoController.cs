@@ -202,5 +202,22 @@ namespace EFO.LD.API.Controller
                 return BadRequest(ex);
             }
         }
+
+        [HttpPost("getRecordsByCampaignAndForm")]
+        public IActionResult GetRecordsByCampaignAndForm([FromBody] EfoRecordsByCampaignAndFormIdRequestModel request)
+        {
+            try
+            {
+
+                var response = _efoService.GetRecordsByCampaignAndForm(request).GetAwaiter().GetResult();
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
     }
 }

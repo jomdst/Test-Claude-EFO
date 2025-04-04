@@ -30,5 +30,6 @@ namespace EFO.LD.Core.Interfaces
         BoolResponseModel UpdateEventBridgeRule(EventBridgeScheduleRequestModel request);
 
         List<int> GetFormIds(int cid);
+        Task<PaginatedResultModel<EFOSubmissionModel>> GetRecordsByCampaignAndForm(EfoRecordsByCampaignAndFormIdRequestModel request);
     }
 }
