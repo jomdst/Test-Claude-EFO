@@ -662,6 +662,30 @@ namespace EFO.LD.Repositories.DynamoDB
                 HasChanges = true
             };
         }
+
+        public async Task<PaginatedResultModel<EFOSubmissionDto>> GetRecordsByCampaignAndForm(EfoRecordsByCampaignAndFormIdRequestModel request)
+        {
+            try
+            {
+                var filter = new QueryFilter();
+                string indexName = null;
+
+                var pk = $"TENANTID#{_tenantID}#CAMPAIGN#{request.CampaignId}";
+                filter.AddCondition(EFODBKeys.GSI1PK, QueryOperator.Equal, pk);
+                indexName = EFODBIndexes.GSI1;
+
+                filter.AddCondition(EFODBKeys.FormId, QueryOperator.Equal, request.FormId);
+                filter.AddCondition(EFODBKeys.SK, QueryOperator.Equal, $"V#0");
+
+
+                return _mapper.Map<PaginatedResultModel<EFOSubmissionDto>>(await GetPaginatedResult<EFOSubmissionEntity>(request.Pagination.LastPaginationToken, request.Pagination.Take, filter, indexName));
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
     }
 }
 

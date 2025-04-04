@@ -573,5 +573,18 @@ namespace EFO.LD.Service
 
             return forms.Select(form => form.Id).ToList();
         }
+
+        public async Task<PaginatedResultModel<EFOSubmissionModel>> GetRecordsByCampaignAndForm(EfoRecordsByCampaignAndFormIdRequestModel request)
+        {
+            try
+            {
+                return _mapper.Map<PaginatedResultModel<EFOSubmissionModel>>(await _efoSubmissionRepository.GetRecordsByCampaignAndForm(request));
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
     }
 }

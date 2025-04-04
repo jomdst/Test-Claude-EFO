@@ -45,4 +45,11 @@ namespace EFO.LD.Core.Models
         public bool? IsUploadedToConvertr { get; set; }
         public string Remarks { get; set; }
     }
+
+    public class EfoRecordsByCampaignAndFormIdRequestModel : BaseListRequestModel
+    {
+        public int CampaignId { get; set; }
+        public int FormId { get; set; }
+
+    }
 }
