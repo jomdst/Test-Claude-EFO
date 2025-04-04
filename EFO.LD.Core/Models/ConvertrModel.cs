@@ -69,4 +69,30 @@ namespace EFO.LD.Core.Models.Convertr
         [JsonProperty(PropertyName = "value")]
         public string Value { get; set; }
     }
+
+    public class FormCampaign
+    {
+        [JsonProperty(PropertyName = "id")]
+        public int Id { get; set; }
+
+        [JsonProperty(PropertyName = "form")]
+        public string Form { get; set; }
+    }
+
+    public class DDJLinks
+    {
+        public IEnumerable<Formlinks> DDGLinksJson { get; set; }
+    }
+
+    public class Formlinks
+    {
+        [JsonProperty(PropertyName = "SiteId")]
+        public int SiteId { get; set; }
+
+        [JsonProperty(PropertyName = "FormId")]
+        public int FormId { get; set; }
+
+        [JsonProperty(PropertyName = "Url")]
+        public string Url { get; set; }
+    }
 }

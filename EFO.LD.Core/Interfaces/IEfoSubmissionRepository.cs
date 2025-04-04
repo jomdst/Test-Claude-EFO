@@ -17,5 +17,7 @@ namespace EFO.LD.Core.Interfaces
         Task<BaseChangeTrackedResponseModel<LeadFileTemplateDto>> UpsertLeadFileTemplate(LeadFileTemplateDto dto);
 
         Task DeleteAll();
+
+        Task<PaginatedResultModel<EFOSubmissionDto>> GetRecordsByCampaignAndForm(EfoRecordsByCampaignAndFormIdRequestModel request);
     }
 }

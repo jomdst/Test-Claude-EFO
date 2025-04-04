@@ -338,15 +338,15 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                     {
                                                         new FormFieldModel()
                                                         {
-                                                            Name = "form_id",
-                                                            FieldKey = $"{newForm.Id}_form_id",
+                                                            Name = "email",
+                                                            FieldKey = $"{newForm.Id}_email",
                                                             Text = "text"
                                                         },
 
                                                         new FormFieldModel()
                                                         {
-                                                            Name = "email",
-                                                            FieldKey = $"{newForm.Id}_email",
+                                                            Name = "form_id",
+                                                            FieldKey = $"{newForm.Id}_form_id",
                                                             Text = "text"
                                                         },
 
@@ -551,7 +551,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                         postFields.Email = lead.Email;
                                                         postFields.LastName = lead.LastName;
                                                         postFields.FirstName = lead.FirstName;
-                                                        postFields.PublisherCreatedDate = DateTime.Now;
+                                                        postFields.PublisherCreatedDate = DateTime.UtcNow;
                                                         postFields.AssetDownloaded = string.Empty;
 
                                                         var link = message.LinkUrl.Split("/?ddg");
