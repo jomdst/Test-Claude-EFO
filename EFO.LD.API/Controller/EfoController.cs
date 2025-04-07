@@ -219,5 +219,22 @@ namespace EFO.LD.API.Controller
                 return BadRequest(ex);
             }
         }
+
+        [HttpPost("updateCampaignForms")]
+        public IActionResult updateCampaignForms([FromBody] UpdateRecordsByCampaignAndFormIdRequestModel request)
+        {
+            try
+            {
+
+                var response = _efoService.updateCampaignForms(request).GetAwaiter().GetResult();
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
     }
 }
