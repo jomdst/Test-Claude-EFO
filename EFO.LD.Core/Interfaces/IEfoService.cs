@@ -31,5 +31,6 @@ namespace EFO.LD.Core.Interfaces
 
         List<int> GetFormIds(int cid);
         Task<PaginatedResultModel<EFOSubmissionModel>> GetRecordsByCampaignAndForm(EfoRecordsByCampaignAndFormIdRequestModel request);
+        Task<PaginatedResultModel<EFOSubmissionModel>> updateCampaignForms(UpdateRecordsByCampaignAndFormIdRequestModel request);
     }
 }

@@ -586,5 +586,53 @@ namespace EFO.LD.Service
                 throw;
             }
         }
+
+        public async Task<PaginatedResultModel<EFOSubmissionModel>> updateCampaignForms(UpdateRecordsByCampaignAndFormIdRequestModel request)
+        {
+            try
+            {
+
+                var response = new PaginatedResultModel<EFOSubmissionModel>();
+                var items = new List<EFOSubmissionModel>();
+
+                var payload = new EfoRecordsByCampaignAndFormIdRequestModel()
+                {
+                    CampaignId = request.CampaignId,
+                    FormId = request.FormId,
+                    Pagination = new PaginationModel()
+                    {
+                        Take = request.Pagination.Take,
+                        Skip = request.Pagination.Skip,
+                        IncludeTotal = true
+                    }
+                };
+
+                var result = await _efoSubmissionRepository.GetRecordsByCampaignAndForm(payload);
+
+                if(result.Items.Any())
+                {
+                    foreach(var item in result.Items)
+                    {
+                        item.FormId = request.UploadedFormId;
+                        var record = await _efoSubmissionRepository.UpsertSubmission(item);
+
+                        items.Add(_mapper.Map<EFOSubmissionModel>(record.Data));
+                    }
+                }
+
+                if(items.Any())
+                {
+                    response.Items = items;
+                    response.TotalCount = result.TotalCount;
+                }
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
     }
 }
