@@ -119,7 +119,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
             {
                 var sqsMessage = JsonConvert.SerializeObject(record);
                 Console.WriteLine($"Error. Invalid message.  {sqsMessage}");
-                DeleteMessage(record.ReceiptHandle);
+                //DeleteMessage(record.ReceiptHandle);
                 return Task.CompletedTask;
             }
 
@@ -611,8 +611,8 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                         {
                                                             Console.WriteLine($"Published to [{site}] CampaignId: [{campaignId}] LaunchId: [{message.LaunchId}] Contact Email: [{lead.Email}] FormId: [{formId}]");
 
-                                                            // Delete message if successful
-                                                            DeleteMessage(record.ReceiptHandle);
+                                                            // Delete message if successful published
+                                                            //DeleteMessage(record.ReceiptHandle);
 
                                                             Console.WriteLine($"Done deleting queue. ContactId: [{message.ContactId}] LaunchId: [{message.LaunchId}]");
                                                         }
@@ -668,7 +668,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                 }
 
                 // send to DLQ
-                if(approximateReceiveCount == 10)
+                if(approximateReceiveCount == 3)
                 {
                     Console.WriteLine($"MesssageId: {record.MessageId} ApproximateReceiveCount: {approximateReceiveCount}");
                     Console.WriteLine($"Sending to {_efoSettings.AdestraDLQUrl}");
@@ -677,8 +677,8 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                     Console.WriteLine($"Successfully published to AdestraDLQ MesssageId: {record.MessageId} ContactId: {message.ContactId} LaunchId: {message.LaunchId} LinkUrl: {message.LinkUrl}");
 
-                    // Delete this message in the queue
-                    DeleteMessage(record.ReceiptHandle);
+                    // Delete this message if published to DLQ successfully
+                    //DeleteMessage(record.ReceiptHandle);
 
                     Console.WriteLine($"Done deleting queue. ContactId: [{message.ContactId}] LaunchId: [{message.LaunchId}]");
                 }
@@ -702,7 +702,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                 // Format and display the TimeSpan value
                 string elapsedTime = String.Format("{0:00}:{1:00}:{2:00}.{3:00}", ts.Hours, ts.Minutes, ts.Seconds, ts.Milliseconds / 10);
                 
-                DeleteMessage(record.ReceiptHandle);
+                //DeleteMessage(record.ReceiptHandle);
                 var errrorMessage = (ex is RestServerSideException) ? $"{((RestServerSideException)ex).Content}. status[{((RestServerSideException)ex).HttpCode}]. {ex.Message}" : ex.Message;
                 Console.WriteLine($"Error executing record[{JsonConvert.SerializeObject(record)}]. Exception: {errrorMessage}, StackTrace: {ex.StackTrace}]");
             }
