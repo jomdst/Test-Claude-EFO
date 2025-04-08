@@ -312,7 +312,7 @@ Resources:
       ReceiveMessageWaitTimeSeconds: 20
       RedrivePolicy:
         deadLetterTargetArn : !GetAtt AdestraSubmissionDLQ.Arn
-        maxReceiveCount : 5
+        maxReceiveCount : 10
       Tags: 
         - Key: ENVIRONMENT
           Value: !Ref AppEnvironment
@@ -332,6 +332,7 @@ Resources:
           LAMBDA_NET_SERIALIZER_DEBUG: true
           ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
           EfoSettings__AdestraQueueUrl: !Ref AdestraSubmissionQueue
+          EfoSettings__AdestraDLQUrl: !Ref AdestraSubmissionDLQ
       Handler: "EFO.LD.Handlers.AdestraSubmission::EFO.LD.Handlers.AdestraSubmission.Function::FunctionHandler"
       Events:
         SQSEvent:
@@ -340,6 +341,7 @@ Resources:
             Queue: !GetAtt AdestraSubmissionQueue.Arn
             BatchSize: 1
             Enabled: true
+            VisibilityTimeout: 120
             ScalingConfig:
               MaximumConcurrency: 10
       VpcConfig:

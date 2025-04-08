@@ -52,4 +52,12 @@ namespace EFO.LD.Core.Models
         public int FormId { get; set; }
 
     }
+    public class UpdateRecordsByCampaignAndFormIdRequestModel : BaseListRequestModel
+    {
+        public int CampaignId { get; set; }
+        public int FormId { get; set; }
+        public int UploadedFormId { get; set; }
+
+    }
+
 }

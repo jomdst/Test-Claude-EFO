@@ -22,6 +22,7 @@ using System.Reflection;
 using System.Reflection.Metadata.Ecma335;
 using System.Text;
 using System.Threading.Tasks;
+using static Amazon.Lambda.SQSEvents.SQSEvent;
 using static System.Net.Mime.MediaTypeNames;
 
 namespace EFO.LD.Service
@@ -298,7 +299,29 @@ namespace EFO.LD.Service
                 LogUtils.LogInfo($"Publishing: {serialized}");
                 await _sqsPublisher.PublishMessage(req);
 
-                LogUtils.LogInfo($"Successfully published adestra entry.");
+                LogUtils.LogInfo($"Successfully published Adestra entry.");
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public async Task PublishAdestraDLQEntry(AdestraEntryModel adestraEntry)
+        {
+            try
+            {
+                var serialized = JsonConvert.SerializeObject(adestraEntry);
+
+                var req = new SendMessageRequest();
+                req.QueueUrl = _efoSettings.AdestraDLQUrl;
+                req.MessageBody = serialized;
+
+                LogUtils.LogInfo($"Publishing: {serialized}");
+                await _sqsPublisher.PublishMessage(req);
+
+                LogUtils.LogInfo($"Successfully published Adestra DLQ entry.");
             }
             catch (Exception ex)
             {

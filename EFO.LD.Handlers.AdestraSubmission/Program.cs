@@ -1,4 +1,5 @@
 ﻿using Amazon.Lambda.SQSEvents;
+using Amazon.Runtime.Internal.Transform;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,9 +18,10 @@ namespace EFO.LD.Handlers.AdestraSubmission
                 Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "DEVELOP");
                 Environment.SetEnvironmentVariable("EfoSettings__EfoSubmissionTable", "develop-efo-EfoSubmissionTable-89KUH4J0IUB2");
                 Environment.SetEnvironmentVariable("EfoSettings__AdestraQueueUrl", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-AdestraSubmissionQueue-RbyGjbigb0Hy");
-                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "ASIAS7BTOPVMYAJMZVU3");
-                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "a7JKAcAnzwyCr8xc6I/nk4tyVYAck5MhEzqSIn4p");
-                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "IQoJb3JpZ2luX2VjEMX//////////wEaCXVzLWVhc3QtMiJIMEYCIQDUuH/Iqi4FO8ZbL42RD5ROXr4ssUCluElolhs7OS5/sAIhAMLl3AdpGu5WqW+TrSR3kiaK5u76gOnfeBENyLGw/YHUKpkDCC8QABoMMjA0MTE4ODUwOTA1IgxEirsuv6rl4fcgSB4q9gI4EaNqBSBVFN89BsB/ZNzEjFWmObYSX0QylPxHXK8ka7TjekHOxOCz6UmaqzSEQongNaw6yE97EtE0vS2nGXx8qwSgFDhbhtCeiSM2x3LcosmO7TuVjxqUt3equgjjFhNud5kKh6eRBOxlh1F4xKKXLNpcUZnAU2tvPJNLzWp7LFQqNY3t6fCUjQbQWlTCZFrxXG34W1iMMNMkPP4lPC5y5zSJVWU1LwZROM0X34iGAoCjW/LimqnmDGtO+NaBIyGjolQ6QUs+dMCGHb5KB4GAaRpARwcDKHLYsuMdi3d/jFBZ/3psFV+PAfnXG19CgByMDIYNEnZXOrd0yCRSDKesCH30D39DSoH+UUirYejqQ+WUPSr5rqnXuFakcTpOjkb+AReYNzbr1kMbVsntcF5y7zdWDt8l/p1OuH5n2EicC9NSdZC0Zwr1wCGOIcxobD8sSeKZ4+TKs8Wis9q3BDFzRMqAxGWovb4RcM0KpoLIM75XDIeH6zDegJC/BjqlAeQP9dWmThI1PMOHtyiruV8U6EIIeARuGqNqyYh2X/xDjJNXbSZO++m4ukMxGi3SxGmlWd56Yc9/uPwYzT2g6hJTKuRuAzzh4Xo1mkTBkYkPfOExLwCaN6gSpiuTth4kAbHKAs5MOn9GRFkOIWOpqsFtLXEU3pQ/qS7CqoPRqP/CwRLkC4aeX2UEWhrj1OeqE0yoiKsv+28CspEMIhe8di/Jg9ivFQ==");
+                Environment.SetEnvironmentVariable("EfoSettings__AdestraDLQUrl", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-AdestraSubmissionDLQ-I2SNfYtER5e4");
+                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "");
+                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "");
+                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "");
 
                 var func = new Function();
                 var evnt = new SQSEvent();
@@ -27,7 +29,31 @@ namespace EFO.LD.Handlers.AdestraSubmission
                 evnt.Records = new List<SQSMessage>();
                 evnt.Records.Add(new SQSMessage
                 {
-                    Body = "{\"ContactId\":17870327,\"LaunchId\":28594,\"WorkspaceId\":26,\"LinkUrl\":\"https://sqa.theenterpriseguide.com/whitepaper/keeping-employee-records-everything-you-need-to-know-4/?ddg=70382dc9f27140beae2111c22619ab1d&frm=13832&utm_source=adestra&utm_medium=email&utm_id=71551&em=$AMF_FIELD_email$&cq1=Time_consuming_manual_processes\", \"WordpressEndpoint\":\"https://sqa.theenterpriseguide.com/wp-json/\"}"
+                    MessageId = "aa619a2b-c091-4caa-90ff-ec43129b9d6a",
+                    Body = "{\"ContactId\":17559373,\"LaunchId\":31261,\"LinkUrl\":\"https://theenterpriseguide.com/whitepaper/2024-economist-report/?ddg=3370df51315945f6bb30052b531bb56e&frm=14139&utm_source=adestra&utm_medium=email&utm_id=71655&em=$AMF_FIELD_email$&cq1=burnout_and_retention\",\"WorkspaceId\":26,\"WordpressEndpoint\":\"https://sqa.theenterpriseguide.com/wp-json/\"}",
+                    Attributes = new Dictionary<string, string>()
+                    {
+                        {
+                            "ApproximateReceiveCount", "10" 
+                        },
+                        {
+                            "AWSTraceHeader", "Root=1-67f5055f-5fbc43b26dd7ff7b4227a05d;Parent=d88021468869e5f8;Sampled=1;Lineage=1:ab8a1979:0"
+                        },
+                        {
+                            "SentTimestamp", "1744110955833"
+                        },
+                        {
+                            "SenderId", "AROAS7BTOPVMXTWVEHO4S:develop-efo-AdestraDistributorFunction-1Xmxo3wiwhVB"
+                        },
+                        {
+                            "ApproximateFirstReceiveTimestamp", "1744111201935"
+                        }
+                    },
+                    MessageAttributes = null,
+                    Md5OfBody = "5b3b1b73f52152c9ec67eaefc6d1a704",
+                    AwsRegion = "us-east-2",
+                    EventSource = "aws:sqs",
+                    EventSourceArn = "arn:aws:sqs:us-east-2:204118850905:develop-efo-AdestraSubmissionQueue-RbyGjbigb0Hy"
                 });
 
                 func.FunctionHandler(evnt, null);
