@@ -119,7 +119,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
             {
                 var sqsMessage = JsonConvert.SerializeObject(record);
                 Console.WriteLine($"Error. Invalid message.  {sqsMessage}");
-                //DeleteMessage(record.ReceiptHandle);
+                DeleteMessage(record.ReceiptHandle);
                 return Task.CompletedTask;
             }
 
@@ -678,7 +678,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                     Console.WriteLine($"Successfully published to AdestraDLQ MesssageId: {record.MessageId} ContactId: {message.ContactId} LaunchId: {message.LaunchId} LinkUrl: {message.LinkUrl}");
 
                     // Delete this message if published to DLQ successfully
-                    //DeleteMessage(record.ReceiptHandle);
+                    DeleteMessage(record.ReceiptHandle);
 
                     Console.WriteLine($"Done deleting queue. ContactId: [{message.ContactId}] LaunchId: [{message.LaunchId}]");
                 }
@@ -702,7 +702,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                 // Format and display the TimeSpan value
                 string elapsedTime = String.Format("{0:00}:{1:00}:{2:00}.{3:00}", ts.Hours, ts.Minutes, ts.Seconds, ts.Milliseconds / 10);
                 
-                //DeleteMessage(record.ReceiptHandle);
+                DeleteMessage(record.ReceiptHandle);
                 var errrorMessage = (ex is RestServerSideException) ? $"{((RestServerSideException)ex).Content}. status[{((RestServerSideException)ex).HttpCode}]. {ex.Message}" : ex.Message;
                 Console.WriteLine($"Error executing record[{JsonConvert.SerializeObject(record)}]. Exception: {errrorMessage}, StackTrace: {ex.StackTrace}]");
             }
