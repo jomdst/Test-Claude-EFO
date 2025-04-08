@@ -17,6 +17,8 @@ using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Adestra;
 using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
+using EFO.LD.Service;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Stripe;
@@ -48,19 +50,22 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
         IAdestraGateway _adestraGateway;
         IWordPressGateway _wordPressGateway;
         IAdestraRepository _adestraRepository;
+        IAdestraService _adestraService;
 
         public AdestraSubmissionHandler(
             EfoSettings efoSettings,
             ICmsSiteListSettings siteListSettings,
             IAdestraGateway adestraGateway,
             IWordPressGateway wordPressGateway,
-            IAdestraRepository adestraRepository) 
+            IAdestraRepository adestraRepository,
+            IAdestraService adestraService) 
         {
             _efoSettings = efoSettings;
             _siteListSettings = siteListSettings;
             _adestraGateway = adestraGateway;
             _wordPressGateway = wordPressGateway;
             _adestraRepository = adestraRepository;
+            _adestraService = adestraService;
 
             var region = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);
 
@@ -79,7 +84,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
             Stopwatch stopWatch = new Stopwatch();
             stopWatch.Start();
 
-            Console.WriteLine("Start Time Processing Adestra Submission.");
+            Console.WriteLine($"Start Time Processing Adestra Submission. MesssageId: {record.MessageId}");
 
             string formId = string.Empty;
             string site = string.Empty;
@@ -89,6 +94,24 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
             string cq2Answer = string.Empty;
             int projectId = 0;
             int queryStringFormId = 0;
+
+            int approximateReceiveCount = 0;
+
+            if (record.Attributes.Any())
+            {
+                string key = "ApproximateReceiveCount";
+
+                if (record.Attributes.TryGetValue(key, out string value))
+                {
+                    Console.WriteLine($"MesssageId: {record.MessageId} - ApproximateReceiveCount: {value}.");
+                    Console.WriteLine($"ApproximateReceiveCount: {value}");
+                    approximateReceiveCount = Int32.Parse(value);
+                }
+                else
+                {
+                    Console.WriteLine($"MesssageId: {record.MessageId} Key '{key}' not found.");
+                }
+            }
 
             var message = JsonConvert.DeserializeObject<AdestraEntryModel>(record.Body);
 
@@ -587,6 +610,11 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                         if (published != null && published.HasValues && !published.ToString().ToLower().Contains("error"))
                                                         {
                                                             Console.WriteLine($"Published to [{site}] CampaignId: [{campaignId}] LaunchId: [{message.LaunchId}] Contact Email: [{lead.Email}] FormId: [{formId}]");
+
+                                                            // Delete message if successful
+                                                            DeleteMessage(record.ReceiptHandle);
+
+                                                            Console.WriteLine($"Done deleting queue. ContactId: [{message.ContactId}] LaunchId: [{message.LaunchId}]");
                                                         }
                                                         else
                                                         {
@@ -639,6 +667,22 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                     Console.WriteLine($"Failed - No contact result in adestra");
                 }
 
+                // send to DLQ
+                if(approximateReceiveCount == 10)
+                {
+                    Console.WriteLine($"MesssageId: {record.MessageId} ApproximateReceiveCount: {approximateReceiveCount}");
+                    Console.WriteLine($"Sending to {_efoSettings.AdestraDLQUrl}");
+
+                    _adestraService.PublishAdestraDLQEntry(message).GetAwaiter().GetResult();
+
+                    Console.WriteLine($"Successfully published to AdestraDLQ MesssageId: {record.MessageId} ContactId: {message.ContactId} LaunchId: {message.LaunchId} LinkUrl: {message.LinkUrl}");
+
+                    // Delete this message in the queue
+                    DeleteMessage(record.ReceiptHandle);
+
+                    Console.WriteLine($"Done deleting queue. ContactId: [{message.ContactId}] LaunchId: [{message.LaunchId}]");
+                }
+
                 stopWatch.Stop();
 
                 TimeSpan ts = stopWatch.Elapsed;
@@ -647,10 +691,6 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                 string elapsedTime = String.Format("{0:00}:{1:00}:{2:00}.{3:00}", ts.Hours, ts.Minutes, ts.Seconds, ts.Milliseconds / 10);
 
                 Console.WriteLine($"Done Processing Adestra Submission: {elapsedTime}");
-
-                DeleteMessage(record.ReceiptHandle);
-
-                Console.WriteLine($"Done deleting queue. ContactId: [{message.ContactId}] LaunchId: [{message.LaunchId}]");
             }
             catch(Exception ex)
             {
