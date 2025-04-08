@@ -611,8 +611,8 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                         {
                                                             Console.WriteLine($"Published to [{site}] CampaignId: [{campaignId}] LaunchId: [{message.LaunchId}] Contact Email: [{lead.Email}] FormId: [{formId}]");
 
-                                                            // Delete message if successful published
-                                                            //DeleteMessage(record.ReceiptHandle);
+                                                            // Delete message if successfully published
+                                                            DeleteMessage(record.ReceiptHandle);
 
                                                             Console.WriteLine($"Done deleting queue. ContactId: [{message.ContactId}] LaunchId: [{message.LaunchId}]");
                                                         }
@@ -668,7 +668,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                 }
 
                 // send to DLQ
-                if(approximateReceiveCount == 3)
+                if(approximateReceiveCount == 10)
                 {
                     Console.WriteLine($"MesssageId: {record.MessageId} ApproximateReceiveCount: {approximateReceiveCount}");
                     Console.WriteLine($"Sending to {_efoSettings.AdestraDLQUrl}");

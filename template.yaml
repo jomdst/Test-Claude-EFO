@@ -312,7 +312,7 @@ Resources:
       ReceiveMessageWaitTimeSeconds: 20
       RedrivePolicy:
         deadLetterTargetArn : !GetAtt AdestraSubmissionDLQ.Arn
-        maxReceiveCount : 10
+        maxReceiveCount : 11
       Tags: 
         - Key: ENVIRONMENT
           Value: !Ref AppEnvironment
@@ -320,7 +320,7 @@ Resources:
           Value: CONTENT-HUB
         - Key: APPLICATION
           Value: CONTENT-HUB
-      VisibilityTimeout: 2
+      VisibilityTimeout: 120
 
   AdestraSubmissionFunction:
     Type: AWS::Serverless::Function
@@ -378,7 +378,7 @@ Resources:
     Type: AWS::Events::Rule
     Properties:      
       Name: !Sub 'efo-adestra-distributor-scheduler-${AppEnvironment}'
-      ScheduleExpression: "cron(*/2 * ? * MON,TUE,WED,THU,FRI,SAT,SUN *)"
+      ScheduleExpression: "cron(*/8 * ? * MON,TUE,WED,THU,FRI,SAT,SUN *)"
       State: "ENABLED"
       Targets: 
         - Arn: !GetAtt AdestraDistributorFunction.Arn
@@ -832,6 +832,7 @@ Resources:
               - sqs:ListQueueTags
               - sqs:ChangeMessageVisibilityBatch
               - sqs:DeleteMessage
+              - sqs:PurgeQueue 
             Effect: Allow
             Resource:
               - !Sub 'arn:aws:sqs:*:${AWS::AccountId}:*'
