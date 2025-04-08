@@ -320,7 +320,7 @@ Resources:
           Value: CONTENT-HUB
         - Key: APPLICATION
           Value: CONTENT-HUB
-      VisibilityTimeout: 120
+      VisibilityTimeout: 2
 
   AdestraSubmissionFunction:
     Type: AWS::Serverless::Function
