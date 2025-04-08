@@ -320,7 +320,7 @@ Resources:
           Value: CONTENT-HUB
         - Key: APPLICATION
           Value: CONTENT-HUB
-      VisibilityTimeout: 900
+      VisibilityTimeout: 120
 
   AdestraSubmissionFunction:
     Type: AWS::Serverless::Function
@@ -341,7 +341,6 @@ Resources:
             Queue: !GetAtt AdestraSubmissionQueue.Arn
             BatchSize: 1
             Enabled: true
-            VisibilityTimeout: 120
             ScalingConfig:
               MaximumConcurrency: 10
       VpcConfig:
