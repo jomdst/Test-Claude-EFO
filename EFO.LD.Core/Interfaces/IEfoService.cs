@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
+using EFO.LD.Core.Models.SQS;
 using Newtonsoft.Json.Linq;
 
 namespace EFO.LD.Core.Interfaces
@@ -32,5 +33,8 @@ namespace EFO.LD.Core.Interfaces
         List<int> GetFormIds(int cid);
         Task<PaginatedResultModel<EFOSubmissionModel>> GetRecordsByCampaignAndForm(EfoRecordsByCampaignAndFormIdRequestModel request);
         Task<PaginatedResultModel<EFOSubmissionModel>> updateCampaignForms(UpdateRecordsByCampaignAndFormIdRequestModel request);
+        
+        BoolResponseModel UpdateVisibilityTimeout(SQSVisibilityTimeoutRequestModel request);
+        BoolResponseModel PurgeQueue(SQSPurgeQueueRequestModel request);
     }
 }

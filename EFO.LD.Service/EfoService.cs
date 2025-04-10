@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Amazon;
 using Amazon.EventBridge;
 using Amazon.EventBridge.Model;
+using Amazon.SQS;
 using Amazon.SQS.Model;
 using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
@@ -14,6 +15,7 @@ using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
+using EFO.LD.Core.Models.SQS;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Convertr;
@@ -25,6 +27,7 @@ namespace EFO.LD.Service
     public class EfoService : IEfoService
     {
         EfoSettings _efoSettings;
+        AmazonSQSClient _client;
 
         IMapper _mapper;
 
@@ -47,6 +50,17 @@ namespace EFO.LD.Service
             _convertrGateway = convertrGateway;
             _efoSubmissionRepository = efoSubmissionRepository;
             _sqsPublisher = sqsPublisher;
+
+            var region = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);
+
+            if (!string.IsNullOrWhiteSpace(_efoSettings.AccessKey) && !string.IsNullOrWhiteSpace(_efoSettings.SecretKey) && !string.IsNullOrEmpty(_efoSettings.SessionToken))
+            {
+                _client = new AmazonSQSClient(_efoSettings.AccessKey, _efoSettings.SecretKey, _efoSettings.SessionToken, region);
+            }
+            else
+            {
+                _client = new AmazonSQSClient(region);
+            }
         }
 
         public async Task<EFOSubmissionModel> GetEfoSubmission(GetEfoSubmissionRequestModel request)
@@ -624,6 +638,97 @@ namespace EFO.LD.Service
                 {
                     response.Items = items;
                     response.TotalCount = result.TotalCount;
+                }
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public BoolResponseModel UpdateVisibilityTimeout(SQSVisibilityTimeoutRequestModel request)
+        {
+            try
+            {
+
+                var response = new BoolResponseModel();
+                var messages = new List<string>();
+
+                // Receive messages.
+                var rcvRequest = new ReceiveMessageRequest
+                {
+                    MessageAttributeNames = new List<string>() { "All" },
+                    QueueUrl = request.QueueUrl
+                };
+                var rcvResponse = _client.ReceiveMessageAsync(rcvRequest).GetAwaiter().GetResult();
+
+                // Change visibility timeout for each message.
+                if (rcvResponse.Messages.Any())
+                {
+                    foreach (var message in rcvResponse.Messages)
+                    {
+                        var visRequest = new ChangeMessageVisibilityRequest
+                        {
+                            QueueUrl = request.QueueUrl,
+                            ReceiptHandle = message.ReceiptHandle,
+                            VisibilityTimeout = request.VisibilityTimeoutInSeconds
+                        };
+
+                        var result = _client.ChangeMessageVisibilityAsync(visRequest).GetAwaiter().GetResult();
+
+                        if (result != null && result.HttpStatusCode == System.Net.HttpStatusCode.OK)
+                        {
+                            response.Data.Success = true;
+                        }
+                    }
+                }
+                else
+                {
+                    messages.Add("No messages to change visibility for.");
+
+                }
+
+                if (messages.Any())
+                {
+                    response.Errors = messages;
+                    response.Data.Success = false;
+                }
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public BoolResponseModel PurgeQueue(SQSPurgeQueueRequestModel request)
+        {
+            try
+            {
+
+                var response = new BoolResponseModel();
+                var messages = new List<string>();
+
+                var purged = _client.PurgeQueueAsync(request.QueueUrl).GetAwaiter().GetResult();
+
+                if(purged.HttpStatusCode == System.Net.HttpStatusCode.OK)
+                {
+                    response.Data.Success = true;
+                }
+                else
+                {
+                    messages.Add($"Failed to purged queue: {request.QueueUrl}");
+                }
+
+                if (messages.Any())
+                {
+                    response.Errors = messages;
+                    response.Data.Success = false;
                 }
 
                 return response;
