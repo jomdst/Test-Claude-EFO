@@ -2,6 +2,7 @@
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.SQS;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EFO.LD.API.Controller
@@ -227,6 +228,40 @@ namespace EFO.LD.API.Controller
             {
 
                 var response = _efoService.updateCampaignForms(request).GetAwaiter().GetResult();
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
+
+        [HttpPost("updateVisibilityTimeout")]
+        public IActionResult UpdateVisibilityTimeout([FromBody] SQSVisibilityTimeoutRequestModel request)
+        {
+            try
+            {
+
+                var response = _efoService.UpdateVisibilityTimeout(request);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
+
+        [HttpPost("purgeQueue")]
+        public IActionResult PurgeQueue([FromBody] SQSPurgeQueueRequestModel request)
+        {
+            try
+            {
+
+                var response = _efoService.PurgeQueue(request);
 
                 return Ok(response);
             }
