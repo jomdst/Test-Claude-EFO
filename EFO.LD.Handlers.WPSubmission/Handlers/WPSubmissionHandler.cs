@@ -338,44 +338,11 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                     foreach (var field in fieldValues)
                     {
-                        //var entry = new EntryResultModel();
-
-                        //entry.JsonResult = field.ToString().Trim();
-
-                        //foreach (var item in ((JObject)field))
-                        //{
-                        //    if (item.Key.ToLower() == "email")
-                        //    {
-                        //        entry.Email = item.Value.ToString();
-                        //    }
-
-                        //    if (item.Key.ToLower() == "publisher_created_date__c")
-                        //    {
-                        //        //var dt = DateTime.Parse(item.Value.ToString());
-
-                        //        DateTime dt = DateTime.Parse(item.Value.ToString(), new System.Globalization.CultureInfo("en-US"));
-
-                        //        entry.PublisherCreatedDate = dt;
-                        //    }
-
-                        //    if (item.Key.ToLower() == "form_id")
-                        //    {
-                        //        entry.FormId = Convert.ToInt32(item.Value);
-                        //    }
-
-                        //    if (entry.Email != null && entry.PublisherCreatedDate.HasValue && entry.FormId.HasValue)
-                        //    {
-                        //        break;
-                        //    }
-                        //}
 
                         var items = field.ToObject<List<EntryResultModel>>();
 
                         if (items.Any())
                         {
-                            var jsonResults = JsonConvert.DeserializeObject<JToken>(field.ToString()).ToList();
-
-                            int counter = 0;
 
                             foreach (var item in items)
                             {
@@ -458,13 +425,41 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                     // no formid not yet sync in CH. get formid in convertr thru api call
                                     if (item.FormId.HasValue && item.FormId.Value == 0)
                                     {
-                                        item.FormId = _efoService.GetFormIds(item.CampaignId).FirstOrDefault();
+                                        var formIds = _efoService.GetFormIds(item.CampaignId);
+
+                                        if (formIds.Any())
+                                        {
+                                            // default add
+                                            item.FormId = formIds.FirstOrDefault();
+
+                                            if (formIds.Count() > 1)
+                                            {
+                                                // loop to get multiple form_id except index 0
+
+                                                foreach(var formIdItem in formIds.Skip(1))
+                                                {
+
+                                                    var multipleFormIdData = new EntryResultModel()
+                                                    {
+                                                        CampaignId = item.CampaignId,
+                                                        Email = item.Email,
+                                                        AssetDownloaded = item.AssetDownloaded,
+                                                        PublisherCreatedDate = item.PublisherCreatedDate,
+                                                        LinkUrl = item.LinkUrl,
+                                                        FormId = formIdItem
+                                                    };
+
+                                                    multipleFormIdData.JsonResult = JsonConvert.SerializeObject(multipleFormIdData);
+
+                                                    // add the duplicate form id with same record
+                                                    response.Add(multipleFormIdData);
+                                                }
+                                            }
+                                        }
                                     }
                                 }
 
                                 item.JsonResult = JsonConvert.SerializeObject(item);
-
-                                counter++;
                             }
 
                             response.AddRange(items);
