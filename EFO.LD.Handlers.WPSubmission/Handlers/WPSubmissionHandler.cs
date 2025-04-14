@@ -399,7 +399,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                             item.AssetDownloaded = campaign.Title;
                                         }
 
-                                        if (item.FormId.HasValue && item.FormId.Value == 0 && campaign != null && campaign.LandingPages.Any())
+                                        if (item.FormId.HasValue && item.FormId.Value == 0 && campaign != null)
                                         {
                                             int siteId = 0;
 
