@@ -16,5 +16,7 @@ namespace EFO.LD.Gateways.Contact
         Dictionary<string, string> ContactHeaders();
         ContactResponseModel GetContactByCidAndEmail(ContactRequestModel request);
         GetWhitePapersResponseModel GetWhitePapers(ContentHubListRequestModel request);
+        GetWhitePapersResponseModel GetWhitePaperTitleByCampaignId(ContentHubListRequestModel request);
+        LandingPageListingModel GetLandingPageListing(LandingPageListingRequestModel request);
     }
 }
