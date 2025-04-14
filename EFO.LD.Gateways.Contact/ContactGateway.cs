@@ -77,5 +77,43 @@ namespace EFO.LD.Gateways.Contact
 
             return response;
         }
+
+        public GetWhitePapersResponseModel GetWhitePaperTitleByCampaignId(ContentHubListRequestModel request)
+        {
+            var response = new GetWhitePapersResponseModel();
+
+            response = Policy
+                      .Handle<RestTimeoutException>()
+                      .WithRetryPolicy()
+                      .InvokeResiliently<GetWhitePapersResponseModel>(() =>
+                      {
+                          return WebApiHelper.PostRestJson<GetWhitePapersResponseModel>(
+                           _efoSettings.ContentHubApiUrl,
+                           $"/api/leads/getWhitePaperTitleByCampaignId",
+                           request,
+                           _authHeaders);
+                      });
+
+            return response;
+        }
+
+        public LandingPageListingModel GetLandingPageListing(LandingPageListingRequestModel request)
+        {
+            var response = new LandingPageListingModel();
+
+            response = Policy
+                      .Handle<RestTimeoutException>()
+                      .WithRetryPolicy()
+                      .InvokeResiliently<LandingPageListingModel>(() =>
+                      {
+                          return WebApiHelper.PostRestJson<LandingPageListingModel>(
+                           _efoSettings.ContentHubApiUrl,
+                           $"/api/leads/getLandingPageListing",
+                           request,
+                           _authHeaders);
+                      });
+
+            return response;
+        }
     }
 }
