@@ -13,10 +13,12 @@ using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Contact;
 using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
+using Microsoft.VisualBasic;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using StackExchange.Redis;
 using System.Security.Claims;
+using System.Text.RegularExpressions;
 using System.Web;
 using static System.Net.Mime.MediaTypeNames;
 
@@ -366,7 +368,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                         }
                                     };
 
-                                    var whitePapers = _contactGateway.GetWhitePapers(payload);
+                                    var whitePapers = _contactGateway.GetWhitePaperTitleByCampaignId(payload);
 
                                     //item.LinkUrl = "https://sqa.theenterpriseguide.com/whitepaper/keeping-employee-records-everything-you-need-to-know-4";
 
@@ -377,19 +379,61 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                         Console.WriteLine($"Current Url: [{item.LinkUrl}]");
                                         Console.WriteLine($"Split Url: [{url[1]}]");
 
-                                        var campaign = whitePapers.Data.Items.Where(w => w.LandingPages.Any(a => a.DDGLinksJson.ToLower().Contains(url[1].ToLower()))).FirstOrDefault();
+                                        WhitePaperListingModel campaign = null;
+
+                                        foreach(var whitePaper in whitePapers.Data.Items)
+                                        {
+                                            var title = RemoveSpecialCharacters(whitePaper.Title).ToLower();
+
+                                            var linkUrl = RemoveSpecialCharacters(url[1]).ToLower();
+
+                                            if(title.Contains(linkUrl))
+                                            {
+                                                campaign = whitePapers.Data.Items.Where(w => w.WhitePaperId == whitePaper.WhitePaperId).FirstOrDefault();
+                                                break;
+                                            }
+                                        }
 
                                         if (campaign != null)
                                         {
                                             item.AssetDownloaded = campaign.Title;
                                         }
 
-                                        if (item.FormId.HasValue && item.FormId.Value == 0 && campaign != null)
+                                        if (item.FormId.HasValue && item.FormId.Value == 0 && campaign != null && campaign.LandingPages.Any())
                                         {
-                                            if(campaign.LandingPages.Select(s => s.DDGLinksJson).Any())
+                                            int siteId = 0;
+
+                                            if (item.LinkUrl.ToLower().Contains(SiteConstants.ST))
+                                            {
+                                                siteId = 1;
+                                            }
+
+                                            if (item.LinkUrl.ToLower().Contains(SiteConstants.EG))
+                                            {
+                                                siteId = 2;
+                                            }
+
+                                            if (item.LinkUrl.ToLower().Contains(SiteConstants.TTI))
+                                            {
+                                                siteId = 3;
+                                            }
+
+                                            // api call GetLandingPageListing
+
+                                            var landingPageListing = new LandingPageListingRequestModel()
+                                            {
+                                                SiteId = siteId,
+                                                CampaignId = item.CampaignId,
+                                                WhitePaperId = campaign.WhitePaperId,
+                                                LandingPageId = campaign.LandingPages.Select(s => s.LandingPageId).FirstOrDefault()
+                                            };
+
+                                            var landingPage = _contactGateway.GetLandingPageListing(landingPageListing);
+
+                                            if (landingPage != null)
                                             {
 
-                                                var whitePaperUrl = JsonConvert.DeserializeObject<JToken>(campaign.LandingPages.Select(s => s.DDGLinksJson).FirstOrDefault().ToString());
+                                                var whitePaperUrl = JsonConvert.DeserializeObject<JToken>(landingPage.DDGLinksJson);
 
                                                 var urls = whitePaperUrl.ToObject<List<Formlinks>>();
 
@@ -466,6 +510,18 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                         }
                     }
                 }
+            }
+
+            return response;
+        }
+
+        private string RemoveSpecialCharacters(string title)
+        {
+            var response = string.Empty;
+
+            if(!string.IsNullOrEmpty(title))
+            {
+                response = Regex.Replace(title, @"[^a-zA-Z\d]", string.Empty);
             }
 
             return response;
