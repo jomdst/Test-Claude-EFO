@@ -105,18 +105,18 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                     Console.WriteLine($"No Submission for EG. This time {submissionTime}");
                 }
 
-                //var submissionDataTTI = _efoService.GetEntries((int)SitesEnum.TTI, timeInSeconds, null);
+                var submissionDataTTI = _efoService.GetEntries((int)SitesEnum.TTI, timeInSeconds, null);
 
-                //if (submissionDataTTI != null)
-                //{
-                //    entries.Add(submissionDataTTI);
+                if (submissionDataTTI != null)
+                {
+                    entries.Add(submissionDataTTI);
 
-                //    Console.WriteLine($"Submission Data for EG {submissionDataTTI}");
-                //}
-                //else
-                //{
-                //    Console.WriteLine($"No Submission for EG. This time {submissionTime}");
-                //}
+                    Console.WriteLine($"Submission Data for TTI {submissionDataTTI}");
+                }
+                else
+                {
+                    Console.WriteLine($"No Submission for TTI. This time {submissionTime}");
+                }
 
                 if (entries != null)
                 {
