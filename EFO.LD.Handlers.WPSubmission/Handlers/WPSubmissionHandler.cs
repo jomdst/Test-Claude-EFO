@@ -111,11 +111,11 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                 {
                     entries.Add(submissionDataTTI);
 
-                    Console.WriteLine($"Submission Data for EG {submissionDataTTI}");
+                    Console.WriteLine($"Submission Data for TTI {submissionDataTTI}");
                 }
                 else
                 {
-                    Console.WriteLine($"No Submission for EG. This time {submissionTime}");
+                    Console.WriteLine($"No Submission for TTI. This time {submissionTime}");
                 }
 
                 if (entries != null)
@@ -399,7 +399,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                             item.AssetDownloaded = campaign.Title;
                                         }
 
-                                        if (item.FormId.HasValue && item.FormId.Value == 0 && campaign != null && campaign.LandingPages.Any())
+                                        if (item.FormId.HasValue && item.FormId.Value == 0 && campaign != null)
                                         {
                                             int siteId = 0;
 
