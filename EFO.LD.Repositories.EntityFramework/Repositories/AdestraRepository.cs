@@ -190,5 +190,25 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
             return response;
         }
+
+        public WPSettingDto GetLatestWPSetting()
+        {
+            WPSettingDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                var foundWPSettings = ctx.WPSetting
+                                         .AsNoTracking()
+                                         .OrderByDescending(ord => ord.Id)
+                                         .FirstOrDefault();
+
+                if (foundWPSettings != null )
+                {
+                    response = _mapper.Map<WPSettingDto>(foundWPSettings);
+                }
+            });
+
+            return response;
+        }
     }
 }
