@@ -10,6 +10,7 @@ namespace EFO.LD.Core.Models
 {
     public class WPSettingModel : BaseTrackedModel
     {
+        public int? CampaignId { get; set; }
         public int? EntryPayloadInSeconds { get; set; }
         public bool? STEnabled { get; set; }
         public bool? EGEnabled { get; set; }
