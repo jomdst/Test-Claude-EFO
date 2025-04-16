@@ -280,7 +280,7 @@ Resources:
           Value: CONTENT-HUB
         - Key: APPLICATION
           Value: CONTENT-HUB
-      VisibilityTimeout: 120
+      VisibilityTimeout: 900
 
   WPSubmissionFunction:
     Type: AWS::Serverless::Function
