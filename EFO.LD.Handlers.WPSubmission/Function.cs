@@ -19,6 +19,7 @@ using EFO.LD.Gateways.Convertr;
 using EFO.LD.Core.Utils;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
 using EFO.LD.Repositories.EntityFramework.Repositories;
+using Amazon.Lambda.SQSEvents;
 
 // Assembly attribute to enable the Lambda function's JSON input to be converted into a .NET class.
 [assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
@@ -80,11 +81,16 @@ namespace EFO.LD.Handlers.WPSubmission
             services.AddScoped<IConvertrGateway, ConvertrGateway>();
         }
 
-        public void FunctionHandler(object evnt, ILambdaContext context)
+        public void FunctionHandler(SQSEvent evnt, ILambdaContext context)
         {
-            Execute((handler) =>
+            Execute<Task>(handler =>
             {
-                handler.Handle();
+                foreach (var message in evnt.Records)
+                {
+                    handler.Handle(message, context, (x) => this.ResetAlarm(x));
+                }
+
+                return Task.CompletedTask;
             });
         }
     }
