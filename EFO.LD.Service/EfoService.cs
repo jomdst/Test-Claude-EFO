@@ -739,5 +739,27 @@ namespace EFO.LD.Service
                 throw;
             }
         }
+
+        public async Task PublishEfoEntry(EntryResultModel entry)
+        {
+            try
+            {
+                var serialized = JsonConvert.SerializeObject(entry);
+
+                var req = new SendMessageRequest();
+                req.QueueUrl = _efoSettings.WPQueueUrl;
+                req.MessageBody = serialized;
+
+                LogUtils.LogInfo($"Publishing: {serialized}");
+                await _sqsPublisher.PublishMessage(req);
+
+                LogUtils.LogInfo($"Successfully published WP Queue entry.");
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
     }
 }

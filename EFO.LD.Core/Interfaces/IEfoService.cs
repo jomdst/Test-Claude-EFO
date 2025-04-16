@@ -36,5 +36,6 @@ namespace EFO.LD.Core.Interfaces
         
         BoolResponseModel UpdateVisibilityTimeout(SQSVisibilityTimeoutRequestModel request);
         BoolResponseModel PurgeQueue(SQSPurgeQueueRequestModel request);
+        Task PublishEfoEntry(EntryResultModel entry);
     }
 }

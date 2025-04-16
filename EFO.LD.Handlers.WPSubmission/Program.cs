@@ -1,8 +1,12 @@
-﻿using System;
+﻿using Amazon.Lambda.SQSEvents;
+using EFO.LD.Core.Models;
+using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static Amazon.Lambda.SQSEvents.SQSEvent;
 
 namespace EFO.LD.Handlers.WPSubmission
 {
@@ -15,13 +19,35 @@ namespace EFO.LD.Handlers.WPSubmission
                 Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "DEVELOP");
                 Environment.SetEnvironmentVariable("EfoSettings__EfoSubmissionTable", "develop-efo-EfoSubmissionTable-89KUH4J0IUB2");
                 Environment.SetEnvironmentVariable("EfoSettings__ProcessLeadQueueUrl", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-ProcessLeadQueue-jf49qggUCG03");
-                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "ASIAS7BTOPVMQZBUDIEL");
-                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "niZslfgG0e8PRaz8xxD7jVZeh8KUphQhTizo9aUI");
-                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "IQoJb3JpZ2luX2VjEHwaCXVzLWVhc3QtMiJGMEQCIEOheFU4Kw+VkzLjO8N5/j/Qpq42GERxDUOfPPgO+ko+AiAxQ7AvHBCx4wGpLYOR7UAbhrUlSpHa9rRCY75QUn1uOSqiAwjl//////////8BEAAaDDIwNDExODg1MDkwNSIMUOf20LLyIA0t8UvoKvYCSXx4tMNw7BBRvUIGM2ASZQ0vgnSv1AxPh/W4wWDqXDkBPl00RoJPlsqZD+DUqLINZolJ95Xqkp8GQfxtOgFBMxy3kkrnrGW2NZUmrFYpKpN7BNjWpHiTnsklGRagaL9UYvwU4RAZierXDbMF6NYXsWDwPCwLNjf5GlE7XUmIWzClw9zGbC2VEHG0H6bqXLYfn+9Le4g88Kp2D5pNy8xxli1o9m7ey1j+d1IAvLAEpoBccdcu3AkIw83i8qKCCjPNFKlIYI9osaiJRx/x/zkYC1T8QUVAyoKQ08txmjqL5XgjNDrhjhsPlQ9py1CzbvdQNFjosePGAOCMDu0BF7CCShPoK4GpcehELo+nAiFYlotgGdKQGa5ANH2eBqRWtCkRKGuJ/IXI9Rpd6pqzaMpqAa1/dl5s5RpsB02TrAh4Zi+MH+YWsKvBqb2E+pN76hZuzU7o+NFmZMkLFtBZivyAkMu9FCzgQN3kc5WjU9sIieBbSCYx+CUwoKfsuAY6pwE7yKGC2/s98tUMB2zrzedH6cvDJsLPICgzj2/TwOeFVt85fXzHyIioyVovYngxBVYNu5F0fHLdnqXq8vubsAXVn93v49IkqJG78+/z4qVYTjvp3rvC6SwPiUob9PYhAjiZgXmcBHYQdH0A+ySdaXRNhnOBts0qtT7rGYyHqbrn/qUZe0dgtpxBkr3SqZcI2rZV260ak04LUxkSEsR0a6faDgQDyru4fQ==");
+                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "ASIAS7BTOPVMYVDTKK2H");
+                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "gypD89LQFLQN/O/2PKf96lX3wnoF0RSJCHFldPK+");
+                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "IQoJb3JpZ2luX2VjELn//////////wEaCXVzLWVhc3QtMiJHMEUCIQCJ0+pgxMSUrOndYG6DqzrmsbixcWo0tNFh9jEV6yMSWQIgTmNuu1RVKNpyafovMTwuTdVGWSWpnB2L3YUoiOPSCqEqmQMIQhAAGgwyMDQxMTg4NTA5MDUiDKin8veLoVhjnNasCSr2AprvOZc+6xMGYSfAKyYM9mL/XDRe682m2XO+7nEGwSL5BSTTXSGvxX7OeAhiL/r21LcuyKzwrscVGiksYiGo8L69hUIFL3kOer52MjrsAY9HJ2kboxe5NTNVTWXEBdJhe2WPAHr0R1RpTUI41zsObQv04m759QZYN8XEHs3u/DiedIq6Dba3XAUSkmiXlxbTV14F6B2XWAk0YYKAvyKNG4U/HCGSToQ7y1ojJFnyTjrhS0ytDV1VgVIwoyiNTN/hSLftaSjmG/HxbAWKFxb8S9b2FRfykez7ZzjuIhsYlcIJmhZmu+GKvV61dnCu1SqjPrMaTtOpbXLmJUPGesQn4myxP39NLkET7myLTc88HL/B8y0RsyaX1lGABKkZgMII7Br/gMBTlwkloRfiirdxi798erBbw8P9dUOZKPulbJJW2XhmCUNZlZqfRE6uWhdNEK3NSl2X8v8dUHo80FOVtGiQ7aBHkDNwtNW+myabrqYMOiERnDKeMP3Y/b8GOqYBGue3hBtdPn0I7ysnvJwQJ0KbspHOI/qiwy8oY+md8g6ULKH+DEykrCaDT79yA+U/wKUqBrm7uzSgvDnG/dUCfeFpPtSZ31aYKMwbF46wWQ3ZE40HPa1aF9gRbrJ3f+xneHHcZT7Ldk3NFXoy1hUNtkoqjUkGggpbTLDJBw8BjXfGkW18SqRLAnx1EJkvsgb6x5duKH0esA9uyvw9n3mOK7B3FTEIug==");
                 Environment.SetEnvironmentVariable("EfoSettings__EntryPayloadInSeconds", "900");
 
                 var func = new Function();
-                func.FunctionHandler(null, null);
+                var evnt = new SQSEvent();
+
+                evnt.Records = new List<SQSMessage>();
+
+                var payload = new EntryResultModel()
+                {
+                    Email = "rleonard@ltcr.com",
+                    PublisherCreatedDate = DateTime.Now,
+                    CampaignId = 72024,
+                    FormId = 14032,
+                    LinkUrl = "https://softwaretrends.com/whitepaper/hris-buyers-guide-4",
+                    JsonResult = "{\"CampaignId\":72024,\"email\":\"rleonard@ltcr.com\",\"form_id\":14032,\"publisher_created_date__c\":\"2025-04-16T08:52:11.2360212Z\",\"asset_downloaded__c\":null,\"link_url\":\"https://softwaretrends.com/whitepaper/hris-buyers-guide-4\",\"JsonResult\":null}"
+
+                };
+
+                evnt.Records.Add(new SQSMessage
+                {
+                    MessageId = "aa619a2b-c091-4caa-90ff-ec43129b9d6a",
+                    Body = JsonConvert.SerializeObject(payload)
+                    
+                });
+
+                func.FunctionHandler(evnt, null);
             }
             catch (Exception ex)
             {
