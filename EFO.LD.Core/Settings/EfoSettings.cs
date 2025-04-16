@@ -39,5 +39,6 @@ namespace EFO.LD.Core.Settings
         public string AdestraQueueUrl { get; set; }
         public string ContentHubApiUrl { get; set; }
         public string AdestraDLQUrl { get; set; }
+        public string WPQueueUrl { get; set; }
     }
 }

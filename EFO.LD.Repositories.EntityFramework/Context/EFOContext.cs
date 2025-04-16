@@ -51,12 +51,14 @@ namespace EFO.LD.Repositories.EntityFramework
         public DbSet<CID70523> CID70523 { get; set; }
         public DbSet<AdestraConfiguration> AdestraConfiguration { get; set; }
         public DbSet<AdestraWorkspace> AdestraWorkspace { get; set; }
+        public DbSet<WPSetting> WPSetting { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfiguration(new CID70523Map());
             modelBuilder.ApplyConfiguration(new AdestraConfigurationMap());
             modelBuilder.ApplyConfiguration(new AdestraWorkspaceMap());
+            modelBuilder.ApplyConfiguration(new WPSettingMap());
         }
     }
 }
