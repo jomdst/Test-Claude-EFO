@@ -16,5 +16,6 @@ namespace EFO.LD.Repositories.EntityFramework.Interfaces
         AdestraConfigurationDto CreateConfiguration(AdestraConfigurationDto config);
         AdestraConfigurationDto UpdateConfiguration(AdestraConfigurationDto config);
         IEnumerable<AdestraWorkspaceDto> GetAllWorkspace();
+        WPSettingDto GetLatestWPSetting();
     }
 }

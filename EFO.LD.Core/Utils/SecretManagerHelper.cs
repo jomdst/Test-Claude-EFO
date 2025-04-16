@@ -16,9 +16,9 @@ namespace EFO.LD.Core.Utils
     public static class SecretManagerHelper
     {
         static string region = "us-east-2";
-        static string accesskey = "ASIAS7BTOPVMYVDTKK2H";
-        static string secretkey = "gypD89LQFLQN/O/2PKf96lX3wnoF0RSJCHFldPK+";
-        static string sessiontoken = "IQoJb3JpZ2luX2VjELn//////////wEaCXVzLWVhc3QtMiJHMEUCIQCJ0+pgxMSUrOndYG6DqzrmsbixcWo0tNFh9jEV6yMSWQIgTmNuu1RVKNpyafovMTwuTdVGWSWpnB2L3YUoiOPSCqEqmQMIQhAAGgwyMDQxMTg4NTA5MDUiDKin8veLoVhjnNasCSr2AprvOZc+6xMGYSfAKyYM9mL/XDRe682m2XO+7nEGwSL5BSTTXSGvxX7OeAhiL/r21LcuyKzwrscVGiksYiGo8L69hUIFL3kOer52MjrsAY9HJ2kboxe5NTNVTWXEBdJhe2WPAHr0R1RpTUI41zsObQv04m759QZYN8XEHs3u/DiedIq6Dba3XAUSkmiXlxbTV14F6B2XWAk0YYKAvyKNG4U/HCGSToQ7y1ojJFnyTjrhS0ytDV1VgVIwoyiNTN/hSLftaSjmG/HxbAWKFxb8S9b2FRfykez7ZzjuIhsYlcIJmhZmu+GKvV61dnCu1SqjPrMaTtOpbXLmJUPGesQn4myxP39NLkET7myLTc88HL/B8y0RsyaX1lGABKkZgMII7Br/gMBTlwkloRfiirdxi798erBbw8P9dUOZKPulbJJW2XhmCUNZlZqfRE6uWhdNEK3NSl2X8v8dUHo80FOVtGiQ7aBHkDNwtNW+myabrqYMOiERnDKeMP3Y/b8GOqYBGue3hBtdPn0I7ysnvJwQJ0KbspHOI/qiwy8oY+md8g6ULKH+DEykrCaDT79yA+U/wKUqBrm7uzSgvDnG/dUCfeFpPtSZ31aYKMwbF46wWQ3ZE40HPa1aF9gRbrJ3f+xneHHcZT7Ldk3NFXoy1hUNtkoqjUkGggpbTLDJBw8BjXfGkW18SqRLAnx1EJkvsgb6x5duKH0esA9uyvw9n3mOK7B3FTEIug==";
+        static string accesskey = "ASIAS7BTOPVMQYHHTOSX";
+        static string secretkey = "3YodkBfLIPvajythXrY0Zu56nDi7A8aYmMrp06Y4";
+        static string sessiontoken = "IQoJb3JpZ2luX2VjELz//////////wEaCXVzLWVhc3QtMiJHMEUCIGUg0DgX0DPWWmkfuG4sppOunx9rLw4hzzApfeztN+x9AiEAuYITXkqfCKCg0ARxbGpw+TqnvShKcbPkpsiD0QyFG6UqmQMIRRAAGgwyMDQxMTg4NTA5MDUiDARFP0HmONyio0IF0Sr2AjrSZDBB1awuJuGf7Y/xv/+wWPjbWiiwbPgyeJ8Kg2H6Y6C01L1CPJ2oqmtb3oRAQOy95eACA+XUdjkAH3Y8bHKiMl2a5sYm+kOCFrp/02K1mvWblbjSvooTiV7Urw97I2yORohIN3A1U14R3P1najOuRkbYjpDYjm/6rCpMrq3uQyoyuSLgWzaoyA3LwwIGB1vx8tA1E1A60yJWmkXBOSafb7FBkVHmtxXBs/cVZqQigBqEvidFlt2tj7MWuRAgX1N5/5qQQ8Yv1vuWSCK/QzyTeAlC99Cb/6y+mX6vw6tcTji+481fTozMvz5GeOSiWrCsnW88m0nABSakYv3vgXmNcxUerMRz3Bz8GCjfBqYvdaAwJ4CvfxEtmgeaUMFfMOHHNSZ8nCF59YmprxfMFrAo0IniXB2fW3Rsu8jOAhIGVN8YfmVi+UyTG+PbK0GBk66Kuc1qBbqa/OgBICFGZxRy+CCqJfKeQARedd38UWfQNgqp9CIJMI++/r8GOqYBeyJTrHbegVMgpHEgUiTaOgSlaIeqHlE7IoEq3FUxzMYeL/TT8BcDZlf7BuG+RyXuce5GO8CdxxndGii18vD3og+xaAhcRS+nwDKe9LHiUTN/s0bZKGOJnWA34UX6Tau5LWO4RiJ++dWWOMoDL4PKf2PBAU9qWPAY4CotQ/tRokiDuoJ23l0k4R40kQZV2i7Anv5X7aB3FgipNnF+raoungvBhqT7Cw==";
 
         public static async Task<T> GetAwsSecret<T>(string secretName)
         {

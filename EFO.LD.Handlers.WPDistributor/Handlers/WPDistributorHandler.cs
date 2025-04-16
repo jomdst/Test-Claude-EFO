@@ -40,6 +40,7 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
         private readonly IWordPressGateway _wordPressGateway;
         private readonly ICampaignRepository _campaignRepository;
         private readonly ICampaignService _campaignService;
+        private readonly IAdestraRepository _adestraRepository;
 
         public WPDistributorHandler(
             IMapper mapper,
@@ -49,7 +50,8 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
             IContactGateway contactGateway,
             IWordPressGateway wordPressGateway,
             ICampaignRepository campaignRepository,
-            ICampaignService campaignService
+            ICampaignService campaignService,
+            IAdestraRepository adestraRepository
             )
         {
             _mapper = mapper;
@@ -60,6 +62,7 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
             _wordPressGateway = wordPressGateway;
             _campaignRepository = campaignRepository;
             _campaignService = campaignService;
+            _adestraRepository = adestraRepository;
         }
 
         public Task Handle(Func<string, string> resetAlarm)
@@ -71,60 +74,80 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
 
             var submissionTime = DateTime.Now;
 
-            var timeInSeconds = !string.IsNullOrEmpty(_efoSettings.EntryPayloadInSeconds) ? Convert.ToInt32(_efoSettings.EntryPayloadInSeconds) : 600; // Default 1 Hour
+            var getLatestWPSettings = _adestraRepository.GetLatestWPSetting();
 
-            Console.WriteLine($"Check if theres a Submission Entry: {submissionTime} Trigger EntryPayloadInSeconds: {_efoSettings.EntryPayloadInSeconds}");
-
-            var submissionDataST = _efoService.GetEntries((int)SitesEnum.ST, timeInSeconds, null);
-
-            if (submissionDataST != null)
+            if (getLatestWPSettings != null)
             {
-                entries.Add(submissionDataST);
+                var timeInSeconds = getLatestWPSettings.EntryPayloadInSeconds.Value;
 
-                Console.WriteLine($"Submission Data for ST {submissionDataST}");
-            }
-            else
-            {
-                Console.WriteLine($"No Submission for ST. This time {submissionTime}");
-            }
+                Console.WriteLine($"Check if theres a Submission Entry: {submissionTime} Trigger EntryPayloadInSeconds: {_efoSettings.EntryPayloadInSeconds}");
 
-            var submissionDataEG = _efoService.GetEntries((int)SitesEnum.EG, timeInSeconds, null);
-
-            if (submissionDataEG != null)
-            {
-                entries.Add(submissionDataEG);
-
-                Console.WriteLine($"Submission Data for EG {submissionDataEG}");
-            }
-            else
-            {
-                Console.WriteLine($"No Submission for EG. This time {submissionTime}");
-            }
-
-            //var submissionDataTTI = _efoService.GetEntries((int)SitesEnum.TTI, timeInSeconds, null);
-
-            //if (submissionDataTTI != null)
-            //{
-            //    entries.Add(submissionDataTTI);
-
-            //    Console.WriteLine($"Submission Data for TTI {submissionDataTTI}");
-            //}
-            //else
-            //{
-            //    Console.WriteLine($"No Submission for TTI. This time {submissionTime}");
-            //}
-
-            if (entries != null)
-            {
-                var results = this.EntriesParseData(entries);
-
-                foreach(var entry in results)
+                if(getLatestWPSettings.STEnabled.HasValue && getLatestWPSettings.STEnabled.Value)
                 {
-                    if(entry != null)
+                    var submissionDataST = _efoService.GetEntries((int)SitesEnum.ST, timeInSeconds, null);
+
+                    if (submissionDataST != null)
                     {
-                        _efoService.PublishEfoEntry(entry).GetAwaiter().GetResult();
+                        entries.Add(submissionDataST);
+
+                        Console.WriteLine($"Submission Data for ST {submissionDataST}");
+                    }
+                    else
+                    {
+                        Console.WriteLine($"No Submission for ST. This time {submissionTime}");
                     }
                 }
+
+                if (getLatestWPSettings.EGEnabled.HasValue && getLatestWPSettings.EGEnabled.Value)
+                {
+                    var submissionDataEG = _efoService.GetEntries((int)SitesEnum.EG, timeInSeconds, null);
+
+                    if (submissionDataEG != null)
+                    {
+                        entries.Add(submissionDataEG);
+
+                        Console.WriteLine($"Submission Data for EG {submissionDataEG}");
+                    }
+                    else
+                    {
+                        Console.WriteLine($"No Submission for EG. This time {submissionTime}");
+                    }
+                }
+
+                if (getLatestWPSettings.TTIEnabled.HasValue && getLatestWPSettings.TTIEnabled.Value)
+                {
+                    var submissionDataTTI = _efoService.GetEntries((int)SitesEnum.TTI, timeInSeconds, null);
+
+                    if (submissionDataTTI != null)
+                    {
+                        entries.Add(submissionDataTTI);
+
+                        Console.WriteLine($"Submission Data for TTI {submissionDataTTI}");
+                    }
+                    else
+                    {
+                        Console.WriteLine($"No Submission for TTI. This time {submissionTime}");
+                    }
+                }
+
+                if (entries != null)
+                {
+                    var results = this.EntriesParseData(entries);
+
+                    foreach (var entry in results)
+                    {
+                        if (entry != null)
+                        {
+                            _efoService.PublishEfoEntry(entry).GetAwaiter().GetResult();
+
+                            Console.WriteLine($"Published : {entry.CampaignId} {entry.FormId} {entry.Email} {entry.JsonResult}");
+                        }
+                    }
+                }
+            }
+            else
+            {
+                Console.WriteLine("No WPSettings");
             }
 
             TimeSpan ts = stopWatch.Elapsed;
