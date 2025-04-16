@@ -9,6 +9,7 @@ namespace EFO.LD.Repositories.EntityFramework.Entities
 {
     public class WPSetting : BaseTracked
     {
+        public int? CampaignId { get; set; }
         public int? EntryPayloadInSeconds { get; set; }
         public bool? STEnabled { get; set; }
         public bool? EGEnabled { get; set; }

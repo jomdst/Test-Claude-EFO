@@ -80,11 +80,13 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
             {
                 var timeInSeconds = getLatestWPSettings.EntryPayloadInSeconds.Value;
 
+                var campaignId = getLatestWPSettings.CampaignId;
+
                 Console.WriteLine($"Check if theres a Submission Entry: {submissionTime} Trigger EntryPayloadInSeconds: {_efoSettings.EntryPayloadInSeconds}");
 
                 if(getLatestWPSettings.STEnabled.HasValue && getLatestWPSettings.STEnabled.Value)
                 {
-                    var submissionDataST = _efoService.GetEntries((int)SitesEnum.ST, timeInSeconds, null);
+                    var submissionDataST = _efoService.GetEntries((int)SitesEnum.ST, timeInSeconds, campaignId);
 
                     if (submissionDataST != null)
                     {
@@ -100,7 +102,7 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
 
                 if (getLatestWPSettings.EGEnabled.HasValue && getLatestWPSettings.EGEnabled.Value)
                 {
-                    var submissionDataEG = _efoService.GetEntries((int)SitesEnum.EG, timeInSeconds, null);
+                    var submissionDataEG = _efoService.GetEntries((int)SitesEnum.EG, timeInSeconds, campaignId);
 
                     if (submissionDataEG != null)
                     {
@@ -116,7 +118,7 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
 
                 if (getLatestWPSettings.TTIEnabled.HasValue && getLatestWPSettings.TTIEnabled.Value)
                 {
-                    var submissionDataTTI = _efoService.GetEntries((int)SitesEnum.TTI, timeInSeconds, null);
+                    var submissionDataTTI = _efoService.GetEntries((int)SitesEnum.TTI, timeInSeconds, campaignId);
 
                     if (submissionDataTTI != null)
                     {
