@@ -17,6 +17,7 @@ namespace EFO.LD.Repositories.EntityFramework.Mappings
         {
             builder.ToTable("wp_settings");
 
+            builder.Property(t => t.CampaignId).HasColumnName("campaign_id");
             builder.Property(t => t.EntryPayloadInSeconds).HasColumnName("entry_payload_in_seconds");
             builder.Property(t => t.STEnabled).HasColumnName("st_enabled");
             builder.Property(t => t.EGEnabled).HasColumnName("eg_enabled");

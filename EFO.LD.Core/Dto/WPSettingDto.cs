@@ -9,6 +9,7 @@ namespace EFO.LD.Core.Dto
 {
     public class WPSettingDto : BaseTrackedDto
     {
+        public int? CampaignId { get; set; }
         public int? EntryPayloadInSeconds { get; set; }
         public bool? STEnabled { get; set; }
         public bool? EGEnabled { get; set; }
