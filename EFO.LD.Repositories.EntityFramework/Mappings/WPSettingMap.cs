@@ -22,6 +22,7 @@ namespace EFO.LD.Repositories.EntityFramework.Mappings
             builder.Property(t => t.STEnabled).HasColumnName("st_enabled");
             builder.Property(t => t.EGEnabled).HasColumnName("eg_enabled");
             builder.Property(t => t.TTIEnabled).HasColumnName("tti_enabled");
+            builder.Property(t => t.IsConvertrEnabled).HasColumnName("is_convertr_enabled");
 
             base.Configure(builder);
         }

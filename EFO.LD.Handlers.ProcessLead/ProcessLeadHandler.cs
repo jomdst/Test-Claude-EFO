@@ -9,6 +9,8 @@ using EFO.LD.Core.Models;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Lambda.Base;
+using EFO.LD.Repositories.EntityFramework.Interfaces;
+using EFO.LD.Repositories.EntityFramework.Repositories;
 using Newtonsoft.Json;
 using static Amazon.Lambda.SQSEvents.SQSEvent;
 
@@ -25,11 +27,13 @@ namespace EFO.LD.Handlers.ProcessLead
 
         EfoSettings _efoSettings;
         IEfoService _efoService;
+        IAdestraRepository _adestraRepository;
 
-        public ProcessLeadHandler(EfoSettings efoSettings, IEfoService efoService)
+        public ProcessLeadHandler(EfoSettings efoSettings, IEfoService efoService, IAdestraRepository adestraRepository)
         {
             _efoSettings = efoSettings;
             _efoService = efoService;
+            _adestraRepository = adestraRepository;
 
             var region = RegionEndpoint.GetBySystemName(efoSettings.AWSRegion);
             _client = new AmazonSQSClient(region);

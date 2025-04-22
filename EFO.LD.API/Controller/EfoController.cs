@@ -17,7 +17,7 @@ namespace EFO.LD.API.Controller
         public EfoController(IMapper mapper, IEfoService efoService)
         {
             _mapper = mapper;
-            _efoService = efoService;   
+            _efoService = efoService;
         }
 
         [HttpPost("getEfoSubmission")]
@@ -262,6 +262,42 @@ namespace EFO.LD.API.Controller
             {
 
                 var response = _efoService.PurgeQueue(request);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
+
+        [HttpPost("createNewWPSetting")]
+        public IActionResult CreateNewWPSetting([FromBody] WPSettingModel request)
+        {
+            try
+            {
+                Console.WriteLine($"Create New WP Settings API");
+
+                var response = _efoService.CreateNewWPSetting(request);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
+
+        [HttpGet("getLatestWPSettings")]
+        public IActionResult GetLatestWpSettings()
+        {
+            try
+            {
+                Console.WriteLine($"Get Latest WP Settings API");
+
+                var response = _efoService.GetLatestWpSettings();
 
                 return Ok(response);
             }
