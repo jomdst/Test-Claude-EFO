@@ -668,7 +668,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                 }
 
                 // send to DLQ
-                if(approximateReceiveCount == 10)
+                if (approximateReceiveCount == 8)
                 {
                     Console.WriteLine($"MesssageId: {record.MessageId} ApproximateReceiveCount: {approximateReceiveCount}");
                     Console.WriteLine($"Sending to {_efoSettings.AdestraDLQUrl}");

@@ -1,4 +1,5 @@
 ﻿using EFO.LD.Repositories.EntityFramework.Entities.Base;
+using Microsoft.AspNetCore.Components.Web;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,5 +15,6 @@ namespace EFO.LD.Repositories.EntityFramework.Entities
         public bool? STEnabled { get; set; }
         public bool? EGEnabled { get; set; }
         public bool? TTIEnabled { get; set; }
+        public bool? IsConvertrEnabled { get; set; }
     }
 }

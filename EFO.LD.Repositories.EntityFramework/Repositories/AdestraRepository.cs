@@ -210,5 +210,33 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
             return response;
         }
+
+        public WPSettingDto CreateNewWPSettings(WPSettingDto dto)
+        {
+            long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
+            WPSettingDto wpSetting = null;
+
+            var newSetting = _mapper.Map<WPSetting>(dto);
+
+            UseWriterDataContext(ctx =>
+            {
+                var foundSetting = ctx.WPSetting.AsNoTracking()
+                                      .Where(w => w.Id == dto.Id && !w.IsDeleted)
+                                      .FirstOrDefault();
+
+                if (foundSetting == null)
+                {
+                    ctx.WPSetting.Add(newSetting);
+                    newSetting.FillCreated(createdBy);
+                    newSetting.FillUpdated(createdBy);
+
+                    ctx.SaveChanges();
+
+                    wpSetting = _mapper.Map<WPSettingDto>(newSetting);
+                }
+            });
+
+            return wpSetting;
+        }
     }
 }
