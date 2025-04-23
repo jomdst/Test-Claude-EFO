@@ -307,5 +307,22 @@ namespace EFO.LD.API.Controller
                 return BadRequest(ex);
             }
         }
+
+        [HttpPost("WPSubmission")]
+        public IActionResult WPSubmission([FromBody] EntryResultModel request)
+        {
+            try
+            {
+                _efoService.PublishEfoEntry(request).GetAwaiter().GetResult();
+
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
     }
 }
