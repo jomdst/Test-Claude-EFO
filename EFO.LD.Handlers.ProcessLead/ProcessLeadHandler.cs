@@ -65,6 +65,13 @@ namespace EFO.LD.Handlers.ProcessLead
                     return Task.CompletedTask;
                 }
 
+                if (message.FormId == 0)
+                {
+                    Console.WriteLine($"Error. Invalid message. FormId: {message.FormId}");
+                    DeleteMessage(record.ReceiptHandle);
+                    return Task.CompletedTask;
+                }
+
                 Console.WriteLine($"Processing CampaignId [{message.CampaignId}] FormId [{message.FormId}] Email [{message.Email}]");
 
                 MetricUtils.TrackDuration(
