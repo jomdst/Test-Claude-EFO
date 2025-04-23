@@ -19,6 +19,7 @@ namespace EFO.LD.Handlers.WPSubmission
                 Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "DEVELOP");
                 Environment.SetEnvironmentVariable("EfoSettings__EfoSubmissionTable", "develop-efo-EfoSubmissionTable-89KUH4J0IUB2");
                 Environment.SetEnvironmentVariable("EfoSettings__ProcessLeadQueueUrl", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-ProcessLeadQueue-jf49qggUCG03");
+                Environment.SetEnvironmentVariable("EfoSettings__WPQueueUrl", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-WPSubmissionQueue-FWdPIFA756UY");
                 Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "");
                 Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "");
                 Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "");
