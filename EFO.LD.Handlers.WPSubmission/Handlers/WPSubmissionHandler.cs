@@ -99,6 +99,13 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
                 var message = JsonConvert.DeserializeObject<EntryResultModel>(record.Body);
 
+                if (!message.FormId.HasValue || message.FormId.Value == 0)
+                {
+                    Console.WriteLine($"Error. Invalid message. FormId: {(message.FormId.HasValue ? message.FormId.Value : 0)}");
+                    DeleteMessage(record.ReceiptHandle);
+                    return Task.CompletedTask;
+                }
+
                 if (message == null)
                 {
                     var sqsMessage = JsonConvert.SerializeObject(record);
@@ -270,6 +277,8 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                     }
 
                     this.ProcessSubmission(message);
+
+                    DeleteMessage(record.ReceiptHandle);
                 }
 
                 TimeSpan ts = stopWatch.Elapsed;
@@ -684,6 +693,8 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                 QueueUrl = _efoSettings.AdestraQueueUrl,
                 ReceiptHandle = receiptHandle
             });
+
+            Console.WriteLine($"Successfully deleted message. ReceiptID: {receiptHandle}");
         }
     }
 }

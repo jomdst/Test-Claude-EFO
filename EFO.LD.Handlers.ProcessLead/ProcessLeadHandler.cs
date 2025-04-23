@@ -36,7 +36,15 @@ namespace EFO.LD.Handlers.ProcessLead
             _adestraRepository = adestraRepository;
 
             var region = RegionEndpoint.GetBySystemName(efoSettings.AWSRegion);
-            _client = new AmazonSQSClient(region);
+
+            if (!string.IsNullOrWhiteSpace(_efoSettings.AccessKey) && !string.IsNullOrWhiteSpace(_efoSettings.SecretKey) && !string.IsNullOrEmpty(_efoSettings.SessionToken))
+            {
+                _client = new AmazonSQSClient(_efoSettings.AccessKey, _efoSettings.SecretKey, _efoSettings.SessionToken, region);
+            }
+            else
+            {
+                _client = new AmazonSQSClient(region);
+            }
         }
 
         public Task Handle(SQSMessage record, ILambdaContext context, Func<string, string> resetAlarm)

@@ -63,10 +63,12 @@ namespace EFO.LD.Handlers.ProcessLead
             services.AddScoped<IEfoService, EfoService>();
             services.AddScoped<IContactService, ContactService>();
             services.AddScoped<ISQSPublisher, SQSPublisher>();
+            services.AddScoped<ICampaignService, CampaignService>();
 
             // Repositories
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
             services.AddScoped<IAdestraRepository, AdestraRepository>();
+            services.AddScoped<ICampaignRepository, CampaignRepository>();
 
             // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();

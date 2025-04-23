@@ -288,7 +288,7 @@ namespace EFO.LD.Service
                 var wpSettings = _adestraRepository.GetLatestWPSetting();
 
                 // get wp settings
-                if(wpSettings != null)
+                if(wpSettings != null && response == null)
                 {
                     // check if convertr is enabled
                     if(wpSettings.IsConvertrEnabled.HasValue && wpSettings.IsConvertrEnabled.Value)
