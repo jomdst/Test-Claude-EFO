@@ -19,8 +19,10 @@ using EFO.LD.Core.Models.SQS;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Convertr;
+using EFO.LD.Repositories.EntityFramework.Interfaces;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Stripe.Issuing;
 
 namespace EFO.LD.Service
 {
@@ -35,6 +37,7 @@ namespace EFO.LD.Service
         private readonly IConvertrGateway _convertrGateway;
         private readonly IEfoSubmissionRepository _efoSubmissionRepository;
         private readonly ISQSPublisher _sqsPublisher;
+        private readonly IAdestraRepository _adestraRepository;
 
         public EfoService(
             EfoSettings efoSettings,
@@ -42,7 +45,8 @@ namespace EFO.LD.Service
             IWordPressGateway wordPressGateway,
             IConvertrGateway convertrGateway,
             IEfoSubmissionRepository efoSubmissionRepository,
-            ISQSPublisher sqsPublisher)
+            ISQSPublisher sqsPublisher,
+            IAdestraRepository adestraRepository)
         {
             _mapper = mapper;
             _efoSettings = efoSettings;
@@ -50,6 +54,7 @@ namespace EFO.LD.Service
             _convertrGateway = convertrGateway;
             _efoSubmissionRepository = efoSubmissionRepository;
             _sqsPublisher = sqsPublisher;
+            _adestraRepository = adestraRepository;
 
             var region = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);
 
@@ -265,6 +270,8 @@ namespace EFO.LD.Service
         {
             try
             {
+                LeadFileTemplateModel response = null;
+
                 // get lead file template
                 LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] GetLeadFileTemplate");
                 var leadFileTemplate = GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId }).GetAwaiter().GetResult();
@@ -272,38 +279,62 @@ namespace EFO.LD.Service
                 if (leadFileTemplate != null)
                 {
                     LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] leadFileTemplate != null");
-                    return leadFileTemplate;
+                    response = leadFileTemplate;
+                    //return leadFileTemplate;
                 }
 
                 LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] leadFileTemplate == null");
 
-                // get from convertr
-                var authModelLite = GetCurrentSecretAccessToken();
+                var wpSettings = _adestraRepository.GetLatestWPSetting();
 
-                if (authModelLite != null)
-                    _convertrGateway.GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
-                else
-                    _convertrGateway.GenerateAuthHeaders();
-
-                LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] _convertrGateway.GetLeadFileTemplate");
-                var fields = _convertrGateway.GetLeadFileTemplate(campaignId, formId);
-
-                if (!string.IsNullOrWhiteSpace(fields))
+                // get wp settings
+                if(wpSettings != null && response == null)
                 {
-                    LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] UpsertLeadFileTemplate");
-                    var result = UpsertLeadFileTemplate(new LeadFileTemplateDto
+                    // check if convertr is enabled
+                    if(wpSettings.IsConvertrEnabled.HasValue && wpSettings.IsConvertrEnabled.Value)
                     {
-                        CampaignId = campaignId,
-                        FormId = formId,
-                        FieldListString = fields
-                    }).GetAwaiter().GetResult();
+                        LogUtils.LogInfo($"ProcessLeadFileTemplate Convertr is enabled");
 
-                    return _mapper.Map<LeadFileTemplateModel>(result.Data);
+                        // get from convertr
+                        var authModelLite = GetCurrentSecretAccessToken();
+
+                        if (authModelLite != null)
+                            _convertrGateway.GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
+                        else
+                            _convertrGateway.GenerateAuthHeaders();
+
+                        LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] _convertrGateway.GetLeadFileTemplate");
+                        var fields = _convertrGateway.GetLeadFileTemplate(campaignId, formId);
+
+                        if (!string.IsNullOrWhiteSpace(fields))
+                        {
+                            LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] UpsertLeadFileTemplate");
+                            var result = UpsertLeadFileTemplate(new LeadFileTemplateDto
+                            {
+                                CampaignId = campaignId,
+                                FormId = formId,
+                                FieldListString = fields
+                            }).GetAwaiter().GetResult();
+
+                            response = _mapper.Map<LeadFileTemplateModel>(result.Data);
+                            //return _mapper.Map<LeadFileTemplateModel>(result.Data);
+                        }
+                        else
+                        {
+                            throw new Exception("Failed to retrieve lead file template.");
+                        }
+                    }
+                    else
+                    {
+                        LogUtils.LogInfo($"ProcessLeadFileTemplate Convertr is disabled.");
+                    }
                 }
                 else
                 {
-                    throw new Exception("Failed to retrieve lead file template.");
+                    LogUtils.LogInfo($"ProcessLeadFileTemplate No WP Setting.");
                 }
+
+                return response;
             }
             catch (Exception ex)
             {
@@ -760,6 +791,76 @@ namespace EFO.LD.Service
                 LogUtils.LogERROR(ex);
                 throw;
             }
+        }
+
+        public WPSettingResponseModel CreateNewWPSetting(WPSettingModel request)
+        {
+            var response = new WPSettingResponseModel();
+
+            var errors = new List<string>();
+
+            var dtoMap = _mapper.Map<WPSettingDto>(request);
+
+            if (dtoMap != null)
+            {
+                dtoMap.STEnabled = dtoMap.STEnabled.HasValue ? dtoMap.STEnabled.Value : false;
+                dtoMap.EGEnabled = dtoMap.EGEnabled.HasValue ? dtoMap.EGEnabled.Value : false;
+                dtoMap.TTIEnabled = dtoMap.TTIEnabled.HasValue ? dtoMap.TTIEnabled.Value : false;
+                dtoMap.IsConvertrEnabled = dtoMap.IsConvertrEnabled.HasValue ? dtoMap.IsConvertrEnabled.Value : false;
+
+                var wpSetting = _adestraRepository.CreateNewWPSettings(dtoMap);
+
+                if(wpSetting != null)
+                {
+                    response.Data.Items = _mapper.Map<WPSettingModel>(wpSetting);
+                }
+                else
+                {
+                    errors.Add("Failed to Create new WP Setting");
+                }
+            }
+            else
+            {
+                errors.Add("Bad Request");
+            }
+
+            if (errors.Any())
+            {
+                response.Data.Success = false;
+                response.Errors = errors;
+
+            }
+
+            return response;
+
+        }
+
+        public WPSettingResponseModel GetLatestWpSettings()
+        {
+            var response = new WPSettingResponseModel();
+
+            var errors = new List<string>();
+
+            var wpSetting = _adestraRepository.GetLatestWPSetting();
+
+            if (wpSetting != null)
+            {
+                response.Data.Items = _mapper.Map<WPSettingModel>(wpSetting);
+            }
+            else
+            {
+                errors.Add("Failed to get latest WP Setting");
+            }
+
+            if (errors.Any())
+            {
+                response.Data.Success = false;
+                response.Errors = errors;
+
+            }
+
+            return response;
+
         }
     }
 }

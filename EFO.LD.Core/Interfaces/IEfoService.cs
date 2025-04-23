@@ -26,16 +26,19 @@ namespace EFO.LD.Core.Interfaces
 
         bool ProcessLead(int campaignId, int formId, string email);
         LeadFileTemplateModel ProcessLeadFileTemplate(int campaignId, int formId);
-		Task<string> ExportLeads(int campaignId, int formId, DateTime dateFrom, DateTime dateTo);
+        Task<string> ExportLeads(int campaignId, int formId, DateTime dateFrom, DateTime dateTo);
 
         BoolResponseModel UpdateEventBridgeRule(EventBridgeScheduleRequestModel request);
 
         List<int> GetFormIds(int cid);
         Task<PaginatedResultModel<EFOSubmissionModel>> GetRecordsByCampaignAndForm(EfoRecordsByCampaignAndFormIdRequestModel request);
         Task<PaginatedResultModel<EFOSubmissionModel>> updateCampaignForms(UpdateRecordsByCampaignAndFormIdRequestModel request);
-        
+
         BoolResponseModel UpdateVisibilityTimeout(SQSVisibilityTimeoutRequestModel request);
         BoolResponseModel PurgeQueue(SQSPurgeQueueRequestModel request);
         Task PublishEfoEntry(EntryResultModel entry);
+
+        WPSettingResponseModel CreateNewWPSetting(WPSettingModel request);
+        WPSettingResponseModel GetLatestWpSettings();
     }
 }

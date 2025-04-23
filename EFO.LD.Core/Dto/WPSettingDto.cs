@@ -14,5 +14,6 @@ namespace EFO.LD.Core.Dto
         public bool? STEnabled { get; set; }
         public bool? EGEnabled { get; set; }
         public bool? TTIEnabled { get; set; }
+        public bool? IsConvertrEnabled { get; set; }
     }
 }
