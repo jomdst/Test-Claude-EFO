@@ -9,7 +9,7 @@ namespace EFO.LD.Core.Dto
 {
     public class AdestraConfigurationDto : BaseTrackedDto
     {
-        public int Pagination { get; set; }
+        public int EventLastId { get; set; }
         public int Take { get; set; }
         public int Skip { get; set; }
         public int PageResult { get; set; }

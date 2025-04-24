@@ -12,4 +12,11 @@ namespace EFO.LD.Core.Models.Adestra
         public int Pagination { get; set; }
         public int PageSize { get; set; }
     }
+
+    public class AdestraEventStreamRequestModel
+    {
+        public IEnumerable<string> SearchTypes { get; set; }
+        public int EventLastId { get; set; }
+        public int PageSize { get; set; }
+    }
 }

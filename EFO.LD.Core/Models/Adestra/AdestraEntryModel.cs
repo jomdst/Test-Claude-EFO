@@ -8,6 +8,7 @@ namespace EFO.LD.Core.Models.Adestra
 {
     public class AdestraEntryModel
     {
+        public string Email { get; set; }
         public int ContactId { get; set; }
         public int LaunchId { get; set; }
         public string LinkUrl { get; set; }
