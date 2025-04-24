@@ -1,5 +1,6 @@
 ﻿using Amazon;
 using Amazon.DynamoDBv2;
+using Amazon.EventBridge.Model.Internal.MarshallTransformations;
 using Amazon.Lambda.Core;
 using Amazon.Lambda.SQSEvents;
 using Amazon.Runtime.Internal.Util;
@@ -86,6 +87,8 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
             Console.WriteLine($"Start Time Processing Adestra Submission. MesssageId: {record.MessageId}");
 
+            bool isMessageDeleted = false;
+
             string formId = string.Empty;
             string site = string.Empty;
             string wordpressEndpoint = string.Empty;
@@ -120,11 +123,15 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                 var sqsMessage = JsonConvert.SerializeObject(record);
                 Console.WriteLine($"Error. Invalid message.  {sqsMessage}");
                 DeleteMessage(record.ReceiptHandle);
+                isMessageDeleted = true;
                 return Task.CompletedTask;
             }
 
             try
             {
+                Console.WriteLine($"Email: {message.Email}");
+                Console.WriteLine($"Site Endpoint: {message.WordpressEndpoint}");
+
                 var lead = _adestraGateway.GetContactByContactId(message.ContactId);
 
                 if (lead != null)
@@ -614,6 +621,8 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                             // Delete message if successfully published
                                                             DeleteMessage(record.ReceiptHandle);
 
+                                                            isMessageDeleted = true;
+
                                                             Console.WriteLine($"Done deleting queue. ContactId: [{message.ContactId}] LaunchId: [{message.LaunchId}]");
                                                         }
                                                         else
@@ -668,7 +677,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                 }
 
                 // send to DLQ
-                if (approximateReceiveCount == 8)
+                if (approximateReceiveCount == 10)
                 {
                     Console.WriteLine($"MesssageId: {record.MessageId} ApproximateReceiveCount: {approximateReceiveCount}");
                     Console.WriteLine($"Sending to {_efoSettings.AdestraDLQUrl}");
@@ -701,10 +710,15 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                 TimeSpan ts = stopWatch.Elapsed;
                 // Format and display the TimeSpan value
                 string elapsedTime = String.Format("{0:00}:{1:00}:{2:00}.{3:00}", ts.Hours, ts.Minutes, ts.Seconds, ts.Milliseconds / 10);
-                
-                DeleteMessage(record.ReceiptHandle);
+
                 var errrorMessage = (ex is RestServerSideException) ? $"{((RestServerSideException)ex).Content}. status[{((RestServerSideException)ex).HttpCode}]. {ex.Message}" : ex.Message;
                 Console.WriteLine($"Error executing record[{JsonConvert.SerializeObject(record)}]. Exception: {errrorMessage}, StackTrace: {ex.StackTrace}]");
+            }
+
+            if (!isMessageDeleted)
+            {
+                var messageRequest = new SendMessageRequest(_efoSettings.AdestraQueueUrl, JsonConvert.SerializeObject(record));
+                _client.SendMessageAsync(messageRequest).GetAwaiter().GetResult();
             }
 
             return Task.CompletedTask;

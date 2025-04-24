@@ -69,7 +69,7 @@ namespace EFO.LD.Handlers.AdestraDistributor.Handlers
 
             int take = 0;
             int skip = 0;
-            int pagination = 0;
+            int eventLastId = 0;
             int pageResult = 0;
 
             string site = string.Empty;
@@ -77,45 +77,44 @@ namespace EFO.LD.Handlers.AdestraDistributor.Handlers
             
             if (adestraConfig != null)
             {
-                if(adestraConfig.PageResult == 250)
+                if (adestraConfig.PageResult == 250)
                 {
                     take = 250;
                     skip = 0;
-                    pagination = adestraConfig.Pagination + 1;
                 }
                 else
                 {
                     take = 250;
                     skip = adestraConfig.PageResult;
-                    pagination = adestraConfig.Pagination;
                 }
 
-                var adestraPayload = new AdestraEventSearchRequestModel()
+                var adestraPayload = new AdestraEventStreamRequestModel()
                 {
                     SearchTypes = new List<string>()
                     {
                         "click"
                     },
-                    Pagination = pagination
+                    EventLastId = adestraConfig.EventLastId,
+                    PageSize = 250
                 };
 
                 Console.WriteLine($"API Call Adestra Events");
 
-                var events = _adestraGateway.GetEvents(adestraPayload);
+                var events = _adestraGateway.GetEventStream(adestraPayload);
 
-                Console.WriteLine($"Pagination = [{pagination}] Take = [{take}] Skip = [{skip}]");
+                Console.WriteLine($"EventLastId: {adestraConfig.EventLastId} Take: {take} Skip: {skip}");
 
                 if (events.Events.Any())
                 {
                     pageResult = events.Events.Count();
 
-                    if(pageResult < adestraConfig.PageResult)
-                    {
-                        // Previous page result was 182 then suddenly turns to 5
-                        skip = 0;
-                    }
-
                     events.Events = events.Events.Take(take).Skip(skip);
+
+                    // set the last id of the result to use for the next api call
+                    if(events.Events.Any())
+                    {
+                        eventLastId = events.Events.LastOrDefault().Id;
+                    }
 
                     var listOfValidUrl = new List<string>()
                     { 
@@ -162,6 +161,7 @@ namespace EFO.LD.Handlers.AdestraDistributor.Handlers
 
                         var sqsPayload = new AdestraEntryModel()
                         {
+                            Email = contact.Email,
                             ContactId = contact.ContactId,
                             LaunchId = contact.LaunchId,
                             LinkUrl = contact.LinkUrl,
@@ -171,7 +171,7 @@ namespace EFO.LD.Handlers.AdestraDistributor.Handlers
 
                         _adestraService.PublishAdestraEntry(sqsPayload).GetAwaiter().GetResult();
 
-                        Console.WriteLine($"Successfully published to Adestra SQS ContactId: [{sqsPayload.ContactId}] LaunchId: [{sqsPayload.LaunchId}] LinkUrl: [{sqsPayload.LinkUrl}]");
+                        Console.WriteLine($"Successfully published to Adestra SQS Email: {sqsPayload.Email} ContactId: {sqsPayload.ContactId} LaunchId: {sqsPayload.LaunchId} WorkspaceId: {sqsPayload.WorkspaceId} LinkUrl: {sqsPayload.LinkUrl}");
 
                     }
                 }
@@ -181,9 +181,19 @@ namespace EFO.LD.Handlers.AdestraDistributor.Handlers
                 {
                     var newConfig = new AdestraConfigurationDto();
 
+                    if(pageResult == 250 && eventLastId > 0)
+                    {
+                        // page result equals 250 use the new last id of the events result
+                        newConfig.EventLastId = eventLastId;
+                    }
+                    else
+                    {
+                        // page result is not equals 250 use the old event last id
+                        newConfig.EventLastId = adestraConfig.EventLastId;
+                    }
+
                     newConfig.Take = take;
                     newConfig.Skip = skip;
-                    newConfig.Pagination = pagination;
                     newConfig.PageResult = pageResult;
                     newConfig.JsonResult = JsonConvert.SerializeObject(events.Events);
                     newConfig.IsDeleted = false;
