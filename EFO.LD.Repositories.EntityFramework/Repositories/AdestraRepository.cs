@@ -131,7 +131,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
                 if (foundConfig != null)
                 {
-                    foundConfig.Pagination = config.Pagination == 0 ? foundConfig.Pagination : config.Pagination;
+                    foundConfig.EventLastId = config.EventLastId == 0 ? foundConfig.EventLastId : config.EventLastId;
                     foundConfig.Take = config.Take == 0 ? foundConfig.Take : config.Take;
                     foundConfig.Skip = config.Skip == 0 ? foundConfig.Skip : config.Skip;
                     foundConfig.PageResult = config.PageResult == 0 ? foundConfig.PageResult : config.PageResult;
