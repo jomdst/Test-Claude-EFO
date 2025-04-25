@@ -10,6 +10,8 @@ using EFO.LD.Gateways.Contact;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.DynamoDB;
+using EFO.LD.Repositories.EntityFramework.Interfaces;
+using EFO.LD.Repositories.EntityFramework.Repositories;
 using EFO.LD.Repositories.S3;
 using EFO.LD.Service;
 using Microsoft.Extensions.DependencyInjection;
@@ -78,6 +80,7 @@ namespace EFO.LD.Handlers.LeadFile
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
             services.AddScoped<IFileRepository, S3Repository>();
             services.AddScoped<ILeadFileDownloadRepository, LeadFileDownloadRepository>();
+            services.AddScoped<IAdestraRepository, AdestraRepository>();
 
             // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();
