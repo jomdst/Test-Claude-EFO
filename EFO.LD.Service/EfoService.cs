@@ -862,5 +862,40 @@ namespace EFO.LD.Service
             return response;
 
         }
+
+        public List<string> ReadQueueMessages(SQSReadQueueMessageRequestModel request)
+        {
+            try
+            {
+                var response = new List<string>();
+
+                var receiveMessageRequest = new ReceiveMessageRequest
+                {
+                    QueueUrl = request.QueueUrl,
+                    MaxNumberOfMessages = request.MaxNumberOfMessages, // Adjust the number of messages to retrieve
+                    WaitTimeSeconds = request.WaitTimeSeconds // Long polling
+                };
+
+                var queueMessages = _client.ReceiveMessageAsync(request.QueueUrl).GetAwaiter().GetResult();
+
+                if (queueMessages.HttpStatusCode == System.Net.HttpStatusCode.OK)
+                {
+                    if (queueMessages.Messages.Any())
+                    {
+                        foreach (var message in queueMessages.Messages)
+                        {
+                            response.Add(message.Body);
+                        }
+                    }
+                }
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
     }
 }
