@@ -719,6 +719,8 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
             {
                 var messageRequest = new SendMessageRequest(_efoSettings.AdestraQueueUrl, record.Body);
                 _client.SendMessageAsync(messageRequest).GetAwaiter().GetResult();
+
+                Console.WriteLine($"requeue record: {record.Body}");
             }
 
             return Task.CompletedTask;

@@ -324,5 +324,22 @@ namespace EFO.LD.API.Controller
 
             }
         }
+
+        [HttpPost("readQueueMessages")]
+        public IActionResult ReadQueueMessages([FromBody] SQSReadQueueMessageRequestModel request)
+        {
+            try
+            {
+                var response = _efoService.ReadQueueMessages(request);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
     }
 }

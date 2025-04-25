@@ -16,4 +16,11 @@ namespace EFO.LD.Core.Models.SQS
     {
         public string QueueUrl { get; set; }
     }
+
+    public class SQSReadQueueMessageRequestModel
+    {
+        public string QueueUrl { get; set; }
+        public int MaxNumberOfMessages { get; set; }
+        public int WaitTimeSeconds { get; set; }
+    }
 }

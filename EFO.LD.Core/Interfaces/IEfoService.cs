@@ -40,5 +40,6 @@ namespace EFO.LD.Core.Interfaces
 
         WPSettingResponseModel CreateNewWPSetting(WPSettingModel request);
         WPSettingResponseModel GetLatestWpSettings();
+        List<string> ReadQueueMessages(SQSReadQueueMessageRequestModel request);
     }
 }
