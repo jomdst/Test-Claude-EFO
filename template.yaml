@@ -513,6 +513,9 @@ Resources:
             Queue: !GetAtt ProcessLeadQueue.Arn
             BatchSize: 1
             Enabled: true
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
 
   ProcessLeadFunctionLog:
     Type: AWS::Logs::LogGroup
@@ -580,6 +583,9 @@ Resources:
             Enabled: true
             ScalingConfig:
               MaximumConcurrency: 10
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
 
   LeadFileFunctionLog:
     Type: AWS::Logs::LogGroup
