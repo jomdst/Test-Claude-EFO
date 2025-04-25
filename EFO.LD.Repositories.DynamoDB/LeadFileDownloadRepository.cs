@@ -43,19 +43,15 @@ namespace EFO.LD.Repositories.DynamoDB
 
             var region = RegionEndpoint.GetBySystemName(_leadFileSettings.AWSRegion);
 
-#if DEBUG
-            //_amazonDynamoDBClient = new AmazonDynamoDBClient("", "", region);
-#else
-            if (!string.IsNullOrWhiteSpace(_leadFileSettings.AccessKey) && !string.IsNullOrWhiteSpace(_leadFileSettings.SecretKey))
+            if (!string.IsNullOrWhiteSpace(_leadFileSettings.AccessKey) && !string.IsNullOrWhiteSpace(_leadFileSettings.SecretKey) && !string.IsNullOrWhiteSpace(_leadFileSettings.SessionToken))
             {
 
-                _amazonDynamoDBClient = new AmazonDynamoDBClient(_leadFileSettings.AccessKey, _leadFileSettings.SecretKey, region);
+                _amazonDynamoDBClient = new AmazonDynamoDBClient(_leadFileSettings.AccessKey, _leadFileSettings.SecretKey, _leadFileSettings.SessionToken, region);
             }
             else
             {
                 _amazonDynamoDBClient = new AmazonDynamoDBClient(region);
             }
-#endif
 
             _tableName = _leadFileSettings.LeadFileTable;
             _dynamoDBContext = new DynamoDBContext(_amazonDynamoDBClient);
