@@ -348,7 +348,7 @@ Resources:
       ReceiveMessageWaitTimeSeconds: 20
       RedrivePolicy:
         deadLetterTargetArn : !GetAtt AdestraSubmissionDLQ.Arn
-        maxReceiveCount : 11
+        maxReceiveCount : 10
       Tags: 
         - Key: ENVIRONMENT
           Value: !Ref AppEnvironment
