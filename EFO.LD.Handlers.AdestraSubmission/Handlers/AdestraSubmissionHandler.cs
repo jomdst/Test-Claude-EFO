@@ -703,7 +703,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
             }
             catch(Exception ex)
             {
-                var messageRequest = new SendMessageRequest(_efoSettings.AdestraQueueUrl, JsonConvert.SerializeObject(record));
+                var messageRequest = new SendMessageRequest(_efoSettings.AdestraQueueUrl, record.Body);
                 _client.SendMessageAsync(messageRequest).GetAwaiter().GetResult();
 
                 stopWatch.Stop();
@@ -717,7 +717,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
             if (!isMessageDeleted)
             {
-                var messageRequest = new SendMessageRequest(_efoSettings.AdestraQueueUrl, JsonConvert.SerializeObject(record));
+                var messageRequest = new SendMessageRequest(_efoSettings.AdestraQueueUrl, record.Body);
                 _client.SendMessageAsync(messageRequest).GetAwaiter().GetResult();
             }
 
