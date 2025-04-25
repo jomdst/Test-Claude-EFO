@@ -77,16 +77,9 @@ namespace EFO.LD.Handlers.AdestraDistributor.Handlers
             
             if (adestraConfig != null)
             {
-                if (adestraConfig.PageResult == 250)
-                {
-                    take = 250;
-                    skip = 0;
-                }
-                else
-                {
-                    take = 250;
-                    skip = adestraConfig.PageResult;
-                }
+
+                take = 250;
+                skip = 0;
 
                 var adestraPayload = new AdestraEventStreamRequestModel()
                 {
@@ -106,15 +99,11 @@ namespace EFO.LD.Handlers.AdestraDistributor.Handlers
 
                 if (events.Events.Any())
                 {
-                    pageResult = events.Events.Count();
-
-                    events.Events = events.Events.Take(take).Skip(skip);
-
                     // set the last id of the result to use for the next api call
-                    if(events.Events.Any())
-                    {
-                        eventLastId = events.Events.LastOrDefault().Id;
-                    }
+
+                    eventLastId = events.Events.LastOrDefault().Id;
+
+                    pageResult = events.Events.Count();
 
                     var listOfValidUrl = new List<string>()
                     { 
@@ -181,17 +170,7 @@ namespace EFO.LD.Handlers.AdestraDistributor.Handlers
                 {
                     var newConfig = new AdestraConfigurationDto();
 
-                    if(pageResult == 250 && eventLastId > 0)
-                    {
-                        // page result equals 250 use the new last id of the events result
-                        newConfig.EventLastId = eventLastId;
-                    }
-                    else
-                    {
-                        // page result is not equals 250 use the old event last id
-                        newConfig.EventLastId = adestraConfig.EventLastId;
-                    }
-
+                    newConfig.EventLastId = eventLastId;
                     newConfig.Take = take;
                     newConfig.Skip = skip;
                     newConfig.PageResult = pageResult;
