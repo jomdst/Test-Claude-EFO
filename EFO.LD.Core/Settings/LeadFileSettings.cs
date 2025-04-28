@@ -15,7 +15,5 @@ namespace EFO.LD.Core.Settings
         public string AccessKey { get; set; }
         public string SecretKey { get; set; }
         public string SessionToken { get; set; }
-        public string TALSuppressionTable { get; set; }
-        public string TALSuppressionQueueUrl { get; set; }
     }
 }
