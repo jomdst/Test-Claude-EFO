@@ -205,56 +205,6 @@ Resources:
         - Key: APPLICATION
           Value: CONTENT-HUB
 
-  TALSuppressionTable:
-    Type: AWS::DynamoDB::Table
-    DeletionPolicy: Retain
-    Properties:
-      BillingMode: PAY_PER_REQUEST
-      StreamSpecification: 
-        StreamViewType: NEW_AND_OLD_IMAGES
-      KeySchema:
-        - AttributeName: pk
-          KeyType: HASH
-        - AttributeName: sk
-          KeyType: RANGE
-      AttributeDefinitions:
-        - AttributeName: pk
-          AttributeType: S
-        - AttributeName: sk
-          AttributeType: S
-        - AttributeName: gsi1_pk
-          AttributeType: S
-        - AttributeName: gsi2_pk
-          AttributeType: S
-      TimeToLiveSpecification:
-        AttributeName: ttl
-        Enabled: false
-      DeletionProtectionEnabled: true
-      GlobalSecondaryIndexes: 
-        - IndexName: "gsi1"
-          KeySchema: 
-            - AttributeName: "gsi1_pk"
-              KeyType: "HASH"
-            - AttributeName: "sk"
-              KeyType: "RANGE"
-          Projection: 
-            ProjectionType: "ALL"
-        - IndexName: "gsi2"
-          KeySchema: 
-            - AttributeName: "gsi2_pk"
-              KeyType: "HASH"
-            - AttributeName: "sk"
-              KeyType: "RANGE"
-          Projection: 
-            ProjectionType: "ALL"
-      Tags: 
-        - Key: ENVIRONMENT
-          Value: !Ref AppEnvironment
-        - Key: COST_CENTER
-          Value: CONTENT-HUB
-        - Key: APPLICATION
-          Value: CONTENT-HUB
-
   WPSubmissionDLQ:
     Type: AWS::SQS::Queue
     
@@ -593,60 +543,6 @@ Resources:
       LogGroupName: !Sub '/aws/lambda/${LeadFileFunction}'
       RetentionInDays: 180
 
-  TALSuppressionDLQ:
-    Type: AWS::SQS::Queue
-
-  TALSuppressionQueue:
-    Type: AWS::SQS::Queue
-    Properties:
-      DelaySeconds: 0
-      # FifoQueue: true
-      # QueueName: myname.fifo
-      # ContentBasedDeduplication: true
-      # KmsDataKeyReusePeriodSeconds: 5
-      # KmsMasterKeyId: /aws/kms/sqs
-      MaximumMessageSize: 262144 #256 kib
-      MessageRetentionPeriod: 345600 #4 days
-      ReceiveMessageWaitTimeSeconds: 20
-      RedrivePolicy:
-        deadLetterTargetArn : !GetAtt TALSuppressionDLQ.Arn
-        maxReceiveCount : 5
-      Tags: 
-        - Key: ENVIRONMENT
-          Value: !Ref AppEnvironment
-        - Key: COST_CENTER
-          Value: CONTENT-HUB
-        - Key: APPLICATION
-          Value: CONTENT-HUB
-      VisibilityTimeout: 900
-
-  TALSuppressionFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: ./EFO.LD.Handlers.ProcessTALSuppression      
-      Role: !GetAtt LambdaRole.Arn
-      MemorySize: 8192
-      Environment: 
-        Variables:           
-          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
-          LeadFileSettings__TALSuppressionTable: !Ref TALSuppressionTable
-          LeadFileSettings__TALSuppressionQueueUrl: !Ref TALSuppressionQueue
-          LAMBDA_NET_SERIALIZER_DEBUG: true
-      Handler: "EFO.LD.Handlers.ProcessTALSuppression::EFO.LD.Handlers.ProcessTALSuppression.Function::FunctionHandler"
-      Events:
-        SQSEvent:
-          Type: SQS
-          Properties:
-            Queue: !GetAtt TALSuppressionQueue.Arn
-            BatchSize: 1
-            Enabled: true
-
-  TALSuppressionFunctionLog:
-    Type: AWS::Logs::LogGroup
-    Properties:
-      LogGroupName: !Sub '/aws/lambda/${TALSuppressionFunction}'
-      RetentionInDays: 90
-
   EFOApiFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -658,8 +554,6 @@ Resources:
           LAMBDA_NET_SERIALIZER_DEBUG: true
           EfoSettings__EfoSubmissionTable: !Ref EfoSubmissionTable
           EfoSettings__ProcessLeadQueueUrl: !Ref ProcessLeadQueue
-          LeadFileSettings__TALSuppressionTable: !Ref TALSuppressionTable
-          LeadFileSettings__TALSuppressionQueueUrl: !Ref TALSuppressionQueue
           EfoSettings__AdestraQueueUrl: !Ref AdestraSubmissionQueue
       Handler: "EFO.LD.API::EFO.LD.API.LambdaEntryPoint::FunctionHandlerAsync"
       VpcConfig:
