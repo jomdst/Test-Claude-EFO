@@ -9,6 +9,8 @@ using EFO.LD.Core.Models;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Lambda.Base;
+using EFO.LD.Repositories.EntityFramework.Interfaces;
+using EFO.LD.Repositories.EntityFramework.Repositories;
 using Newtonsoft.Json;
 using static Amazon.Lambda.SQSEvents.SQSEvent;
 
@@ -25,14 +27,24 @@ namespace EFO.LD.Handlers.ProcessLead
 
         EfoSettings _efoSettings;
         IEfoService _efoService;
+        IAdestraRepository _adestraRepository;
 
-        public ProcessLeadHandler(EfoSettings efoSettings, IEfoService efoService)
+        public ProcessLeadHandler(EfoSettings efoSettings, IEfoService efoService, IAdestraRepository adestraRepository)
         {
             _efoSettings = efoSettings;
             _efoService = efoService;
+            _adestraRepository = adestraRepository;
 
             var region = RegionEndpoint.GetBySystemName(efoSettings.AWSRegion);
-            _client = new AmazonSQSClient(region);
+
+            if (!string.IsNullOrWhiteSpace(_efoSettings.AccessKey) && !string.IsNullOrWhiteSpace(_efoSettings.SecretKey) && !string.IsNullOrEmpty(_efoSettings.SessionToken))
+            {
+                _client = new AmazonSQSClient(_efoSettings.AccessKey, _efoSettings.SecretKey, _efoSettings.SessionToken, region);
+            }
+            else
+            {
+                _client = new AmazonSQSClient(region);
+            }
         }
 
         public Task Handle(SQSMessage record, ILambdaContext context, Func<string, string> resetAlarm)
@@ -49,6 +61,13 @@ namespace EFO.LD.Handlers.ProcessLead
                 {
                     var sqsMessage = JsonConvert.SerializeObject(record);
                     Console.WriteLine($"Error. Invalid message.  {sqsMessage}");
+                    DeleteMessage(record.ReceiptHandle);
+                    return Task.CompletedTask;
+                }
+
+                if (message.FormId == 0)
+                {
+                    Console.WriteLine($"Error. Invalid message. FormId: {message.FormId}");
                     DeleteMessage(record.ReceiptHandle);
                     return Task.CompletedTask;
                 }

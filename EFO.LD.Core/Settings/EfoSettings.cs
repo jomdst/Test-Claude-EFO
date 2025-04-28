@@ -20,6 +20,7 @@ namespace EFO.LD.Core.Settings
         public string EfoSubmissionTable { get; set; }
         public string STWordpressUrl { get; set; }
         public string EGWordpressUrl { get; set; }
+        public string TTIWordpressUrl { get; set; }
         public string AWSRegion { get; set; }
         public string AccessKey { get; set; }
         public string SecretKey { get; set; }
@@ -35,5 +36,9 @@ namespace EFO.LD.Core.Settings
         public string AdestraApiToken { get; set; }
         public string AdestraConnectionStringWriter { get; set; }
         public string AdestraConnectionStringReader { get; set; }
+        public string AdestraQueueUrl { get; set; }
+        public string ContentHubApiUrl { get; set; }
+        public string AdestraDLQUrl { get; set; }
+        public string WPQueueUrl { get; set; }
     }
 }

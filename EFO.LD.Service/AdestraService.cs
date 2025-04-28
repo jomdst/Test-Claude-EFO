@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using Amazon.SQS.Model;
+using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Constants;
 using EFO.LD.Core.Dto;
@@ -21,6 +22,7 @@ using System.Reflection;
 using System.Reflection.Metadata.Ecma335;
 using System.Text;
 using System.Threading.Tasks;
+using static Amazon.Lambda.SQSEvents.SQSEvent;
 using static System.Net.Mime.MediaTypeNames;
 
 namespace EFO.LD.Service
@@ -33,6 +35,7 @@ namespace EFO.LD.Service
         private readonly IAdestraGateway _adestraGateway;
         private readonly IWordPressGateway _wordPressGateway;
         private readonly IAdestraRepository _adestraRepository;
+        private readonly ISQSPublisher _sqsPublisher;
 
         public AdestraService(
             IMapper mapper,
@@ -40,7 +43,8 @@ namespace EFO.LD.Service
             ICmsSiteListSettings cmsSiteListSettings,
             IAdestraGateway adestraGateway,
             IWordPressGateway wordPressGateway,
-            IAdestraRepository adestraRepository) 
+            IAdestraRepository adestraRepository,
+            ISQSPublisher sqsPublisher) 
         {
             _mapper = mapper;
             _efoSettings = efoSettings;
@@ -48,6 +52,7 @@ namespace EFO.LD.Service
             _adestraGateway = adestraGateway;
             _wordPressGateway = wordPressGateway;
             _adestraRepository = adestraRepository;
+            _sqsPublisher = sqsPublisher;
         }
 
         public AdestraContactResponseModel GetContactByContactId(int contactId)
@@ -279,6 +284,50 @@ namespace EFO.LD.Service
             }
 
             return response;
+        }
+
+        public async Task PublishAdestraEntry(AdestraEntryModel adestraEntry)
+        {
+            try
+            {
+                var serialized = JsonConvert.SerializeObject(adestraEntry);
+
+                var req = new SendMessageRequest();
+                req.QueueUrl = _efoSettings.AdestraQueueUrl;
+                req.MessageBody = serialized;
+
+                LogUtils.LogInfo($"Publishing: {serialized}");
+                await _sqsPublisher.PublishMessage(req);
+
+                LogUtils.LogInfo($"Successfully published Adestra entry.");
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public async Task PublishAdestraDLQEntry(AdestraEntryModel adestraEntry)
+        {
+            try
+            {
+                var serialized = JsonConvert.SerializeObject(adestraEntry);
+
+                var req = new SendMessageRequest();
+                req.QueueUrl = _efoSettings.AdestraDLQUrl;
+                req.MessageBody = serialized;
+
+                LogUtils.LogInfo($"Publishing: {serialized}");
+                await _sqsPublisher.PublishMessage(req);
+
+                LogUtils.LogInfo($"Successfully published Adestra DLQ entry.");
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
         }
     }
 }

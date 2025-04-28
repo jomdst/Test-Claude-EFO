@@ -26,17 +26,26 @@ namespace EFO.LD.Handlers.LeadFile
     public class LeadFileHandler : ILeadFileHandler
     {
         AmazonSQSClient _client;
-
+        EfoSettings _efoSettings;
         LeadFileSettings _leadFileSettings;
         ILeadFile _leadFileService;
 
-        public LeadFileHandler(LeadFileSettings leadFileSettings, ILeadFile leadFileService)
+        public LeadFileHandler(LeadFileSettings leadFileSettings, EfoSettings efoSettings, ILeadFile leadFileService)
         {
             _leadFileSettings = leadFileSettings;
             _leadFileService = leadFileService;
+            _efoSettings = efoSettings;
 
             var region = RegionEndpoint.GetBySystemName(_leadFileSettings.AWSRegion);
-            _client = new AmazonSQSClient(region);
+
+            if (!string.IsNullOrWhiteSpace(_efoSettings.AccessKey) && !string.IsNullOrWhiteSpace(_efoSettings.SecretKey) && !string.IsNullOrEmpty(_efoSettings.SessionToken))
+            {
+                _client = new AmazonSQSClient(_efoSettings.AccessKey, _efoSettings.SecretKey, _efoSettings.SessionToken, region);
+            }
+            else
+            {
+                _client = new AmazonSQSClient(region);
+            }
         }
 
         public Task Handle(SQSMessage record, ILambdaContext context, Func<string, string> resetAlarm)
@@ -72,7 +81,7 @@ namespace EFO.LD.Handlers.LeadFile
             }
             catch (Exception ex)
             {
-                var messageRequest = new SendMessageRequest(_leadFileSettings.LeadFileDlqUrl, JsonConvert.SerializeObject(record));
+                var messageRequest = new SendMessageRequest(_leadFileSettings.LeadFileDlqUrl, record.Body);
                 _client.SendMessageAsync(messageRequest).GetAwaiter().GetResult();
 
 

@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Amazon;
 using Amazon.EventBridge;
 using Amazon.EventBridge.Model;
+using Amazon.SQS;
 using Amazon.SQS.Model;
 using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
@@ -14,17 +15,21 @@ using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
+using EFO.LD.Core.Models.SQS;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Convertr;
+using EFO.LD.Repositories.EntityFramework.Interfaces;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Stripe.Issuing;
 
 namespace EFO.LD.Service
 {
     public class EfoService : IEfoService
     {
         EfoSettings _efoSettings;
+        AmazonSQSClient _client;
 
         IMapper _mapper;
 
@@ -32,6 +37,7 @@ namespace EFO.LD.Service
         private readonly IConvertrGateway _convertrGateway;
         private readonly IEfoSubmissionRepository _efoSubmissionRepository;
         private readonly ISQSPublisher _sqsPublisher;
+        private readonly IAdestraRepository _adestraRepository;
 
         public EfoService(
             EfoSettings efoSettings,
@@ -39,7 +45,8 @@ namespace EFO.LD.Service
             IWordPressGateway wordPressGateway,
             IConvertrGateway convertrGateway,
             IEfoSubmissionRepository efoSubmissionRepository,
-            ISQSPublisher sqsPublisher)
+            ISQSPublisher sqsPublisher,
+            IAdestraRepository adestraRepository)
         {
             _mapper = mapper;
             _efoSettings = efoSettings;
@@ -47,6 +54,18 @@ namespace EFO.LD.Service
             _convertrGateway = convertrGateway;
             _efoSubmissionRepository = efoSubmissionRepository;
             _sqsPublisher = sqsPublisher;
+            _adestraRepository = adestraRepository;
+
+            var region = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);
+
+            if (!string.IsNullOrWhiteSpace(_efoSettings.AccessKey) && !string.IsNullOrWhiteSpace(_efoSettings.SecretKey) && !string.IsNullOrEmpty(_efoSettings.SessionToken))
+            {
+                _client = new AmazonSQSClient(_efoSettings.AccessKey, _efoSettings.SecretKey, _efoSettings.SessionToken, region);
+            }
+            else
+            {
+                _client = new AmazonSQSClient(region);
+            }
         }
 
         public async Task<EFOSubmissionModel> GetEfoSubmission(GetEfoSubmissionRequestModel request)
@@ -172,6 +191,13 @@ namespace EFO.LD.Service
                             response = _wordPressGateway.WordPressGet(_efoSettings.EGWordpressUrl, $"formidable/v1/entries?time={timeInSeconds}&campaignid={campaignId.Value}");
                             break;
                         }
+                    case SitesEnum.TTI:
+                        {
+                            Console.WriteLine($"API Endpoint: {_efoSettings.TTIWordpressUrl}");
+
+                            response = _wordPressGateway.WordPressGet(_efoSettings.TTIWordpressUrl, $"formidable/v1/entries?time={timeInSeconds}&campaignid={campaignId.Value}");
+                            break;
+                        }
                 }
             }
             else
@@ -190,6 +216,13 @@ namespace EFO.LD.Service
                             Console.WriteLine($"API Endpoint: {_efoSettings.EGWordpressUrl}");
 
                             response = _wordPressGateway.WordPressGet(_efoSettings.EGWordpressUrl, $"formidable/v1/entries?time={timeInSeconds}");
+                            break;
+                        }
+                    case SitesEnum.TTI:
+                        {
+                            Console.WriteLine($"API Endpoint: {_efoSettings.TTIWordpressUrl}");
+
+                            response = _wordPressGateway.WordPressGet(_efoSettings.TTIWordpressUrl, $"formidable/v1/entries?time={timeInSeconds}");
                             break;
                         }
                 }
@@ -221,10 +254,24 @@ namespace EFO.LD.Service
         }
 
         #region Lead Processing
+        private AuthModelLite GetCurrentSecretAccessToken()
+        {
+            try
+            {
+                return SecretManagerHelper.GetAwsSecret<AuthModelLite>(_efoSettings.ConvertrTokenSecretName).GetAwaiter().GetResult();
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
         public LeadFileTemplateModel ProcessLeadFileTemplate(int campaignId, int formId)
         {
             try
             {
+                LeadFileTemplateModel response = null;
+
                 // get lead file template
                 LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] GetLeadFileTemplate");
                 var leadFileTemplate = GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId }).GetAwaiter().GetResult();
@@ -232,31 +279,62 @@ namespace EFO.LD.Service
                 if (leadFileTemplate != null)
                 {
                     LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] leadFileTemplate != null");
-                    return leadFileTemplate;
+                    response = leadFileTemplate;
+                    //return leadFileTemplate;
                 }
 
                 LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] leadFileTemplate == null");
 
-                // get from convertr
-                LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] _convertrGateway.GetLeadFileTemplate");
-                var fields = _convertrGateway.GetLeadFileTemplate(campaignId, formId);
+                var wpSettings = _adestraRepository.GetLatestWPSetting();
 
-                if (!string.IsNullOrWhiteSpace(fields))
+                // get wp settings
+                if(wpSettings != null && response == null)
                 {
-                    LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] UpsertLeadFileTemplate");
-                    var result = UpsertLeadFileTemplate(new LeadFileTemplateDto
+                    // check if convertr is enabled
+                    if(wpSettings.IsConvertrEnabled.HasValue && wpSettings.IsConvertrEnabled.Value)
                     {
-                        CampaignId = campaignId,
-                        FormId = formId,
-                        FieldListString = fields
-                    }).GetAwaiter().GetResult();
+                        LogUtils.LogInfo($"ProcessLeadFileTemplate Convertr is enabled");
 
-                    return _mapper.Map<LeadFileTemplateModel>(result.Data);
+                        // get from convertr
+                        var authModelLite = GetCurrentSecretAccessToken();
+
+                        if (authModelLite != null)
+                            _convertrGateway.GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
+                        else
+                            _convertrGateway.GenerateAuthHeaders();
+
+                        LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] _convertrGateway.GetLeadFileTemplate");
+                        var fields = _convertrGateway.GetLeadFileTemplate(campaignId, formId);
+
+                        if (!string.IsNullOrWhiteSpace(fields))
+                        {
+                            LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] UpsertLeadFileTemplate");
+                            var result = UpsertLeadFileTemplate(new LeadFileTemplateDto
+                            {
+                                CampaignId = campaignId,
+                                FormId = formId,
+                                FieldListString = fields
+                            }).GetAwaiter().GetResult();
+
+                            response = _mapper.Map<LeadFileTemplateModel>(result.Data);
+                            //return _mapper.Map<LeadFileTemplateModel>(result.Data);
+                        }
+                        else
+                        {
+                            throw new Exception("Failed to retrieve lead file template.");
+                        }
+                    }
+                    else
+                    {
+                        LogUtils.LogInfo($"ProcessLeadFileTemplate Convertr is disabled.");
+                    }
                 }
                 else
                 {
-                    throw new Exception("Failed to retrieve lead file template.");
+                    LogUtils.LogInfo($"ProcessLeadFileTemplate No WP Setting.");
                 }
+
+                return response;
             }
             catch (Exception ex)
             {
@@ -290,6 +368,19 @@ namespace EFO.LD.Service
                 var submittedData = (lead.SubmissionJsonResult != null)
                     ? new Dictionary<string, string>(JsonConvert.DeserializeObject<Dictionary<string, string>>(lead.SubmissionJsonResult), StringComparer.OrdinalIgnoreCase)
                     : new Dictionary<string, string>();
+
+                
+                var contactDataFields = contactData.SelectMany(d => d.Key).ToHashSet();
+
+                // special case handler for job_level_c and job_level__c
+                if (fields.Any(x => string.Compare(x, "job_level__c", true) == 0) && !contactData.ContainsKey("job_level__c") && contactData.ContainsKey("job_level_c"))
+                {
+                    contactData.Add("job_level__c", contactData["job_level_c"]);
+                }
+                else if (fields.Any(x => string.Compare(x, "job_level_c", true) == 0) && !contactData.ContainsKey("job_level_c") && contactData.ContainsKey("job_level__c"))
+                {
+                    contactData.Add("job_level_c", contactData["job_level__c"]);
+                }
 
                 var mergedDictionary = new Dictionary<string, string>();
                 foreach (var field in fields)
@@ -501,6 +592,302 @@ namespace EFO.LD.Service
             try
             {
                 var response = await _efoSubmissionRepository.UpdateEfoConvertrUpload(dto);
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public List<int> GetFormIds(int cid)
+        {
+            var authModelLite = GetCurrentSecretAccessToken();
+
+            if (authModelLite != null)
+                _convertrGateway.GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
+            else
+                _convertrGateway.GenerateAuthHeaders();
+
+            var forms = _convertrGateway.GetFormByCid(cid);
+
+            if (forms == null)
+                return new List<int>();
+
+            return forms.Select(form => form.Id).ToList();
+        }
+
+        public async Task<PaginatedResultModel<EFOSubmissionModel>> GetRecordsByCampaignAndForm(EfoRecordsByCampaignAndFormIdRequestModel request)
+        {
+            try
+            {
+                return _mapper.Map<PaginatedResultModel<EFOSubmissionModel>>(await _efoSubmissionRepository.GetRecordsByCampaignAndForm(request));
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public async Task<PaginatedResultModel<EFOSubmissionModel>> updateCampaignForms(UpdateRecordsByCampaignAndFormIdRequestModel request)
+        {
+            try
+            {
+
+                var response = new PaginatedResultModel<EFOSubmissionModel>();
+                var items = new List<EFOSubmissionModel>();
+
+                var payload = new EfoRecordsByCampaignAndFormIdRequestModel()
+                {
+                    CampaignId = request.CampaignId,
+                    FormId = request.FormId,
+                    Pagination = new PaginationModel()
+                    {
+                        Take = request.Pagination.Take,
+                        Skip = request.Pagination.Skip,
+                        IncludeTotal = true
+                    }
+                };
+
+                var result = await _efoSubmissionRepository.GetRecordsByCampaignAndForm(payload);
+
+                if(result.Items.Any())
+                {
+                    foreach(var item in result.Items)
+                    {
+                        item.FormId = request.UploadedFormId;
+                        var record = await _efoSubmissionRepository.UpsertSubmission(item);
+
+                        items.Add(_mapper.Map<EFOSubmissionModel>(record.Data));
+                    }
+                }
+
+                if(items.Any())
+                {
+                    response.Items = items;
+                    response.TotalCount = result.TotalCount;
+                }
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public BoolResponseModel UpdateVisibilityTimeout(SQSVisibilityTimeoutRequestModel request)
+        {
+            try
+            {
+
+                var response = new BoolResponseModel();
+                var messages = new List<string>();
+
+                // Receive messages.
+                var rcvRequest = new ReceiveMessageRequest
+                {
+                    MessageAttributeNames = new List<string>() { "All" },
+                    QueueUrl = request.QueueUrl
+                };
+                var rcvResponse = _client.ReceiveMessageAsync(rcvRequest).GetAwaiter().GetResult();
+
+                // Change visibility timeout for each message.
+                if (rcvResponse.Messages.Any())
+                {
+                    foreach (var message in rcvResponse.Messages)
+                    {
+                        var visRequest = new ChangeMessageVisibilityRequest
+                        {
+                            QueueUrl = request.QueueUrl,
+                            ReceiptHandle = message.ReceiptHandle,
+                            VisibilityTimeout = request.VisibilityTimeoutInSeconds
+                        };
+
+                        var result = _client.ChangeMessageVisibilityAsync(visRequest).GetAwaiter().GetResult();
+
+                        if (result != null && result.HttpStatusCode == System.Net.HttpStatusCode.OK)
+                        {
+                            response.Data.Success = true;
+                        }
+                    }
+                }
+                else
+                {
+                    messages.Add("No messages to change visibility for.");
+
+                }
+
+                if (messages.Any())
+                {
+                    response.Errors = messages;
+                    response.Data.Success = false;
+                }
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public BoolResponseModel PurgeQueue(SQSPurgeQueueRequestModel request)
+        {
+            try
+            {
+
+                var response = new BoolResponseModel();
+                var messages = new List<string>();
+
+                var purged = _client.PurgeQueueAsync(request.QueueUrl).GetAwaiter().GetResult();
+
+                if(purged.HttpStatusCode == System.Net.HttpStatusCode.OK)
+                {
+                    response.Data.Success = true;
+                }
+                else
+                {
+                    messages.Add($"Failed to purged queue: {request.QueueUrl}");
+                }
+
+                if (messages.Any())
+                {
+                    response.Errors = messages;
+                    response.Data.Success = false;
+                }
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public async Task PublishEfoEntry(EntryResultModel entry)
+        {
+            try
+            {
+                var serialized = JsonConvert.SerializeObject(entry);
+
+                var req = new SendMessageRequest();
+                req.QueueUrl = _efoSettings.WPQueueUrl;
+                req.MessageBody = serialized;
+
+                LogUtils.LogInfo($"Publishing: {serialized}");
+                await _sqsPublisher.PublishMessage(req);
+
+                LogUtils.LogInfo($"Successfully published WP Queue entry.");
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public WPSettingResponseModel CreateNewWPSetting(WPSettingModel request)
+        {
+            var response = new WPSettingResponseModel();
+
+            var errors = new List<string>();
+
+            var dtoMap = _mapper.Map<WPSettingDto>(request);
+
+            if (dtoMap != null)
+            {
+                dtoMap.STEnabled = dtoMap.STEnabled.HasValue ? dtoMap.STEnabled.Value : false;
+                dtoMap.EGEnabled = dtoMap.EGEnabled.HasValue ? dtoMap.EGEnabled.Value : false;
+                dtoMap.TTIEnabled = dtoMap.TTIEnabled.HasValue ? dtoMap.TTIEnabled.Value : false;
+                dtoMap.IsConvertrEnabled = dtoMap.IsConvertrEnabled.HasValue ? dtoMap.IsConvertrEnabled.Value : false;
+
+                var wpSetting = _adestraRepository.CreateNewWPSettings(dtoMap);
+
+                if(wpSetting != null)
+                {
+                    response.Data.Items = _mapper.Map<WPSettingModel>(wpSetting);
+                }
+                else
+                {
+                    errors.Add("Failed to Create new WP Setting");
+                }
+            }
+            else
+            {
+                errors.Add("Bad Request");
+            }
+
+            if (errors.Any())
+            {
+                response.Data.Success = false;
+                response.Errors = errors;
+
+            }
+
+            return response;
+
+        }
+
+        public WPSettingResponseModel GetLatestWpSettings()
+        {
+            var response = new WPSettingResponseModel();
+
+            var errors = new List<string>();
+
+            var wpSetting = _adestraRepository.GetLatestWPSetting();
+
+            if (wpSetting != null)
+            {
+                response.Data.Items = _mapper.Map<WPSettingModel>(wpSetting);
+            }
+            else
+            {
+                errors.Add("Failed to get latest WP Setting");
+            }
+
+            if (errors.Any())
+            {
+                response.Data.Success = false;
+                response.Errors = errors;
+
+            }
+
+            return response;
+
+        }
+
+        public List<string> ReadQueueMessages(SQSReadQueueMessageRequestModel request)
+        {
+            try
+            {
+                var response = new List<string>();
+
+                var receiveMessageRequest = new ReceiveMessageRequest
+                {
+                    QueueUrl = request.QueueUrl,
+                    MaxNumberOfMessages = request.MaxNumberOfMessages, // Adjust the number of messages to retrieve
+                    WaitTimeSeconds = request.WaitTimeSeconds // Long polling
+                };
+
+                var queueMessages = _client.ReceiveMessageAsync(request.QueueUrl).GetAwaiter().GetResult();
+
+                if (queueMessages.HttpStatusCode == System.Net.HttpStatusCode.OK)
+                {
+                    if (queueMessages.Messages.Any())
+                    {
+                        foreach (var message in queueMessages.Messages)
+                        {
+                            response.Add(message.Body);
+                        }
+                    }
+                }
 
                 return response;
             }

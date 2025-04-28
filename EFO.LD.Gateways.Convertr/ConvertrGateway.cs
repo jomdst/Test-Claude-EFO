@@ -169,5 +169,42 @@ namespace EFO.LD.Gateways.Convertr
                 throw;
             }
         }
+
+        public AuthModelLite GetCurrentSecretAccessToken()
+        {
+            try
+            {
+                return SecretManagerHelper.GetAwsSecret<AuthModelLite>(_efoSettings.ConvertrTokenSecretName).GetAwaiter().GetResult();
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        public List<Form> GetFormByCid(int cid)
+        {
+            try
+            {
+                var response = GetRestData($"/api/v4/form-campaigns?itemsPerPage=100&campaign.id={cid}");
+                var formCampaignList = JsonConvert.DeserializeObject<List<FormCampaign>>(response.Content);
+
+                var formList = formCampaignList.Select(fc =>
+                {
+                    //format of 'form' value is always like this "/api/v4/forms/12120". only extract the last part w/c is the ID
+                    return new Form
+                    {
+                        Id = int.Parse(fc.Form.Split('/')[4].ToString())
+                    };
+                });
+
+                return formList.ToList();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Failed to retrieve forms by CID[{cid}]. Message:{ex.Message}. StackTrace :{ex.StackTrace}");
+                throw;
+            }
+        }
     }
 }

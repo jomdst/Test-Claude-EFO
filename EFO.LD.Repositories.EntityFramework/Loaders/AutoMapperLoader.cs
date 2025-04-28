@@ -18,6 +18,7 @@ namespace EFO.LD.Repositories.EntityFramework.Loaders
             config.CreateMap<CID70523, CID70251Dto>(MemberList.None).ReverseMap();
             config.CreateMap<AdestraConfiguration, AdestraConfigurationDto>(MemberList.None).ReverseMap();
             config.CreateMap<AdestraWorkspace, AdestraWorkspaceDto>(MemberList.None).ReverseMap();
+            config.CreateMap<WPSetting, WPSettingDto>(MemberList.None).ReverseMap();
 
             var mapperConfig = new MapperConfiguration(config);
             mapperConfig.AssertConfigurationIsValid();

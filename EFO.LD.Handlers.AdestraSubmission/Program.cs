@@ -1,8 +1,11 @@
-﻿using System;
+﻿using Amazon.Lambda.SQSEvents;
+using Amazon.Runtime.Internal.Transform;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static Amazon.Lambda.SQSEvents.SQSEvent;
 
 namespace EFO.LD.Handlers.AdestraSubmission
 {
@@ -14,14 +17,46 @@ namespace EFO.LD.Handlers.AdestraSubmission
             {
                 Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "DEVELOP");
                 Environment.SetEnvironmentVariable("EfoSettings__EfoSubmissionTable", "develop-efo-EfoSubmissionTable-89KUH4J0IUB2");
-                Environment.SetEnvironmentVariable("EfoSettings__ProcessLeadQueueUrl", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-ProcessLeadQueue-jf49qggUCG03");
-                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "ASIAS7BTOPVMQZBUDIEL");
-                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "niZslfgG0e8PRaz8xxD7jVZeh8KUphQhTizo9aUI");
-                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "IQoJb3JpZ2luX2VjEHwaCXVzLWVhc3QtMiJGMEQCIEOheFU4Kw+VkzLjO8N5/j/Qpq42GERxDUOfPPgO+ko+AiAxQ7AvHBCx4wGpLYOR7UAbhrUlSpHa9rRCY75QUn1uOSqiAwjl//////////8BEAAaDDIwNDExODg1MDkwNSIMUOf20LLyIA0t8UvoKvYCSXx4tMNw7BBRvUIGM2ASZQ0vgnSv1AxPh/W4wWDqXDkBPl00RoJPlsqZD+DUqLINZolJ95Xqkp8GQfxtOgFBMxy3kkrnrGW2NZUmrFYpKpN7BNjWpHiTnsklGRagaL9UYvwU4RAZierXDbMF6NYXsWDwPCwLNjf5GlE7XUmIWzClw9zGbC2VEHG0H6bqXLYfn+9Le4g88Kp2D5pNy8xxli1o9m7ey1j+d1IAvLAEpoBccdcu3AkIw83i8qKCCjPNFKlIYI9osaiJRx/x/zkYC1T8QUVAyoKQ08txmjqL5XgjNDrhjhsPlQ9py1CzbvdQNFjosePGAOCMDu0BF7CCShPoK4GpcehELo+nAiFYlotgGdKQGa5ANH2eBqRWtCkRKGuJ/IXI9Rpd6pqzaMpqAa1/dl5s5RpsB02TrAh4Zi+MH+YWsKvBqb2E+pN76hZuzU7o+NFmZMkLFtBZivyAkMu9FCzgQN3kc5WjU9sIieBbSCYx+CUwoKfsuAY6pwE7yKGC2/s98tUMB2zrzedH6cvDJsLPICgzj2/TwOeFVt85fXzHyIioyVovYngxBVYNu5F0fHLdnqXq8vubsAXVn93v49IkqJG78+/z4qVYTjvp3rvC6SwPiUob9PYhAjiZgXmcBHYQdH0A+ySdaXRNhnOBts0qtT7rGYyHqbrn/qUZe0dgtpxBkr3SqZcI2rZV260ak04LUxkSEsR0a6faDgQDyru4fQ==");
-                Environment.SetEnvironmentVariable("EfoSettings__EntryPayloadInSeconds", "86400");
+                Environment.SetEnvironmentVariable("EfoSettings__AdestraQueueUrl", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-AdestraSubmissionQueue-RbyGjbigb0Hy");
+                Environment.SetEnvironmentVariable("EfoSettings__AdestraDLQUrl", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-AdestraSubmissionDLQ-I2SNfYtER5e4");
+                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "ASIAS7BTOPVM3ZX3WGFP");
+                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "OEXIEIEh6N/lVeyHRv5508UF/ysYL25zEqjhxrcU");
+                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "IQoJb3JpZ2luX2VjEFEaCXVzLWVhc3QtMiJIMEYCIQCgmxfH9aZ7lSoZJB6AN8VUxFmWXpn+IFtqWlcrVEtOpwIhAOfjazmBzGEirBWfBTTMf1MevLZ8qOkBub7RQt8aLibKKqIDCNr//////////wEQABoMMjA0MTE4ODUwOTA1Igx781akwBMnOZF58bQq9gJNmkme1IO/ptxfeIN8pkV14OBoHAwZ0I7ZkXZX0tSgVvKlEuXifvuuLxg5XD+deTo8axhzDxqnS3pPjczDPrqOXI3xnFgRmpTaq2VhTixIWWkcZ1vdgwQFIjuxPhibBDTBG5n1JVt2yqVS7b/JvoBSzSwX7H1xiGQ40AFJRP6yG0kbypRl7ofFGWUFsFW6zc6MffgDBeK6lxEAaebe5R5mfnEH0ARz7rcbrtT47GHwnvsOG6fv6Wg0KubWyqlLebvBMP8ttIQo86Qvptd+sroq52zEbWETNVFwkVWPq/2UZBFayUjNX0sCMHaK0LvlpwqZ3U61laAgbtZycXiIIPKaue4qYodQu+0HFLPIwHLik6R4DV9UJ5lEHN1RrWwKfpvDRr8RzCiTxWtd9AxtZgqQweEcjVeLabZl3YM7nRqUxDBp7of0pmGLWi/WTrQzpPxw0Jq1GCr5AzFS/J6aulCKvo31a30YQBz2FHmEa629YA186IZjPjCYkp/ABjqlAf7AfAEGtsX0Aci9r2zTEfdT6ys0wWHkbyOGC1OZcskVzgxYk9Tm2x/PEJiNm3/7hFyjaHt5GS7OsXAQqRVHt4dfUP7anNci5xWWChGimdzo3QDe2LGyBMYZNKjEZzEUZQljljy29y2T5xuXPp85lTm3KnU5Co/YcQfubqFZcyMeN9/HnfbMnvZaUM8f5CWyoscuYmxzSPsfxhl3p+0vNhpdR/SiEg==");
 
                 var func = new Function();
-                func.FunctionHandler(null, null);
+                var evnt = new SQSEvent();
+
+                evnt.Records = new List<SQSMessage>();
+                evnt.Records.Add(new SQSMessage
+                {
+                    MessageId = "aa619a2b-c091-4caa-90ff-ec43129b9d6a",
+                    Body = "{\"ContactId\":13594261,\"LaunchId\":33330,\"LinkUrl\":\"https://softwaretrends.com/whitepaper/cash-flow-management-for-small-business-owners/?ddg=ccc2e10a94154dacbfe8be4ba94e0885&frm=14114&utm_source=adestra&utm_medium=email&utm_id=72316&em=$AMF_FIELD_email$\",\"WorkspaceId\":25,\"WordpressEndpoint\":\"https://sqa.softwaretrends.com/wp-json/\"}",
+                    Attributes = new Dictionary<string, string>()
+                    {
+                        {
+                            "ApproximateReceiveCount", "10" 
+                        },
+                        {
+                            "AWSTraceHeader", "Root=1-67f5055f-5fbc43b26dd7ff7b4227a05d;Parent=d88021468869e5f8;Sampled=1;Lineage=1:ab8a1979:0"
+                        },
+                        {
+                            "SentTimestamp", "1744110955833"
+                        },
+                        {
+                            "SenderId", "AROAS7BTOPVMXTWVEHO4S:develop-efo-AdestraDistributorFunction-1Xmxo3wiwhVB"
+                        },
+                        {
+                            "ApproximateFirstReceiveTimestamp", "1744111201935"
+                        }
+                    },
+                    MessageAttributes = null,
+                    Md5OfBody = "5b3b1b73f52152c9ec67eaefc6d1a704",
+                    AwsRegion = "us-east-2",
+                    EventSource = "aws:sqs",
+                    EventSourceArn = "arn:aws:sqs:us-east-2:204118850905:develop-efo-AdestraSubmissionQueue-RbyGjbigb0Hy"
+                });
+
+                func.FunctionHandler(evnt, null);
             }
             catch (Exception ex)
             {

@@ -131,7 +131,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
                 if (foundConfig != null)
                 {
-                    foundConfig.Pagination = config.Pagination == 0 ? foundConfig.Pagination : config.Pagination;
+                    foundConfig.EventLastId = config.EventLastId == 0 ? foundConfig.EventLastId : config.EventLastId;
                     foundConfig.Take = config.Take == 0 ? foundConfig.Take : config.Take;
                     foundConfig.Skip = config.Skip == 0 ? foundConfig.Skip : config.Skip;
                     foundConfig.PageResult = config.PageResult == 0 ? foundConfig.PageResult : config.PageResult;
@@ -189,6 +189,54 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             });
 
             return response;
+        }
+
+        public WPSettingDto GetLatestWPSetting()
+        {
+            WPSettingDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                var foundWPSettings = ctx.WPSetting
+                                         .AsNoTracking()
+                                         .OrderByDescending(ord => ord.Id)
+                                         .FirstOrDefault();
+
+                if (foundWPSettings != null )
+                {
+                    response = _mapper.Map<WPSettingDto>(foundWPSettings);
+                }
+            });
+
+            return response;
+        }
+
+        public WPSettingDto CreateNewWPSettings(WPSettingDto dto)
+        {
+            long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
+            WPSettingDto wpSetting = null;
+
+            var newSetting = _mapper.Map<WPSetting>(dto);
+
+            UseWriterDataContext(ctx =>
+            {
+                var foundSetting = ctx.WPSetting.AsNoTracking()
+                                      .Where(w => w.Id == dto.Id && !w.IsDeleted)
+                                      .FirstOrDefault();
+
+                if (foundSetting == null)
+                {
+                    ctx.WPSetting.Add(newSetting);
+                    newSetting.FillCreated(createdBy);
+                    newSetting.FillUpdated(createdBy);
+
+                    ctx.SaveChanges();
+
+                    wpSetting = _mapper.Map<WPSettingDto>(newSetting);
+                }
+            });
+
+            return wpSetting;
         }
     }
 }

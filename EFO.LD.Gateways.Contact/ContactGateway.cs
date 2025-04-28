@@ -1,5 +1,7 @@
 ﻿using EFO.LD.Core.Extensions;
+using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Models.Contact;
+using EFO.LD.Core.Models.ContentHub;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using Polly;
@@ -11,10 +13,12 @@ namespace EFO.LD.Gateways.Contact
     {
         private Dictionary<string, string> _authHeaders = new();
         private readonly ContactSettings _contactSettings;
+        private readonly EfoSettings _efoSettings;
 
-        public ContactGateway(ContactSettings contactSettings)
+        public ContactGateway(ContactSettings contactSettings, EfoSettings efoSettings)
         {
             _contactSettings = contactSettings;
+            _efoSettings = efoSettings;
         }
 
         public Dictionary<string, string> ContactHeaders()
@@ -51,6 +55,63 @@ namespace EFO.LD.Gateways.Contact
             {
                 Console.WriteLine($"Successfully retrieved contact API. CampaignId: {request.CampaignId} Email: {request.Email}");
             }
+
+            return response;
+        }
+
+        public GetWhitePapersResponseModel GetWhitePapers(ContentHubListRequestModel request)
+        {
+            var response = new GetWhitePapersResponseModel();
+
+            response = Policy
+                      .Handle<RestTimeoutException>()
+                      .WithRetryPolicy()
+                      .InvokeResiliently<GetWhitePapersResponseModel>(() =>
+                      {
+                          return WebApiHelper.PostRestJson<GetWhitePapersResponseModel>(
+                           _efoSettings.ContentHubApiUrl,
+                           $"/api/leads/getWhitePapers",
+                           request,
+                           _authHeaders);
+                      });
+
+            return response;
+        }
+
+        public GetWhitePapersResponseModel GetWhitePaperTitleByCampaignId(ContentHubListRequestModel request)
+        {
+            var response = new GetWhitePapersResponseModel();
+
+            response = Policy
+                      .Handle<RestTimeoutException>()
+                      .WithRetryPolicy()
+                      .InvokeResiliently<GetWhitePapersResponseModel>(() =>
+                      {
+                          return WebApiHelper.PostRestJson<GetWhitePapersResponseModel>(
+                           _efoSettings.ContentHubApiUrl,
+                           $"/api/leads/getWhitePaperTitleByCampaignId",
+                           request,
+                           _authHeaders);
+                      });
+
+            return response;
+        }
+
+        public LandingPageListingModel GetLandingPageListing(LandingPageListingRequestModel request)
+        {
+            var response = new LandingPageListingModel();
+
+            response = Policy
+                      .Handle<RestTimeoutException>()
+                      .WithRetryPolicy()
+                      .InvokeResiliently<LandingPageListingModel>(() =>
+                      {
+                          return WebApiHelper.PostRestJson<LandingPageListingModel>(
+                           _efoSettings.ContentHubApiUrl,
+                           $"/api/leads/getLandingPageListing",
+                           request,
+                           _authHeaders);
+                      });
 
             return response;
         }

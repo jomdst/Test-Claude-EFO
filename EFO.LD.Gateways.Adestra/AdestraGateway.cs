@@ -90,7 +90,50 @@ namespace EFO.LD.Gateways.Adestra
                        {
                            return WebApiHelper.GetRestData<AdestraEventModel>(
                            _efoSettings.AdestraApiUrl,
-                           $"/events?{searchPayload}&paging:page_size=250&paging:page={request.Pagination}&options:include_link_url=true&options:include_form_link_url=true",
+                           $"/events?{searchPayload}&paging:page_size=250&paging:page={request.Pagination}&options:include_link_url=true",
+                           _authHeaders);
+                       });
+
+            return response;
+        }
+
+        public AdestraEventStreamModel GetEventStream(AdestraEventStreamRequestModel request)
+        {
+            AdestraEventStreamModel response = null;
+
+            this.GenerateRequestHeaders();
+
+            string searchType = "options:type=";
+
+            string searchPayload = string.Empty;
+
+            if (request.SearchTypes.Any())
+            {
+                int counter = 0;
+
+                foreach (var types in request.SearchTypes)
+                {
+                    if (counter == 0)
+                    {
+                        searchPayload = $"{searchType}{types.ToLower()}";
+                    }
+                    else
+                    {
+                        searchPayload += $"&{searchType}{types.ToLower()}";
+                    }
+
+                    counter++;
+                }
+            }
+
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<AdestraEventStreamModel>(() =>
+                       {
+                           return WebApiHelper.GetRestData<AdestraEventStreamModel>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/events/stream?{searchPayload}&options:include_email=true&options:include_link_url=true&options:rows={request.PageSize}&last_id={request.EventLastId}",
                            _authHeaders);
                        });
 

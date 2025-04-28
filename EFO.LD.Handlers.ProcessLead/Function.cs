@@ -10,6 +10,8 @@ using EFO.LD.Gateways.Contact;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.DynamoDB;
+using EFO.LD.Repositories.EntityFramework.Interfaces;
+using EFO.LD.Repositories.EntityFramework.Repositories;
 using EFO.LD.Service;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -61,9 +63,12 @@ namespace EFO.LD.Handlers.ProcessLead
             services.AddScoped<IEfoService, EfoService>();
             services.AddScoped<IContactService, ContactService>();
             services.AddScoped<ISQSPublisher, SQSPublisher>();
+            services.AddScoped<ICampaignService, CampaignService>();
 
             // Repositories
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
+            services.AddScoped<IAdestraRepository, AdestraRepository>();
+            services.AddScoped<ICampaignRepository, CampaignRepository>();
 
             // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();

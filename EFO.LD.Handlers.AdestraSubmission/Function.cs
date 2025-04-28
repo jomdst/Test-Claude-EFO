@@ -1,7 +1,10 @@
 ﻿using Amazon.Lambda.Core;
+using Amazon.Lambda.SQSEvents;
+using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Settings;
+using EFO.LD.Core.Transformation;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Adestra;
 using EFO.LD.Handlers.AdestraSubmission.Handlers;
@@ -26,6 +29,25 @@ namespace EFO.LD.Handlers.AdestraSubmission
         protected override void RegisterServices(IServiceCollection services)
         {
 
+            // AutoMapper Provider
+            Func<IServiceProvider, IMapper> autoMapperProviderFactory =
+                serviceFactory =>
+                {
+                    using (serviceFactory.CreateScope())
+                    {
+                        var config = new MapperConfigurationExpression();
+
+                        config.AddProfile<MappingProfiles>();
+
+                        var mapperConfig = new MapperConfiguration(config);
+                        mapperConfig.AssertConfigurationIsValid();
+
+                        return new Mapper(mapperConfig);
+                    }
+                };
+
+            services.AddSingleton(autoMapperProviderFactory);
+
             // Configuration
             var efoSettings = ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings");
             services.AddSingleton<EfoSettings>(efoSettings);
@@ -39,6 +61,7 @@ namespace EFO.LD.Handlers.AdestraSubmission
 
             // Services
             services.AddScoped<IAdestraService, AdestraService>();
+            services.AddScoped<ISQSPublisher, SQSPublisher>();
 
             // Repositories
             services.AddScoped<IAdestraRepository, AdestraRepository>();
@@ -48,11 +71,14 @@ namespace EFO.LD.Handlers.AdestraSubmission
             services.AddScoped<IWordPressGateway, WordPressGateway>();
         }
 
-        public void FunctionHandler(object evnt, ILambdaContext context)
+        public void FunctionHandler(SQSEvent evnt, ILambdaContext context)
         {
             Execute<Task>(handler =>
             {
-                handler.Handle((x) => this.ResetAlarm(x));
+                foreach (var message in evnt.Records)
+                {
+                    handler.Handle(message, context, (x) => this.ResetAlarm(x));
+                }
 
                 return Task.CompletedTask;
             });

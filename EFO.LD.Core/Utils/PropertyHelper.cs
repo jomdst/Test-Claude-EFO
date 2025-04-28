@@ -29,14 +29,14 @@ namespace EFO.LD.Core.Utils
             {
                 var fieldName = prop.CustomAttributes.FirstOrDefault().NamedArguments.FirstOrDefault().TypedValue.Value.ToString().ToLower();
                 
-                if (fieldName != "form_id" && prop.GetValue(obj) != null)
+                if (prop.GetValue(obj) != null)
                 {
                     jObj.Add($"{formId}_{fieldName}", JToken.FromObject(prop.GetValue(obj)));
                 }
-                
-                if(fieldName == "form_id")
+
+                if (fieldName == "form_id")
                 {
-                    jObj.Add($"form_id", JToken.FromObject(prop.GetValue(obj)));
+                    jObj.Add($"form_id", formId);
                 }
             }
 

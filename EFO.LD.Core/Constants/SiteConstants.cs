@@ -10,5 +10,6 @@ namespace EFO.LD.Core.Constants
     {
         public const string EG = "enterpriseguide";
         public const string ST = "softwaretrends";
+        public const string TTI = "techtrendinsights";
     }
 }

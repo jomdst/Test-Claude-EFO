@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Convertr;
 
 namespace EFO.LD.Gateways.Convertr
@@ -11,5 +12,8 @@ namespace EFO.LD.Gateways.Convertr
     {
         Form? GetForm(int id);
         string? GetLeadFileTemplate(int campaignId, int formId);
+        Dictionary<string, string> GenerateAuthHeaders(long expiresIn = 0, string token = null);
+        AuthModelLite GetCurrentSecretAccessToken();
+        List<Form> GetFormByCid(int cid);
     }
 }

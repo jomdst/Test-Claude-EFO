@@ -2,6 +2,7 @@
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.SQS;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EFO.LD.API.Controller
@@ -16,7 +17,7 @@ namespace EFO.LD.API.Controller
         public EfoController(IMapper mapper, IEfoService efoService)
         {
             _mapper = mapper;
-            _efoService = efoService;   
+            _efoService = efoService;
         }
 
         [HttpPost("getEfoSubmission")]
@@ -200,6 +201,144 @@ namespace EFO.LD.API.Controller
             {
                 Console.WriteLine(ex.Message.ToString());
                 return BadRequest(ex);
+            }
+        }
+
+        [HttpPost("getRecordsByCampaignAndForm")]
+        public IActionResult GetRecordsByCampaignAndForm([FromBody] EfoRecordsByCampaignAndFormIdRequestModel request)
+        {
+            try
+            {
+
+                var response = _efoService.GetRecordsByCampaignAndForm(request).GetAwaiter().GetResult();
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
+
+        [HttpPost("updateCampaignForms")]
+        public IActionResult updateCampaignForms([FromBody] UpdateRecordsByCampaignAndFormIdRequestModel request)
+        {
+            try
+            {
+
+                var response = _efoService.updateCampaignForms(request).GetAwaiter().GetResult();
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
+
+        [HttpPost("updateVisibilityTimeout")]
+        public IActionResult UpdateVisibilityTimeout([FromBody] SQSVisibilityTimeoutRequestModel request)
+        {
+            try
+            {
+
+                var response = _efoService.UpdateVisibilityTimeout(request);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
+
+        [HttpPost("purgeQueue")]
+        public IActionResult PurgeQueue([FromBody] SQSPurgeQueueRequestModel request)
+        {
+            try
+            {
+
+                var response = _efoService.PurgeQueue(request);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
+
+        [HttpPost("createNewWPSetting")]
+        public IActionResult CreateNewWPSetting([FromBody] WPSettingModel request)
+        {
+            try
+            {
+                Console.WriteLine($"Create New WP Settings API");
+
+                var response = _efoService.CreateNewWPSetting(request);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
+
+        [HttpGet("getLatestWPSettings")]
+        public IActionResult GetLatestWpSettings()
+        {
+            try
+            {
+                Console.WriteLine($"Get Latest WP Settings API");
+
+                var response = _efoService.GetLatestWpSettings();
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
+
+        [HttpPost("WPSubmission")]
+        public IActionResult WPSubmission([FromBody] EntryResultModel request)
+        {
+            try
+            {
+                _efoService.PublishEfoEntry(request).GetAwaiter().GetResult();
+
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
+
+        [HttpPost("readQueueMessages")]
+        public IActionResult ReadQueueMessages([FromBody] SQSReadQueueMessageRequestModel request)
+        {
+            try
+            {
+                var response = _efoService.ReadQueueMessages(request);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
             }
         }
     }
