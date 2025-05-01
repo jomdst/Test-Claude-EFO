@@ -17,14 +17,14 @@ using System.Threading.Tasks;
 
 namespace EFO.LD.Repositories.EntityFramework.Repositories
 {
-    public class LeadProcessingRepository : BaseRepository<EFOContext>, ILeadProcessingRepository
+    public class LeadReprocessingRepository : BaseRepository<EFOContext>, ILeadReprocessingRepository
     {
         IMapper _mapper;
         private readonly EfoSettings _settings;
         private string _connectionStringReader;
         private string _connectionStringWriter;
 
-        public LeadProcessingRepository(EfoSettings settings)
+        public LeadReprocessingRepository(EfoSettings settings)
         {
             this._settings = settings;
             this._connectionStringReader = CryptographyHelper.Decrypt(settings.AdestraConnectionStringReader, DatabaseConstants.ConnectionStringKey);
@@ -50,16 +50,16 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                             _settings.DatabaseMaxRetryDelayInSeconds);
         }
 
-        public LeadProcessingDto GetRecord(string email, int campaignId, int formId)
+        public LeadReprocessingDto GetRecord (string email, int campaignId, int formId)
         {
-            LeadProcessingDto response = null;
+            LeadReprocessingDto response = null;
 
             UseReaderDataContext(ctx =>
             {
                 response = ctx.LeadProcessing
                               .AsNoTracking()
                               .Where(w => w.Email.ToLower() == email.ToLower() && w.CampaignId == campaignId && w.FormId == formId && !w.IsDeleted)
-                              .Select(s => _mapper.Map<LeadProcessingDto>(s))
+                              .Select(s => _mapper.Map<LeadReprocessingDto>(s))
                               .FirstOrDefault();
                                    
 
@@ -69,13 +69,13 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
-        public LeadProcessingDto AddLeadProcessingRecord (LeadProcessingDto dto)
+        public LeadReprocessingDto AddRecord (LeadReprocessingDto dto)
         {
             long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
            
-            var newLead = _mapper.Map<LeadProcessing>(dto);
+            var newLead = _mapper.Map<LeadReprocessing>(dto);
 
-            LeadProcessingDto response = null;
+            LeadReprocessingDto response = null;
 
             UseWriterDataContext(ctx =>
             {
@@ -92,18 +92,18 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
                     ctx.SaveChanges();
 
-                    response = _mapper.Map<LeadProcessingDto>(newLead);
+                    response = _mapper.Map<LeadReprocessingDto>(newLead);
                 }
             });
 
             return response;
         }
 
-        public IEnumerable<LeadProcessingDto> AddLeadProcessingRecords(IEnumerable<LeadProcessingDto> dto)
+        public IEnumerable<LeadReprocessingDto> AddRecords (IEnumerable<LeadReprocessingDto> dto)
         {
-            var newLeads = _mapper.Map<IEnumerable<LeadProcessing>>(dto);
+            var newLeads = _mapper.Map<IEnumerable<LeadReprocessing>>(dto);
 
-            IEnumerable<LeadProcessingDto> response = Enumerable.Empty<LeadProcessingDto>();
+            IEnumerable<LeadReprocessingDto> response = Enumerable.Empty<LeadReprocessingDto>();
 
             UseWriterDataContext(ctx =>
             {
@@ -111,18 +111,18 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
                 ctx.SaveChanges();
 
-                response = _mapper.Map<IEnumerable<LeadProcessingDto>>(newLeads);
+                response = _mapper.Map<IEnumerable<LeadReprocessingDto>>(newLeads);
 
             });
 
             return response;
         }
 
-        public LeadProcessingDto UpdateLeadProcessingRecord (LeadProcessingDto dto)
+        public LeadReprocessingDto UpdateRecord (LeadReprocessingDto dto)
         {
             long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
 
-            LeadProcessingDto response = null;
+            LeadReprocessingDto response = null;
 
             UseWriterDataContext(ctx =>
             {
@@ -149,7 +149,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
                     ctx.SaveChanges();
 
-                    response = _mapper.Map<LeadProcessingDto>(foundLead);
+                    response = _mapper.Map<LeadReprocessingDto>(foundLead);
                 }
             });
 

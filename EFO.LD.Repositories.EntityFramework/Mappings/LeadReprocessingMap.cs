@@ -10,12 +10,12 @@ using System.Threading.Tasks;
 
 namespace EFO.LD.Repositories.EntityFramework.Mappings
 {
-    public class LeadProcessingMap : BaseTrackedMap<LeadProcessing>
+    public class LeadReprocessingMap : BaseTrackedMap<LeadReprocessing>
     {
-        public LeadProcessingMap() { }
-        public override void Configure(EntityTypeBuilder<LeadProcessing> builder)
+        public LeadReprocessingMap() { }
+        public override void Configure(EntityTypeBuilder<LeadReprocessing> builder)
         {
-            builder.ToTable("lead_processing");
+            builder.ToTable("lead_reprocessing");
 
             builder.Property(t => t.Email).HasColumnName("email");
             builder.Property(t => t.CampaignId).HasColumnName("campaign_id");

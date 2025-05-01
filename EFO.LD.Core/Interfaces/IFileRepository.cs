@@ -11,6 +11,7 @@ namespace EFO.LD.Core.Interfaces
         Task UploadFile(string directory, string externalKey, byte[] buffer);
         Task<byte[]> DownloadFile(string directory, string externalKey);
         Task<byte[]> DownloadFile(string externalKey);
+        Task<byte[]> DownloadFile(string bucketName, string key, bool isDynamicBucket);
         string GetPreSignedUrl(string directory, string externalKey, string contentType, string fileName, DateTime expiry);
         string GetPreSignedUrl(string s3Bucket, string directory, string externalKey, string contentType, string fileName, DateTime expiry);
 

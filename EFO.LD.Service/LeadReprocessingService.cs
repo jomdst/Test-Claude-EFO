@@ -2,7 +2,7 @@
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
-using EFO.LD.Core.Models.LeadProcessing;
+using EFO.LD.Core.Models.LeadReprocessing;
 using EFO.LD.Core.Settings;
 using GraphQL;
 using System;
@@ -13,19 +13,19 @@ using System.Threading.Tasks;
 
 namespace EFO.LD.Service
 {
-    public class LeadProcessingService : ILeadProcessingService
+    public class LeadReprocessingService : ILeadReprocessingService
     {
         IMapper _mapper;
 
         EfoSettings _efoSettings;
 
         private readonly IFileRepository _s3Repository;
-        private readonly ILeadProcessingRepository _leadProcessingRepository;
-        public LeadProcessingService(
+        private readonly ILeadReprocessingRepository _leadProcessingRepository;
+        public LeadReprocessingService(
             IMapper mapper,
             EfoSettings efoSettings,
             IFileRepository s3Repository,
-            ILeadProcessingRepository leadProcessingRepository
+            ILeadReprocessingRepository leadProcessingRepository
             )
         {
             _mapper = mapper;
@@ -34,9 +34,9 @@ namespace EFO.LD.Service
             _leadProcessingRepository = leadProcessingRepository;
         }
 
-        public LeadProcessingResponseModel GetRecords (LeadProcessingRequestModel request)
+        public LeadReprocessingResponseModel GetRecords (LeadReprocessingRequestModel request)
         {
-            var response = new LeadProcessingResponseModel();
+            var response = new LeadReprocessingResponseModel();
 
             var errorList = new List<string>();
 
@@ -44,7 +44,7 @@ namespace EFO.LD.Service
 
             if (lead != null)
             {
-                response.Data.Items = _mapper.Map<LeadProcessingModel>(lead);
+                response.Data.Items = _mapper.Map<LeadReprocessingModel>(lead);
             }
             else
             {
@@ -60,24 +60,24 @@ namespace EFO.LD.Service
             return response;
         }
 
-        public LeadProcessingResponseModel AddLeadProcessingRecord (LeadProcessingModel request)
+        public LeadReprocessingResponseModel AddRecord (LeadReprocessingModel request)
         {
-            var response = new LeadProcessingResponseModel();
+            var response = new LeadReprocessingResponseModel();
 
             var errorList = new List<string>();
 
-            var dtoMap = _mapper.Map<LeadProcessingDto>(request);
+            var dtoMap = _mapper.Map<LeadReprocessingDto>(request);
 
             if (dtoMap != null)
             {
                 dtoMap.IsDeleted = false;
                 dtoMap.IsReprocessed = false;
 
-                var lead = _leadProcessingRepository.AddLeadProcessingRecord(dtoMap);
+                var lead = _leadProcessingRepository.AddRecord(dtoMap);
 
                 if (lead != null)
                 {
-                    response.Data.Items = _mapper.Map<LeadProcessingModel>(lead);
+                    response.Data.Items = _mapper.Map<LeadReprocessingModel>(lead);
                 }
                 else
                 {
@@ -98,13 +98,13 @@ namespace EFO.LD.Service
             return response;
         }
 
-        public LeadProcessingResponseListModel AddLeadProcessingRecords (IEnumerable<LeadProcessingModel> request)
+        public LeadReprocessingResponseListModel AddRecords (IEnumerable<LeadReprocessingModel> request)
         {
-            var response = new LeadProcessingResponseListModel();
+            var response = new LeadReprocessingResponseListModel();
 
             var errorList = new List<string>();
 
-            var dtoMap = _mapper.Map<IEnumerable<LeadProcessingDto>>(request);
+            var dtoMap = _mapper.Map<IEnumerable<LeadReprocessingDto>>(request);
 
             if (dtoMap.Any())
             {
@@ -113,14 +113,16 @@ namespace EFO.LD.Service
                     f.IsDeleted = false;
                     f.IsReprocessed = false;
                     f.CreatedBy = 1;
+                    f.CreatedOn = DateTime.UtcNow;
                     f.UpdatedBy = 1;
+                    f.UpdatedOn = DateTime.UtcNow;
                 });
 
-                var leads = _leadProcessingRepository.AddLeadProcessingRecords(dtoMap);
+                var leads = _leadProcessingRepository.AddRecords(dtoMap);
 
                 if (leads.Any())
                 {
-                    response.Data.Items = _mapper.Map<IEnumerable<LeadProcessingModel>>(leads);
+                    response.Data.Items = _mapper.Map<IEnumerable<LeadReprocessingModel>>(leads);
                     response.Data.Count = leads.Count();
                     response.Data.TotalCount = leads.Count();
                 }

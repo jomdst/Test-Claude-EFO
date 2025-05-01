@@ -1,13 +1,13 @@
-﻿using EFO.LD.Repositories.EntityFramework.Entities.Base;
+﻿using EFO.LD.Core.Models.Base;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EFO.LD.Repositories.EntityFramework.Entities
+namespace EFO.LD.Core.Models
 {
-    public class LeadProcessing : BaseTracked
+    public class LeadReprocessingModel : BaseTrackedModel
     {
         public string Email { get; set; }
         public int? CampaignId { get; set; }

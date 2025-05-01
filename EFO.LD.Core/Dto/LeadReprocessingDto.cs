@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace EFO.LD.Core.Dto
 {
-    public class LeadProcessingDto : BaseTrackedDto
+    public class LeadReprocessingDto : BaseTrackedDto
     {
         public string Email { get; set; }
         public int? CampaignId { get; set; }

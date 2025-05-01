@@ -6,18 +6,18 @@ using System.Text;
 using System.Threading.Tasks;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
-namespace EFO.LD.Core.Models.LeadProcessing
+namespace EFO.LD.Core.Models.LeadReprocessing
 {
-    public class LeadProcessingResponseListModel : BaseResponseModel<LeadProcessingResponseListDataModel>
+    public class LeadReprocessingResponseListModel : BaseResponseModel<LeadProcessingResponseListDataModel>
     {
-        public LeadProcessingResponseListModel()
+        public LeadReprocessingResponseListModel()
         {
             Data = new LeadProcessingResponseListDataModel();
         }
     }
     public class LeadProcessingResponseListDataModel
     {
-        public IEnumerable<LeadProcessingModel> Items { get; set; }
+        public IEnumerable<LeadReprocessingModel> Items { get; set; }
         public int Count { get; set; }
         public int TotalCount { get; set; }
         public bool Success { get; set; } = true;

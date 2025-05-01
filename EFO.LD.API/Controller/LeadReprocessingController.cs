@@ -1,7 +1,7 @@
 ﻿using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Formidable;
-using EFO.LD.Core.Models.LeadProcessing;
+using EFO.LD.Core.Models.LeadReprocessing;
 using EFO.LD.Repositories.EntityFramework.Entities;
 using EFO.LD.Service;
 using Microsoft.AspNetCore.Mvc;
@@ -15,16 +15,16 @@ namespace EFO.LD.API.Controller
 {
     [Route("[controller]")]
     [ApiController]
-    public class LeadProcessingController : ControllerBase
+    public class LeadReprocessingController : ControllerBase
     {
-        private readonly ILeadProcessingService _leadProcessingService;
-        public LeadProcessingController(ILeadProcessingService leadProcessingService)
+        private readonly ILeadReprocessingService _leadProcessingService;
+        public LeadReprocessingController(ILeadReprocessingService leadProcessingService)
         {
             _leadProcessingService = leadProcessingService;
         }
 
         [HttpPost("getRecords")]
-        public IActionResult GetRecords([FromBody] LeadProcessingRequestModel request)
+        public IActionResult GetRecords([FromBody] LeadReprocessingRequestModel request)
         {
             try
             {
@@ -41,12 +41,12 @@ namespace EFO.LD.API.Controller
         }
 
         [HttpPost("addRecord")]
-        public IActionResult AddLeadProcessingRecord([FromBody] LeadProcessingModel request)
+        public IActionResult AddLeadProcessingRecord([FromBody] LeadReprocessingModel request)
         {
             try
             {
 
-                var response = _leadProcessingService.AddLeadProcessingRecord(request);
+                var response = _leadProcessingService.AddRecord(request);
 
                 return Ok(response);
             }
@@ -58,12 +58,12 @@ namespace EFO.LD.API.Controller
         }
 
         [HttpPost("addRecords")]
-        public IActionResult AddLeadProcessingRecords([FromBody] IEnumerable<LeadProcessingModel> request)
+        public IActionResult AddLeadProcessingRecords([FromBody] IEnumerable<LeadReprocessingModel> request)
         {
             try
             {
 
-                var response = _leadProcessingService.AddLeadProcessingRecords(request);
+                var response = _leadProcessingService.AddRecords(request);
 
                 return Ok(response);
             }
