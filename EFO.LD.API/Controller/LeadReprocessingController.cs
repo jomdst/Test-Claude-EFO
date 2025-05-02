@@ -1,5 +1,6 @@
 ﻿using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Models.Formidable;
 using EFO.LD.Core.Models.LeadReprocessing;
 using EFO.LD.Repositories.EntityFramework.Entities;
@@ -64,6 +65,23 @@ namespace EFO.LD.API.Controller
             {
 
                 var response = _leadProcessingService.AddRecords(request);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
+
+        [HttpPost("getUnprocessedLeads")]
+        public IActionResult GetUnprocessedLeads([FromBody] PaginationModel request)
+        {
+            try
+            {
+
+                var response = _leadProcessingService.GetUnprocessedLeads(request);
 
                 return Ok(response);
             }

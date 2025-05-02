@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
 using EFO.LD.Core.Contants;
 using EFO.LD.Core.Dto;
+using EFO.LD.Core.Dto.Base;
+using EFO.LD.Core.Extensions;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
@@ -56,7 +58,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
             UseReaderDataContext(ctx =>
             {
-                response = ctx.LeadProcessing
+                response = ctx.LeadReprocessing
                               .AsNoTracking()
                               .Where(w => w.Email.ToLower() == email.ToLower() && w.CampaignId == campaignId && w.FormId == formId && !w.IsDeleted)
                               .Select(s => _mapper.Map<LeadReprocessingDto>(s))
@@ -79,14 +81,14 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
             UseWriterDataContext(ctx =>
             {
-                var foundLead = ctx.LeadProcessing
+                var foundLead = ctx.LeadReprocessing
                                    .AsNoTracking()
                                    .Where(w => w.Id == dto.Id && !w.IsDeleted)
                                    .FirstOrDefault();
 
                 if (foundLead == null)
                 {
-                    ctx.LeadProcessing.Add(newLead);
+                    ctx.LeadReprocessing.Add(newLead);
                     newLead.FillCreated(createdBy);
                     newLead.FillUpdated(createdBy);
 
@@ -107,7 +109,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
             UseWriterDataContext(ctx =>
             {
-                ctx.LeadProcessing.AddRange(newLeads);
+                ctx.LeadReprocessing.AddRange(newLeads);
 
                 ctx.SaveChanges();
 
@@ -126,7 +128,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
             UseWriterDataContext(ctx =>
             {
-                var foundLead = ctx.LeadProcessing
+                var foundLead = ctx.LeadReprocessing
                                    .AsNoTracking()
                                    .Where(w => w.Id == dto.Id && !w.IsDeleted)
                                    .FirstOrDefault();
@@ -151,6 +153,25 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
                     response = _mapper.Map<LeadReprocessingDto>(foundLead);
                 }
+            });
+
+            return response;
+        }
+
+        public PaginatedResultDto<LeadReprocessingDto> GetUnprocessedLeads (PaginationDto dto)
+        {
+            var response = new PaginatedResultDto<LeadReprocessingDto>();
+
+            UseWriterDataContext(ctx =>
+            {
+                response = ctx.LeadReprocessing
+                              .AsNoTracking()
+                              .Where(w => w.IsReprocessed.HasValue && !w.IsReprocessed.Value && !w.IsDeleted)
+                              .OrderBy(ord => ord.Id)
+                              .PageQuery(dto)
+                              .Select(s => _mapper.Map<LeadReprocessingDto>(s));
+
+               
             });
 
             return response;

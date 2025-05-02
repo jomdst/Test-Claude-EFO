@@ -1,4 +1,5 @@
 ﻿using EFO.LD.Core.Dto;
+using EFO.LD.Core.Dto.Base;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,5 +14,6 @@ namespace EFO.LD.Core.Interfaces
         LeadReprocessingDto AddRecord(LeadReprocessingDto dto);
         IEnumerable<LeadReprocessingDto> AddRecords(IEnumerable<LeadReprocessingDto> dto);
         LeadReprocessingDto UpdateRecord(LeadReprocessingDto dto);
+        PaginatedResultDto<LeadReprocessingDto> GetUnprocessedLeads(PaginationDto dto);
     }
 }

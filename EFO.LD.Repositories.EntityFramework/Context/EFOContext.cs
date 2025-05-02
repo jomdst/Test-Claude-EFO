@@ -52,7 +52,7 @@ namespace EFO.LD.Repositories.EntityFramework
         public DbSet<AdestraConfiguration> AdestraConfiguration { get; set; }
         public DbSet<AdestraWorkspace> AdestraWorkspace { get; set; }
         public DbSet<WPSetting> WPSetting { get; set; }
-        public DbSet<LeadReprocessing> LeadProcessing { get; set; }
+        public DbSet<LeadReprocessing> LeadReprocessing { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

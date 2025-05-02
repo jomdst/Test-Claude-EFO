@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
 using EFO.LD.Core.Dto;
+using EFO.LD.Core.Dto.Base;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Models.LeadReprocessing;
 using EFO.LD.Core.Settings;
 using GraphQL;
@@ -140,6 +142,36 @@ namespace EFO.LD.Service
             {
                 response.Data.Success = false;
                 response.Errors = errorList;
+            }
+
+            return response;
+        }
+
+        public LeadReprocessingResponseListModel GetUnprocessedLeads (PaginationModel request)
+        {
+            var response = new LeadReprocessingResponseListModel();
+            var errorList = new List<string>();
+
+            var paginationDtoMap = _mapper.Map<PaginationDto>(request);
+
+            var result = _leadProcessingRepository.GetUnprocessedLeads(paginationDtoMap);
+            var items = result.Items.Select(s => _mapper.Map<LeadReprocessingModel>(s)).ToList();
+
+            if (items.Any())
+            {
+                response.Data.Items = items;
+                response.Data.Count = items.Count;
+                response.Data.TotalCount = result.TotalCount;
+            }
+            else
+            {
+                errorList.Add("No result.");
+            }
+
+            if (errorList.Any())
+            {
+                response.Errors = errorList;
+                response.Data.Success = false;
             }
 
             return response;
