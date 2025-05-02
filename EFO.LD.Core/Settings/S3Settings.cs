@@ -9,6 +9,7 @@ namespace EFO.LD.Core.Settings
     {
         public string AWSAccessKey { get; set; }
         public string AWSSecretKey { get; set; }
+        public string AWSSessionToken { get; set; }
         public string AWSRegion { get; set; }
         public string BucketName { get; set; }
         public string BucketBaseUrl { get; set; }

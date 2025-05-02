@@ -28,9 +28,10 @@ namespace EFO.LD.Repositories.S3
             IAmazonS3 client = null;
 
             if (!string.IsNullOrWhiteSpace(_s3Settings.AWSAccessKey) &&
-                !string.IsNullOrWhiteSpace(_s3Settings.AWSSecretKey))
+                !string.IsNullOrWhiteSpace(_s3Settings.AWSSecretKey) &&
+                !string.IsNullOrWhiteSpace(_s3Settings.AWSSessionToken))
             {
-                client = new AmazonS3Client(_s3Settings.AWSAccessKey, _s3Settings.AWSSecretKey, region);
+                client = new AmazonS3Client(_s3Settings.AWSAccessKey, _s3Settings.AWSSecretKey, _s3Settings.AWSSessionToken, region);
             }
             else
             {
@@ -102,6 +103,51 @@ namespace EFO.LD.Repositories.S3
                 {
                     BucketName = $"{_s3Settings.BucketName}{directory}",
                     Key = externalKey
+                };
+
+                IAmazonS3 client = CreateS3Client();
+                GetObjectResponse response = await client.GetObjectAsync(request);
+
+                using Stream responseStream = response.ResponseStream;
+                byte[] buffer = new byte[16 * 1024];
+
+                using MemoryStream ms = new MemoryStream();
+                int read;
+                while ((read = responseStream.Read(buffer, 0, buffer.Length)) > 0)
+                {
+                    ms.Write(buffer, 0, read);
+                }
+
+                return ms.ToArray();
+            }
+            catch (AmazonS3Exception amazonS3Exception)
+            {
+                if
+                    (
+                        amazonS3Exception.ErrorCode != null &&
+                        (
+                            amazonS3Exception.ErrorCode.Equals("InvalidAccessKeyId") ||
+                            amazonS3Exception.ErrorCode.Equals("InvalidSecurity")
+                        )
+                    )
+                {
+                    throw new Exception("Please check the provided AWS Credentials.");
+                }
+                else
+                {
+                    throw new Exception("An error occurred with the message " + amazonS3Exception.Message + " when writing an object");
+                }
+            }
+        }
+
+        public async Task<byte[]> DownloadFile(string bucketName, string key, bool isDynamicBucket)
+        {
+            try
+            {
+                GetObjectRequest request = new GetObjectRequest
+                {
+                    BucketName = bucketName,
+                    Key = key
                 };
 
                 IAmazonS3 client = CreateS3Client();

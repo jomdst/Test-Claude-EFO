@@ -543,6 +543,34 @@ Resources:
       LogGroupName: !Sub '/aws/lambda/${LeadFileFunction}'
       RetentionInDays: 180
 
+  LeadReprocessedFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.Handlers.LeadReprocessed
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:   
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+      Handler: "EFO.LD.Handlers.LeadReprocessed::EFO.LD.Handlers.LeadReprocessed.Function::FunctionHandler"      
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
+
+  LeadReprocessedFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${LeadReprocessedFunction}'
+      RetentionInDays: 180
+
+  AllowS3ToCallLambdaPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: 'lambda:InvokeFunction'
+      FunctionName: !Ref LeadReprocessedFunction
+      Principal: s3.amazonaws.com
+      SourceArn: !Sub 'arn:aws:s3:::${AppEnvironmentNameSegmentLowercase}-efo-lead-reprocessing-bucket'
+
   EFOApiFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -784,6 +812,7 @@ Resources:
           Version: '2012-10-17'
           Statement:
             Action:
+              - s3:*
               - s3:AbortMultipartUpload
               - s3:GetBucketLocation
               - s3:GetObject

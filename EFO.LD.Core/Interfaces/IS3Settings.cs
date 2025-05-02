@@ -8,6 +8,7 @@ namespace EFO.LD.Core.Interfaces
     {
         string AWSAccessKey { get; set; }
         string AWSSecretKey { get; set; }
+        string AWSSessionToken { get; set; }
         string AWSRegion { get; set; }
         string BucketName { get; set; }        
         string BucketBaseUrl { get; set; }
