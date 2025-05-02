@@ -58,9 +58,9 @@ namespace EFO.LD.Handlers.LeadReprocessed.Handlers
 
             try
             {
-                //var file = _s3Repository.DownloadFile(bucketName, key, true).GetAwaiter().GetResult();
+                var file = _s3Repository.DownloadFile(bucketName, key, true).GetAwaiter().GetResult();
 
-                var file = File.ReadAllBytes("C:\\Users\\Ryan.Juanir\\Desktop\\test.xlsx");
+                //var file = File.ReadAllBytes("C:\\Users\\Ryan.Juanir\\Desktop\\test.xlsx");
 
                 if (file != null && file.Length > 0)
                 {
