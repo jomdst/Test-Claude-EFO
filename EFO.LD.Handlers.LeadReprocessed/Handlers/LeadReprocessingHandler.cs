@@ -257,6 +257,7 @@ namespace EFO.LD.Handlers.LeadReprocessed.Handlers
                                 record.CreatedOn = DateTime.UtcNow;
                                 record.UpdatedBy = 1;
                                 record.UpdatedOn = DateTime.UtcNow;
+                                record.FilePath = fileName;
                             }
                         }
                     }
