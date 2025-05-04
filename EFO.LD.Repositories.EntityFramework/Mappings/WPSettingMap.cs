@@ -23,6 +23,8 @@ namespace EFO.LD.Repositories.EntityFramework.Mappings
             builder.Property(t => t.EGEnabled).HasColumnName("eg_enabled");
             builder.Property(t => t.TTIEnabled).HasColumnName("tti_enabled");
             builder.Property(t => t.IsConvertrEnabled).HasColumnName("is_convertr_enabled");
+            builder.Property(t => t.IsReprocessedEnabled).HasColumnName("is_reprocessed_enabled");
+            builder.Property(t => t.ReprocessedFetchSize).HasColumnName("reprocessed_fetch_size");
 
             base.Configure(builder);
         }

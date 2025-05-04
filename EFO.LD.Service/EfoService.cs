@@ -803,10 +803,13 @@ namespace EFO.LD.Service
 
             if (dtoMap != null)
             {
+                dtoMap.IsDeleted = false;
                 dtoMap.STEnabled = dtoMap.STEnabled.HasValue ? dtoMap.STEnabled.Value : false;
                 dtoMap.EGEnabled = dtoMap.EGEnabled.HasValue ? dtoMap.EGEnabled.Value : false;
                 dtoMap.TTIEnabled = dtoMap.TTIEnabled.HasValue ? dtoMap.TTIEnabled.Value : false;
                 dtoMap.IsConvertrEnabled = dtoMap.IsConvertrEnabled.HasValue ? dtoMap.IsConvertrEnabled.Value : false;
+                dtoMap.IsReprocessedEnabled = dtoMap.IsReprocessedEnabled.HasValue ? dtoMap.IsReprocessedEnabled : false;
+                dtoMap.ReprocessedFetchSize = dtoMap.ReprocessedFetchSize.HasValue ? dtoMap.ReprocessedFetchSize : 100;
 
                 var wpSetting = _adestraRepository.CreateNewWPSettings(dtoMap);
 

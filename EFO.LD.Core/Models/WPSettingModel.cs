@@ -16,6 +16,8 @@ namespace EFO.LD.Core.Models
         public bool? EGEnabled { get; set; }
         public bool? TTIEnabled { get; set; }
         public bool? IsConvertrEnabled { get; set; }
+        public bool? IsReprocessedEnabled { get; set; }
+        public int? ReprocessedFetchSize { get; set; }
     }
 
     public class WPSettingResponseModel : BaseResponseModel<WPSettingResponseDataModel>
