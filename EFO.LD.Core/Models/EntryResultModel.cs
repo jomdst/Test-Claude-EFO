@@ -26,6 +26,13 @@ namespace EFO.LD.Core.Models
         [JsonProperty(PropertyName = "link_url")]
         public string LinkUrl { get; set; }
 
+        [JsonProperty(PropertyName = "cq_response1__c")]
+        public string Cq1Response { get; set; }
+
+        [JsonProperty(PropertyName = "cq_response2__c")]
+        public string Cq2Response { get; set; }
+
         public string JsonResult { get; set; }
+        public bool? IsReprocessedLead { get; set; }
     }
 }

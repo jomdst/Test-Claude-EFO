@@ -176,5 +176,33 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
             return response;
         }
+
+        public LeadReprocessingDto ProcessedLead (string email, int campaignId, int formId)
+        {
+            long createdBy = 1;
+
+            LeadReprocessingDto response = null;
+
+            UseWriterDataContext(ctx =>
+            {
+                var foundLead = ctx.LeadReprocessing
+                                   .AsNoTracking()
+                                   .Where(w => w.Email.ToLower() == email.ToLower() && w.CampaignId == campaignId && w.FormId == formId && !w.IsDeleted)
+                                   .FirstOrDefault();
+
+                if (foundLead != null)
+                {
+                    foundLead.IsReprocessed = true;
+                    
+                    foundLead.FillUpdated(createdBy);
+
+                    ctx.SaveChanges();
+
+                    response = _mapper.Map<LeadReprocessingDto>(foundLead);
+                }
+            });
+
+            return response;
+        }
     }
 }
