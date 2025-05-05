@@ -257,51 +257,6 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
                                     item.PublisherCreatedDate = DateTime.UtcNow;
                                 }
 
-                                // add asset download if dont exist
-                                //if (string.IsNullOrEmpty(item.AssetDownloaded))
-                                //{
-                                //    var payload = new ContentHubListRequestModel()
-                                //    {
-                                //        CampaignId = item.CampaignId,
-                                //        Pagination = new Core.Models.Base.PaginationModel()
-                                //        {
-                                //            Take = 1000,
-                                //            Skip = 0
-                                //        }
-                                //    };
-
-                                //    var whitePapers = _contactGateway.GetWhitePaperTitleByCampaignId(payload);
-
-                                //    if (whitePapers.Data.Items.Any() && !string.IsNullOrEmpty(item.LinkUrl))
-                                //    {
-                                //        var url = item.LinkUrl.Split("whitepaper/");
-
-                                //        Console.WriteLine($"Current Url: [{item.LinkUrl}]");
-                                //        Console.WriteLine($"Split Url: [{url[1]}]");
-
-                                //        WhitePaperListingModel campaign = null;
-
-                                //        foreach (var whitePaper in whitePapers.Data.Items)
-                                //        {
-                                //            var title = RemoveSpecialCharacters(whitePaper.Title).ToLower();
-
-                                //            var linkUrl = RemoveSpecialCharacters(url[1]).ToLower();
-
-                                //            if (title.Contains(linkUrl))
-                                //            {
-                                //                campaign = whitePapers.Data.Items.Where(w => w.WhitePaperId == whitePaper.WhitePaperId).FirstOrDefault();
-                                //                break;
-                                //            }
-                                //        }
-
-                                //        if (campaign != null)
-                                //        {
-                                //            item.AssetDownloaded = campaign.Title;
-                                //        }
-
-                                //    }
-                                //}
-
                                 item.JsonResult = JsonConvert.SerializeObject(item);
                             }
 
