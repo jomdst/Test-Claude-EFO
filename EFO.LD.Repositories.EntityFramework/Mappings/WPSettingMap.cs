@@ -25,6 +25,7 @@ namespace EFO.LD.Repositories.EntityFramework.Mappings
             builder.Property(t => t.IsConvertrEnabled).HasColumnName("is_convertr_enabled");
             builder.Property(t => t.IsReprocessedEnabled).HasColumnName("is_reprocessed_enabled");
             builder.Property(t => t.ReprocessedFetchSize).HasColumnName("reprocessed_fetch_size");
+            builder.Property(t => t.ReprocessedMaxSize).HasColumnName("reprocessed_max_size");
 
             base.Configure(builder);
         }

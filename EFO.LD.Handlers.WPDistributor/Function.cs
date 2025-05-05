@@ -74,6 +74,7 @@ namespace EFO.LD.Handlers.WPDistributor
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
             services.AddScoped<ICampaignRepository, CampaignRepository>();
             services.AddScoped<IAdestraRepository, AdestraRepository>();
+            services.AddScoped<ILeadReprocessingRepository, LeadReprocessingRepository>();
 
             // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();

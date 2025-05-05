@@ -15,5 +15,6 @@ namespace EFO.LD.Core.Interfaces
         IEnumerable<LeadReprocessingDto> AddRecords(IEnumerable<LeadReprocessingDto> dto);
         LeadReprocessingDto UpdateRecord(LeadReprocessingDto dto);
         PaginatedResultDto<LeadReprocessingDto> GetUnprocessedLeads(PaginationDto dto);
+        LeadReprocessingDto ProcessedLead(string email, int campaignId, int formId);
     }
 }

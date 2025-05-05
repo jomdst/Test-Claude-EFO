@@ -809,7 +809,8 @@ namespace EFO.LD.Service
                 dtoMap.TTIEnabled = dtoMap.TTIEnabled.HasValue ? dtoMap.TTIEnabled.Value : false;
                 dtoMap.IsConvertrEnabled = dtoMap.IsConvertrEnabled.HasValue ? dtoMap.IsConvertrEnabled.Value : false;
                 dtoMap.IsReprocessedEnabled = dtoMap.IsReprocessedEnabled.HasValue ? dtoMap.IsReprocessedEnabled : false;
-                dtoMap.ReprocessedFetchSize = dtoMap.ReprocessedFetchSize.HasValue ? dtoMap.ReprocessedFetchSize : 100;
+                dtoMap.ReprocessedFetchSize = dtoMap.ReprocessedFetchSize.HasValue ? dtoMap.ReprocessedFetchSize : 25;
+                dtoMap.ReprocessedMaxSize = dtoMap.ReprocessedMaxSize.HasValue ? dtoMap.ReprocessedMaxSize : 100;
 
                 var wpSetting = _adestraRepository.CreateNewWPSettings(dtoMap);
 
