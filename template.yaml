@@ -571,6 +571,14 @@ Resources:
       Principal: s3.amazonaws.com
       SourceArn: !Sub 'arn:aws:s3:::${AppEnvironmentNameSegmentLowercase}-efo-lead-reprocessing-bucket'
 
+  LambdaArnParameterReprocessedBucket:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub '/${AppEnvironmentNameSegmentLowercase}/efo/lambda/arn/reprocessed'  
+      Type: String
+      Value: !GetAtt LeadReprocessedFunction.Arn
+      Description: "ARN of the S3Handler Reprocessed Lambda Function"
+
   EFOApiFunction:
     Type: AWS::Serverless::Function
     Properties:
