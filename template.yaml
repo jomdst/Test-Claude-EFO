@@ -587,7 +587,7 @@ Resources:
               Fn::Join:
                 - ''
                 - - 'arn:aws:s3:::'
-                  - Ref: !Ref LeadReprocessedBucket 
+                  - !Ref LeadReprocessedBucket
                   - '/*'
 
   AllowS3ToCallLambdaPermission:
