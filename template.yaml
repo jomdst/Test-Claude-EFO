@@ -563,13 +563,40 @@ Resources:
       LogGroupName: !Sub '/aws/lambda/${LeadReprocessedFunction}'
       RetentionInDays: 180
 
+  LeadReprocessedBucket:
+    Type: 'AWS::S3::Bucket'
+    Properties:
+      BucketName: ${AppEnvironmentNameSegmentLowercase}-efo-lead-reprocessing-bucket
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+
+  S3BucketPolicy:
+    Type: 'AWS::S3::BucketPolicy'
+    Properties:
+      Bucket: !Ref LeadReprocessedBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              Fn::Join:
+                - ''
+                - - 'arn:aws:s3:::'
+                  - Ref: !Ref LeadReprocessedBucket 
+                  - '/*'
+
   AllowS3ToCallLambdaPermission:
     Type: AWS::Lambda::Permission
     Properties:
       Action: 'lambda:InvokeFunction'
       FunctionName: !Ref LeadReprocessedFunction
       Principal: s3.amazonaws.com
-      SourceArn: !Sub 'arn:aws:s3:::${AppEnvironmentNameSegmentLowercase}-efo-lead-reprocessing-bucket'
+      SourceArn: !GetAtt LeadReprocessedBucket.Arn
 
   LambdaArnParameterReprocessedBucket:
     Type: AWS::SSM::Parameter
