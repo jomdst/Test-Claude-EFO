@@ -581,7 +581,7 @@ Resources:
         Version: '2012-10-17'
         Statement:
           - Effect: Allow
-            Principal: 'arn:aws:iam::204118850905:root'
+            Principal: !Sub 'arn:aws:execute-api:*:${AWS::AccountId}:*/*/*/*'
             Action: 's3:*'
             Resource:
               Fn::Join:
