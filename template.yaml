@@ -579,13 +579,6 @@ Resources:
       Value: !GetAtt LeadReprocessedFunction.Arn
       Description: "ARN of the S3Handler Reprocessed Lambda Function"
 
-  S3LeadReprocessedLambdaTrigger:
-    Type: 'Custom::LambdaTrigger'
-    DependsOn: AllowS3ToCallLambdaPermission
-    Properties:
-      LambdaArn: !GetAtt LeadReprocessedFunction.Arn
-      Bucket: !Sub 'arn:aws:s3:::${AppEnvironmentNameSegmentLowercase}-efo-lead-reprocessing-bucket'
-
   EFOApiFunction:
     Type: AWS::Serverless::Function
     Properties:
