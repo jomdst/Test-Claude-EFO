@@ -566,7 +566,7 @@ Resources:
   LeadReprocessedBucket:
     Type: 'AWS::S3::Bucket'
     Properties:
-      BucketName: ${AppEnvironmentNameSegmentLowercase}-efo-lead-reprocessing-bucket
+      BucketName: !Sub ${AppEnvironmentNameSegmentLowercase}-efo-lead-reprocessing-bucket
       PublicAccessBlockConfiguration:
         BlockPublicAcls: false
         BlockPublicPolicy: false
