@@ -563,8 +563,39 @@ Resources:
       LogGroupName: !Sub '/aws/lambda/${LeadReprocessedFunction}'
       RetentionInDays: 180
 
+  EFOApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.API
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:           
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          EfoSettings__EfoSubmissionTable: !Ref EfoSubmissionTable
+          EfoSettings__ProcessLeadQueueUrl: !Ref ProcessLeadQueue
+          EfoSettings__AdestraQueueUrl: !Ref AdestraSubmissionQueue
+      Handler: "EFO.LD.API::EFO.LD.API.LambdaEntryPoint::FunctionHandlerAsync"
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
+      Events:
+        DynamicProxy:
+          Type: HttpApi
+          Properties:
+            Path: "/api/{proxy+}"
+            Method: any
+            ApiId: !Ref HttpApi
+
+  EFOApiFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${EFOApiFunction}'
+      RetentionInDays: 90
+
   LeadReprocessedBucket:
     Type: 'AWS::S3::Bucket'
+    DependsOn: LeadReprocessedFunction
     Properties:
       BucketName: !Sub ${AppEnvironmentNameSegmentLowercase}-efo-lead-reprocessing-bucket
       PublicAccessBlockConfiguration:
@@ -611,36 +642,6 @@ Resources:
       Type: String
       Value: !GetAtt LeadReprocessedFunction.Arn
       Description: "ARN of the S3Handler Reprocessed Lambda Function"
-
-  EFOApiFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: ./EFO.LD.API
-      Role: !GetAtt LambdaRole.Arn
-      Environment: 
-        Variables:           
-          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
-          LAMBDA_NET_SERIALIZER_DEBUG: true
-          EfoSettings__EfoSubmissionTable: !Ref EfoSubmissionTable
-          EfoSettings__ProcessLeadQueueUrl: !Ref ProcessLeadQueue
-          EfoSettings__AdestraQueueUrl: !Ref AdestraSubmissionQueue
-      Handler: "EFO.LD.API::EFO.LD.API.LambdaEntryPoint::FunctionHandlerAsync"
-      VpcConfig:
-        SecurityGroupIds: !Ref VPCSecurityGroupIds
-        SubnetIds: !Ref VPCSubnetIds
-      Events:
-        DynamicProxy:
-          Type: HttpApi
-          Properties:
-            Path: "/api/{proxy+}"
-            Method: any
-            ApiId: !Ref HttpApi
-
-  EFOApiFunctionLog:
-    Type: AWS::Logs::LogGroup
-    Properties:
-      LogGroupName: !Sub '/aws/lambda/${EFOApiFunction}'
-      RetentionInDays: 90
 
   CredentialsSecret:
     Type: AWS::SecretsManager::Secret
