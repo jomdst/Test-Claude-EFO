@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Http;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -31,6 +32,27 @@ namespace EFO.LD.Core.Utils
             }
 
             return destination.ToArray();
+        }
+
+        public static byte[] FileMemoryStreamConverter(IFormFile file)
+        {
+            var fileByte = new byte[0];
+
+            try
+            {
+                using (var ms = new MemoryStream())
+                {
+                    file.CopyTo(ms);
+                    var fileData = Convert.ToBase64String(ms.ToArray());
+                    fileByte = Convert.FromBase64String(fileData);
+                }
+
+                return fileByte;
+            }
+            catch(Exception ex)
+            {
+                throw new InvalidOperationException(ex.Message);
+            }
         }
     }
 }

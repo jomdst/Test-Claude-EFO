@@ -91,6 +91,58 @@ namespace EFO.LD.Repositories.S3
                 throw;
             }
         }
+
+        public async Task UploadFile(string bucketName, string directory, string externalKey, byte[] buffer)
+        {
+            try
+            {
+                string key = string.Empty;
+
+                if(!string.IsNullOrWhiteSpace(directory))
+                {
+                    key = $"{directory}/{externalKey}";
+                }
+                else
+                {
+                    key = $"{externalKey}";
+                }
+
+                var request = new TransferUtilityUploadRequest
+                {
+                    BucketName = $"{bucketName}",
+                    Key = key,
+                    InputStream = new MemoryStream(buffer)
+                };
+
+                IAmazonS3 client = CreateS3Client();
+                TransferUtility utility = new TransferUtility(client);
+                await EnsureBucket(utility.S3Client, bucketName);
+                await utility.UploadAsync(request);
+            }
+            catch (AmazonS3Exception amazonS3Exception)
+            {
+                if
+                    (
+                        amazonS3Exception.ErrorCode != null &&
+                        (
+                            amazonS3Exception.ErrorCode.Equals("InvalidAccessKeyId") ||
+                            amazonS3Exception.ErrorCode.Equals("InvalidSecurity")
+                        )
+                    )
+                {
+                    throw new Exception("Please check the provided AWS Credentials.");
+                }
+                else
+                {
+                    throw new Exception("An error occurred with the message " + amazonS3Exception.Message + " when writing an object");
+                }
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
         public async Task<byte[]> DownloadFile(string externalKey)
         {
             return await DownloadFile(_s3Settings.BucketName, externalKey);
