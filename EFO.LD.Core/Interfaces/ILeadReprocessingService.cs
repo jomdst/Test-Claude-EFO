@@ -15,5 +15,6 @@ namespace EFO.LD.Core.Interfaces
         LeadReprocessingResponseModel AddRecord(LeadReprocessingModel request);
         LeadReprocessingResponseListModel AddRecords(IEnumerable<LeadReprocessingModel> request);
         LeadReprocessingResponseListModel GetUnprocessedLeads(PaginationModel request);
+        BoolResponseModel FileUpload(FileUploadRequestModel request);
     }
 }

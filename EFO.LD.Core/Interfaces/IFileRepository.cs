@@ -9,6 +9,7 @@ namespace EFO.LD.Core.Interfaces
     public interface IFileRepository
     {
         Task UploadFile(string directory, string externalKey, byte[] buffer);
+        Task UploadFile(string bucketName, string directory, string externalKey, byte[] buffer);
         Task<byte[]> DownloadFile(string directory, string externalKey);
         Task<byte[]> DownloadFile(string externalKey);
         Task<byte[]> DownloadFile(string bucketName, string key, bool isDynamicBucket);
