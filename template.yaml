@@ -482,6 +482,40 @@ Resources:
       FunctionName: !GetAtt ProcessLeadFunction.Arn
       BatchSize: 1
 
+  LeadReprocessedBucket:
+    Type: 'AWS::S3::Bucket'
+    DependsOn: LeadReprocessedFunction
+    Properties:
+      BucketName: !Sub ${AppEnvironmentNameSegmentLowercase}-efo-lead-reprocessing-bucket
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+      # NotificationConfiguration:
+      #   LambdaConfigurations:
+      #     -
+      #       Function: !GetAtt LeadReprocessedFunction.Arn
+      #       Event: "s3:ObjectCreated:*"
+
+  S3BucketPolicy:
+    Type: 'AWS::S3::BucketPolicy'
+    Properties:
+      Bucket: !Ref LeadReprocessedBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:aws:iam::${AWS::AccountId}:root'
+            Action: 's3:*'
+            Resource:
+              Fn::Join:
+                - ''
+                - - 'arn:aws:s3:::'
+                  - !Ref LeadReprocessedBucket
+                  - '/*'
+
   LeadFileDLQ:
     Type: AWS::SQS::Queue
     
@@ -556,6 +590,12 @@ Resources:
       VpcConfig:
         SecurityGroupIds: !Ref VPCSecurityGroupIds
         SubnetIds: !Ref VPCSubnetIds
+      Events: 
+        S3Event:
+          Type: S3
+          Properties: 
+            Bucket: !Ref LeadReprocessedBucket
+            Events: "s3:ObjectCreated:*"
 
   LeadReprocessedFunctionLog:
     Type: AWS::Logs::LogGroup
@@ -592,40 +632,6 @@ Resources:
     Properties:
       LogGroupName: !Sub '/aws/lambda/${EFOApiFunction}'
       RetentionInDays: 90
-
-  LeadReprocessedBucket:
-    Type: 'AWS::S3::Bucket'
-    DependsOn: LeadReprocessedFunction
-    Properties:
-      BucketName: !Sub ${AppEnvironmentNameSegmentLowercase}-efo-lead-reprocessing-bucket
-      PublicAccessBlockConfiguration:
-        BlockPublicAcls: false
-        BlockPublicPolicy: false
-        IgnorePublicAcls: false
-        RestrictPublicBuckets: false
-      NotificationConfiguration:
-        LambdaConfigurations:
-          -
-            Function: !GetAtt LeadReprocessedFunction.Arn
-            Event: "s3:ObjectCreated:*"
-
-  S3BucketPolicy:
-    Type: 'AWS::S3::BucketPolicy'
-    Properties:
-      Bucket: !Ref LeadReprocessedBucket
-      PolicyDocument:
-        Version: '2012-10-17'
-        Statement:
-          - Effect: Allow
-            Principal:
-              AWS: !Sub 'arn:aws:iam::${AWS::AccountId}:root'
-            Action: 's3:*'
-            Resource:
-              Fn::Join:
-                - ''
-                - - 'arn:aws:s3:::'
-                  - !Ref LeadReprocessedBucket
-                  - '/*'
 
   AllowS3ToCallLambdaPermission:
     Type: AWS::Lambda::Permission
