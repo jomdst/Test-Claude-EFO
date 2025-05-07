@@ -572,6 +572,11 @@ Resources:
         BlockPublicPolicy: false
         IgnorePublicAcls: false
         RestrictPublicBuckets: false
+      NotificationConfiguration:
+        LambdaConfigurations:
+          -
+            Function: !GetAtt LeadReprocessedFunction.Arn
+            Event: "s3:ObjectCreated:*"
 
   S3BucketPolicy:
     Type: 'AWS::S3::BucketPolicy'
