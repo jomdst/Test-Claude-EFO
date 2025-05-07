@@ -543,6 +543,75 @@ Resources:
       LogGroupName: !Sub '/aws/lambda/${LeadFileFunction}'
       RetentionInDays: 180
 
+  LeadReprocessedFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.Handlers.LeadReprocessed
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:   
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+      Handler: "EFO.LD.Handlers.LeadReprocessed::EFO.LD.Handlers.LeadReprocessed.Function::FunctionHandler"      
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
+
+  LeadReprocessedFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${LeadReprocessedFunction}'
+      RetentionInDays: 180
+
+  LeadReprocessedBucket:
+    Type: 'AWS::S3::Bucket'
+    Properties:
+      BucketName: !Sub ${AppEnvironmentNameSegmentLowercase}-efo-lead-reprocessing-bucket
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+      NotificationConfiguration:
+        LambdaConfigurations:
+          -
+            Function: !GetAtt LeadReprocessedFunction.Arn
+            Event: "s3:ObjectCreated:*"
+
+  S3BucketPolicy:
+    Type: 'AWS::S3::BucketPolicy'
+    Properties:
+      Bucket: !Ref LeadReprocessedBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:aws:iam::${AWS::AccountId}:root'
+            Action: 's3:*'
+            Resource:
+              Fn::Join:
+                - ''
+                - - 'arn:aws:s3:::'
+                  - !Ref LeadReprocessedBucket
+                  - '/*'
+
+  AllowS3ToCallLambdaPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: 'lambda:InvokeFunction'
+      FunctionName: !Ref LeadReprocessedFunction
+      Principal: s3.amazonaws.com
+      SourceArn: !GetAtt LeadReprocessedBucket.Arn
+
+  LambdaArnParameterReprocessedBucket:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub '/${AppEnvironmentNameSegmentLowercase}/efo/lambda/arn/reprocessed'  
+      Type: String
+      Value: !GetAtt LeadReprocessedFunction.Arn
+      Description: "ARN of the S3Handler Reprocessed Lambda Function"
+
   EFOApiFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -783,13 +852,7 @@ Resources:
         PolicyDocument:
           Version: '2012-10-17'
           Statement:
-            Action:
-              - s3:AbortMultipartUpload
-              - s3:GetBucketLocation
-              - s3:GetObject
-              - s3:ListBucket
-              - s3:ListBucketMultipartUploads
-              - s3:PutObject
+            Action: 's3:*'
             Effect: Allow
             Resource:
               - !Sub "arn:aws:s3:::*"

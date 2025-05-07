@@ -20,6 +20,9 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using EFO.LD.Core.Enums;
+using EFO.LD.Core.Dto.Base;
+using EFO.LD.Core.Dto;
+
 
 namespace EFO.LD.Handlers.WPDistributor.Handlers
 {
@@ -41,6 +44,7 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
         private readonly ICampaignRepository _campaignRepository;
         private readonly ICampaignService _campaignService;
         private readonly IAdestraRepository _adestraRepository;
+        private readonly ILeadReprocessingRepository _leadReprocessingRepository;
 
         public WPDistributorHandler(
             IMapper mapper,
@@ -51,7 +55,8 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
             IWordPressGateway wordPressGateway,
             ICampaignRepository campaignRepository,
             ICampaignService campaignService,
-            IAdestraRepository adestraRepository
+            IAdestraRepository adestraRepository,
+            ILeadReprocessingRepository leadReprocessingRepository
             )
         {
             _mapper = mapper;
@@ -63,6 +68,7 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
             _campaignRepository = campaignRepository;
             _campaignService = campaignService;
             _adestraRepository = adestraRepository;
+            _leadReprocessingRepository = leadReprocessingRepository;
         }
 
         public Task Handle(Func<string, string> resetAlarm)
@@ -73,6 +79,8 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
             var entries = new List<JToken>();
 
             var submissionTime = DateTime.Now;
+
+            var results = new List<EntryResultModel>();
 
             var getLatestWPSettings = _adestraRepository.GetLatestWPSetting();
 
@@ -132,9 +140,46 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
                     }
                 }
 
+                if (getLatestWPSettings.IsReprocessedEnabled.HasValue && getLatestWPSettings.IsReprocessedEnabled.Value)
+                {
+                    var paginationDto = new PaginationDto()
+                    {
+                        IncludeTotal = true
+                    };
+
+                    int fetchSize = getLatestWPSettings.ReprocessedFetchSize.HasValue ? getLatestWPSettings.ReprocessedFetchSize.Value : 25;
+                    int maxSize = getLatestWPSettings.ReprocessedMaxSize.HasValue ? getLatestWPSettings.ReprocessedMaxSize.Value : 100;
+                    int pagination = 0;
+                    int skip = 0;
+
+                    do
+                    {
+                        skip = fetchSize * pagination;
+
+                        paginationDto.Take = fetchSize;
+                        paginationDto.Skip = skip;
+
+                        var reprocessedLeads = _leadReprocessingRepository.GetUnprocessedLeads(paginationDto);
+
+                        if (reprocessedLeads.Items.Any())
+                        {
+                            results.AddRange(ReprocessedParseData(reprocessedLeads.Items.ToList()));
+                        }
+                        else
+                        {
+                            // no  result
+                            break;
+                        }
+
+                        pagination++;
+
+                    } while (skip <= maxSize);
+
+                }
+
                 if (entries != null)
                 {
-                    var results = this.EntriesParseData(entries);
+                    results = this.EntriesParseData(entries);
 
                     foreach (var entry in results)
                     {
@@ -143,6 +188,23 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
                             _efoService.PublishEfoEntry(entry).GetAwaiter().GetResult();
 
                             Console.WriteLine($"Published : {entry.CampaignId} {entry.FormId} {entry.Email} {entry.JsonResult}");
+
+                            if (entry.IsReprocessedLead.HasValue && !entry.IsReprocessedLead.Value)
+                            {
+                                Console.WriteLine($"Lead is for reprocessed - {entry.Email} {entry.CampaignId} {entry.FormId}");
+
+                                // update this record set IsReprocessedLead = true
+                                var processedLead = _leadReprocessingRepository.ProcessedLead(entry.Email, entry.CampaignId, entry.FormId.Value);
+
+                                if (processedLead != null)
+                                {
+                                    Console.WriteLine($"{entry.Email} {entry.CampaignId} {entry.FormId} - Set reprocessed lead: True");
+                                }
+                                else
+                                {
+                                    Console.WriteLine($"Error Setting reprocessed lead: True {entry.Email} {entry.CampaignId} {entry.FormId}");
+                                }
+                            }
                         }
                     }
                 }
@@ -195,160 +257,40 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
                                     item.PublisherCreatedDate = DateTime.UtcNow;
                                 }
 
-                                // add asset download if dont exist
-                                //if (string.IsNullOrEmpty(item.AssetDownloaded))
-                                //{
-                                //    var payload = new ContentHubListRequestModel()
-                                //    {
-                                //        CampaignId = item.CampaignId,
-                                //        Pagination = new Core.Models.Base.PaginationModel()
-                                //        {
-                                //            Take = 1000,
-                                //            Skip = 0
-                                //        }
-                                //    };
-
-                                //    var whitePapers = _contactGateway.GetWhitePaperTitleByCampaignId(payload);
-
-                                //    //item.LinkUrl = "https://sqa.theenterpriseguide.com/whitepaper/keeping-employee-records-everything-you-need-to-know-4";
-
-                                //    if (whitePapers.Data.Items.Any() && !string.IsNullOrEmpty(item.LinkUrl))
-                                //    {
-                                //        var url = item.LinkUrl.Split("whitepaper/");
-
-                                //        Console.WriteLine($"Current Url: [{item.LinkUrl}]");
-                                //        Console.WriteLine($"Split Url: [{url[1]}]");
-
-                                //        WhitePaperListingModel campaign = null;
-
-                                //        foreach (var whitePaper in whitePapers.Data.Items)
-                                //        {
-                                //            var title = RemoveSpecialCharacters(whitePaper.Title).ToLower();
-
-                                //            var linkUrl = RemoveSpecialCharacters(url[1]).ToLower();
-
-                                //            if (title.Contains(linkUrl))
-                                //            {
-                                //                campaign = whitePapers.Data.Items.Where(w => w.WhitePaperId == whitePaper.WhitePaperId).FirstOrDefault();
-                                //                break;
-                                //            }
-                                //        }
-
-                                //        if (campaign != null)
-                                //        {
-                                //            item.AssetDownloaded = campaign.Title;
-                                //        }
-
-                                //        if (item.FormId.HasValue && item.FormId.Value == 0 && campaign != null)
-                                //        {
-                                //            int siteId = 0;
-
-                                //            if (item.LinkUrl.ToLower().Contains(SiteConstants.ST))
-                                //            {
-                                //                siteId = 1;
-                                //            }
-
-                                //            if (item.LinkUrl.ToLower().Contains(SiteConstants.EG))
-                                //            {
-                                //                siteId = 2;
-                                //            }
-
-                                //            if (item.LinkUrl.ToLower().Contains(SiteConstants.TTI))
-                                //            {
-                                //                siteId = 3;
-                                //            }
-
-                                //            // api call GetLandingPageListing
-
-                                //            var landingPageListing = new LandingPageListingRequestModel()
-                                //            {
-                                //                SiteId = siteId,
-                                //                CampaignId = item.CampaignId,
-                                //                WhitePaperId = campaign.WhitePaperId,
-                                //                LandingPageId = campaign.LandingPages.Select(s => s.LandingPageId).FirstOrDefault()
-                                //            };
-
-                                //            var landingPage = _contactGateway.GetLandingPageListing(landingPageListing);
-
-                                //            if (landingPage != null)
-                                //            {
-
-                                //                var whitePaperUrl = JsonConvert.DeserializeObject<JToken>(landingPage.DDGLinksJson);
-
-                                //                var urls = whitePaperUrl.ToObject<List<Formlinks>>();
-
-                                //                if (urls.Any())
-                                //                {
-                                //                    var httpFormId = HttpUtility.ParseQueryString(urls.FirstOrDefault().Url).Get("frm");
-
-                                //                    if (httpFormId != null)
-                                //                    {
-                                //                        if (httpFormId == urls.FirstOrDefault().FormId.ToString())
-                                //                        {
-                                //                            item.FormId = urls.FirstOrDefault().FormId;
-                                //                        }
-                                //                        else
-                                //                        {
-                                //                            item.FormId = Int32.Parse(httpFormId);
-                                //                        }
-                                //                    }
-                                //                    else
-                                //                    {
-                                //                        item.FormId = urls.FirstOrDefault().FormId;
-                                //                    }
-                                //                }
-                                //                else
-                                //                {
-                                //                    Console.WriteLine($"No url to parse formid");
-                                //                }
-
-                                //            }
-                                //        }
-                                //    }
-
-                                //    // no formid not yet sync in CH. get formid in convertr thru api call
-                                //    if (item.FormId.HasValue && item.FormId.Value == 0)
-                                //    {
-                                //        var formIds = _efoService.GetFormIds(item.CampaignId);
-
-                                //        if (formIds.Any())
-                                //        {
-                                //            // default add
-                                //            item.FormId = formIds.FirstOrDefault();
-
-                                //            if (formIds.Count() > 1)
-                                //            {
-                                //                // loop to get multiple form_id except index 0
-
-                                //                foreach (var formIdItem in formIds.Skip(1))
-                                //                {
-
-                                //                    var multipleFormIdData = new EntryResultModel()
-                                //                    {
-                                //                        CampaignId = item.CampaignId,
-                                //                        Email = item.Email,
-                                //                        AssetDownloaded = item.AssetDownloaded,
-                                //                        PublisherCreatedDate = item.PublisherCreatedDate,
-                                //                        LinkUrl = item.LinkUrl,
-                                //                        FormId = formIdItem
-                                //                    };
-
-                                //                    multipleFormIdData.JsonResult = JsonConvert.SerializeObject(multipleFormIdData);
-
-                                //                    // add the duplicate form id with same record
-                                //                    response.Add(multipleFormIdData);
-                                //                }
-                                //            }
-                                //        }
-                                //    }
-                                //}
-
                                 item.JsonResult = JsonConvert.SerializeObject(item);
                             }
 
                             response.AddRange(items);
                         }
                     }
+                }
+            }
+
+            return response;
+        }
+
+        private List<EntryResultModel> ReprocessedParseData(List<LeadReprocessingDto> leads)
+        {
+            var response = new List<EntryResultModel>();
+
+            if (leads.Any())
+            {
+                foreach (var record in leads)
+                {
+                    var item = new EntryResultModel();
+
+                    item.Email = record.Email;
+                    item.CampaignId = record.CampaignId.Value;
+                    item.FormId = record.FormId.Value;
+                    item.PublisherCreatedDate = record.PublisherCreatedDate;
+                    item.LinkUrl = record.LinkUrl;
+                    item.Cq1Response = record.Cq1Response;
+                    item.Cq2Response = record.Cq2Response;
+                    item.IsReprocessedLead = record.IsReprocessed;
+
+                    item.JsonResult = JsonConvert.SerializeObject(item);
+
+                    response.Add(item);
                 }
             }
 
