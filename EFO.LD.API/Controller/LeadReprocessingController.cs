@@ -91,5 +91,22 @@ namespace EFO.LD.API.Controller
                 return BadRequest(ex);
             }
         }
+
+        [HttpPost("fileUpload")]
+        public IActionResult FileUpload([FromForm] FileUploadRequestModel request)
+        {
+            try
+            {
+
+                var response = _leadProcessingService.FileUpload(request);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
     }
 }

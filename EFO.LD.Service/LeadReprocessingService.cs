@@ -6,9 +6,12 @@ using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Models.LeadReprocessing;
 using EFO.LD.Core.Settings;
+using EFO.LD.Core.Utils;
 using GraphQL;
+using Stripe;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -169,6 +172,39 @@ namespace EFO.LD.Service
             }
 
             if (errorList.Any())
+            {
+                response.Errors = errorList;
+                response.Data.Success = false;
+            }
+
+            return response;
+        }
+
+        public BoolResponseModel FileUpload(FileUploadRequestModel request)
+        {
+            var response = new BoolResponseModel();
+            var errorList = new List<string>();
+
+            try
+            {
+                var fileName = $"{request.File.FileName}";
+
+                var fileBytes = FileHelper.FileMemoryStreamConverter(request.File);
+
+                if (fileBytes.Length > 0)
+                {
+                    _s3Repository.UploadFile(request.BucketName, request.FolderDirectory, fileName, fileBytes).GetAwaiter().GetResult();
+
+                    response.Data.Success = true;
+                }
+
+            }
+            catch(Exception ex)
+            {
+                errorList.Add($"{ex.Message}");
+            }
+
+            if(errorList.Any())
             {
                 response.Errors = errorList;
                 response.Data.Success = false;
