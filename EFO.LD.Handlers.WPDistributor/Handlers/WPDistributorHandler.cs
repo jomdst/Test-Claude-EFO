@@ -142,6 +142,8 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
 
                 if (getLatestWPSettings.IsReprocessedEnabled.HasValue && getLatestWPSettings.IsReprocessedEnabled.Value)
                 {
+                    Console.WriteLine($"Reprocessed Lead is Enable");
+
                     var paginationDto = new PaginationDto()
                     {
                         IncludeTotal = true
@@ -164,6 +166,8 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
                         if (reprocessedLeads.Items.Any())
                         {
                             results.AddRange(ReprocessedParseData(reprocessedLeads.Items.ToList()));
+
+                            Console.WriteLine($"Successfully added reprocessed data. Page: {skip + 1} Total results added: {reprocessedLeads.Items.Count()}");
                         }
                         else
                         {
@@ -179,34 +183,47 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
 
                 if (entries != null)
                 {
-                    results = this.EntriesParseData(entries);
+                    var parseData = this.EntriesParseData(entries);
 
-                    foreach (var entry in results)
+                    if (parseData.Any())
                     {
-                        if (entry != null)
+                        results.AddRange(parseData);
+
+                        foreach (var entry in results)
                         {
-                            _efoService.PublishEfoEntry(entry).GetAwaiter().GetResult();
-
-                            Console.WriteLine($"Published : {entry.CampaignId} {entry.FormId} {entry.Email} {entry.JsonResult}");
-
-                            if (entry.IsReprocessedLead.HasValue && !entry.IsReprocessedLead.Value)
+                            if (entry != null)
                             {
-                                Console.WriteLine($"Lead is for reprocessed - {entry.Email} {entry.CampaignId} {entry.FormId}");
+                                _efoService.PublishEfoEntry(entry).GetAwaiter().GetResult();
 
-                                // update this record set IsReprocessedLead = true
-                                var processedLead = _leadReprocessingRepository.ProcessedLead(entry.Email, entry.CampaignId, entry.FormId.Value);
+                                Console.WriteLine($"Published : {entry.CampaignId} {entry.FormId} {entry.Email} {entry.JsonResult}");
 
-                                if (processedLead != null)
+                                if (entry.IsReprocessedLead.HasValue && !entry.IsReprocessedLead.Value)
                                 {
-                                    Console.WriteLine($"{entry.Email} {entry.CampaignId} {entry.FormId} - Set reprocessed lead: True");
-                                }
-                                else
-                                {
-                                    Console.WriteLine($"Error Setting reprocessed lead: True {entry.Email} {entry.CampaignId} {entry.FormId}");
+                                    Console.WriteLine($"Lead is for reprocessed - {entry.Email} {entry.CampaignId} {entry.FormId}");
+
+                                    // update this record set IsReprocessedLead = true
+                                    var processedLead = _leadReprocessingRepository.ProcessedLead(entry.Email, entry.CampaignId, entry.FormId.Value);
+
+                                    if (processedLead != null)
+                                    {
+                                        Console.WriteLine($"{entry.Email} {entry.CampaignId} {entry.FormId} - Set reprocessed lead: True");
+                                    }
+                                    else
+                                    {
+                                        Console.WriteLine($"Error Setting reprocessed lead: True {entry.Email} {entry.CampaignId} {entry.FormId}");
+                                    }
                                 }
                             }
                         }
                     }
+                    else
+                    {
+                        Console.WriteLine($"No data is parsed.");
+                    }
+                }
+                else
+                {
+                    Console.WriteLine($"No entries.");
                 }
             }
             else
