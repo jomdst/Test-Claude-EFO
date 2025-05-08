@@ -22,6 +22,7 @@ using System.Web;
 using EFO.LD.Core.Enums;
 using EFO.LD.Core.Dto.Base;
 using EFO.LD.Core.Dto;
+using Microsoft.EntityFrameworkCore.Design;
 
 
 namespace EFO.LD.Handlers.WPDistributor.Handlers
@@ -170,7 +171,7 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
                         {
                             results.AddRange(ReprocessedParseData(reprocessedLeads.Items.ToList()));
 
-                            Console.WriteLine($"Successfully added reprocessed data. Page: {pagination} Total results added: {reprocessedLeads.Items.Count()}");
+                            Console.WriteLine($"Successfully added reprocessed data. Page: {pagination + 1} Total results added: {reprocessedLeads.Items.Count()}");
                         }
                         else
                         {
@@ -184,50 +185,53 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
 
                 }
 
-                if (entries != null)
+                if (entries != null && entries.Any())
                 {
                     var parseData = this.EntriesParseData(entries);
 
                     if (parseData.Any())
                     {
                         results.AddRange(parseData);
-
-                        foreach (var entry in results)
-                        {
-                            if (entry != null)
-                            {
-                                _efoService.PublishEfoEntry(entry).GetAwaiter().GetResult();
-
-                                Console.WriteLine($"Published : {entry.CampaignId} {entry.FormId} {entry.Email} {entry.JsonResult}");
-
-                                if (entry.IsReprocessedLead.HasValue && !entry.IsReprocessedLead.Value)
-                                {
-                                    Console.WriteLine($"Lead is for reprocessed - {entry.Email} {entry.CampaignId} {entry.FormId}");
-
-                                    // update this record set IsReprocessedLead = true
-                                    var processedLead = _leadReprocessingRepository.ProcessedLead(entry.Email, entry.CampaignId, entry.FormId.Value);
-
-                                    if (processedLead != null)
-                                    {
-                                        Console.WriteLine($"{entry.Email} {entry.CampaignId} {entry.FormId} - Set reprocessed lead: {processedLead.IsReprocessed}");
-                                    }
-                                    else
-                                    {
-                                        Console.WriteLine($"Error Setting reprocessed lead: True {entry.Email} {entry.CampaignId} {entry.FormId}");
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    else
-                    {
-                        Console.WriteLine($"No data is parsed.");
                     }
                 }
                 else
                 {
-                    Console.WriteLine($"No entries.");
+                    Console.WriteLine($"No wp entries.");
                 }
+
+                if (results.Any())
+                {
+                    foreach (var entry in results)
+                    {
+                        if (entry != null)
+                        {
+                            _efoService.PublishEfoEntry(entry).GetAwaiter().GetResult();
+
+                            Console.WriteLine($"Published : {entry.CampaignId} {entry.FormId} {entry.Email} {entry.JsonResult}");
+
+                            if (entry.IsReprocessedLead.HasValue && !entry.IsReprocessedLead.Value)
+                            {
+                                Console.WriteLine($"Lead is for reprocessed - {entry.Email} {entry.CampaignId} {entry.FormId}");
+
+                                // update this record set IsReprocessedLead = true
+                                var processedLead = _leadReprocessingRepository.ProcessedLead(entry.Email, entry.CampaignId, entry.FormId.Value);
+
+                                if (processedLead != null)
+                                {
+                                    Console.WriteLine($"{entry.Email} {entry.CampaignId} {entry.FormId} - Set reprocessed lead: {processedLead.IsReprocessed}");
+                                }
+                                else
+                                {
+                                    Console.WriteLine($"Error Setting reprocessed lead: True {entry.Email} {entry.CampaignId} {entry.FormId}");
+                                }
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    Console.WriteLine($"No results to distribute.");
+                }  
             }
             else
             {
@@ -241,7 +245,7 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
             // Format and display the TimeSpan value
             string elapsedTime = String.Format("{0:00}:{1:00}:{2:00}.{3:00}", ts.Hours, ts.Minutes, ts.Seconds, ts.Milliseconds / 10);
 
-            Console.WriteLine($"Done Processing All wordpress result: {elapsedTime}");
+            Console.WriteLine($"Done Processing all result: {elapsedTime}");
 
             return Task.CompletedTask;
         }
