@@ -154,6 +154,9 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
                     int pagination = 0;
                     int skip = 0;
 
+                    Console.WriteLine($"Fetch Size: {fetchSize}");
+                    Console.WriteLine($"Max Size: {maxSize}");
+
                     do
                     {
                         skip = fetchSize * pagination;
@@ -167,7 +170,7 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
                         {
                             results.AddRange(ReprocessedParseData(reprocessedLeads.Items.ToList()));
 
-                            Console.WriteLine($"Successfully added reprocessed data. Page: {skip + 1} Total results added: {reprocessedLeads.Items.Count()}");
+                            Console.WriteLine($"Successfully added reprocessed data. Page: {pagination} Total results added: {reprocessedLeads.Items.Count()}");
                         }
                         else
                         {
@@ -206,7 +209,7 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
 
                                     if (processedLead != null)
                                     {
-                                        Console.WriteLine($"{entry.Email} {entry.CampaignId} {entry.FormId} - Set reprocessed lead: True");
+                                        Console.WriteLine($"{entry.Email} {entry.CampaignId} {entry.FormId} - Set reprocessed lead: {processedLead.IsReprocessed}");
                                     }
                                     else
                                     {
