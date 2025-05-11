@@ -279,59 +279,49 @@ namespace EFO.LD.Service
                 if (leadFileTemplate != null)
                 {
                     LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] leadFileTemplate != null");
-                    response = leadFileTemplate;
-                    //return leadFileTemplate;
+                    return leadFileTemplate;
                 }
 
                 LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] leadFileTemplate == null");
 
                 var wpSettings = _adestraRepository.GetLatestWPSetting();
 
-                // get wp settings
-                if(wpSettings != null && response == null)
+                // get wp settings and check if convertr is enabled
+                if (wpSettings != null && wpSettings.IsConvertrEnabled.HasValue && wpSettings.IsConvertrEnabled.Value)
                 {
-                    // check if convertr is enabled
-                    if(wpSettings.IsConvertrEnabled.HasValue && wpSettings.IsConvertrEnabled.Value)
+                    LogUtils.LogInfo($"ProcessLeadFileTemplate Convertr is enabled");
+
+                    // get from convertr
+                    var authModelLite = GetCurrentSecretAccessToken();
+
+                    if (authModelLite != null)
+                        _convertrGateway.GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
+                    else
+                        _convertrGateway.GenerateAuthHeaders();
+
+                    LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] _convertrGateway.GetLeadFileTemplate");
+                    var fields = _convertrGateway.GetLeadFileTemplate(campaignId, formId);
+
+                    if (!string.IsNullOrWhiteSpace(fields))
                     {
-                        LogUtils.LogInfo($"ProcessLeadFileTemplate Convertr is enabled");
-
-                        // get from convertr
-                        var authModelLite = GetCurrentSecretAccessToken();
-
-                        if (authModelLite != null)
-                            _convertrGateway.GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
-                        else
-                            _convertrGateway.GenerateAuthHeaders();
-
-                        LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] _convertrGateway.GetLeadFileTemplate");
-                        var fields = _convertrGateway.GetLeadFileTemplate(campaignId, formId);
-
-                        if (!string.IsNullOrWhiteSpace(fields))
+                        LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] UpsertLeadFileTemplate");
+                        var result = UpsertLeadFileTemplate(new LeadFileTemplateDto
                         {
-                            LogUtils.LogInfo($"ProcessLeadFileTemplate CID[{campaignId}] FormID[{formId}] UpsertLeadFileTemplate");
-                            var result = UpsertLeadFileTemplate(new LeadFileTemplateDto
-                            {
-                                CampaignId = campaignId,
-                                FormId = formId,
-                                FieldListString = fields
-                            }).GetAwaiter().GetResult();
+                            CampaignId = campaignId,
+                            FormId = formId,
+                            FieldListString = fields
+                        }).GetAwaiter().GetResult();
 
-                            response = _mapper.Map<LeadFileTemplateModel>(result.Data);
-                            //return _mapper.Map<LeadFileTemplateModel>(result.Data);
-                        }
-                        else
-                        {
-                            throw new Exception("Failed to retrieve lead file template.");
-                        }
+                        response = _mapper.Map<LeadFileTemplateModel>(result.Data);
                     }
                     else
                     {
-                        LogUtils.LogInfo($"ProcessLeadFileTemplate Convertr is disabled.");
+                        throw new Exception("Failed to retrieve lead file template.");
                     }
                 }
                 else
                 {
-                    LogUtils.LogInfo($"ProcessLeadFileTemplate No WP Setting.");
+                    LogUtils.LogInfo($"ProcessLeadFileTemplate No WP Setting or Convertr is disabled.");
                 }
 
                 return response;

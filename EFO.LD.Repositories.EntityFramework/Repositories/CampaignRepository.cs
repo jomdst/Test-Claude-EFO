@@ -120,7 +120,10 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                 var conn = ctx.Database.GetDbConnection();
                 conn.Open();
                 var command = conn.CreateCommand();
-                string query = $"SELECT * FROM email_marketing.{cidTableName} WHERE email = '" + email + "' order by id desc limit 1";
+
+                var leadEmail = this.EmailSpecialCharacter(email);
+
+                string query = $"SELECT * FROM email_marketing.{cidTableName} WHERE email = '" + leadEmail + "' order by id desc limit 1";
 
                 command.CommandText = query;
                 command.ExecuteNonQuery();
@@ -155,6 +158,27 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
                 conn.Close();
             });
+
+            return response;
+        }
+
+        private string EmailSpecialCharacter(string email)
+        {
+            string response = string.Empty;
+
+            if (!string.IsNullOrWhiteSpace(email))
+            {
+
+                if (email.Contains("'"))
+                {
+                    // add backslash if email contains '
+                    response = email.Replace("'", @"\'");
+                }
+                else
+                {
+                    response = email;
+                }
+            }
 
             return response;
         }
