@@ -679,7 +679,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                 // send to DLQ
                 var getLatestWPSettings = _adestraRepository.GetLatestWPSetting();
 
-                if (getLatestWPSettings != null && getLatestWPSettings.ApproximateReceiveCount.HasValue && getLatestWPSettings.ApproximateReceiveCount.Value == approximateReceiveCount)
+                if (getLatestWPSettings != null && getLatestWPSettings.ApproximateReceiveCount.HasValue && getLatestWPSettings.ApproximateReceiveCount.Value == approximateReceiveCount && !isMessageDeleted)
                 {
                     Console.WriteLine($"MesssageId: {record.MessageId} ApproximateReceiveCount: {approximateReceiveCount} WPSettings ARC: {getLatestWPSettings.ApproximateReceiveCount.Value}");
                     Console.WriteLine($"Sending to {_efoSettings.AdestraDLQUrl}");
