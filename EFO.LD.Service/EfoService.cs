@@ -14,6 +14,7 @@ using EFO.LD.Core.Dto;
 using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.Adestra;
 using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Models.SQS;
 using EFO.LD.Core.Settings;
@@ -885,6 +886,28 @@ namespace EFO.LD.Service
                 }
 
                 return response;
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public async Task PublishWPSubmissionDLQ(EntryResultModel entry)
+        {
+            try
+            {
+                var serialized = JsonConvert.SerializeObject(entry);
+
+                var req = new SendMessageRequest();
+                req.QueueUrl = _efoSettings.WPDLQueueUrl;
+                req.MessageBody = serialized;
+
+                LogUtils.LogInfo($"Publishing: {serialized}");
+                await _sqsPublisher.PublishMessage(req);
+
+                LogUtils.LogInfo($"Successfully published Adestra DLQ entry.");
             }
             catch (Exception ex)
             {
