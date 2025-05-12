@@ -18,6 +18,7 @@ using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Contact;
 using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
+using EFO.LD.Service;
 using Microsoft.VisualBasic;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -90,15 +91,16 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
 
         public Task Handle(SQSMessage record, ILambdaContext context, Func<string, string> resetAlarm)
         {
+            Stopwatch stopWatch = new Stopwatch();
+            stopWatch.Start();
+
+            Console.WriteLine($"Start Time Processing Adestra Submission. MesssageId: {record.MessageId}");
+
+            var message = JsonConvert.DeserializeObject<EntryResultModel>(record.Body);
+
             try
             {
-                Stopwatch stopWatch = new Stopwatch();
-                stopWatch.Start();
-
-                Console.WriteLine($"Start Time Processing Adestra Submission. MesssageId: {record.MessageId}");
-
-                var message = JsonConvert.DeserializeObject<EntryResultModel>(record.Body);
-
+               
                 if (!message.FormId.HasValue || message.FormId.Value == 0)
                 {
                     Console.WriteLine($"Error. Invalid message. FormId: {(message.FormId.HasValue ? message.FormId.Value : 0)}");
@@ -180,8 +182,16 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
             }
             catch (Exception error)
             {
-                Console.WriteLine(error.Message);
-                MetricUtils.RecordCounter(MetricConstants.UNHANDLED_ERROR);
+                Console.WriteLine($"WPSubmission Error - {error.Message}");
+
+                // Send to DLQ
+                _efoService.PublishWPSubmissionDLQ(message).GetAwaiter().GetResult();
+
+                Console.WriteLine($"Successfully published to WPSubmissionDLQ MesssageId: {record.MessageId} Email: {message.Email} CampaignId: {message.CampaignId} FormId: {message.FormId}");
+
+                // Delete this message if published to DLQ successfully
+                DeleteMessage(record.ReceiptHandle);
+
             }
 
             return Task.CompletedTask;
