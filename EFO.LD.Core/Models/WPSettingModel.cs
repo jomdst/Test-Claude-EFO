@@ -19,6 +19,7 @@ namespace EFO.LD.Core.Models
         public bool? IsReprocessedEnabled { get; set; }
         public int? ReprocessedFetchSize { get; set; }
         public int? ReprocessedMaxSize { get; set; }
+        public int? ApproximateReceiveCount { get; set; }
     }
 
     public class WPSettingResponseModel : BaseResponseModel<WPSettingResponseDataModel>

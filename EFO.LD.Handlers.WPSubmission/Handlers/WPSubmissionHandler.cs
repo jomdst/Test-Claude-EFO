@@ -119,57 +119,48 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                     var wpSetting = _adestraRepository.GetLatestWPSetting();
 
                     // check if is convertr is enabled
-                    if (wpSetting != null)
+                    if (wpSetting != null && wpSetting.IsConvertrEnabled.HasValue && wpSetting.IsConvertrEnabled.Value)
                     {
-                        // check if convertr is enabled
-                        if (wpSetting.IsConvertrEnabled.HasValue && wpSetting.IsConvertrEnabled.Value)
+                        // add asset download if dont exist
+                        if (string.IsNullOrEmpty(message.AssetDownloaded))
                         {
-                            // add asset download if dont exist
-                            if (string.IsNullOrEmpty(message.AssetDownloaded))
+                            var payload = new ContentHubListRequestModel()
                             {
-                                var payload = new ContentHubListRequestModel()
+                                CampaignId = message.CampaignId,
+                                Pagination = new Core.Models.Base.PaginationModel()
                                 {
-                                    CampaignId = message.CampaignId,
-                                    Pagination = new Core.Models.Base.PaginationModel()
-                                    {
-                                        Take = 1000,
-                                        Skip = 0
-                                    }
-                                };
+                                    Take = 1000,
+                                    Skip = 0
+                                }
+                            };
 
-                                var whitePapers = _contactGateway.GetWhitePaperTitleByCampaignId(payload);
+                            var whitePapers = _contactGateway.GetWhitePaperTitleByCampaignId(payload);
 
-                                //item.LinkUrl = "https://sqa.theenterpriseguide.com/whitepaper/keeping-employee-records-everything-you-need-to-know-4";
+                            if (whitePapers.Data.Items.Any() && !string.IsNullOrEmpty(message.LinkUrl))
+                            {
+                                message.JsonResult = string.Empty;
+                                var url = message.LinkUrl.Split("whitepaper/");
 
-                                if (whitePapers.Data.Items.Any() && !string.IsNullOrEmpty(message.LinkUrl))
+                                Console.WriteLine($"Current Url: [{message.LinkUrl}]");
+                                Console.WriteLine($"Split Url: [{url[1]}]");
+
+                                WhitePaperListingModel campaign = null;
+
+                                campaign = whitePapers.Data.Items.Where(w => RemoveSpecialCharacters(url[1]).ToLower().Contains(RemoveSpecialCharacters(w.Title).ToLower())).FirstOrDefault();
+
+                                if (campaign != null)
                                 {
-                                    var url = message.LinkUrl.Split("whitepaper/");
+                                    message.AssetDownloaded = campaign.Title;
+                                    message.JsonResult = JsonConvert.SerializeObject(message);
+                                    Console.WriteLine($"Title: {message.AssetDownloaded}");
 
-                                    Console.WriteLine($"Current Url: [{message.LinkUrl}]");
-                                    Console.WriteLine($"Split Url: [{url[1]}]");
-
-                                    WhitePaperListingModel campaign = null;
-
-                                    foreach (var whitePaper in whitePapers.Data.Items)
-                                    {
-                                        var title = RemoveSpecialCharacters(whitePaper.Title).ToLower();
-
-                                        var linkUrl = RemoveSpecialCharacters(url[1]).ToLower();
-
-                                        if (linkUrl.Contains(title))
-                                        {
-                                            campaign = whitePapers.Data.Items.Where(w => w.WhitePaperId == whitePaper.WhitePaperId).FirstOrDefault();
-                                            break;
-                                        }
-                                    }
-
-                                    if (campaign != null)
-                                    {
-                                        message.AssetDownloaded = campaign.Title;
-                                    }
                                 }
                             }
                         }
+                    }
+                    else
+                    {
+                        Console.WriteLine($"WPSubmission No WP Settings or Convertr is disabled.");
                     }
 
                     this.ProcessSubmission(message);
@@ -254,8 +245,6 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                         Email = submission.Data.Email,
                         CampaignId = submission.Data.CampaignId
                     };
-
-                    //var contact = _contactGateway.GetContactByCidAndEmail(contactPayload);
 
                     var tableExist = _campaignService.TableExists(contactPayload.CampaignId.ToString());
 
