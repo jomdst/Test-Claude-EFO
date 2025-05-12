@@ -677,9 +677,11 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                 }
 
                 // send to DLQ
-                if (approximateReceiveCount == 10)
+                var getLatestWPSettings = _adestraRepository.GetLatestWPSetting();
+
+                if (getLatestWPSettings != null && getLatestWPSettings.ApproximateReceiveCount.HasValue && getLatestWPSettings.ApproximateReceiveCount.Value == approximateReceiveCount)
                 {
-                    Console.WriteLine($"MesssageId: {record.MessageId} ApproximateReceiveCount: {approximateReceiveCount}");
+                    Console.WriteLine($"MesssageId: {record.MessageId} ApproximateReceiveCount: {approximateReceiveCount} WPSettings ARC: {getLatestWPSettings.ApproximateReceiveCount.Value}");
                     Console.WriteLine($"Sending to {_efoSettings.AdestraDLQUrl}");
 
                     _adestraService.PublishAdestraDLQEntry(message).GetAwaiter().GetResult();
@@ -715,13 +717,13 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                 Console.WriteLine($"Error executing record[{JsonConvert.SerializeObject(record)}]. Exception: {errrorMessage}, StackTrace: {ex.StackTrace}]");
             }
 
-            if (!isMessageDeleted)
-            {
-                var messageRequest = new SendMessageRequest(_efoSettings.AdestraQueueUrl, record.Body);
-                _client.SendMessageAsync(messageRequest).GetAwaiter().GetResult();
+            //if (!isMessageDeleted)
+            //{
+            //    var messageRequest = new SendMessageRequest(_efoSettings.AdestraQueueUrl, record.Body);
+            //    _client.SendMessageAsync(messageRequest).GetAwaiter().GetResult();
 
-                Console.WriteLine($"requeue record: {record.Body}");
-            }
+            //    Console.WriteLine($"requeue record: {record.Body}");
+            //}
 
             return Task.CompletedTask;
         }
