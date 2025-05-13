@@ -230,7 +230,7 @@ Resources:
           Value: CONTENT-HUB
         - Key: APPLICATION
           Value: CONTENT-HUB
-      VisibilityTimeout: 900
+      VisibilityTimeout: 120
 
   WPSubmissionFunction:
     Type: AWS::Serverless::Function
@@ -242,6 +242,7 @@ Resources:
           ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
           EfoSettings__EfoSubmissionTable: !Ref EfoSubmissionTable
           EfoSettings__ProcessLeadQueueUrl: !Ref ProcessLeadQueue
+          EfoSettings__WPDLQueueUrl: !Ref WPSubmissionDLQ
           LAMBDA_NET_SERIALIZER_DEBUG: true
       Handler: "EFO.LD.Handlers.WPSubmission::EFO.LD.Handlers.WPSubmission.Function::FunctionHandler"
       Events:
@@ -614,6 +615,8 @@ Resources:
           EfoSettings__EfoSubmissionTable: !Ref EfoSubmissionTable
           EfoSettings__ProcessLeadQueueUrl: !Ref ProcessLeadQueue
           EfoSettings__AdestraQueueUrl: !Ref AdestraSubmissionQueue
+          EfoSettings__WPQueueUrl: !Ref WPSubmissionQueue
+          EfoSettings__WPDLQueueUrl: !Ref WPSubmissionDLQ
       Handler: "EFO.LD.API::EFO.LD.API.LambdaEntryPoint::FunctionHandlerAsync"
       VpcConfig:
         SecurityGroupIds: !Ref VPCSecurityGroupIds
