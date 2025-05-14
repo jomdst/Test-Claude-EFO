@@ -329,5 +329,27 @@ namespace EFO.LD.Service
                 throw;
             }
         }
+
+        public async Task ProcessLeadsListQueue(AdestraLeadsListHeaderModel body)
+        {
+            try
+            {
+                var serialized = JsonConvert.SerializeObject(body);
+
+                var req = new SendMessageRequest();
+                req.QueueUrl = _efoSettings.ProcessLeadsListQueueUrl;
+                req.MessageBody = serialized;
+
+                LogUtils.LogInfo($"Publishing: {serialized}");
+                await _sqsPublisher.PublishMessage(req);
+
+                LogUtils.LogInfo($"Successfully published adestra list header.");
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
     }
 }

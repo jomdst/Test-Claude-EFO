@@ -53,6 +53,8 @@ namespace EFO.LD.Repositories.EntityFramework
         public DbSet<AdestraWorkspace> AdestraWorkspace { get; set; }
         public DbSet<WPSetting> WPSetting { get; set; }
         public DbSet<LeadReprocessing> LeadReprocessing { get; set; }
+        public DbSet<AdestraLeadsListHeader> AdestraLeadsListHeader { get; set; }
+        public DbSet<AdestraList> AdestraList { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -61,6 +63,8 @@ namespace EFO.LD.Repositories.EntityFramework
             modelBuilder.ApplyConfiguration(new AdestraWorkspaceMap());
             modelBuilder.ApplyConfiguration(new WPSettingMap());
             modelBuilder.ApplyConfiguration(new LeadReprocessingMap());
+            modelBuilder.ApplyConfiguration(new AdestraLeadsListHeaderMap());
+            modelBuilder.ApplyConfiguration(new AdestraListMap());
         }
     }
 }

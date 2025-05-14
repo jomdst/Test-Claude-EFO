@@ -42,6 +42,9 @@ namespace EFO.LD.Core.Transformation
             CreateMap<AdestraWorkspaceDto, AdestraWorkspaceModel>(MemberList.None).ReverseMap();
             CreateMap<WPSettingDto, WPSettingModel>(MemberList.None).ReverseMap();
             CreateMap<LeadReprocessingDto, LeadReprocessingModel>(MemberList.None).ReverseMap();
+            CreateMap<AdestraLeadsListHeaderDto, AdestraLeadsListHeaderModel>(MemberList.None).ReverseMap();
+            CreateMap<AdestraListDto, AdestraListModel>(MemberList.None).ReverseMap();
+            CreateMap<AdestraListResponseModel, AdestraLeadsListHeaderModel>(MemberList.None).ReverseMap();
         }
     }
 }

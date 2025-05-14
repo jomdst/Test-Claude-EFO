@@ -1,4 +1,5 @@
-﻿using EFO.LD.Core.Models;
+﻿using EFO.LD.Core.Dto;
+using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Adestra;
 using EFO.LD.Core.Models.Formidable;
 using Newtonsoft.Json.Linq;
@@ -21,5 +22,6 @@ namespace EFO.LD.Core.Interfaces
         BoolResponseModel PostToWordpress(PostFieldModel request);
         Task PublishAdestraEntry(AdestraEntryModel adestraEntry);
         Task PublishAdestraDLQEntry(AdestraEntryModel adestraEntry);
+        Task ProcessLeadsListQueue(AdestraLeadsListHeaderModel body);
     }
 }

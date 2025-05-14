@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
 using EFO.LD.Core.Contants;
 using EFO.LD.Core.Dto;
+using EFO.LD.Core.Dto.Base;
+using EFO.LD.Core.Extensions;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Repositories.EntityFramework.Base;
@@ -151,7 +153,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return updatedConfig;
         }
 
-        public AdestraWorkspaceDto GetWorkspaceByWorkspaceId(long workspaceId)
+        public AdestraWorkspaceDto GetWorkspaceByWorkspaceId(int workspaceId)
         {
             AdestraWorkspaceDto response = null;
 
@@ -238,5 +240,126 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
             return wpSetting;
         }
+
+        #region Adestra Lists
+
+        public AdestraListDto AddAdestraList(AdestraListDto dto)
+        {
+            long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
+
+            AdestraListDto response = null;
+
+            var newList = _mapper.Map<AdestraList>(dto);
+
+            UseWriterDataContext(ctx =>
+            {
+                var foundList = ctx.AdestraList
+                                   .AsNoTracking()
+                                   .Where(w => w.Id == dto.Id && !w.IsDeleted)
+                                   .FirstOrDefault();
+
+                if (foundList == null)
+                {
+                    ctx.AdestraList.Add(newList);
+                    newList.FillCreated(createdBy);
+                    newList.FillUpdated(createdBy);
+
+                    ctx.SaveChanges();
+
+                    response = _mapper.Map<AdestraListDto>(newList);
+                }
+            });
+
+            return response;
+        }
+
+        public AdestraListDto GetLatestAdestraList()
+        {
+            AdestraListDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.AdestraList
+                              .AsNoTracking()
+                              .Where(w => !w.IsDeleted)
+                              .OrderByDescending(ord => ord.Id)
+                              .Select(s => _mapper.Map<AdestraListDto>(s))
+                              .FirstOrDefault();
+            });
+
+            return response;
+        }
+
+        #endregion
+
+        #region Adestra Leads List Header
+
+        public AdestraLeadsListHeaderDto AddLeadsListHeader (AdestraLeadsListHeaderDto dto)
+        {
+            long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
+
+            AdestraLeadsListHeaderDto response = null;
+
+            var newLeadsList = _mapper.Map<AdestraLeadsListHeader>(dto);
+
+            UseWriterDataContext(ctx =>
+            {
+                var foundLeadsList = ctx.AdestraLeadsListHeader
+                                        .AsNoTracking()
+                                        .Where(w => w.Id == dto.Id && !w.IsDeleted)
+                                        .FirstOrDefault();
+
+                if (foundLeadsList == null)
+                {
+                    ctx.AdestraLeadsListHeader.Add(newLeadsList);
+                    newLeadsList.FillCreated(createdBy);
+                    newLeadsList.FillUpdated(createdBy);
+
+                    ctx.SaveChanges();
+
+                    response = _mapper.Map<AdestraLeadsListHeaderDto>(newLeadsList);
+                }
+            });
+
+            return response;
+        }
+
+        public PaginatedResultDto<AdestraLeadsListHeaderDto> GetAllLeadsListHeader (PaginationDto dto)
+        {
+            var response = new PaginatedResultDto<AdestraLeadsListHeaderDto>();
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.AdestraLeadsListHeader
+                              .AsNoTracking()
+                              .Where(w => !w.IsDeleted)
+                              .OrderBy(ord => ord.Id)
+                              .PageQuery(dto)
+                              .Select(s => _mapper.Map<AdestraLeadsListHeaderDto>(s));
+
+
+            });
+
+            return response;
+        }
+
+        public AdestraLeadsListHeaderDto GetLeadsListHeaderByWorkspaceIdAndCampaignId (int workspaceId, int campaignId)
+        {
+            AdestraLeadsListHeaderDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.AdestraLeadsListHeader
+                              .AsNoTracking()
+                              .Where(w => !w.IsDeleted && w.WorkspaceId == workspaceId && w.CampaignId == campaignId)
+                              .Select(s => _mapper.Map<AdestraLeadsListHeaderDto>(s))
+                              .FirstOrDefault();
+                
+            });
+
+            return response;
+        }
+
+        #endregion
     }
 }
