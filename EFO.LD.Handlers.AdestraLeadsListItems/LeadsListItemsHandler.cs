@@ -1,0 +1,198 @@
+﻿using Amazon;
+using Amazon.Lambda.Core;
+using Amazon.S3;
+using Amazon.SQS;
+using Amazon.SQS.Model;
+using AutoMapper;
+using DSG.Analaytics.Gateways.WordPress;
+using EFO.LD.Core.Constants;
+using EFO.LD.Core.Dto;
+using EFO.LD.Core.Dto.Base;
+using EFO.LD.Core.Interfaces;
+using EFO.LD.Core.Models.Adestra;
+using EFO.LD.Core.Settings;
+using EFO.LD.Gateways.Adestra;
+using EFO.LD.Lambda.Base;
+using EFO.LD.Repositories.EntityFramework.Interfaces;
+using EFO.LD.Repositories.EntityFramework.Repositories;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using static Amazon.Lambda.SQSEvents.SQSEvent;
+
+namespace EFO.LD.Handlers.LeadsListItems
+{
+    public interface ILeadsListItemsHandler : IHandler
+    {
+        Task Handle(SQSMessage record, ILambdaContext context, Func<string, string> resetAlarm);
+    }
+
+    public class LeadsListItemsHandler : ILeadsListItemsHandler
+    {
+        AmazonSQSClient _client;
+        IMapper _mapper;
+        EfoSettings _efoSettings;
+        ICmsSiteListSettings _siteListSettings;
+        IAdestraGateway _adestraGateway;
+        IWordPressGateway _wordPressGateway;
+        IAdestraRepository _adestraRepository;
+        ISQSPublisher _sqsPublisher;
+        IAdestraService _adestraService;
+
+        public LeadsListItemsHandler(
+            IMapper mapper,
+            EfoSettings efoSettings,
+            ICmsSiteListSettings siteListSettings,
+            IAdestraGateway adestraGateway,
+            IWordPressGateway wordPressGateway,
+            IAdestraRepository adestraRepository,
+            ISQSPublisher sqsPublisher,
+            IAdestraService adestraService)
+        {
+            _mapper = mapper;
+            _efoSettings = efoSettings;
+            _siteListSettings = siteListSettings;
+            _adestraGateway = adestraGateway;
+            _wordPressGateway = wordPressGateway;
+            _adestraRepository = adestraRepository;
+            _sqsPublisher = sqsPublisher;
+            _adestraService = adestraService;
+
+            var region = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);
+
+            if (!string.IsNullOrWhiteSpace(_efoSettings.AccessKey) && !string.IsNullOrWhiteSpace(_efoSettings.SecretKey) && !string.IsNullOrEmpty(_efoSettings.SessionToken))
+            {
+                _client = new AmazonSQSClient(_efoSettings.AccessKey, _efoSettings.SecretKey, _efoSettings.SessionToken, region);
+            }
+            else
+            {
+                _client = new AmazonSQSClient(region);
+            }
+        }
+
+        public Task Handle(SQSMessage record, ILambdaContext context, Func<string, string> resetAlarm)
+        {
+            Stopwatch stopWatch = new Stopwatch();
+            stopWatch.Start();
+
+            Console.WriteLine($"Initializing adestra leads list items");
+
+            var message = JsonConvert.DeserializeObject<AdestraLeadsListHeaderModel>(record.Body);
+
+            if (message == null)
+            {
+                var sqsMessage = JsonConvert.SerializeObject(record);
+                Console.WriteLine($"Error. Invalid message.  {sqsMessage}");
+                DeleteMessage(record.ReceiptHandle);
+                return Task.CompletedTask;
+            }
+
+            try
+            {
+                int page = 1;
+                int counter = 0;
+
+                if (message.ListCount > 0)
+                {
+                    do
+                    {
+                        var contact = _adestraGateway.GetContactByTableIdAndListId(message.TableId, message.ListId, page);
+
+                        Console.WriteLine($"Adestra leads api call - TableId: {message.TableId} ListId: {message.ListId} Page: {page}");
+
+                        if (contact.contactList.Any())
+                        {
+                            // TODO: how to get launch_id
+
+                            foreach (var lead in contact.contactList)
+                            {
+                                var leadDetails = new AdestraLeadsListItemDto()
+                                {
+                                    LeadsListHeaderId = message.Id,
+                                    ListId = message.ListId,
+                                    ContactId = lead.ContactId,
+                                    Email = lead.Email,
+                                    FirstName = lead.FirstName,
+                                    LastName = lead.LastName,
+                                    WorkspaceId = message.WorkspaceId,
+                                    CampaignId = message.CampaignId,
+                                    LaunchId = 0
+                                };
+
+                                // save to db
+
+                                var leadItem = _adestraRepository.AddLeadsListItem(leadDetails);
+
+                                if (leadItem != null)
+                                {
+                                    Console.WriteLine($"Adestra leads list added - ContactId: {leadItem.ContactId} Email: {lead.Email} ListName: {message.ListName} ListId: {leadItem.ListId} WorkspaceId: {leadItem.WorkspaceId} CampaignId: {leadItem.CampaignId}");
+
+                                    // send to sqs
+
+
+                                    // increase total lead processed
+                                    counter++;
+                                }
+                                else
+                                {
+                                    Console.WriteLine($"Adestra leads list error - ContactId: {leadItem.ContactId} Email: {lead.Email} ListName: {message.ListName} ListId: {leadItem.ListId} WorkspaceId: {leadItem.WorkspaceId} CampaignId: {leadItem.CampaignId}");
+                                }
+                            }
+                        }
+                        else
+                        {
+                            // no  result
+                            break;
+                        }
+
+                        page++;
+
+                    } while (counter <= message.ListCount);
+                }
+                else
+                {
+                    Console.WriteLine($"Adestra leads list - No leads to process");
+                }
+
+                DeleteMessage(record.ReceiptHandle);
+
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Adestra leads ist items - Error: {ex.Message} StackTrace: {ex.StackTrace} Source: {ex.Source}");
+
+                // TODO send to DLQ
+
+                DeleteMessage(record.ReceiptHandle);
+            }
+
+            stopWatch.Stop();
+
+            TimeSpan ts = stopWatch.Elapsed;
+
+            // Format and display the TimeSpan value
+            string elapsedTime = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", ts.Hours, ts.Minutes, ts.Seconds, ts.Milliseconds / 10);
+
+            Console.WriteLine($"Done processing adestra leads list items - {elapsedTime}");
+
+            return Task.CompletedTask;
+        }
+
+        private void DeleteMessage(string receiptHandle)
+        {
+            DeleteMessageRequest request = new DeleteMessageRequest();
+
+            _client.DeleteMessageAsync(new DeleteMessageRequest
+            {
+                QueueUrl = _efoSettings.ProcessLeadsListQueueUrl,
+                ReceiptHandle = receiptHandle
+            });
+
+            Console.WriteLine($"Adestra leads list items - Done deleting {receiptHandle}");
+        }
+    }
+}

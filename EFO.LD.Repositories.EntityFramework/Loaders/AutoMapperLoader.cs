@@ -22,6 +22,7 @@ namespace EFO.LD.Repositories.EntityFramework.Loaders
             config.CreateMap<LeadReprocessing, LeadReprocessingDto>(MemberList.None).ReverseMap();
             config.CreateMap<AdestraLeadsListHeader, AdestraLeadsListHeaderDto>(MemberList.None).ReverseMap();
             config.CreateMap<AdestraList, AdestraListDto>(MemberList.None).ReverseMap();
+            config.CreateMap<AdestraLeadsListItem, AdestraLeadsListItemDto>(MemberList.None).ReverseMap();
 
             var mapperConfig = new MapperConfiguration(config);
             mapperConfig.AssertConfigurationIsValid();

@@ -45,6 +45,7 @@ namespace EFO.LD.Core.Transformation
             CreateMap<AdestraLeadsListHeaderDto, AdestraLeadsListHeaderModel>(MemberList.None).ReverseMap();
             CreateMap<AdestraListDto, AdestraListModel>(MemberList.None).ReverseMap();
             CreateMap<AdestraListResponseModel, AdestraLeadsListHeaderModel>(MemberList.None).ReverseMap();
+            CreateMap<AdestraLeadsListItemDto, AdestraLeadsListItemModel>(MemberList.None).ReverseMap();
         }
     }
 }

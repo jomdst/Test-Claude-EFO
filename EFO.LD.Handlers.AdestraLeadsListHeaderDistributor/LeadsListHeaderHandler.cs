@@ -60,7 +60,7 @@ namespace EFO.LD.Handlers.LeadsListHeaderDistributor
             Stopwatch stopWatch = new Stopwatch();
             stopWatch.Start();
 
-            Console.WriteLine($"Initializing Adestra List");
+            Console.WriteLine($"Initializing adestra lead list header");
 
             try
             {
@@ -141,11 +141,20 @@ namespace EFO.LD.Handlers.LeadsListHeaderDistributor
                             // split the campaign_id in the list name "71049 Leads List" get 71049 only
                             leadslistHeader.CampaignId = int.Parse(list.ListName.Split(' ')[0]);
 
-                            // send to sqs 
-                            _adestraService.ProcessLeadsListQueue(leadslistHeader).GetAwaiter().GetResult();
+                            // save to mysql
+                            var leadsList = _adestraRepository.AddLeadsListHeader(_mapper.Map<AdestraLeadsListHeaderDto>(leadslistHeader));
 
-                            Console.WriteLine($"ListId: {leadslistHeader.ListId} ListName: {leadslistHeader.ListName} WorkspaceId: {leadslistHeader.WorkspaceId} CampaignId: {leadslistHeader.CampaignId} LeadsCount: {leadslistHeader.ListCount}");
+                            if (leadsList != null)
+                            {
+                                // send to sqs 
+                                _adestraService.ProcessLeadsListQueue(_mapper.Map<AdestraLeadsListHeaderModel>(leadsList)).GetAwaiter().GetResult();
 
+                                Console.WriteLine($"SQS Payload - ListId: {leadsList.ListId} ListName: {leadsList.ListName} WorkspaceId: {leadsList.WorkspaceId} CampaignId: {leadsList.CampaignId} LeadsCount: {leadsList.ListCount}");
+                            }
+                            else
+                            {
+                                Console.WriteLine($"Error adding leads list header - ListId: {leadslistHeader.ListId} ListName: {leadslistHeader.ListName} WorkspaceId: {leadslistHeader.WorkspaceId} CampaignId: {leadslistHeader.CampaignId} LeadsCount: {leadslistHeader.ListCount}");
+                            }
                         }
                     }
                     else
@@ -164,7 +173,6 @@ namespace EFO.LD.Handlers.LeadsListHeaderDistributor
                         newList.PageResult = pageResult;
                         newList.LastId = lastId;
                         newList.JsonResult = JsonConvert.SerializeObject(lists.LeadsList);
-                        newList.IsDeleted = false;
 
                         var listAdded = _adestraRepository.AddAdestraList(newList);
 
@@ -193,7 +201,7 @@ namespace EFO.LD.Handlers.LeadsListHeaderDistributor
             // Format and display the TimeSpan value
             string elapsedTime = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", ts.Hours, ts.Minutes, ts.Seconds, ts.Milliseconds / 10);
 
-            Console.WriteLine($"Done processing adestra leads list - {elapsedTime}");
+            Console.WriteLine($"Done processing adestra leads list header - {elapsedTime}");
 
             return Task.CompletedTask;
         }

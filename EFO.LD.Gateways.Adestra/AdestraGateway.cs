@@ -325,5 +325,25 @@ namespace EFO.LD.Gateways.Adestra
 
             return response;
         }
+
+        public AdestraContactListModel GetContactByTableIdAndListId(int tableId, int listId, int page)
+        {
+            AdestraContactListModel response = null;
+
+            this.GenerateRequestHeaders();
+
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<AdestraContactListModel>(() =>
+                       {
+                           return WebApiHelper.GetRestData<AdestraContactListModel>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/core_tables/{tableId}/contacts?search:_list_id={listId}&paging:page_size=250&paging:page={page}",
+                           _authHeaders);
+                       });
+
+            return response;
+        }
     }
 }
