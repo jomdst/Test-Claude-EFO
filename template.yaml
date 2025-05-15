@@ -746,13 +746,13 @@ Resources:
         SecurityGroupIds: !Ref VPCSecurityGroupIds
         SubnetIds: !Ref VPCSubnetIds
 
-  AdestraLeadsListItemsFunctionFunctionLog:
+  AdestraLeadsListItemsFunctionLog:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub '/aws/lambda/${AdestraLeadsListItemsFunction}'
       RetentionInDays: 90
 
-  LambdaEventSourceMappingST:
+  ProcessLeadsListItemSTMapping:
     Type: AWS::Lambda::EventSourceMapping
     Properties:
       FunctionName: !Ref AdestraLeadsListItemsFunction
@@ -762,7 +762,7 @@ Resources:
       ScalingConfig:
         MaximumConcurrency: 10
 
-  LambdaEventSourceMappingEG:
+  ProcessLeadsListItemEGMapping:
     Type: AWS::Lambda::EventSourceMapping
     Properties:
       FunctionName: !Ref AdestraLeadsListItemsFunction
@@ -772,7 +772,7 @@ Resources:
       ScalingConfig:
         MaximumConcurrency: 10
 
-  LambdaEventSourceMappingTTI:
+  ProcessLeadsListItemTTIMapping:
     Type: AWS::Lambda::EventSourceMapping
     Properties:
       FunctionName: !Ref AdestraLeadsListItemsFunction
@@ -796,7 +796,7 @@ Resources:
         SecurityGroupIds: !Ref VPCSecurityGroupIds
         SubnetIds: !Ref VPCSubnetIds
 
-  AdestraLeadsListHeaderDistributorFunctionFunctionLog:
+  AdestraLeadsListHeaderDistributorFunctionLog:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub '/aws/lambda/${AdestraLeadsListHeaderDistributorFunction}'
@@ -806,10 +806,10 @@ Resources:
     Type: AWS::Events::Rule
     Properties:      
       Name: !Sub 'adestra-leads-list-header-distributor-scheduler-${AppEnvironment}'
-      ScheduleExpression: "cron(*/5 * ? * MON,TUE,WED,THU,FRI,SAT,SUN *)"
+      ScheduleExpression: "cron(*/7 * ? * MON,TUE,WED,THU,FRI,SAT,SUN *)"
       State: "ENABLED"
       Targets: 
-        - Arn: !GetAtt LeadsListHeaderDistributorFunction.Arn
+        - Arn: !GetAtt AdestraLeadsListHeaderDistributorFunction.Arn
           Id: "Id123456"
 
   EventBridgeAdestraLeadsListHeaderDistributorPermission:
@@ -846,6 +846,13 @@ Resources:
     Properties:
       Description: 'EFO Convertr access token'
       Name: 'efo-convertr-accesstoken'
+      SecretString: '{}'
+
+  SiteSettingsSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: 'site settings'
+      Name: 'site-settings'
       SecretString: '{}'
 
   HttpApi:
