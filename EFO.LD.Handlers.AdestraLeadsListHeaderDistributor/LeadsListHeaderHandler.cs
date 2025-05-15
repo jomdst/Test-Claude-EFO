@@ -153,14 +153,24 @@ namespace EFO.LD.Handlers.LeadsListHeaderDistributor
                                 {
                                     var queueUrl = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == leadsList.WorkspaceId).ProcessLeadsListQueueUrl;
 
-                                    // send to sqs 
-                                    _adestraService.SQSQueue(queueUrl, JsonConvert.SerializeObject(_mapper.Map<AdestraLeadsListHeaderModel>(leadsList))).GetAwaiter().GetResult();
+                                    var sqsPayload = new ProcessLeadsListModel()
+                                    {
+                                        LeadsListHeaderId = leadsList.Id,
+                                        ListId = leadsList.ListId,
+                                        WorkspaceId = leadsList.WorkspaceId,
+                                        CampaignId = leadsList.CampaignId,
+                                        IsReprocessed = false
+                                    };
 
-                                    Console.WriteLine($"SQS Payload - ListId: {leadsList.ListId} ListName: {leadsList.ListName} WorkspaceId: {leadsList.WorkspaceId} CampaignId: {leadsList.CampaignId} LeadsCount: {leadsList.ListCount}");
+                                    // send to sqs 
+                                    _adestraService.SQSQueue(queueUrl, JsonConvert.SerializeObject(sqsPayload)).GetAwaiter().GetResult();
+
+                                    Console.WriteLine($"SQS Payload - LeadsListHeaderId: {leadsList.Id} ListId: {leadsList.ListId} ListName: {leadsList.ListName} WorkspaceId: {leadsList.WorkspaceId} CampaignId: {leadsList.CampaignId} LeadsCount: {leadsList.ListCount}");
 
                                     MetricUtils.RecordCounter(
                                     MetricConstants.AdestraLeadsListHeader.PROCESS_LEADS_LIST_HEADER_COUNT,
                                         additionalInfo: new Dictionary<string, string> {
+                                            { "LeadsListHeaderId", leadsList.Id.ToString()},
                                             { "ListId", leadsList.ListId.ToString()},
                                             { "ListName", leadsList.ListName},
                                             { "WorkspaceId", leadsList.WorkspaceId.ToString()},

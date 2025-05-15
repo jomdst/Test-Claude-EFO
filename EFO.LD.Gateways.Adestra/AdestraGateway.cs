@@ -345,5 +345,25 @@ namespace EFO.LD.Gateways.Adestra
 
             return response;
         }
+
+        public AdestraListResponseModel GetLeadsListById(int listId)
+        {
+            AdestraListResponseModel response = null;
+
+            this.GenerateRequestHeaders();
+
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<AdestraListResponseModel>(() =>
+                       {
+                           return WebApiHelper.GetRestData<AdestraListResponseModel>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/lists/{listId}",
+                           _authHeaders);
+                       });
+
+            return response;
+        }
     }
 }

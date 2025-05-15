@@ -21,5 +21,6 @@ namespace EFO.LD.Gateways.Adestra
         AdestraEventModel GetEventsByContactId(int contactId, int page);
         AdestraLeadsListModel GetLeadsListByWorkspaceIds(List<int> workspaceIds, int page);
         AdestraContactListModel GetContactByTableIdAndListId(int tableId, int listId, int page);
+        AdestraListResponseModel GetLeadsListById(int listId);
     }
 }
