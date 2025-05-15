@@ -108,7 +108,7 @@ namespace EFO.LD.Handlers.LeadsListHeaderDistributor
                             }
                             else
                             {
-                                // get latest page from the latest record
+                                // get latest page from the latest record and pageresult = 250 increase page by 1 to move to the next page
                                 page = latestRecord.Page + 1;
                                 lastId = latestRecord.LastId;
                             }
