@@ -19,7 +19,7 @@ using System.Threading.Tasks;
 
 // Assembly attribute to enable the Lambda function's JSON input to be converted into a .NET class.
 [assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
-namespace EFO.LD.Handlers.LeadsListHeaderDistributor
+namespace EFO.LD.Handlers.AdestraLeadsListHeaderDistributor
 {
     public class Function : BaseLambdaEntryPoint<ILeadsListHeaderHandler>
     {
