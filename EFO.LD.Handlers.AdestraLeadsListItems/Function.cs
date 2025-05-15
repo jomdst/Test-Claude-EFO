@@ -54,6 +54,10 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
                ConfigurationFactory.GetConfig<CmsSiteListSettings>("CmsSiteListSettings")
             );
 
+            services.AddSingleton<ICmsSiteListSettings>((srv) =>
+                Core.Utils.SecretManagerHelper.GetAwsSecret<CmsSiteListSettings>(efoSettings.SiteSettingsSecretName).GetAwaiter().GetResult()
+            );
+
             // Handlers
             services.AddScoped<ILeadsListItemsHandler, LeadsListItemsHandler>();
 

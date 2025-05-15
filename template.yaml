@@ -741,7 +741,7 @@ Resources:
         Variables:   
           LAMBDA_NET_SERIALIZER_DEBUG: true
           ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
-      Handler: "EFO.LD.Handlers.AdestraLeadsListItemsr::EFO.LD.Handlers.AdestraLeadsListItems.Function::FunctionHandler"
+      Handler: "EFO.LD.Handlers.AdestraLeadsListItems::EFO.LD.Handlers.AdestraLeadsListItems.Function::FunctionHandler"
       VpcConfig:
         SecurityGroupIds: !Ref VPCSecurityGroupIds
         SubnetIds: !Ref VPCSubnetIds
