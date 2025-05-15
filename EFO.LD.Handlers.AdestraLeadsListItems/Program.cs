@@ -1,5 +1,6 @@
 ﻿using Amazon.Lambda.SQSEvents;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.Adestra;
 using EFO.LD.Repositories.EntityFramework.Entities;
 using Newtonsoft.Json;
 using System;
@@ -19,27 +20,23 @@ namespace EFO.LD.Handlers.LeadsListItems
             {
                 Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "DEVELOP");
                 Environment.SetEnvironmentVariable("EfoSettings__ProcessLeadsListQueueUrl", "");
-                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "ASIAS7BTOPVM3BIYBCTY");
-                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "sjbG48AdFkiRhvNPRjSfAk47F6XLuBhyj/rf+T5i");
-                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "IQoJb3JpZ2luX2VjEFgaCXVzLWVhc3QtMiJHMEUCIQDLXYVitmIzf491cYbfYFKcUXuxiLtB/RqMf2WhVMKQJgIgHgR4E0FSQYWZENu49DnoWrJIlmocd5I+G4Y/3g66eAQqmQMIERAAGgwyMDQxMTg4NTA5MDUiDC50S/4xJLxLQpESYCr2AqRKswkGDx04+lRpymVxyJljeIPpF0DvQ0+nmIStIKYEEIoIEpIGFtkwVpo0bKZedz5iE8elqFAZTq64JPMclP5tnahxyqf68hq96sl+Yn5XdMT4KBWWA4ORoyqL2JzaVgOaN3+SQaSJmWDn0PDiNfBSKON8Q8U+myo0/pvQV4IBHqF35kGX3SQQm+dRS2sCndHK3lcQpSYubv4gvjZE9vMcfmeqCmw5my8SHd/apD+8zrADQSV5dEwhoetcAEK21YaNrEx2Sbom0rYjy2wz8zHKKZCSMaWzREPXaEy2OHtGyj6Jn+HKpZD4qAV13rc7A2D4tS+U8+Varq1p/xJH1gJjLg3V/vHU3bmQWXbe51QIMpXFluci4VyVfEku1NY06VyqhJfAdAyTcY4p2LZEUeiBoFh6AUvRrsXwSRMZ/4OKbphxZrkIpXrRt5PC5yAl4CL53ua3utOTXdv+9cBp1mv/T9JW48PGg4BLdre4URIwstxBxhrDMPOYkcEGOqYBlSL7Z2AYoH2kz6EKjKmCzV4NNRXpmtsL6a1XNIhTtDncP5RRihpy+CCFj2uJHtrHniGSP5TcLiYjuX1w3rq9uq2kWWkrQ5CrIo1jqi7ulGsPjFT1CwUxRA3HX7pBcgGLM+2tFsR5ad0/QA1K6A6+ggIZXnjePprX3fjkHjjsKIEDcoD1e+cqGaHMMR28DLO7oksKeQnwK7NRPk0hxbcgCB0pefy57A==");
+                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "ASIAS7BTOPVM4R7WWSYI");
+                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "32XIBUCpq40+ZFV6fKyPU68Feto3O/QiI1+J5XgW");
+                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "IQoJb3JpZ2luX2VjEGoaCXVzLWVhc3QtMiJHMEUCICCQdbfLwER8K2nzqSGxyAtrSogCzSVdRYKRuhazsaJFAiEAwrecwUlYEnh/o3MgKDSgCRKIDAl0teIUgaQ71CM/+ewqmQMIIxAAGgwyMDQxMTg4NTA5MDUiDADWm8/XTnSZ03jlpCr2AtfJMp0Ww6MTsbTYurQvpdHy0gqofIZr93nhVeb1HBB6Red3h6tN1TPzZvLLc0yLzNDoBK/BrreaQQvO7BF/fbkKKntiuZEgs/5AASUQSAgOFFN1+0O+yMmw9DEvgq0wMN2JrBdl6IHEGArwB29e906NMQWKFrwJiB1/G3dh5VKQuokROhMr0zvJt6IPWPTjBQIMBzrQOVf2a7/ZjNvMoxNuJr2lQcz+4nZW9gRqbW8JOUrfVf13Zbsaeyi+EubY4khIAGHRO2+IsV3C2zafzKYfA3vwc7/NLQ444lcMyybwS+DiGUK+IG5saNZ2otZH3X2BpZk4xv4qHcaP9qdbc2wFus+lQl+D2WLoQl87mlYn94asDxrm1dzTZ88jpyUKVUjdY+pH5GQJIWuPneXN2+LWn61I5uPOl9MhwveG75zwjFeaJntXBlfdCVu4I6DhotQeCgMV4/sZuHQpN/jh9+TxN01xru2sa4zDDDGe5YZztzECCdnyMJKWlcEGOqYB+cvOWLjiJNHtpWiVMHlgO5uFi2L9xnKGPQs0V3j7AEPQNm5rfqfwK9ZVeVYWqX00+LLIKclPNBXwUOayTEwZYpe5oFRwgotdoPiRpQfqjTYi9DzLW2Vg1NBIsosfZoZYAJ7/gL8MHDeQJEIyuyA/dKjg/IVOjIt0wuwZqWU+Ceyd056dtXWXEmJ80OuwqI9fXfqDAR3CVf+QCrZgfwDZtnZWNhoaBA==");
                 
                 var func = new Function();
                 var evnt = new SQSEvent();
 
-                var payload = new AdestraLeadsListHeader()
+                var payload = new ProcessLeadsListModel()
                 {
-                    Id = 1,
+                    LeadsListHeaderId = 39,
                     TableId = 1,
-                    ListId = 38228,
-                    ListName = "72514 Leads List",
-                    ListDescription = "72514 Leads List",
-                    ListType = "Regular",
-                    ListCount = 530,
-                    CampaignId = 72514,
-                    WorkspaceId = 27,
-                    OwnerUserId = 24,
-                    ExpiryPeriod = null,
-                    IsDeleted = false
+                    ListId = 26822,
+                    CampaignId = 70193,
+                    WorkspaceId = 26,
+                    ListName = "70193 Leads List",
+                    ListCount = 2005,
+                    IsReprocessed = false
                 };
 
                 evnt.Records = new List<SQSMessage>();

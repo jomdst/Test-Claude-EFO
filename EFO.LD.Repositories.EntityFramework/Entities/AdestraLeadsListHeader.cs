@@ -13,7 +13,7 @@ namespace EFO.LD.Repositories.EntityFramework.Entities
         public int ListId { get; set; }
         public string ListName { get; set; }
         public string ListDescription { get; set; }
-        public int? ListCount { get; set; }
+        public int ListCount { get; set; }
         public string ListType { get; set; }
         public string ExpiryPeriod { get; set; }
         public int WorkspaceId { get; set; }

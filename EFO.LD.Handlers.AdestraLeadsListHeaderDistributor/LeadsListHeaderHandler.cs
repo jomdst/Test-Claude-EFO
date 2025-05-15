@@ -156,20 +156,24 @@ namespace EFO.LD.Handlers.LeadsListHeaderDistributor
                                     var sqsPayload = new ProcessLeadsListModel()
                                     {
                                         LeadsListHeaderId = leadsList.Id,
+                                        TableId = leadsList.TableId,
                                         ListId = leadsList.ListId,
                                         WorkspaceId = leadsList.WorkspaceId,
                                         CampaignId = leadsList.CampaignId,
+                                        ListName = leadsList.ListName,
+                                        ListCount = leadsList.ListCount,
                                         IsReprocessed = false
                                     };
 
                                     // send to sqs 
                                     _adestraService.SQSQueue(queueUrl, JsonConvert.SerializeObject(sqsPayload)).GetAwaiter().GetResult();
 
-                                    Console.WriteLine($"SQS Payload - LeadsListHeaderId: {leadsList.Id} ListId: {leadsList.ListId} ListName: {leadsList.ListName} WorkspaceId: {leadsList.WorkspaceId} CampaignId: {leadsList.CampaignId} LeadsCount: {leadsList.ListCount}");
+                                    Console.WriteLine($"SQS Payload - LeadsListHeaderId: {leadsList.Id} TableId: {leadsList.TableId} ListId: {leadsList.ListId} ListName: {leadsList.ListName} WorkspaceId: {leadsList.WorkspaceId} CampaignId: {leadsList.CampaignId} LeadsCount: {leadsList.ListCount}");
 
                                     MetricUtils.RecordCounter(
                                     MetricConstants.AdestraLeadsListHeader.PROCESS_LEADS_LIST_HEADER_COUNT,
                                         additionalInfo: new Dictionary<string, string> {
+                                            { "TableId",  leadsList.TableId.ToString()},
                                             { "LeadsListHeaderId", leadsList.Id.ToString()},
                                             { "ListId", leadsList.ListId.ToString()},
                                             { "ListName", leadsList.ListName},
@@ -180,7 +184,7 @@ namespace EFO.LD.Handlers.LeadsListHeaderDistributor
                                 }
                                 else
                                 {
-                                    Console.WriteLine($"Error adding leads list header - ListId: {leadslistHeader.ListId} ListName: {leadslistHeader.ListName} WorkspaceId: {leadslistHeader.WorkspaceId} CampaignId: {leadslistHeader.CampaignId} LeadsCount: {leadslistHeader.ListCount}");
+                                    Console.WriteLine($"Error adding leads list header - ListId: {leadslistHeader.ListId} TableId: {leadsList.TableId} ListName: {leadslistHeader.ListName} WorkspaceId: {leadslistHeader.WorkspaceId} CampaignId: {leadslistHeader.CampaignId} LeadsCount: {leadslistHeader.ListCount}");
                                 }
                             }
                         }

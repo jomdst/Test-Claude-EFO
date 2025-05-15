@@ -28,7 +28,7 @@ namespace EFO.LD.Core.Models.Adestra
         public string ListDescription { get; set; }
 
         [JsonProperty(PropertyName = "count")]
-        public int? ListCount { get; set; }
+        public int ListCount { get; set; }
 
         [JsonProperty(PropertyName = "type")]
         public string ListType { get; set; }

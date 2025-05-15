@@ -82,7 +82,7 @@ namespace EFO.LD.Handlers.LeadsListItems
 
             Console.WriteLine($"Initializing adestra leads list items");
 
-            var message = JsonConvert.DeserializeObject<AdestraLeadsListHeaderModel>(record.Body);
+            var message = JsonConvert.DeserializeObject<ProcessLeadsListModel>(record.Body);
 
             if (message == null)
             {
@@ -101,6 +101,20 @@ namespace EFO.LD.Handlers.LeadsListItems
                 MetricConstants.AdestraLeadsListItems.PROCESS_LEADS_LIST_ITEMS_DURATION,
                 async () =>
                 {
+                    Console.WriteLine($"Items Reprocessed: {message.IsReprocessed}");
+
+                    if (message.IsReprocessed)
+                    {
+                        // Reprocessed get latest updated list details in adestra
+                        var reprocessed = _adestraGateway.GetLeadsListById(message.ListId);
+
+                        if (reprocessed != null)
+                        {   
+                            // update list count
+                            message.ListCount = reprocessed.ListCount;
+                        }
+                    }
+
                     int page = 1;
                     int counter = 0;
 
@@ -120,7 +134,7 @@ namespace EFO.LD.Handlers.LeadsListItems
                                 {
                                     var leadDetails = new AdestraLeadsListItemDto()
                                     {
-                                        LeadsListHeaderId = message.Id,
+                                        LeadsListHeaderId = message.LeadsListHeaderId,
                                         ListId = message.ListId,
                                         ContactId = lead.ContactId,
                                         Email = lead.Email,
@@ -140,7 +154,7 @@ namespace EFO.LD.Handlers.LeadsListItems
                                         Console.WriteLine($"Adestra leads list item added - ContactId: {leadItem.ContactId} Email: {lead.Email} ListName: {message.ListName} ListId: {leadItem.ListId} WorkspaceId: {leadItem.WorkspaceId} CampaignId: {leadItem.CampaignId}");
 
                                         // send to sqs
-                                        _adestraService.SQSQueue(queueUrl, JsonConvert.SerializeObject(leadItem)).GetAwaiter().GetResult();
+                                        //_adestraService.SQSQueue(queueUrl, JsonConvert.SerializeObject(leadItem)).GetAwaiter().GetResult();
 
                                         MetricUtils.RecordCounter(
                                         MetricConstants.AdestraLeadsListItems.PROCESS_LEADS_LIST_ITEMS_COUNT,
