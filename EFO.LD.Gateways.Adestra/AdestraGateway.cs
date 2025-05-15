@@ -1,4 +1,5 @@
-﻿using EFO.LD.Core.Extensions;
+﻿using Amazon.Runtime.Internal;
+using EFO.LD.Core.Extensions;
 using EFO.LD.Core.Models.Adestra;
 using EFO.LD.Core.Models.Contact;
 using EFO.LD.Core.Settings;
@@ -276,6 +277,89 @@ namespace EFO.LD.Gateways.Adestra
                            return WebApiHelper.GetRestData<AdestraEventModel>(
                            _efoSettings.AdestraApiUrl,
                            $"/events?search:type=click&options:include_link_url=true&paging:page={page}&search:contact_id={contactId}",
+                           _authHeaders);
+                       });
+
+            return response;
+        }
+
+        public AdestraLeadsListModel GetLeadsListByWorkspaceIds(List<int> workspaceIds, int page)
+        {
+            AdestraLeadsListModel response = null;
+
+            this.GenerateRequestHeaders();
+
+            string search = "search:workspace_id=";
+
+            string searchPayload = string.Empty;
+
+            if (workspaceIds.Any())
+            {
+                int counter = 0;
+
+                foreach (var workspaceId in workspaceIds)
+                {
+                    if (counter == 0)
+                    {
+                        searchPayload = $"{search}{workspaceId}";
+                    }
+                    else
+                    {
+                        searchPayload += $"&{search}{workspaceId}";
+                    }
+
+                    counter++;
+                }
+            }
+
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<AdestraLeadsListModel>(() =>
+                       {
+                           return WebApiHelper.GetRestData<AdestraLeadsListModel>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/lists?{searchPayload}&paging:page_size=250&paging:page={page}",
+                           _authHeaders);
+                       });
+
+            return response;
+        }
+
+        public AdestraContactListModel GetContactByTableIdAndListId(int tableId, int listId, int page)
+        {
+            AdestraContactListModel response = null;
+
+            this.GenerateRequestHeaders();
+
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<AdestraContactListModel>(() =>
+                       {
+                           return WebApiHelper.GetRestData<AdestraContactListModel>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/core_tables/{tableId}/contacts?search:_list_id={listId}&paging:page_size=250&paging:page={page}",
+                           _authHeaders);
+                       });
+
+            return response;
+        }
+
+        public AdestraListResponseModel GetLeadsListById(int listId)
+        {
+            AdestraListResponseModel response = null;
+
+            this.GenerateRequestHeaders();
+
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<AdestraListResponseModel>(() =>
+                       {
+                           return WebApiHelper.GetRestData<AdestraListResponseModel>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/lists/{listId}",
                            _authHeaders);
                        });
 

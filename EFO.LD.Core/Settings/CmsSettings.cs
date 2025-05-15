@@ -11,6 +11,9 @@ namespace EFO.LD.Core.Settings
         public string Password { get; set; }
         public string BaseApiUrl { get; set; }
         public int Id { get; set; }       
+        public int WorkspaceId { get; set; }
+        public string ProcessLeadsListQueueUrl { get; set; }
+        public string ProcessLeadsListDLQQueueUrl { get; set; }
     }
 
     public class CmsSiteListSettings : ICmsSiteListSettings

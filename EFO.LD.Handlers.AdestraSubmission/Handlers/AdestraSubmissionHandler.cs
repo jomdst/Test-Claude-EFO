@@ -196,7 +196,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                     {
                                         // Confirm if contact is in the Campaign Leads List
 
-                                        var leadsInLeadsList = _adestraGateway.GetContactByListIdAndEmail(siteLeadsList.Id, lead.Email);
+                                        var leadsInLeadsList = _adestraGateway.GetContactByListIdAndEmail(siteLeadsList.ListId, lead.Email);
 
                                         if (leadsInLeadsList != null && leadsInLeadsList.contactList.Any())
                                         {

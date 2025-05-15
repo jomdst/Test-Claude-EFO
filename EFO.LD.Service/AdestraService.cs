@@ -329,5 +329,25 @@ namespace EFO.LD.Service
                 throw;
             }
         }
+
+        public async Task SQSQueue(string queueUrl, string serializedBody)
+        {
+            try
+            {
+                var req = new SendMessageRequest();
+                req.QueueUrl = queueUrl;
+                req.MessageBody = serializedBody;
+
+                LogUtils.LogInfo($"Publishing: {serializedBody}");
+                await _sqsPublisher.PublishMessage(req);
+
+                LogUtils.LogInfo($"Successfully published to {queueUrl}.");
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
     }
 }

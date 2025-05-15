@@ -51,6 +51,19 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EFO.LD.Handlers.WPDistribut
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EFO.LD.Handlers.LeadReprocessed", "EFO.LD.Handlers.LeadReprocessed\EFO.LD.Handlers.LeadReprocessed.csproj", "{1421F59D-9A8A-4B49-8E15-88A11AC406E2}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Database", "Database", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scripts", "Scripts", "{D856EC54-8EF9-4498-8FDC-E84ABC9EC4CE}"
+	ProjectSection(SolutionItems) = preProject
+		Database\Scripts\AdestraLeadsListHeader.sql = Database\Scripts\AdestraLeadsListHeader.sql
+		Database\Scripts\AdestraLeadsListItems.sql = Database\Scripts\AdestraLeadsListItems.sql
+		Database\Scripts\AdestraLists.sql = Database\Scripts\AdestraLists.sql
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EFO.LD.Handlers.LeadsListHeaderDistributor", "EFO.LD.Handlers.AdestraLeadsListHeaderDistributor\EFO.LD.Handlers.LeadsListHeaderDistributor.csproj", "{A361DAE8-C364-C121-FDDF-79274E48348A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EFO.LD.Handlers.AdestraLeadsListItems", "EFO.LD.Handlers.AdestraLeadsListItems\EFO.LD.Handlers.AdestraLeadsListItems.csproj", "{E59935CD-BB59-CDD6-761E-A77AB85D09D0}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -129,6 +142,14 @@ Global
 		{1421F59D-9A8A-4B49-8E15-88A11AC406E2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1421F59D-9A8A-4B49-8E15-88A11AC406E2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1421F59D-9A8A-4B49-8E15-88A11AC406E2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A361DAE8-C364-C121-FDDF-79274E48348A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A361DAE8-C364-C121-FDDF-79274E48348A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A361DAE8-C364-C121-FDDF-79274E48348A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A361DAE8-C364-C121-FDDF-79274E48348A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E59935CD-BB59-CDD6-761E-A77AB85D09D0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E59935CD-BB59-CDD6-761E-A77AB85D09D0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E59935CD-BB59-CDD6-761E-A77AB85D09D0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E59935CD-BB59-CDD6-761E-A77AB85D09D0}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -146,6 +167,9 @@ Global
 		{94ED5B84-8534-4240-9528-B216D0EF7B61} = {58AC42B3-B05C-4DDE-B285-1721CD6A50E7}
 		{DA764F6D-165B-420E-9A0B-5D0F2B30CA3E} = {58AC42B3-B05C-4DDE-B285-1721CD6A50E7}
 		{1421F59D-9A8A-4B49-8E15-88A11AC406E2} = {58AC42B3-B05C-4DDE-B285-1721CD6A50E7}
+		{D856EC54-8EF9-4498-8FDC-E84ABC9EC4CE} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{A361DAE8-C364-C121-FDDF-79274E48348A} = {58AC42B3-B05C-4DDE-B285-1721CD6A50E7}
+		{E59935CD-BB59-CDD6-761E-A77AB85D09D0} = {58AC42B3-B05C-4DDE-B285-1721CD6A50E7}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E3DDDEFC-2C73-4C9D-BAF2-7908EBEA5383}

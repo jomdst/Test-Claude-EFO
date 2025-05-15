@@ -1,4 +1,5 @@
 ﻿using EFO.LD.Core.Dto;
+using EFO.LD.Core.Dto.Base;
 using EFO.LD.Repositories.EntityFramework.Base;
 using System;
 using System.Collections.Generic;
@@ -10,7 +11,7 @@ namespace EFO.LD.Repositories.EntityFramework.Interfaces
 {
     public interface IAdestraRepository : IBaseRepository<EFOContext>
     {
-        AdestraWorkspaceDto GetWorkspaceByWorkspaceId(long workspaceId);
+        AdestraWorkspaceDto GetWorkspaceByWorkspaceId(int workspaceId);
         AdestraConfigurationDto GetLatestConfiguration();
         AdestraConfigurationDto GetConfigurationById(long configId);
         AdestraConfigurationDto CreateConfiguration(AdestraConfigurationDto config);
@@ -18,5 +19,16 @@ namespace EFO.LD.Repositories.EntityFramework.Interfaces
         IEnumerable<AdestraWorkspaceDto> GetAllWorkspace();
         WPSettingDto GetLatestWPSetting();
         WPSettingDto CreateNewWPSettings(WPSettingDto dto);
+
+        AdestraListDto AddAdestraList(AdestraListDto dto);
+        AdestraListDto GetLatestAdestraList();
+
+        AdestraLeadsListHeaderDto AddLeadsListHeader(AdestraLeadsListHeaderDto dto);
+        PaginatedResultDto<AdestraLeadsListHeaderDto> GetAllLeadsListHeader(PaginationDto dto);
+        AdestraLeadsListHeaderDto GetLeadsListHeaderByWorkspaceIdAndCampaignId(int workspaceId, int campaignId);
+        AdestraLeadsListHeaderDto GetLeadsListHeaderById(int id);
+
+        AdestraLeadsListItemDto AddLeadsListItem(AdestraLeadsListItemDto dto);
+        PaginatedResultDto<AdestraLeadsListItemDto> GetAllLeadsListItems(PaginationDto dto);
     }
 }

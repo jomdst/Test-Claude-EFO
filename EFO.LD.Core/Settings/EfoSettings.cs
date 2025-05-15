@@ -41,5 +41,6 @@ namespace EFO.LD.Core.Settings
         public string AdestraDLQUrl { get; set; }
         public string WPQueueUrl { get; set; }
         public string WPDLQueueUrl { get; set; }
+        public string ProcessLeadsListQueueUrl { get; set; }
     }
 }
