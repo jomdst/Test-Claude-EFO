@@ -782,43 +782,43 @@ Resources:
       ScalingConfig:
         MaximumConcurrency: 10
 
-  LeadsListHeaderDistributorFunction:
+  AdestraLeadsListHeaderDistributorFunction:
     Type: AWS::Serverless::Function
     Properties:
-      CodeUri: ./EFO.LD.Handlers.LeadsListHeaderDistributor
+      CodeUri: ./EFO.LD.Handlers.AdestraLeadsListHeaderDistributor
       Role: !GetAtt LambdaRole.Arn
       Environment: 
         Variables:   
           LAMBDA_NET_SERIALIZER_DEBUG: true
           ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
-      Handler: "EFO.LD.Handlers.LeadsListHeaderDistributor::EFO.LD.Handlers.LeadsListHeaderDistributor.Function::FunctionHandler"      
+      Handler: "EFO.LD.Handlers.AdestraLeadsListHeaderDistributor::EFO.LD.Handlers.AdestraLeadsListHeaderDistributor.Function::FunctionHandler"      
       VpcConfig:
         SecurityGroupIds: !Ref VPCSecurityGroupIds
         SubnetIds: !Ref VPCSubnetIds
 
-  LeadsListHeaderDistributorFunctionLog:
+  AdestraLeadsListHeaderDistributorFunctionFunctionLog:
     Type: AWS::Logs::LogGroup
     Properties:
-      LogGroupName: !Sub '/aws/lambda/${LeadsListHeaderDistributorFunction}'
+      LogGroupName: !Sub '/aws/lambda/${AdestraLeadsListHeaderDistributorFunction}'
       RetentionInDays: 90
 
-  LeadsListHeaderDistributorScheduler:
+  AdestraLeadsListHeaderDistributorScheduler:
     Type: AWS::Events::Rule
     Properties:      
-      Name: !Sub 'efo-leads-list-header-distributor-scheduler-${AppEnvironment}'
+      Name: !Sub 'adestra-leads-list-header-distributor-scheduler-${AppEnvironment}'
       ScheduleExpression: "cron(*/5 * ? * MON,TUE,WED,THU,FRI,SAT,SUN *)"
       State: "ENABLED"
       Targets: 
         - Arn: !GetAtt LeadsListHeaderDistributorFunction.Arn
           Id: "Id123456"
 
-  EventBridgeLeadsListHeaderDistributorPermission:
+  EventBridgeAdestraLeadsListHeaderDistributorPermission:
     Type: AWS::Lambda::Permission
     Properties:
-      FunctionName: !GetAtt LeadsListHeaderDistributorFunction.Arn
+      FunctionName: !GetAtt AdestraLeadsListHeaderDistributorFunction.Arn
       Action: lambda:InvokeFunction
       Principal: events.amazonaws.com
-      SourceArn: !GetAtt LeadsListHeaderDistributorScheduler.Arn
+      SourceArn: !GetAtt AdestraLeadsListHeaderDistributorScheduler.Arn
 
   CredentialsSecret:
     Type: AWS::SecretsManager::Secret

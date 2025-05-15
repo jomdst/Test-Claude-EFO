@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EFO.LD.Handlers.LeadsListHeaderDistributor
+namespace EFO.LD.Handlers.AdestraLeadsListHeaderDistributor
 {
     class Program
     {
