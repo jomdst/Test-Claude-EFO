@@ -18,11 +18,18 @@ namespace EFO.LD.Core.Constants
             public static string PROCESS_LEAD_GENERAL_ERROR_COUNT = "PROCESS_LEAD_GENERAL_ERROR_COUNT";
         }
 
-        public sealed class LeadsListHeader
+        public sealed class AdestraLeadsListHeader
         {
             public static string PROCESS_LEADS_LIST_HEADER_COUNT = "PROCESS_LEADS_LIST_HEADER_COUNT";
             public static string PROCESS_LEADS_LIST_HEADER_DURATION = "PROCESS_LEADS_LIST_HEADER_DURATION";
             public static string PROCESS_LEADS_LIST_HEADER_ERROR_COUNT = "PROCESS_LEADS_LIST_HEADER_ERROR_COUNT";
         }
+        public sealed class AdestraLeadsListItems
+        {
+            public static string PROCESS_LEADS_LIST_ITEMS_COUNT = "PROCESS_LEADS_LIST_ITEMS_COUNT";
+            public static string PROCESS_LEADS_LIST_ITEMS_DURATION = "PROCESS_LEADS_LIST_ITEMS_DURATION";
+            public static string PROCESS_LEADS_LIST_ITEMS_ERROR_COUNT = "PROCESS_LEADS_LIST_ITEMS_ERROR_COUNT";
+        }
+
     }
 }

@@ -16,7 +16,8 @@ namespace EFO.LD.Core.Interfaces
         string Username { get; set; }
         string Password { get; set; }
         string BaseApiUrl { get; set; }
-        public int WorkspaceId { get; set; }
-        public string ProcessLeadsListQueueUrl { get; set; }
+        int WorkspaceId { get; set; }
+        string ProcessLeadsListQueueUrl { get; set; }
+        string ProcessLeadsListDLQQueueUrl { get; set; }
     }
 }

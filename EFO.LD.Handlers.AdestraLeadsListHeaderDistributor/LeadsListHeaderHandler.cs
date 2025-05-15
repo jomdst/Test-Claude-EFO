@@ -66,7 +66,7 @@ namespace EFO.LD.Handlers.LeadsListHeaderDistributor
             try
             {
                 MetricUtils.TrackDuration(
-                MetricConstants.LeadsListHeader.PROCESS_LEADS_LIST_HEADER_DURATION,
+                MetricConstants.AdestraLeadsListHeader.PROCESS_LEADS_LIST_HEADER_DURATION,
                 async () =>
                 {
                     // Check workspace query in the database
@@ -154,12 +154,12 @@ namespace EFO.LD.Handlers.LeadsListHeaderDistributor
                                     var queueUrl = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == leadsList.WorkspaceId).ProcessLeadsListQueueUrl;
 
                                     // send to sqs 
-                                    _adestraService.ProcessLeadsListQueue(queueUrl, _mapper.Map<AdestraLeadsListHeaderModel>(leadsList)).GetAwaiter().GetResult();
+                                    _adestraService.SQSQueue(queueUrl, JsonConvert.SerializeObject(_mapper.Map<AdestraLeadsListHeaderModel>(leadsList))).GetAwaiter().GetResult();
 
                                     Console.WriteLine($"SQS Payload - ListId: {leadsList.ListId} ListName: {leadsList.ListName} WorkspaceId: {leadsList.WorkspaceId} CampaignId: {leadsList.CampaignId} LeadsCount: {leadsList.ListCount}");
 
                                     MetricUtils.RecordCounter(
-                                    MetricConstants.LeadsListHeader.PROCESS_LEADS_LIST_HEADER_COUNT,
+                                    MetricConstants.AdestraLeadsListHeader.PROCESS_LEADS_LIST_HEADER_COUNT,
                                         additionalInfo: new Dictionary<string, string> {
                                             { "ListId", leadsList.ListId.ToString()},
                                             { "ListName", leadsList.ListName},
@@ -209,7 +209,7 @@ namespace EFO.LD.Handlers.LeadsListHeaderDistributor
             }
             catch (Exception ex)
             {
-                MetricUtils.RecordCounter(MetricConstants.LeadsListHeader.PROCESS_LEADS_LIST_HEADER_ERROR_COUNT);
+                MetricUtils.RecordCounter(MetricConstants.AdestraLeadsListHeader.PROCESS_LEADS_LIST_HEADER_ERROR_COUNT);
                 Console.WriteLine($"Adestra Leads List Header - Error: {ex.Message} StackTrace: {ex.StackTrace} Source: {ex.Source}");
             }
 

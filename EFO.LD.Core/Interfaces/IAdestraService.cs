@@ -22,6 +22,6 @@ namespace EFO.LD.Core.Interfaces
         BoolResponseModel PostToWordpress(PostFieldModel request);
         Task PublishAdestraEntry(AdestraEntryModel adestraEntry);
         Task PublishAdestraDLQEntry(AdestraEntryModel adestraEntry);
-        Task ProcessLeadsListQueue(string queueUrl, AdestraLeadsListHeaderModel body);
+        Task SQSQueue(string queueUrl, string serializedBody);
     }
 }

@@ -11,6 +11,7 @@ using EFO.LD.Core.Dto.Base;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models.Adestra;
 using EFO.LD.Core.Settings;
+using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Adestra;
 using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
@@ -91,81 +92,102 @@ namespace EFO.LD.Handlers.LeadsListItems
                 return Task.CompletedTask;
             }
 
+            var queueUrl = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == message.WorkspaceId).ProcessLeadsListQueueUrl;
+            var queueDLQUrl = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == message.WorkspaceId).ProcessLeadsListDLQQueueUrl;
+
             try
             {
-                int page = 1;
-                int counter = 0;
-
-                if (message.ListCount > 0)
+                MetricUtils.TrackDuration(
+                MetricConstants.AdestraLeadsListItems.PROCESS_LEADS_LIST_ITEMS_DURATION,
+                async () =>
                 {
-                    do
+                    int page = 1;
+                    int counter = 0;
+
+                    if (message.ListCount > 0)
                     {
-                        var contact = _adestraGateway.GetContactByTableIdAndListId(message.TableId, message.ListId, page);
-
-                        Console.WriteLine($"Adestra leads api call - TableId: {message.TableId} ListId: {message.ListId} Page: {page}");
-
-                        if (contact.contactList.Any())
+                        do
                         {
-                            // TODO: how to get launch_id
+                            var contact = _adestraGateway.GetContactByTableIdAndListId(message.TableId, message.ListId, page);
 
-                            foreach (var lead in contact.contactList)
+                            Console.WriteLine($"Adestra leads api call - TableId: {message.TableId} ListId: {message.ListId} Page: {page}");
+
+                            if (contact.contactList.Any())
                             {
-                                var leadDetails = new AdestraLeadsListItemDto()
+                                // TODO: how to get launch_id
+
+                                foreach (var lead in contact.contactList)
                                 {
-                                    LeadsListHeaderId = message.Id,
-                                    ListId = message.ListId,
-                                    ContactId = lead.ContactId,
-                                    Email = lead.Email,
-                                    FirstName = lead.FirstName,
-                                    LastName = lead.LastName,
-                                    WorkspaceId = message.WorkspaceId,
-                                    CampaignId = message.CampaignId,
-                                    LaunchId = 0
-                                };
+                                    var leadDetails = new AdestraLeadsListItemDto()
+                                    {
+                                        LeadsListHeaderId = message.Id,
+                                        ListId = message.ListId,
+                                        ContactId = lead.ContactId,
+                                        Email = lead.Email,
+                                        FirstName = lead.FirstName,
+                                        LastName = lead.LastName,
+                                        WorkspaceId = message.WorkspaceId,
+                                        CampaignId = message.CampaignId,
+                                        LaunchId = 0
+                                    };
 
-                                // save to db
+                                    // save to db
 
-                                var leadItem = _adestraRepository.AddLeadsListItem(leadDetails);
+                                    var leadItem = _adestraRepository.AddLeadsListItem(leadDetails);
 
-                                if (leadItem != null)
-                                {
-                                    Console.WriteLine($"Adestra leads list added - ContactId: {leadItem.ContactId} Email: {lead.Email} ListName: {message.ListName} ListId: {leadItem.ListId} WorkspaceId: {leadItem.WorkspaceId} CampaignId: {leadItem.CampaignId}");
+                                    if (leadItem != null)
+                                    {
+                                        Console.WriteLine($"Adestra leads list item added - ContactId: {leadItem.ContactId} Email: {lead.Email} ListName: {message.ListName} ListId: {leadItem.ListId} WorkspaceId: {leadItem.WorkspaceId} CampaignId: {leadItem.CampaignId}");
 
-                                    // send to sqs
+                                        // send to sqs
+                                        _adestraService.SQSQueue(queueUrl, JsonConvert.SerializeObject(leadItem)).GetAwaiter().GetResult();
 
+                                        MetricUtils.RecordCounter(
+                                        MetricConstants.AdestraLeadsListItems.PROCESS_LEADS_LIST_ITEMS_COUNT,
+                                            additionalInfo: new Dictionary<string, string> {
+                                                { "ContactId", leadItem.ContactId.ToString()},
+                                                { "Email", leadItem.Email},
+                                                { "ListName", message.ListName},
+                                                { "ListId", leadItem.ListId.ToString()},
+                                                { "WorkspaceId", leadItem.WorkspaceId.ToString()},
+                                                { "CampaignId",  leadItem.CampaignId.ToString()}
+                                            });
+
+                                    }
+                                    else
+                                    {
+                                        Console.WriteLine($"Adestra leads list item error - ContactId: {leadItem.ContactId} Email: {lead.Email} ListName: {message.ListName} ListId: {leadItem.ListId} WorkspaceId: {leadItem.WorkspaceId} CampaignId: {leadItem.CampaignId}");
+                                    }
 
                                     // increase total lead processed
                                     counter++;
                                 }
-                                else
-                                {
-                                    Console.WriteLine($"Adestra leads list error - ContactId: {leadItem.ContactId} Email: {lead.Email} ListName: {message.ListName} ListId: {leadItem.ListId} WorkspaceId: {leadItem.WorkspaceId} CampaignId: {leadItem.CampaignId}");
-                                }
                             }
-                        }
-                        else
-                        {
-                            // no  result
-                            break;
-                        }
+                            else
+                            {
+                                // no  result
+                                break;
+                            }
 
-                        page++;
+                            page++;
 
-                    } while (counter <= message.ListCount);
-                }
-                else
-                {
-                    Console.WriteLine($"Adestra leads list - No leads to process");
-                }
+                        } while (counter <= message.ListCount);
+                    }
+                    else
+                    {
+                        Console.WriteLine($"Adestra leads list - No leads to process");
+                    }
 
-                DeleteMessage(record.ReceiptHandle);
-
+                    DeleteMessage(record.ReceiptHandle);
+                });
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Adestra leads ist items - Error: {ex.Message} StackTrace: {ex.StackTrace} Source: {ex.Source}");
+                MetricUtils.RecordCounter(MetricConstants.AdestraLeadsListItems.PROCESS_LEADS_LIST_ITEMS_ERROR_COUNT);
+                Console.WriteLine($"Adestra leads list items - Error: {ex.Message} StackTrace: {ex.StackTrace} Source: {ex.Source}");
 
-                // TODO send to DLQ
+                // send to DLQ
+                _adestraService.SQSQueue(queueDLQUrl, JsonConvert.SerializeObject(record.Body)).GetAwaiter().GetResult();
 
                 DeleteMessage(record.ReceiptHandle);
             }
