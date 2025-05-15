@@ -732,6 +732,56 @@ Resources:
           Value: CONTENT-HUB
       VisibilityTimeout: 900
 
+  AdestraLeadsListItemsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.Handlers.AdestraLeadsListItems
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:   
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+      Handler: "EFO.LD.Handlers.AdestraLeadsListItemsr::EFO.LD.Handlers.AdestraLeadsListItems.Function::FunctionHandler"
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
+
+  AdestraLeadsListItemsFunctionFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AdestraLeadsListItemsFunction}'
+      RetentionInDays: 90
+
+  LambdaEventSourceMappingST:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: !Ref AdestraLeadsListItemsFunction
+      EventSourceArn: !GetAtt ProcessLeadsListItemSTQueue.Arn
+      BatchSize: 2
+      Enabled: True
+      ScalingConfig:
+        MaximumConcurrency: 10
+
+  LambdaEventSourceMappingEG:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: !Ref AdestraLeadsListItemsFunction
+      EventSourceArn: !GetAtt ProcessLeadsListItemEGQueue.Arn
+      BatchSize: 2
+      Enabled: True
+      ScalingConfig:
+        MaximumConcurrency: 10
+
+  LambdaEventSourceMappingTTI:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: !Ref AdestraLeadsListItemsFunction
+      EventSourceArn: !GetAtt ProcessLeadsListItemTTIQueue.Arn
+      BatchSize: 2
+      Enabled: True
+      ScalingConfig:
+        MaximumConcurrency: 10
+
   LeadsListHeaderDistributorFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -741,7 +791,6 @@ Resources:
         Variables:   
           LAMBDA_NET_SERIALIZER_DEBUG: true
           ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
-          EfoSettings__ProcessLeadsListQueueUrl: !Ref AdestraSubmissionQueue
       Handler: "EFO.LD.Handlers.LeadsListHeaderDistributor::EFO.LD.Handlers.LeadsListHeaderDistributor.Function::FunctionHandler"      
       VpcConfig:
         SecurityGroupIds: !Ref VPCSecurityGroupIds

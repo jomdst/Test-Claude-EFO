@@ -25,7 +25,7 @@ using System.Text;
 using System.Threading.Tasks;
 using static Amazon.Lambda.SQSEvents.SQSEvent;
 
-namespace EFO.LD.Handlers.LeadsListItems
+namespace EFO.LD.Handlers.AdestraLeadsListItems
 {
     public interface ILeadsListItemsHandler : IHandler
     {
