@@ -330,20 +330,20 @@ namespace EFO.LD.Service
             }
         }
 
-        public async Task ProcessLeadsListQueue(AdestraLeadsListHeaderModel body)
+        public async Task ProcessLeadsListQueue(string queueUrl, AdestraLeadsListHeaderModel body)
         {
             try
             {
                 var serialized = JsonConvert.SerializeObject(body);
 
                 var req = new SendMessageRequest();
-                req.QueueUrl = _efoSettings.ProcessLeadsListQueueUrl;
+                req.QueueUrl = queueUrl;
                 req.MessageBody = serialized;
 
                 LogUtils.LogInfo($"Publishing: {serialized}");
                 await _sqsPublisher.PublishMessage(req);
 
-                LogUtils.LogInfo($"Successfully published adestra list header.");
+                LogUtils.LogInfo($"Successfully published adestra list header to {queueUrl}.");
             }
             catch (Exception ex)
             {

@@ -6,6 +6,7 @@ using EFO.LD.Core.Dto;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models.Adestra;
 using EFO.LD.Core.Settings;
+using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Adestra;
 using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
@@ -64,133 +65,151 @@ namespace EFO.LD.Handlers.LeadsListHeaderDistributor
 
             try
             {
-                // Check workspace query in the database
-                var workspace = _adestraRepository.GetAllWorkspace();
-
-                int page = 0;
-                int take = 0;
-                int skip = 0;
-                int lastId = 0;
-                int pageResult = 0;
-
-                bool isSkip = false;
-
-                if (workspace.Any())
+                MetricUtils.TrackDuration(
+                MetricConstants.LeadsListHeader.PROCESS_LEADS_LIST_HEADER_DURATION,
+                async () =>
                 {
-                    var ids = workspace.Select(s => s.WorkspaceId).ToList();
+                    // Check workspace query in the database
+                    var workspace = _adestraRepository.GetAllWorkspace();
 
-                    Console.WriteLine($"WorkspaceIds: {string.Join(", ", ids.ToArray())}");
+                    int page = 0;
+                    int take = 0;
+                    int skip = 0;
+                    int lastId = 0;
+                    int pageResult = 0;
 
-                    take = 250;
-                    skip = 0;
+                    bool isSkip = false;
 
-                    // Get latest list added in the adestra list
-                    var latestRecord = _adestraRepository.GetLatestAdestraList();
-
-                    if (latestRecord == null)
+                    if (workspace.Any())
                     {
-                        // start from page 1
-                        page = 1;
-                    }
-                    else
-                    {
-                        // check if page_result = max result 250
-                        if (latestRecord.PageResult < 250)
+                        var ids = workspace.Select(s => s.WorkspaceId).ToList();
+
+                        Console.WriteLine($"WorkspaceIds: {string.Join(", ", ids.ToArray())}");
+
+                        take = 250;
+                        skip = 0;
+
+                        // Get latest list added in the adestra list
+                        var latestRecord = _adestraRepository.GetLatestAdestraList();
+
+                        if (latestRecord == null)
                         {
-                            isSkip = true;
-                            page = latestRecord.Page;
-                            skip = latestRecord.PageResult;
+                            // start from page 1
+                            page = 1;
                         }
                         else
                         {
-                            // get latest page from the latest record
-                            page = latestRecord.Page + 1;
-                            lastId = latestRecord.LastId;
-                        }
-                    }
-
-                    Console.WriteLine($"API Call Adestra List");
-
-                    // adestra list filtered by workspaceId and page id
-                    var lists = _adestraGateway.GetLeadsListByWorkspaceIds(ids, page);
-
-                    Console.WriteLine($"Adestra List - Page: {page} LastId: {lastId} Take: {take} Skip: {skip}");
-
-                    if (lists.LeadsList.Any())
-                    {
-                        // set page totalresult
-                        pageResult = lists.LeadsList.Count();
-
-                        // use take and skip to skip the previous results that has already been process
-                        if (isSkip)
-                        {
-                            lists.LeadsList.Skip(skip).Take(take);
-                        }
-
-                        // filter list with name contains "Leads List"
-                        lists.LeadsList = lists.LeadsList.Where(w => w.ListName.ToLower().Contains("leads list")).ToList();
-
-                        // get last id of the filtered lists
-                        lastId = lists.LeadsList.Any() ? lists.LeadsList.LastOrDefault().ListId : 0;
-
-                        foreach (var list in lists.LeadsList)
-                        {
-
-                            var leadslistHeader = _mapper.Map<AdestraLeadsListHeaderModel>(list);
-
-                            // split the campaign_id in the list name "71049 Leads List" get 71049 only
-                            leadslistHeader.CampaignId = int.Parse(list.ListName.Split(' ')[0]);
-
-                            // save to mysql
-                            var leadsList = _adestraRepository.AddLeadsListHeader(_mapper.Map<AdestraLeadsListHeaderDto>(leadslistHeader));
-
-                            if (leadsList != null)
+                            // check if page_result = max result 250
+                            if (latestRecord.PageResult < 250)
                             {
-                                // send to sqs 
-                                _adestraService.ProcessLeadsListQueue(_mapper.Map<AdestraLeadsListHeaderModel>(leadsList)).GetAwaiter().GetResult();
-
-                                Console.WriteLine($"SQS Payload - ListId: {leadsList.ListId} ListName: {leadsList.ListName} WorkspaceId: {leadsList.WorkspaceId} CampaignId: {leadsList.CampaignId} LeadsCount: {leadsList.ListCount}");
+                                isSkip = true;
+                                page = latestRecord.Page;
+                                skip = latestRecord.PageResult;
                             }
                             else
                             {
-                                Console.WriteLine($"Error adding leads list header - ListId: {leadslistHeader.ListId} ListName: {leadslistHeader.ListName} WorkspaceId: {leadslistHeader.WorkspaceId} CampaignId: {leadslistHeader.CampaignId} LeadsCount: {leadslistHeader.ListCount}");
+                                // get latest page from the latest record
+                                page = latestRecord.Page + 1;
+                                lastId = latestRecord.LastId;
                             }
                         }
-                    }
-                    else
-                    {
-                        Console.WriteLine($"Adestra Leads List Header - No Result");
-                    }
 
-                    // Add adestra list
-                    if (pageResult > 0)
-                    {
-                        var newList = new AdestraListDto();
+                        Console.WriteLine($"API Call Adestra List");
 
-                        newList.Page = page;
-                        newList.Take = take;
-                        newList.Skip = skip;
-                        newList.PageResult = pageResult;
-                        newList.LastId = lastId;
-                        newList.JsonResult = JsonConvert.SerializeObject(lists.LeadsList);
+                        // adestra list filtered by workspaceId and page id
+                        var lists = _adestraGateway.GetLeadsListByWorkspaceIds(ids, page);
 
-                        var listAdded = _adestraRepository.AddAdestraList(newList);
+                        Console.WriteLine($"Adestra List - Page: {page} LastId: {lastId} Take: {take} Skip: {skip}");
 
-                        if (listAdded != null)
+                        if (lists.LeadsList.Any())
                         {
-                            // Success log
-                            Console.WriteLine($"Successfully added adestra list");
+                            // set page totalresult
+                            pageResult = lists.LeadsList.Count();
+
+                            // use take and skip to skip the previous results that has already been process
+                            if (isSkip)
+                            {
+                                lists.LeadsList.Skip(skip).Take(take);
+                            }
+
+                            // filter list with name contains "Leads List"
+                            lists.LeadsList = lists.LeadsList.Where(w => w.ListName.ToLower().Contains("leads list")).ToList();
+
+                            // get last id of the filtered lists
+                            lastId = lists.LeadsList.Any() ? lists.LeadsList.LastOrDefault().ListId : 0;
+
+                            foreach (var list in lists.LeadsList)
+                            {
+
+                                var leadslistHeader = _mapper.Map<AdestraLeadsListHeaderModel>(list);
+
+                                // split the campaign_id in the list name "71049 Leads List" get 71049 only
+                                leadslistHeader.CampaignId = int.Parse(list.ListName.Split(' ')[0]);
+
+                                // save to mysql
+                                var leadsList = _adestraRepository.AddLeadsListHeader(_mapper.Map<AdestraLeadsListHeaderDto>(leadslistHeader));
+
+                                if (leadsList != null)
+                                {
+                                    var queueUrl = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == leadsList.WorkspaceId).ProcessLeadsListQueueUrl;
+
+                                    // send to sqs 
+                                    _adestraService.ProcessLeadsListQueue(queueUrl, _mapper.Map<AdestraLeadsListHeaderModel>(leadsList)).GetAwaiter().GetResult();
+
+                                    Console.WriteLine($"SQS Payload - ListId: {leadsList.ListId} ListName: {leadsList.ListName} WorkspaceId: {leadsList.WorkspaceId} CampaignId: {leadsList.CampaignId} LeadsCount: {leadsList.ListCount}");
+
+                                    MetricUtils.RecordCounter(
+                                    MetricConstants.LeadsListHeader.PROCESS_LEADS_LIST_HEADER_COUNT,
+                                        additionalInfo: new Dictionary<string, string> {
+                                            { "ListId", leadsList.ListId.ToString()},
+                                            { "ListName", leadsList.ListName},
+                                            { "WorkspaceId", leadsList.WorkspaceId.ToString()},
+                                            { "CampaignId", leadsList.CampaignId.ToString()},
+                                            { "LeadCount", leadsList.ListCount.ToString()}
+                                        });
+                                }
+                                else
+                                {
+                                    Console.WriteLine($"Error adding leads list header - ListId: {leadslistHeader.ListId} ListName: {leadslistHeader.ListName} WorkspaceId: {leadslistHeader.WorkspaceId} CampaignId: {leadslistHeader.CampaignId} LeadsCount: {leadslistHeader.ListCount}");
+                                }
+                            }
                         }
                         else
                         {
-                            // Error log
-                            Console.WriteLine($"Failed to add adestra list");
+                            Console.WriteLine($"Adestra Leads List Header - No Result");
+                        }
+
+                        // Add adestra list
+                        if (pageResult > 0)
+                        {
+                            var newList = new AdestraListDto();
+
+                            newList.Page = page;
+                            newList.Take = take;
+                            newList.Skip = skip;
+                            newList.PageResult = pageResult;
+                            newList.LastId = lastId;
+                            newList.JsonResult = JsonConvert.SerializeObject(lists.LeadsList);
+
+                            var listAdded = _adestraRepository.AddAdestraList(newList);
+
+                            if (listAdded != null)
+                            {
+                                // Success log
+                                Console.WriteLine($"Successfully added adestra list");
+                            }
+                            else
+                            {
+                                // Error log
+                                Console.WriteLine($"Failed to add adestra list");
+                            }
                         }
                     }
-                }
+                });
             }
             catch (Exception ex)
             {
+                MetricUtils.RecordCounter(MetricConstants.LeadsListHeader.PROCESS_LEADS_LIST_HEADER_ERROR_COUNT);
                 Console.WriteLine($"Adestra Leads List Header - Error: {ex.Message} StackTrace: {ex.StackTrace} Source: {ex.Source}");
             }
 

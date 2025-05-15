@@ -14,8 +14,15 @@ namespace EFO.LD.Core.Constants
         public sealed class ProcessLead
         {
             public static string PROCESS_LEAD_COUNT = "PROCESS_LEAD_COUNT";
-            public static string PROCESS_LEAD_HANDLER_DURATION = "PROCESS_LEAD_HANDLER_DURATION ";
+            public static string PROCESS_LEAD_HANDLER_DURATION = "PROCESS_LEAD_HANDLER_DURATION";
             public static string PROCESS_LEAD_GENERAL_ERROR_COUNT = "PROCESS_LEAD_GENERAL_ERROR_COUNT";
+        }
+
+        public sealed class LeadsListHeader
+        {
+            public static string PROCESS_LEADS_LIST_HEADER_COUNT = "PROCESS_LEADS_LIST_HEADER_COUNT";
+            public static string PROCESS_LEADS_LIST_HEADER_DURATION = "PROCESS_LEADS_LIST_HEADER_DURATION";
+            public static string PROCESS_LEADS_LIST_HEADER_ERROR_COUNT = "PROCESS_LEADS_LIST_HEADER_ERROR_COUNT";
         }
     }
 }
