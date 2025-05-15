@@ -383,6 +383,23 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
         #region Adestra Leads List Items
 
+        public AdestraLeadsListItemDto GetLeadsListItemByWorkspaceIdAndCampaignIdAndEmail(int workspaceId, int campaignId, string email)
+        {
+            AdestraLeadsListItemDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.AdestraLeadsListItem
+                              .AsNoTracking()
+                              .Where(w => !w.IsDeleted && w.WorkspaceId == workspaceId && w.CampaignId == campaignId && w.Email.ToLower() == email.ToLower())
+                              .Select(s => _mapper.Map<AdestraLeadsListItemDto>(s))
+                              .FirstOrDefault();
+
+            });
+
+            return response;
+        }
+
         public AdestraLeadsListItemDto AddLeadsListItem (AdestraLeadsListItemDto dto)
         {
             long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;

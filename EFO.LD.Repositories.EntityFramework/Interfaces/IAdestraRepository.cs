@@ -28,6 +28,7 @@ namespace EFO.LD.Repositories.EntityFramework.Interfaces
         AdestraLeadsListHeaderDto GetLeadsListHeaderByWorkspaceIdAndCampaignId(int workspaceId, int campaignId);
         AdestraLeadsListHeaderDto GetLeadsListHeaderById(int id);
 
+        AdestraLeadsListItemDto GetLeadsListItemByWorkspaceIdAndCampaignIdAndEmail(int workspaceId, int campaignId, string email);
         AdestraLeadsListItemDto AddLeadsListItem(AdestraLeadsListItemDto dto);
         PaginatedResultDto<AdestraLeadsListItemDto> GetAllLeadsListItems(PaginationDto dto);
     }
