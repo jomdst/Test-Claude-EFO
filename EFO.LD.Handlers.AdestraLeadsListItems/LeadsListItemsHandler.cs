@@ -109,8 +109,29 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
                         var reprocessed = _adestraGateway.GetLeadsListById(message.ListId);
 
                         if (reprocessed != null)
-                        {   
-                            // update leads list
+                        {
+                            // check if list exist
+                            var leadsList = _adestraRepository.GetLeadsListHeaderByListId(message.ListId);
+
+                            if (leadsList != null)
+                            {
+                                Console.WriteLine($"Adestra leads list items - list exist");
+
+                                // update list count
+                                leadsList.ListCount = reprocessed.ListCount;
+                                var updatedLeadsList = _adestraRepository.UpdateLeadsListHeader(leadsList);
+
+                                if (updatedLeadsList == null)
+                                {
+                                    Console.WriteLine($"Adestra leads list items error failed to update - ListId: {leadsList.ListId} ListName: {leadsList.ListName} WorkspaceId: {leadsList.WorkspaceId} CampaignId: {leadsList.CampaignId} ListCount: {leadsList.ListCount}");
+                                }
+                            }
+                            else
+                            {
+                                Console.WriteLine($"Adestra leads list items - list dont exist");
+                                // add to the database
+                            }
+
                             message.ListCount = reprocessed.ListCount;
                         }
                     }
@@ -145,10 +166,8 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
                                         LaunchId = 0
                                     };
 
-                                    AdestraLeadsListItemDto leadItem = null;
-
                                     // check if email exist
-                                    leadItem = _adestraRepository.GetLeadsListItemByWorkspaceIdAndCampaignIdAndEmail(message.WorkspaceId, message.CampaignId, lead.Email);
+                                    var leadItem = _adestraRepository.GetLeadsListItem(message.ListId, message.WorkspaceId, message.CampaignId, lead.Email);
 
                                     if (leadItem == null)
                                     {
