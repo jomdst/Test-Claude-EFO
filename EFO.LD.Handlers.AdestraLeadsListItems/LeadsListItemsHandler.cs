@@ -244,7 +244,7 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
             // Format and display the TimeSpan value
             string elapsedTime = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", ts.Hours, ts.Minutes, ts.Seconds, ts.Milliseconds / 10);
 
-            Console.WriteLine($"Done processing adestra leads list items - {elapsedTime}");
+            Console.WriteLine($"Done processing adestra leads list items ListId: {message.ListId} ListName: {message.ListName}  - {elapsedTime}");
 
             return Task.CompletedTask;
         }
