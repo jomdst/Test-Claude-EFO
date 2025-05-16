@@ -295,7 +295,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
         #region Adestra Leads List Header
 
-        public AdestraLeadsListHeaderDto AddLeadsListHeader (AdestraLeadsListHeaderDto dto)
+        public AdestraLeadsListHeaderDto AddLeadsListHeader(AdestraLeadsListHeaderDto dto)
         {
             long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
 
@@ -326,7 +326,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
-        public PaginatedResultDto<AdestraLeadsListHeaderDto> GetAllLeadsListHeader (PaginationDto dto)
+        public PaginatedResultDto<AdestraLeadsListHeaderDto> GetAllLeadsListHeader(PaginationDto dto)
         {
             var response = new PaginatedResultDto<AdestraLeadsListHeaderDto>();
 
@@ -345,7 +345,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
-        public AdestraLeadsListHeaderDto GetLeadsListHeaderByWorkspaceIdAndCampaignId (int workspaceId, int campaignId)
+        public AdestraLeadsListHeaderDto GetLeadsListHeaderByWorkspaceIdAndCampaignId(int workspaceId, int campaignId)
         {
             AdestraLeadsListHeaderDto response = null;
 
@@ -362,7 +362,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
-        public AdestraLeadsListHeaderDto GetLeadsListHeaderById (int id)
+        public AdestraLeadsListHeaderDto GetLeadsListHeaderById(int id)
         {
             AdestraLeadsListHeaderDto response = null;
 
@@ -379,7 +379,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
-        public AdestraLeadsListHeaderDto GetLeadsListHeaderByListId (int listId)
+        public AdestraLeadsListHeaderDto GetLeadsListHeaderByListId(int listId)
         {
             AdestraLeadsListHeaderDto response = null;
 
@@ -396,7 +396,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
-        public AdestraLeadsListHeaderDto UpdateLeadsListHeader (AdestraLeadsListHeaderDto dto)
+        public AdestraLeadsListHeaderDto UpdateLeadsListHeader(AdestraLeadsListHeaderDto dto)
         {
             long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
             AdestraLeadsListHeaderDto response = null;
@@ -438,7 +438,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
         #region Adestra Leads List Items
 
-        public AdestraLeadsListItemDto GetLeadsListItem (int listId, int workspaceId, int campaignId, string email)
+        public AdestraLeadsListItemDto GetLeadsListItem(int listId, int workspaceId, int campaignId, string email)
         {
             AdestraLeadsListItemDto response = null;
 
@@ -455,7 +455,29 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
-        public AdestraLeadsListItemDto AddLeadsListItem (AdestraLeadsListItemDto dto)
+        public AdestraLeadsListItemDto GetLeadsListItem(int listId, int workspaceId, int campaignId, int contactId)
+        {
+            AdestraLeadsListItemDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.AdestraLeadsListItem
+                              .AsNoTracking()
+                              .Where(w => 
+                                    !w.IsDeleted && 
+                                     w.ListId == listId && 
+                                     w.WorkspaceId == workspaceId && 
+                                     w.CampaignId == campaignId && 
+                                     w.ContactId == contactId)
+                              .Select(s => _mapper.Map<AdestraLeadsListItemDto>(s))
+                              .FirstOrDefault();
+
+            });
+
+            return response;
+        }
+
+        public AdestraLeadsListItemDto AddLeadsListItem(AdestraLeadsListItemDto dto)
         {
             long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
 
@@ -486,7 +508,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
-        public PaginatedResultDto<AdestraLeadsListItemDto> GetAllLeadsListItems (PaginationDto dto)
+        public PaginatedResultDto<AdestraLeadsListItemDto> GetAllLeadsListItems(PaginationDto dto)
         {
             var response = new PaginatedResultDto<AdestraLeadsListItemDto>();
 
@@ -505,7 +527,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
-        public AdestraLeadsListItemDto UpdateLeadsListItem (AdestraLeadsListItemDto dto)
+        public AdestraLeadsListItemDto UpdateLeadsListItem(AdestraLeadsListItemDto dto)
         {
             long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
             AdestraLeadsListItemDto response = null;
