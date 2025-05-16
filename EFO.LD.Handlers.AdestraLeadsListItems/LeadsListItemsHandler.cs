@@ -109,8 +109,29 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
                         var reprocessed = _adestraGateway.GetLeadsListById(message.ListId);
 
                         if (reprocessed != null)
-                        {   
-                            // update list count
+                        {
+                            // check if list exist
+                            var leadsList = _adestraRepository.GetLeadsListHeaderByListId(message.ListId);
+
+                            if (leadsList != null)
+                            {
+                                Console.WriteLine($"Adestra leads list items - list exist");
+
+                                // update list count
+                                leadsList.ListCount = reprocessed.ListCount;
+                                var updatedLeadsList = _adestraRepository.UpdateLeadsListHeader(leadsList);
+
+                                if (updatedLeadsList == null)
+                                {
+                                    Console.WriteLine($"Adestra leads list items error failed to update - ListId: {leadsList.ListId} ListName: {leadsList.ListName} WorkspaceId: {leadsList.WorkspaceId} CampaignId: {leadsList.CampaignId} ListCount: {leadsList.ListCount}");
+                                }
+                            }
+                            else
+                            {
+                                Console.WriteLine($"Adestra leads list items - list dont exist");
+                                // add to the database
+                            }
+
                             message.ListCount = reprocessed.ListCount;
                         }
                     }
@@ -145,33 +166,43 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
                                         LaunchId = 0
                                     };
 
-                                    // save to db
+                                    // check if email exist
+                                    var leadItem = _adestraRepository.GetLeadsListItem(message.ListId, message.WorkspaceId, message.CampaignId, lead.Email);
 
-                                    var leadItem = _adestraRepository.AddLeadsListItem(leadDetails);
-
-                                    if (leadItem != null)
+                                    if (leadItem == null)
                                     {
-                                        Console.WriteLine($"Adestra leads list item added - ContactId: {leadItem.ContactId} Email: {lead.Email} ListName: {message.ListName} ListId: {leadItem.ListId} WorkspaceId: {leadItem.WorkspaceId} CampaignId: {leadItem.CampaignId}");
+                                        // add to db
+                                        leadItem = _adestraRepository.AddLeadsListItem(leadDetails);
 
-                                        // send to sqs
-                                        //_adestraService.SQSQueue(queueUrl, JsonConvert.SerializeObject(leadItem)).GetAwaiter().GetResult();
+                                        if (leadItem != null)
+                                        {
+                                            Console.WriteLine($"Adestra leads list lead added - ContactId: {leadItem.ContactId} Email: {lead.Email} ListName: {message.ListName} ListId: {leadItem.ListId} WorkspaceId: {leadItem.WorkspaceId} CampaignId: {leadItem.CampaignId}");
 
-                                        MetricUtils.RecordCounter(
-                                        MetricConstants.AdestraLeadsListItems.PROCESS_LEADS_LIST_ITEMS_COUNT,
-                                            additionalInfo: new Dictionary<string, string> {
-                                                { "ContactId", leadItem.ContactId.ToString()},
-                                                { "Email", leadItem.Email},
-                                                { "ListName", message.ListName},
-                                                { "ListId", leadItem.ListId.ToString()},
-                                                { "WorkspaceId", leadItem.WorkspaceId.ToString()},
-                                                { "CampaignId",  leadItem.CampaignId.ToString()}
-                                            });
+                                            // send to sqs
+                                            //_adestraService.SQSQueue(queueUrl, JsonConvert.SerializeObject(leadItem)).GetAwaiter().GetResult();
+
+                                        }
+                                        else
+                                        {
+                                            Console.WriteLine($"Adestra leads list item error cant add lead - ContactId: {leadItem.ContactId} Email: {lead.Email} ListName: {message.ListName} ListId: {leadItem.ListId} WorkspaceId: {leadItem.WorkspaceId} CampaignId: {leadItem.CampaignId}");
+                                        }
 
                                     }
                                     else
                                     {
-                                        Console.WriteLine($"Adestra leads list item error - ContactId: {leadItem.ContactId} Email: {lead.Email} ListName: {message.ListName} ListId: {leadItem.ListId} WorkspaceId: {leadItem.WorkspaceId} CampaignId: {leadItem.CampaignId}");
+                                        Console.WriteLine($"Adestra leads list item lead exist - ContactId: {leadItem.ContactId} Email: {lead.Email} ListName: {message.ListName} ListId: {leadItem.ListId} WorkspaceId: {leadItem.WorkspaceId} CampaignId: {leadItem.CampaignId}");
                                     }
+
+                                    MetricUtils.RecordCounter(
+                                    MetricConstants.AdestraLeadsListItems.PROCESS_LEADS_LIST_ITEMS_COUNT,
+                                        additionalInfo: new Dictionary<string, string> {
+                                        { "ContactId", leadItem.ContactId.ToString()},
+                                        { "Email", leadItem.Email},
+                                        { "ListName", message.ListName},
+                                        { "ListId", leadItem.ListId.ToString()},
+                                        { "WorkspaceId", leadItem.WorkspaceId.ToString()},
+                                        { "CampaignId",  leadItem.CampaignId.ToString()}
+                                    });
 
                                     // increase total lead processed
                                     counter++;

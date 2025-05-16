@@ -345,7 +345,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
-        public AdestraLeadsListHeaderDto GetLeadsListHeaderByWorkspaceIdAndCampaignId(int workspaceId, int campaignId)
+        public AdestraLeadsListHeaderDto GetLeadsListHeaderByWorkspaceIdAndCampaignId (int workspaceId, int campaignId)
         {
             AdestraLeadsListHeaderDto response = null;
 
@@ -379,9 +379,81 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
+        public AdestraLeadsListHeaderDto GetLeadsListHeaderByListId (int listId)
+        {
+            AdestraLeadsListHeaderDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.AdestraLeadsListHeader
+                              .AsNoTracking()
+                              .Where(w => !w.IsDeleted && w.ListId == listId)
+                              .Select(s => _mapper.Map<AdestraLeadsListHeaderDto>(s))
+                              .FirstOrDefault();
+
+            });
+
+            return response;
+        }
+
+        public AdestraLeadsListHeaderDto UpdateLeadsListHeader (AdestraLeadsListHeaderDto dto)
+        {
+            long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
+            AdestraLeadsListHeaderDto response = null;
+
+            UseWriterDataContext(ctx =>
+            {
+                var foundList = ctx.AdestraLeadsListHeader
+                                   .AsNoTracking()
+                                   .Where(w => w.ListId == dto.ListId && !w.IsDeleted)
+                                   .FirstOrDefault();
+
+                if (foundList != null)
+                {
+                    foundList.ListName = dto.ListName;
+                    foundList.ListDescription = dto.ListDescription;
+                    foundList.ListCount = dto.ListCount;
+                    foundList.ListType = dto.ListType;
+                    foundList.CampaignId = dto.CampaignId;
+                    foundList.WorkspaceId = dto.WorkspaceId;
+                    foundList.ExpiryPeriod = dto.ExpiryPeriod;
+                    foundList.OwnerUserId = dto.OwnerUserId;
+                    foundList.TableId = dto.TableId;
+                    foundList.IsDeleted = dto.IsDeleted;
+
+                    foundList.FillUpdated(createdBy);
+
+                    ctx.AdestraLeadsListHeader.Update(foundList);
+
+                    ctx.SaveChanges();
+
+                    response = _mapper.Map<AdestraLeadsListHeaderDto>(foundList);
+                }
+            });
+
+            return response;
+        }
+
         #endregion
 
         #region Adestra Leads List Items
+
+        public AdestraLeadsListItemDto GetLeadsListItem (int listId, int workspaceId, int campaignId, string email)
+        {
+            AdestraLeadsListItemDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.AdestraLeadsListItem
+                              .AsNoTracking()
+                              .Where(w => !w.IsDeleted && w.ListId == listId && w.WorkspaceId == workspaceId && w.CampaignId == campaignId && w.Email.ToLower() == email.ToLower())
+                              .Select(s => _mapper.Map<AdestraLeadsListItemDto>(s))
+                              .FirstOrDefault();
+
+            });
+
+            return response;
+        }
 
         public AdestraLeadsListItemDto AddLeadsListItem (AdestraLeadsListItemDto dto)
         {
@@ -428,6 +500,48 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                               .Select(s => _mapper.Map<AdestraLeadsListItemDto>(s));
 
 
+            });
+
+            return response;
+        }
+
+        public AdestraLeadsListItemDto UpdateLeadsListItem (AdestraLeadsListItemDto dto)
+        {
+            long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
+            AdestraLeadsListItemDto response = null;
+
+            UseWriterDataContext(ctx =>
+            {
+                var foundLead = ctx.AdestraLeadsListItem
+                                   .AsNoTracking()
+                                   .Where(w => 
+                                          w.ListId == dto.ListId && 
+                                          w.WorkspaceId == dto.WorkspaceId && 
+                                          w.CampaignId == dto.CampaignId && 
+                                          w.Email.ToLower() == dto.Email.ToLower() && 
+                                          !w.IsDeleted)
+                                   .FirstOrDefault();
+
+                if (foundLead != null)
+                {
+                    foundLead.LeadsListHeaderId = dto.LeadsListHeaderId;
+                    foundLead.ListId = dto.ListId;
+                    foundLead.ContactId = dto.ContactId;
+                    foundLead.FirstName = dto.FirstName;
+                    foundLead.FirstName = dto.FirstName;
+                    foundLead.CampaignId = dto.CampaignId;
+                    foundLead.WorkspaceId = dto.WorkspaceId;
+                    foundLead.LaunchId = dto.LaunchId;
+                    foundLead.IsDeleted = dto.IsDeleted;
+
+                    foundLead.FillUpdated(createdBy);
+
+                    ctx.AdestraLeadsListItem.Update(foundLead);
+
+                    ctx.SaveChanges();
+
+                    response = _mapper.Map<AdestraLeadsListItemDto>(foundLead);
+                }
             });
 
             return response;
