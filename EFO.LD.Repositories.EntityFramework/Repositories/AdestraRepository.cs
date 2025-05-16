@@ -505,6 +505,48 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
+        public AdestraLeadsListItemDto UpdateLeadsListItem (AdestraLeadsListItemDto dto)
+        {
+            long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
+            AdestraLeadsListItemDto response = null;
+
+            UseWriterDataContext(ctx =>
+            {
+                var foundLead = ctx.AdestraLeadsListItem
+                                   .AsNoTracking()
+                                   .Where(w => 
+                                          w.ListId == dto.ListId && 
+                                          w.WorkspaceId == dto.WorkspaceId && 
+                                          w.CampaignId == dto.CampaignId && 
+                                          w.Email.ToLower() == dto.Email.ToLower() && 
+                                          !w.IsDeleted)
+                                   .FirstOrDefault();
+
+                if (foundLead != null)
+                {
+                    foundLead.LeadsListHeaderId = dto.LeadsListHeaderId;
+                    foundLead.ListId = dto.ListId;
+                    foundLead.ContactId = dto.ContactId;
+                    foundLead.FirstName = dto.FirstName;
+                    foundLead.FirstName = dto.FirstName;
+                    foundLead.CampaignId = dto.CampaignId;
+                    foundLead.WorkspaceId = dto.WorkspaceId;
+                    foundLead.LaunchId = dto.LaunchId;
+                    foundLead.IsDeleted = dto.IsDeleted;
+
+                    foundLead.FillUpdated(createdBy);
+
+                    ctx.AdestraLeadsListItem.Update(foundLead);
+
+                    ctx.SaveChanges();
+
+                    response = _mapper.Map<AdestraLeadsListItemDto>(foundLead);
+                }
+            });
+
+            return response;
+        }
+
         #endregion
     }
 }
