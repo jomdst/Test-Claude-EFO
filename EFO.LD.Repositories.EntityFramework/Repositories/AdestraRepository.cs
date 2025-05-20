@@ -243,7 +243,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
         #region Adestra Lists
 
-        public AdestraListDto AddAdestraList (AdestraListDto dto)
+        public AdestraListDto AddAdestraList(AdestraListDto dto)
         {
             long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
 
@@ -274,7 +274,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
-        public AdestraListDto GetLatestAdestraList ()
+        public AdestraListDto GetLatestAdestraList()
         {
             AdestraListDto response = null;
 
@@ -434,6 +434,23 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
+        public AdestraLeadsListHeaderDto GetLatestLeadsListHeader()
+        {
+            AdestraLeadsListHeaderDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.AdestraLeadsListHeader
+                              .AsNoTracking()
+                              .Where(w => !w.IsDeleted)
+                              .OrderByDescending(ord => ord.Id)
+                              .Select(s => _mapper.Map<AdestraLeadsListHeaderDto>(s))
+                              .FirstOrDefault();
+            });
+
+            return response;
+        }
+
         #endregion
 
         #region Adestra Leads List Items
@@ -564,6 +581,58 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
                     response = _mapper.Map<AdestraLeadsListItemDto>(foundLead);
                 }
+            });
+
+            return response;
+        }
+
+        #endregion
+
+        #region Leads List Crawler
+
+        public LeadsListCrawlerDto AddLeadsListCrawler(LeadsListCrawlerDto dto)
+        {
+            long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
+
+            LeadsListCrawlerDto response = null;
+
+            var newCrawler = _mapper.Map<LeadsListCrawler>(dto);
+            newCrawler.IsDeleted = false;
+
+            UseWriterDataContext(ctx =>
+            {
+                var foundCrawler = ctx.LeadsListCrawler
+                                      .AsNoTracking()
+                                      .Where(w => w.Id == dto.Id && !w.IsDeleted)
+                                      .FirstOrDefault();
+
+                if (foundCrawler == null)
+                {
+                    ctx.LeadsListCrawler.Add(newCrawler);
+                    newCrawler.FillCreated(createdBy);
+                    newCrawler.FillUpdated(createdBy);
+
+                    ctx.SaveChanges();
+
+                    response = _mapper.Map<LeadsListCrawlerDto>(newCrawler);
+                }
+            });
+
+            return response;
+        }
+
+        public LeadsListCrawlerDto GetLatestLeadsListCrawler()
+        {
+            LeadsListCrawlerDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.LeadsListCrawler
+                              .AsNoTracking()
+                              .Where(w => !w.IsDeleted)
+                              .OrderByDescending(ord => ord.Id)
+                              .Select(s => _mapper.Map<LeadsListCrawlerDto>(s))
+                              .FirstOrDefault();
             });
 
             return response;

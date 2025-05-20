@@ -58,6 +58,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scripts", "Scripts", "{D856
 		Database\Scripts\AdestraLeadsListHeader.sql = Database\Scripts\AdestraLeadsListHeader.sql
 		Database\Scripts\AdestraLeadsListItems.sql = Database\Scripts\AdestraLeadsListItems.sql
 		Database\Scripts\AdestraLists.sql = Database\Scripts\AdestraLists.sql
+		Database\Scripts\LeadsListCrawler.sql = Database\Scripts\LeadsListCrawler.sql
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EFO.LD.Handlers.AdestraLeadsListHeaderDistributor", "EFO.LD.Handlers.AdestraLeadsListHeaderDistributor\EFO.LD.Handlers.AdestraLeadsListHeaderDistributor.csproj", "{A361DAE8-C364-C121-FDDF-79274E48348A}"

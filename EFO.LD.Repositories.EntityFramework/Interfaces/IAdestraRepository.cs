@@ -35,5 +35,9 @@ namespace EFO.LD.Repositories.EntityFramework.Interfaces
         AdestraLeadsListItemDto AddLeadsListItem(AdestraLeadsListItemDto dto);
         PaginatedResultDto<AdestraLeadsListItemDto> GetAllLeadsListItems(PaginationDto dto);
         AdestraLeadsListItemDto UpdateLeadsListItem(AdestraLeadsListItemDto dto);
+        AdestraLeadsListHeaderDto GetLatestLeadsListHeader();
+
+        LeadsListCrawlerDto AddLeadsListCrawler(LeadsListCrawlerDto dto);
+        LeadsListCrawlerDto GetLatestLeadsListCrawler();
     }
 }

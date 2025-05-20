@@ -56,6 +56,7 @@ namespace EFO.LD.Repositories.EntityFramework
         public DbSet<AdestraLeadsListHeader> AdestraLeadsListHeader { get; set; }
         public DbSet<AdestraList> AdestraList { get; set; }
         public DbSet<AdestraLeadsListItem> AdestraLeadsListItem { get; set; }
+        public DbSet<LeadsListCrawler> LeadsListCrawler { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -67,6 +68,7 @@ namespace EFO.LD.Repositories.EntityFramework
             modelBuilder.ApplyConfiguration(new AdestraLeadsListHeaderMap());
             modelBuilder.ApplyConfiguration(new AdestraListMap());
             modelBuilder.ApplyConfiguration(new AdestraLeadsListItemMap());
+            modelBuilder.ApplyConfiguration(new LeadsListCrawlerMap());
         }
     }
 }
