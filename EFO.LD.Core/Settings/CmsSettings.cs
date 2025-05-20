@@ -10,7 +10,9 @@ namespace EFO.LD.Core.Settings
         public string Username { get; set; }
         public string Password { get; set; }
         public string BaseApiUrl { get; set; }
-        public int Id { get; set; }       
+        public string SiteUrl { get; set; }
+        public string SiteName { get; set; }
+        public int Id { get; set; }
         public int WorkspaceId { get; set; }
         public string ProcessLeadsListQueueUrl { get; set; }
         public string ProcessLeadsListDLQQueueUrl { get; set; }

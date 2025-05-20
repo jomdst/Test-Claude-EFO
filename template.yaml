@@ -806,7 +806,7 @@ Resources:
     Type: AWS::Events::Rule
     Properties:      
       Name: !Sub 'adestra-leads-list-header-distributor-scheduler-${AppEnvironment}'
-      ScheduleExpression: "cron(*/7 * ? * MON,TUE,WED,THU,FRI,SAT,SUN *)"
+      ScheduleExpression: "cron(*/15 * ? * MON,TUE,WED,THU,FRI,SAT,SUN *)"
       State: "ENABLED"
       Targets: 
         - Arn: !GetAtt AdestraLeadsListHeaderDistributorFunction.Arn
@@ -819,6 +819,44 @@ Resources:
       Action: lambda:InvokeFunction
       Principal: events.amazonaws.com
       SourceArn: !GetAtt AdestraLeadsListHeaderDistributorScheduler.Arn
+
+  LeadsListCrawlerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.Handlers.LeadsListCrawler
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:   
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+      Handler: "EFO.LD.Handlers.LeadsListCrawler::EFO.LD.Handlers.LeadsListCrawler.Function::FunctionHandler"      
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
+
+  LeadsListCrawlerFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${LeadsListCrawlerFunction}'
+      RetentionInDays: 90
+
+  LeadsListCrawlerScheduler:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: !Sub 'leads-list-crawler-scheduler-${AppEnvironment}'
+      ScheduleExpression: "cron(*/5 * ? * MON,TUE,WED,THU,FRI,SAT,SUN *)"
+      State: "ENABLED"
+      Targets: 
+        - Arn: !GetAtt LeadsListCrawlerFunction.Arn
+          Id: "Id123456"
+
+  EventBridgeLeadsListCrawlerPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt LeadsListCrawlerFunction.Arn
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt LeadsListCrawlerScheduler.Arn
 
   CredentialsSecret:
     Type: AWS::SecretsManager::Secret

@@ -1,4 +1,7 @@
-﻿using AutoMapper;
+﻿using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using AutoMapper;
 using EFO.LD.Core.Contants;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Dto.Base;
@@ -10,16 +13,10 @@ using EFO.LD.Repositories.EntityFramework.Entities;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
 using EFO.LD.Repositories.EntityFramework.Loaders;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EFO.LD.Repositories.EntityFramework.Repositories
 {
-    public class AdestraRepository : BaseRepository<EFOContext>, IAdestraRepository
+    public partial class AdestraRepository : BaseRepository<EFOContext>, IAdestraRepository
     {
         IMapper _mapper;
         private readonly EfoSettings _settings;
@@ -243,7 +240,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
         #region Adestra Lists
 
-        public AdestraListDto AddAdestraList (AdestraListDto dto)
+        public AdestraListDto AddAdestraList(AdestraListDto dto)
         {
             long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
 
@@ -274,7 +271,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
-        public AdestraListDto GetLatestAdestraList ()
+        public AdestraListDto GetLatestAdestraList()
         {
             AdestraListDto response = null;
 
@@ -434,9 +431,43 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
+        public AdestraLeadsListHeaderDto GetLatestLeadsListHeader()
+        {
+            AdestraLeadsListHeaderDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.AdestraLeadsListHeader
+                              .AsNoTracking()
+                              .Where(w => !w.IsDeleted)
+                              .OrderByDescending(ord => ord.Id)
+                              .Select(s => _mapper.Map<AdestraLeadsListHeaderDto>(s))
+                              .FirstOrDefault();
+            });
+
+            return response;
+        }
+
         #endregion
 
         #region Adestra Leads List Items
+
+        public AdestraLeadsListItemDto GetLeadsListItem(long id)
+        {
+            AdestraLeadsListItemDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.AdestraLeadsListItem
+                              .AsNoTracking()
+                              .Where(w => w.Id == id)
+                              .Select(s => _mapper.Map<AdestraLeadsListItemDto>(s))
+                              .FirstOrDefault();
+
+            });
+
+            return response;
+        }
 
         public AdestraLeadsListItemDto GetLeadsListItem(int listId, int workspaceId, int campaignId, string email)
         {
@@ -564,6 +595,58 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
                     response = _mapper.Map<AdestraLeadsListItemDto>(foundLead);
                 }
+            });
+
+            return response;
+        }
+
+        #endregion
+
+        #region Leads List Crawler
+
+        public LeadsListCrawlerDto AddLeadsListCrawler(LeadsListCrawlerDto dto)
+        {
+            long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
+
+            LeadsListCrawlerDto response = null;
+
+            var newCrawler = _mapper.Map<LeadsListCrawler>(dto);
+            newCrawler.IsDeleted = false;
+
+            UseWriterDataContext(ctx =>
+            {
+                var foundCrawler = ctx.LeadsListCrawler
+                                      .AsNoTracking()
+                                      .Where(w => w.Id == dto.Id && !w.IsDeleted)
+                                      .FirstOrDefault();
+
+                if (foundCrawler == null)
+                {
+                    ctx.LeadsListCrawler.Add(newCrawler);
+                    newCrawler.FillCreated(createdBy);
+                    newCrawler.FillUpdated(createdBy);
+
+                    ctx.SaveChanges();
+
+                    response = _mapper.Map<LeadsListCrawlerDto>(newCrawler);
+                }
+            });
+
+            return response;
+        }
+
+        public LeadsListCrawlerDto GetLatestLeadsListCrawler()
+        {
+            LeadsListCrawlerDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.LeadsListCrawler
+                              .AsNoTracking()
+                              .Where(w => !w.IsDeleted)
+                              .OrderByDescending(ord => ord.Id)
+                              .Select(s => _mapper.Map<LeadsListCrawlerDto>(s))
+                              .FirstOrDefault();
             });
 
             return response;
