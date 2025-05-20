@@ -1,13 +1,15 @@
-﻿using Amazon.SQS.Model;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Amazon.SQS.Model;
 using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Constants;
 using EFO.LD.Core.Dto;
-using EFO.LD.Core.Extensions;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Adestra;
-using EFO.LD.Core.Models.Convertr;
 using EFO.LD.Core.Models.Formidable;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
@@ -15,15 +17,6 @@ using EFO.LD.Gateways.Adestra;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using System.Reflection.Metadata.Ecma335;
-using System.Text;
-using System.Threading.Tasks;
-using static Amazon.Lambda.SQSEvents.SQSEvent;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace EFO.LD.Service
 {
@@ -348,6 +341,72 @@ namespace EFO.LD.Service
                 LogUtils.LogERROR(ex);
                 throw;
             }
+        }
+
+        public AdestraEventDto GetItemClickEvent(int workspaceId, int campaignId, int launchId, int contactId, long leadsListItemId)
+        {
+            // get event from adestra
+            AdestraEventSearchModel adestraEventSearchModel = FindItemClickEvent(workspaceId, campaignId, launchId, contactId);
+
+            // save to adestra events table
+            var adestraEventModel = _adestraRepository.AddAdestraEvent(new AdestraEventDto
+            {
+                Id = adestraEventSearchModel.Id,
+                LeadListItemId = leadsListItemId,
+                WorkspaceId = workspaceId,
+                CampaignId = campaignId,
+                LaunchId = adestraEventSearchModel.LaunchId,
+                ContactId = adestraEventSearchModel.ContactId,
+                EventType = adestraEventSearchModel.Type,
+                TimeStamp = adestraEventSearchModel.TimeStamp,
+                LinkUrl = adestraEventSearchModel.LinkUrl,
+                IsDeleted = false
+            });
+
+            // update launchid of adestralistitem
+            var leadsListItem = _adestraRepository.GetLeadsListItem(leadsListItemId);
+            if (leadsListItem != null)
+            {
+                leadsListItem.LaunchId = adestraEventSearchModel.LaunchId;
+                _adestraRepository.UpdateLeadsListItem(leadsListItem);
+            }
+
+            return adestraEventModel;
+        }
+
+        private AdestraEventSearchModel FindItemClickEvent(int workspaceId, int campaignId, int launchId, int contactId)
+        {
+            AdestraEventSearchModel adestraEventSearchModel = null;
+
+            int page = 1;
+
+            string siteUrl = _siteListSettings.Sites.Where(x => x.WorkspaceId == workspaceId).FirstOrDefault().SiteUrl;
+            string campaign = $"utm_id={campaignId}";
+
+            do
+            {
+                // get click events from adestra
+                var adestraEventSearchResult = _adestraGateway.GetClickEventsByContactId(contactId, page);
+
+                // find correct click entry based on campaignId
+                if (adestraEventSearchResult?.Events?.Count() > 0)
+                {
+                    adestraEventSearchModel = adestraEventSearchResult
+                        .Events.Where(x =>
+                            x.LinkUrl.StartsWith(siteUrl, StringComparison.OrdinalIgnoreCase) &&
+                            x.LinkUrl.Contains(campaign, StringComparison.OrdinalIgnoreCase))
+                        .OrderByDescending(x => x.TimeStamp).FirstOrDefault();
+                }
+                else
+                {
+                    break;
+                }
+
+                page++;
+
+            } while (adestraEventSearchModel == null);
+
+            return adestraEventSearchModel;
         }
     }
 }

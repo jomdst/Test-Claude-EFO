@@ -23,5 +23,6 @@ namespace EFO.LD.Core.Interfaces
         Task PublishAdestraEntry(AdestraEntryModel adestraEntry);
         Task PublishAdestraDLQEntry(AdestraEntryModel adestraEntry);
         Task SQSQueue(string queueUrl, string serializedBody);
+        AdestraEventDto GetItemClickEvent(int workspaceId, int campaignId, int launchId, int contactId, long leadsListItemId);
     }
 }

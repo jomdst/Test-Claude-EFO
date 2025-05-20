@@ -31,12 +31,20 @@ namespace EFO.LD.Core.Constants
             public static string PROCESS_LEADS_LIST_ITEMS_ERROR_COUNT = "PROCESS_LEADS_LIST_ITEMS_ERROR_COUNT";
         }
 
+        public sealed class AdestraEvent
+        {
+            public static string PROCESS_ADESTRA_EVENT_TRIGGERED = "PROCESS_ADESTRA_EVENT_TRIGGERED";
+            public static string PROCESS_ADESTRA_EVENT_METADATA = "PROCESS_ADESTRA_EVENT_METADATA";
+            public static string PROCESS_ADESTRA_EVENT_PROCESSED = "PROCESS_ADESTRA_EVENT_PROCESSED";
+            public static string PROCESS_ADESTRA_EVENT_DURATION = "PROCESS_ADESTRA_EVENT_DURATION";
+            public static string PROCESS_ADESTRA_EVENT_ERROR = "PROCESS_ADESTRA_EVENT_ERROR";
+        }
+        
         public sealed class AdestraLeadsListCrawler
         {
             public static string PROCESS_LEADS_LIST_CRAWLER_COUNT = "PROCESS_LEADS_LIST_CRAWLER_COUNT";
             public static string PROCESS_LEADS_LIST_CRAWLER_DURATION = "PROCESS_LEADS_LIST_CRAWLER_DURATION";
             public static string PROCESS_LEADS_LIST_CRAWLER_ERROR_COUNT = "PROCESS_LEADS_LIST_CRAWLER_ERROR_COUNT";
         }
-
     }
 }
