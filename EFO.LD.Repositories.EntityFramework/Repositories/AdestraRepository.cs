@@ -1,4 +1,7 @@
-﻿using AutoMapper;
+﻿using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using AutoMapper;
 using EFO.LD.Core.Contants;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Dto.Base;
@@ -10,16 +13,10 @@ using EFO.LD.Repositories.EntityFramework.Entities;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
 using EFO.LD.Repositories.EntityFramework.Loaders;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EFO.LD.Repositories.EntityFramework.Repositories
 {
-    public class AdestraRepository : BaseRepository<EFOContext>, IAdestraRepository
+    public partial class AdestraRepository : BaseRepository<EFOContext>, IAdestraRepository
     {
         IMapper _mapper;
         private readonly EfoSettings _settings;
@@ -438,6 +435,23 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
         #region Adestra Leads List Items
 
+        public AdestraLeadsListItemDto GetLeadsListItem(long id)
+        {
+            AdestraLeadsListItemDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.AdestraLeadsListItem
+                              .AsNoTracking()
+                              .Where(w => w.Id == id)
+                              .Select(s => _mapper.Map<AdestraLeadsListItemDto>(s))
+                              .FirstOrDefault();
+
+            });
+
+            return response;
+        }
+
         public AdestraLeadsListItemDto GetLeadsListItem(int listId, int workspaceId, int campaignId, string email)
         {
             AdestraLeadsListItemDto response = null;
@@ -569,6 +583,6 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
-        #endregion
+        #endregion        
     }
 }

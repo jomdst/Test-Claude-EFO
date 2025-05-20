@@ -216,7 +216,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                             if (message.LinkUrl.ToLower().Contains("cq1"))
                                             {
 
-                                                var cq1Event = _adestraGateway.GetEventsByContactIdAndLaunchId(message.ContactId, message.LaunchId);
+                                                var cq1Event = _adestraGateway.GetClickEventsByContactIdAndLaunchId(message.ContactId, message.LaunchId);
 
                                                 var cq1Link = cq1Event.Events.LastOrDefault();
 
@@ -236,12 +236,12 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                     cq1Answer = cq1;
                                                 }
 
-                                                AdestraSearchModel cq2Link = null;
+                                                AdestraEventSearchModel cq2Link = null;
 
                                                 int counter = 1;
                                                 for (int i = 1; i <= 20; i++)
                                                 {
-                                                    var cq2Event = _adestraGateway.GetEventsByContactId(message.ContactId, i);
+                                                    var cq2Event = _adestraGateway.GetClickEventsByContactId(message.ContactId, i);
 
                                                     if (!cq2Event.Events.Any())
                                                     {
@@ -273,7 +273,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                                             if (message.LinkUrl.ToLower().Contains("cq2"))
                                             {
-                                                var cq2Event = _adestraGateway.GetEventsByContactIdAndLaunchId(message.ContactId, message.LaunchId);
+                                                var cq2Event = _adestraGateway.GetClickEventsByContactIdAndLaunchId(message.ContactId, message.LaunchId);
 
                                                 var cq2Link = cq2Event.Events.LastOrDefault();
 
@@ -293,12 +293,12 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                     cq2Answer = cq2;
                                                 }
 
-                                                AdestraSearchModel cq1Link = null;
+                                                AdestraEventSearchModel cq1Link = null;
 
                                                 int counter = 1;
                                                 for (int i = 1; i <= 20; i++)
                                                 {
-                                                    var cq1Event = _adestraGateway.GetEventsByContactId(message.ContactId, i);
+                                                    var cq1Event = _adestraGateway.GetClickEventsByContactId(message.ContactId, i);
 
                                                     if (!cq1Event.Events.Any())
                                                     {

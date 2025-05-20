@@ -1,0 +1,76 @@
+﻿using Amazon.Lambda.Core;
+using Amazon.Lambda.SQSEvents;
+using AutoMapper;
+using EFO.LD.Core.Interfaces;
+using EFO.LD.Core.Settings;
+using EFO.LD.Core.Transformation;
+using EFO.LD.Core.Utils;
+using EFO.LD.Gateways.Adestra;
+using EFO.LD.Lambda.Base;
+using EFO.LD.Repositories.EntityFramework.Interfaces;
+using EFO.LD.Repositories.EntityFramework.Repositories;
+using EFO.LD.Service;
+using Microsoft.Extensions.DependencyInjection;
+
+// Assembly attribute to enable the Lambda function's JSON input to be converted into a .NET class.
+[assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
+
+namespace EFO.LD.Handlers.AdestraEvents
+{
+    public class Function : BaseLambdaEntryPoint<IAdestraEventsHandler>
+    {
+        protected override void RegisterServices(IServiceCollection services)
+        {
+
+            // AutoMapper Provider
+            Func<IServiceProvider, IMapper> autoMapperProviderFactory =
+                serviceFactory =>
+                {
+                    using (serviceFactory.CreateScope())
+                    {
+                        var config = new MapperConfigurationExpression();
+
+                        config.AddProfile<MappingProfiles>();
+
+                        var mapperConfig = new MapperConfiguration(config);
+                        mapperConfig.AssertConfigurationIsValid();
+
+                        return new Mapper(mapperConfig);
+                    }
+                };
+
+            services.AddSingleton(autoMapperProviderFactory);
+
+            // Configuration
+            var efoSettings = ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings");
+            services.AddSingleton<EfoSettings>(efoSettings);
+
+            // Handlers
+            services.AddScoped<IAdestraEventsHandler, AdestraEventsHandler>();
+
+            // Services
+            services.AddScoped<IEfoService, EfoService>();
+            services.AddScoped<IAdestraService, AdestraService>();
+            services.AddScoped<ISQSPublisher, SQSPublisher>();
+
+            // Repositories
+            services.AddScoped<IAdestraRepository, AdestraRepository>();
+
+            // Gateways
+            services.AddScoped<IAdestraGateway, AdestraGateway>();
+        }
+
+        public void FunctionHandler(SQSEvent evnt, ILambdaContext context)
+        {
+            Execute<Task>(handler =>
+            {
+                foreach (var message in evnt.Records)
+                {
+                    handler.Handle(message, context, (x) => this.ResetAlarm(x));
+                }
+
+                return Task.CompletedTask;
+            });
+        }
+    }
+}
