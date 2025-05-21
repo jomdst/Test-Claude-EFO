@@ -651,6 +651,137 @@ Resources:
       Value: !GetAtt LeadReprocessedFunction.Arn
       Description: "ARN of the S3Handler Reprocessed Lambda Function"
 
+  AdestraEventsSTDLQ:
+    Type: AWS::SQS::Queue
+    
+  AdestraEventsSTQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt AdestraEventsSTDLQ.Arn
+        maxReceiveCount : 11
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  AdestraEventsEGDLQ:
+    Type: AWS::SQS::Queue
+    
+  AdestraEventsEGQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt AdestraEventsEGDLQ.Arn
+        maxReceiveCount : 11
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  AdestraEventsTTIDLQ:
+    Type: AWS::SQS::Queue
+    
+  AdestraEventsTTIQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt AdestraEventsTTIDLQ.Arn
+        maxReceiveCount : 11
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  AdestraEventsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.Handlers.AdestraEvents
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:   
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+      Handler: "EFO.LD.Handlers.AdestraEvents::EFO.LD.Handlers.AdestraEvents.Function::FunctionHandler"
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
+
+  AdestraEventsFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AdestraEventsFunction}'
+      RetentionInDays: 90
+
+  AdestraEventsSTMapping:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: !Ref AdestraEventsFunction
+      EventSourceArn: !GetAtt AdestraEventsSTQueue.Arn
+      BatchSize: 2
+      Enabled: True
+      ScalingConfig:
+        MaximumConcurrency: 10
+
+  AdestraEventsEGMapping:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: !Ref AdestraEventsFunction
+      EventSourceArn: !GetAtt AdestraEventsEGQueue.Arn
+      BatchSize: 2
+      Enabled: True
+      ScalingConfig:
+        MaximumConcurrency: 10
+
+  AdestraEventsTTIMapping:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: !Ref AdestraEventsFunction
+      EventSourceArn: !GetAtt AdestraEventsTTIQueue.Arn
+      BatchSize: 2
+      Enabled: True
+      ScalingConfig:
+        MaximumConcurrency: 10
+
   ProcessLeadsListItemSTDLQ:
     Type: AWS::SQS::Queue
     
