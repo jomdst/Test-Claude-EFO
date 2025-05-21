@@ -46,5 +46,12 @@ namespace EFO.LD.Core.Constants
             public static string PROCESS_LEADS_LIST_CRAWLER_DURATION = "PROCESS_LEADS_LIST_CRAWLER_DURATION";
             public static string PROCESS_LEADS_LIST_CRAWLER_ERROR_COUNT = "PROCESS_LEADS_LIST_CRAWLER_ERROR_COUNT";
         }
+
+        public sealed class ReprocessLeads
+        {
+            public static string REPROCESS_LEADS_COUNT = "REPROCESS_LEADS_COUNT";
+            public static string REPROCESS_LEADS_COUNT_DURATION = "REPROCESS_LEADS_COUNT_DURATION";
+            public static string REPROCESS_LEADS_COUNT_ERROR_COUNT = "REPROCESS_LEADS_COUNT_ERROR_COUNT";
+        }
     }
 }

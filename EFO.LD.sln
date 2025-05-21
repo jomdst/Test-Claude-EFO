@@ -70,6 +70,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EFO.LD.Handlers.AdestraEven
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EFO.LD.Handlers.LeadsListCrawler", "EFO.LD.Handlers.LeadsListCrawler\EFO.LD.Handlers.LeadsListCrawler.csproj", "{79DFAAB7-2FD7-5748-2979-7156BD39AFFB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EFO.LD.Handlers.ReprocessLeads", "EFO.LD.Handlers.ReprocessLeads\EFO.LD.Handlers.ReprocessLeads.csproj", "{A83F0977-9779-0E9A-C0B6-0FC39C0F8A0C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -164,6 +166,10 @@ Global
 		{79DFAAB7-2FD7-5748-2979-7156BD39AFFB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{79DFAAB7-2FD7-5748-2979-7156BD39AFFB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{79DFAAB7-2FD7-5748-2979-7156BD39AFFB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A83F0977-9779-0E9A-C0B6-0FC39C0F8A0C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A83F0977-9779-0E9A-C0B6-0FC39C0F8A0C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A83F0977-9779-0E9A-C0B6-0FC39C0F8A0C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A83F0977-9779-0E9A-C0B6-0FC39C0F8A0C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -186,6 +192,7 @@ Global
 		{E59935CD-BB59-CDD6-761E-A77AB85D09D0} = {58AC42B3-B05C-4DDE-B285-1721CD6A50E7}
 		{1D631990-3D39-CF20-E767-12D5365C84CA} = {58AC42B3-B05C-4DDE-B285-1721CD6A50E7}
 		{79DFAAB7-2FD7-5748-2979-7156BD39AFFB} = {58AC42B3-B05C-4DDE-B285-1721CD6A50E7}
+		{A83F0977-9779-0E9A-C0B6-0FC39C0F8A0C} = {58AC42B3-B05C-4DDE-B285-1721CD6A50E7}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E3DDDEFC-2C73-4C9D-BAF2-7908EBEA5383}
