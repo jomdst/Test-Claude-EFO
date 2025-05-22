@@ -38,45 +38,21 @@ namespace EFO.LD.Handlers.LeadsListCrawler
 
     public class LeadsListCrawlerHandler : ILeadsListItemsHandler
     {
-        AmazonSQSClient _client;
         IMapper _mapper;
-        EfoSettings _efoSettings;
         ICmsSiteListSettings _siteListSettings;
         IAdestraGateway _adestraGateway;
-        IWordPressGateway _wordPressGateway;
-        IAdestraRepository _adestraRepository;
-        ISQSPublisher _sqsPublisher;
         IAdestraService _adestraService;
 
         public LeadsListCrawlerHandler(
             IMapper mapper,
-            EfoSettings efoSettings,
             ICmsSiteListSettings siteListSettings,
             IAdestraGateway adestraGateway,
-            IWordPressGateway wordPressGateway,
-            IAdestraRepository adestraRepository,
-            ISQSPublisher sqsPublisher,
             IAdestraService adestraService)
         {
             _mapper = mapper;
-            _efoSettings = efoSettings;
             _siteListSettings = siteListSettings;
             _adestraGateway = adestraGateway;
-            _wordPressGateway = wordPressGateway;
-            _adestraRepository = adestraRepository;
-            _sqsPublisher = sqsPublisher;
             _adestraService = adestraService;
-
-            var region = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);
-
-            if (!string.IsNullOrWhiteSpace(_efoSettings.AccessKey) && !string.IsNullOrWhiteSpace(_efoSettings.SecretKey) && !string.IsNullOrEmpty(_efoSettings.SessionToken))
-            {
-                _client = new AmazonSQSClient(_efoSettings.AccessKey, _efoSettings.SecretKey, _efoSettings.SessionToken, region);
-            }
-            else
-            {
-                _client = new AmazonSQSClient(region);
-            }
         }
 
         public Task Handle(Func<string, string> resetAlarm)
@@ -99,9 +75,9 @@ namespace EFO.LD.Handlers.LeadsListCrawler
                 {
 
                     // Get latest leads list crawler latest record
-                    var latestRecord = _adestraRepository.GetLatestLeadsListCrawler();
+                    var latestRecord = _adestraService.GetLatestLeadsListCrawler();
 
-                    var latestLeadsListHeader = _adestraRepository.GetLatestLeadsListHeader();
+                    var latestLeadsListHeader = _adestraService.GetLatestLeadsListHeader();
 
                     take = 25;
 
@@ -137,7 +113,7 @@ namespace EFO.LD.Handlers.LeadsListCrawler
 
                     Console.WriteLine($"Leads list crawler - LastId: {lastId} Take: {take} Skip: {skip}");
 
-                    var crawler = _adestraRepository.GetAllLeadsListHeader(paginationDto);
+                    var crawler = _adestraService.GetAllLeadsListHeader(paginationDto);
 
                     if (crawler.Items.Any())
                     {
@@ -159,7 +135,7 @@ namespace EFO.LD.Handlers.LeadsListCrawler
 
                                 // update list count
                                 item.ListCount = leadsList.ListCount;
-                                var updatedLeadsList = _adestraRepository.UpdateLeadsListHeader(item);
+                                var updatedLeadsList = _adestraService.UpdateLeadsListHeader(item);
 
                                 if (updatedLeadsList == null)
                                 {
@@ -221,7 +197,7 @@ namespace EFO.LD.Handlers.LeadsListCrawler
                         newCrawler.LastId = lastId;
                         newCrawler.JsonResult = JsonConvert.SerializeObject(crawler.Items);
 
-                        var crawlerAdded = _adestraRepository.AddLeadsListCrawler(newCrawler);
+                        var crawlerAdded = _adestraService.AddLeadsListCrawler(newCrawler);
 
                         if (crawlerAdded != null)
                         {

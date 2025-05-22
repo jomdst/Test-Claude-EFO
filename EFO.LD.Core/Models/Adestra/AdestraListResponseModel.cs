@@ -37,7 +37,7 @@ namespace EFO.LD.Core.Models.Adestra
         public string ExpiryPeriod { get; set; }
 
         [JsonProperty(PropertyName = "workspace_id")]
-        public int? WorkspaceId { get; set; }
+        public int WorkspaceId { get; set; }
 
         [JsonProperty(PropertyName = "owner_user_id")]
         public int? OwnerUserId { get; set; }

@@ -26,9 +26,11 @@ namespace EFO.LD.Repositories.EntityFramework.Interfaces
         AdestraLeadsListHeaderDto AddLeadsListHeader(AdestraLeadsListHeaderDto dto);
         PaginatedResultDto<AdestraLeadsListHeaderDto> GetAllLeadsListHeader(PaginationDto dto);
         AdestraLeadsListHeaderDto GetLeadsListHeaderByWorkspaceIdAndCampaignId(int workspaceId, int campaignId);
-        AdestraLeadsListHeaderDto GetLeadsListHeaderById(int id);
+        AdestraLeadsListHeaderDto GetLeadsListHeaderById(long id);
         AdestraLeadsListHeaderDto GetLeadsListHeaderByListId(int listId);
         AdestraLeadsListHeaderDto UpdateLeadsListHeader(AdestraLeadsListHeaderDto dto);
+        AdestraLeadsListHeaderDto GetLatestLeadsListHeader();
+        AdestraLeadsListHeaderDto GetLeadsListHeaderByWorkspaceIdAndCampaignIdAndListId(int workspaceId, int campaignId, int listId);
 
         AdestraLeadsListItemDto GetLeadsListItem(long id);
         AdestraLeadsListItemDto GetLeadsListItem(int listId, int workspaceId, int campaignId, string email);
@@ -42,7 +44,6 @@ namespace EFO.LD.Repositories.EntityFramework.Interfaces
         AdestraEventDto GetAdestraEvent(int workspaceId, int launchId, int contactId);
         AdestraEventDto AddAdestraEvent(AdestraEventDto dto);
         AdestraEventDto UpdateAdestraEvent(AdestraEventDto dto);
-        AdestraLeadsListHeaderDto GetLatestLeadsListHeader();
 
         LeadsListCrawlerDto AddLeadsListCrawler(LeadsListCrawlerDto dto);
         LeadsListCrawlerDto GetLatestLeadsListCrawler();
