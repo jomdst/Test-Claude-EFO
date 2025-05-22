@@ -1,4 +1,5 @@
-﻿using Amazon.Lambda.Core;
+﻿using Amazon.Lambda.APIGatewayEvents;
+using Amazon.Lambda.Core;
 using Amazon.Lambda.SQSEvents;
 using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
@@ -75,13 +76,11 @@ namespace EFO.LD.Handlers.ReprocessLeads
             services.AddScoped<IWordPressGateway, WordPressGateway>();
         }
 
-        public void FunctionHandler(object evnt, ILambdaContext context)
+        public APIGatewayProxyResponse FunctionHandler(APIGatewayProxyRequest request, ILambdaContext context)
         {
-            Execute<Task>(handler =>
+            return Execute<APIGatewayProxyResponse>((handler) =>
             {
-                handler.Handle((x) => this.ResetAlarm(x));
-
-                return Task.CompletedTask;
+                return handler.Handle(request, context);
             });
         }
     }
