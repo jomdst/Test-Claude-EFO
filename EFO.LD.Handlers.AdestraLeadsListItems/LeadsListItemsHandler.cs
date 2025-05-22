@@ -82,7 +82,7 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
             if (message == null)
             {
                 var sqsMessage = JsonConvert.SerializeObject(record);
-                Console.WriteLine($"Error. Invalid message.  {sqsMessage}");
+                Console.WriteLine($"Adestra leads list item error. Invalid message.  {sqsMessage}");
                 DeleteMessage(queueUrl, record.ReceiptHandle);
                 return Task.CompletedTask;
             }
@@ -171,8 +171,22 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
                                         {
                                             Console.WriteLine($"Adestra leads list lead added - ContactId: {leadItem.ContactId} Email: {lead.Email} ListName: {message.ListName} ListId: {leadItem.ListId} WorkspaceId: {leadItem.WorkspaceId} CampaignId: {leadItem.CampaignId}");
 
+                                            var eventQueueUrl = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == leadItem.WorkspaceId).ProcessAdestaEventQueueUrl;
+
+                                            var sqsPayload = new AdestraEventPublishModel()
+                                            {
+                                                LeadsListItemId = leadItem.Id,
+                                                CampaignId = leadItem.CampaignId,
+                                                WorkspaceId = leadItem.WorkspaceId,
+                                                ContactId = leadItem.ContactId,
+                                                Email = leadItem.Email,
+                                                LaunchId = leadItem.LaunchId
+                                            };
+
                                             // send to sqs
-                                            //_adestraService.SQSQueue(queueUrl, JsonConvert.SerializeObject(leadItem)).GetAwaiter().GetResult();
+                                            _adestraService.SQSQueue(eventQueueUrl, JsonConvert.SerializeObject(sqsPayload)).GetAwaiter().GetResult();
+
+                                            Console.WriteLine($"Adestra leads list item send to event - LeadListItemId: {leadItem.Id} ContactId: {leadItem.ContactId} Email: {lead.Email} ListName: {message.ListName} ListId: {leadItem.ListId} WorkspaceId: {leadItem.WorkspaceId} CampaignId: {leadItem.CampaignId}");
 
                                         }
                                         else
