@@ -24,14 +24,6 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
                 Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "Df6rIdz84ZXwjH+29COKk2dKIVUGkVJ5hCgfUonT");
                 Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "IQoJb3JpZ2luX2VjEIL//////////wEaCXVzLWVhc3QtMiJHMEUCICCfWQg7L5ajIpDDhpUiLFuAdxFCLE5uDpbsWXkjBSkVAiEAnpsjuOjO3fZO5xS6Xy32DjPnYHhYZbakJY0G1i9SGHEqmQMIOxAAGgwyMDQxMTg4NTA5MDUiDJOk1IZReRDRUV0hCir2AmfKkxLQO3Ayo62pAV8NDV/SCh+a2ca1SejbDn7vS+pQijE9ZBAAnx+kS19BBhOw0Xeb+3yywAKqdf84DIKbBjVTYZtPJgtSWtpRhDOrZfvKdJFTNxzAIM5Y9kfXqRo8ApPl/xJ/hMKhToXYUumqWa2a19GxzyVHseFYvsB7ShBJNsvPDcCBu7reqVRd/x5lB1qvMutJSL2bzx9RuId/gMkBp+fr0maXZ9z7V+niqoMnxK2yHEGOtOzQ5JDAZgncPry93bBzJ47PyEiCa+cnNAdMP2wGotCHvqs1OF/s89tTYxeiwBF+RG7BY9OZX5YE6o1WeDt7YnLR9q+LCMx0MPtWnqwQhsbQzSdfZ6j/dkrBXrn2NMBzPw954xwCKyFsALaAm+W4GXKHD+INNgCIt4DJL5cRR5PDMIY+nqmsRrbVMVWZJ54JzWCADG2iKWY6eGishaHthtdICk8eoL2iFFl4CXGTFGS0Ojl6L8sxZhiDsBq9sqTUMPWzmsEGOqYBGVICXyAnPxfEF/JoLiS1UBcOEZQXTKBA3QYuQjeocoOpI32V8M8z40KAtmrN10DO/YKDOxsJZlyGizWzZykQMX9N4hRNQ+6KUIiqVdGBjDl9pNeHYqU/zEvw2cGdgY/eq2qo29zKDJWkN6P6z6mZxSzbeLbKcFiz68mVwwmioPpT20XjdriLHM8bMY6bRWj3iOR5xKB1YG1dpqLFxaPabQjuQT399g==");
 
-                //Environment.SetEnvironmentVariable("CmsSiteListSettings__Sites__Sites__WorkspaceId", "26");
-                //Environment.SetEnvironmentVariable("CmsSiteListSettings__Sites__Sites__ProcessLeadsListQueueUrl", "EG");
-                //Environment.SetEnvironmentVariable("CmsSiteListSettings__Sites__Sites__ProcessLeadsListDLQQueueUrl", "EG DLQ");
-
-                //Environment.SetEnvironmentVariable("CmsSiteListSettings__Sites__Sites__WorkspaceId", "27");
-                //Environment.SetEnvironmentVariable("CmsSiteListSettings__Sites__Sites__ProcessLeadsListQueueUrl", "TTI");
-                //Environment.SetEnvironmentVariable("CmsSiteListSettings__Sites__Sites__ProcessLeadsListDLQQueueUrl", "TTI DLQ");
-
                 var func = new Function();
                 var evnt = new SQSEvent();
 

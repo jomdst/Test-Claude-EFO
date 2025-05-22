@@ -35,26 +35,24 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
     public class LeadsListItemsHandler : ILeadsListItemsHandler
     {
         AmazonSQSClient _client;
-        IMapper _mapper;
         EfoSettings _efoSettings;
+
+        IMapper _mapper;
         ICmsSiteListSettings _siteListSettings;
         IAdestraGateway _adestraGateway;
-        IAdestraRepository _adestraRepository;
         IAdestraService _adestraService;
 
         public LeadsListItemsHandler(
-            IMapper mapper,
             EfoSettings efoSettings,
+            IMapper mapper,
             ICmsSiteListSettings siteListSettings,
             IAdestraGateway adestraGateway,
-            IAdestraRepository adestraRepository,
             IAdestraService adestraService)
         {
             _mapper = mapper;
             _efoSettings = efoSettings;
             _siteListSettings = siteListSettings;
             _adestraGateway = adestraGateway;
-            _adestraRepository = adestraRepository;
             _adestraService = adestraService;
 
             var region = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);
@@ -78,16 +76,16 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
 
             var message = JsonConvert.DeserializeObject<ProcessLeadsListModel>(record.Body);
 
+            var queueUrl = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == message.WorkspaceId).ProcessLeadsListQueueUrl;
+            var queueDLQUrl = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == message.WorkspaceId).ProcessLeadsListDLQQueueUrl;
+
             if (message == null)
             {
                 var sqsMessage = JsonConvert.SerializeObject(record);
                 Console.WriteLine($"Error. Invalid message.  {sqsMessage}");
-                DeleteMessage(record.ReceiptHandle);
+                DeleteMessage(queueUrl, record.ReceiptHandle);
                 return Task.CompletedTask;
             }
-
-            var queueUrl = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == message.WorkspaceId).ProcessLeadsListQueueUrl;
-            var queueDLQUrl = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == message.WorkspaceId).ProcessLeadsListDLQQueueUrl;
 
             try
             {
@@ -105,7 +103,7 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
                         if (reprocessed != null)
                         {
                             // check if list exist
-                            var leadsList = _adestraRepository.GetLeadsListHeaderByListId(message.ListId);
+                            var leadsList = _adestraService.GetLeadsListHeaderByListId(message.ListId);
 
                             if (leadsList != null)
                             {
@@ -113,7 +111,7 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
 
                                 // update list count
                                 leadsList.ListCount = reprocessed.ListCount;
-                                var updatedLeadsList = _adestraRepository.UpdateLeadsListHeader(leadsList);
+                                var updatedLeadsList = _adestraService.UpdateLeadsListHeader(leadsList);
 
                                 if (updatedLeadsList == null)
                                 {
@@ -162,12 +160,12 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
 
                                     // same email found in ST 70891 Leads List example email lucas.cullen@oneblood.org
                                     // check if email exist switch to check if contact_id exist
-                                    var leadItem = _adestraRepository.GetLeadsListItem(message.ListId, message.WorkspaceId, message.CampaignId, lead.ContactId);
+                                    var leadItem = _adestraService.GetLeadsListItem(message.ListId, message.WorkspaceId, message.CampaignId, lead.ContactId);
 
                                     if (leadItem == null)
                                     {
                                         // add to db
-                                        leadItem = _adestraRepository.AddLeadsListItem(leadDetails);
+                                        leadItem = _adestraService.AddLeadsListItem(leadDetails);
 
                                         if (leadItem != null)
                                         {
@@ -218,7 +216,7 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
                         Console.WriteLine($"Adestra leads list - No leads to process");
                     }
 
-                    DeleteMessage(record.ReceiptHandle);
+                    DeleteMessage(queueUrl, record.ReceiptHandle);
                 });
             }
             catch (Exception ex)
@@ -229,7 +227,7 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
                 // send to DLQ
                 _adestraService.SQSQueue(queueDLQUrl, JsonConvert.SerializeObject(record.Body)).GetAwaiter().GetResult();
 
-                DeleteMessage(record.ReceiptHandle);
+                DeleteMessage(queueUrl, record.ReceiptHandle);
             }
 
             stopWatch.Stop();
@@ -244,17 +242,17 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
             return Task.CompletedTask;
         }
 
-        private void DeleteMessage(string receiptHandle)
+        private void DeleteMessage(string queueUrl, string receiptHandle)
         {
             DeleteMessageRequest request = new DeleteMessageRequest();
 
             _client.DeleteMessageAsync(new DeleteMessageRequest
             {
-                QueueUrl = _efoSettings.ProcessLeadsListQueueUrl,
+                QueueUrl = queueUrl,
                 ReceiptHandle = receiptHandle
             });
 
-            Console.WriteLine($"Adestra leads list items - Done deleting {receiptHandle}");
+            Console.WriteLine($"Adestra leads list items - Done deleting {receiptHandle} in {queueUrl}");
         }
     }
 }
