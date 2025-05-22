@@ -45,6 +45,14 @@ namespace EFO.LD.Handlers.AdestraEvents
             var efoSettings = ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings");
             services.AddSingleton<EfoSettings>(efoSettings);
 
+            services.AddSingleton<ICmsSiteListSettings>((srv) =>
+               ConfigurationFactory.GetConfig<CmsSiteListSettings>("CmsSiteListSettings")
+            );
+
+            services.AddSingleton<ICmsSiteListSettings>((srv) =>
+                SecretManagerHelper.GetAwsSecret<CmsSiteListSettings>(efoSettings.SiteSettingsSecretName).GetAwaiter().GetResult()
+            );
+
             // Handlers
             services.AddScoped<IAdestraEventsHandler, AdestraEventsHandler>();
 

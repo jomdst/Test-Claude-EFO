@@ -1,15 +1,18 @@
 ﻿using System.Diagnostics;
+using System.Web;
 using Amazon;
 using Amazon.Lambda.Core;
 using Amazon.SQS;
 using Amazon.SQS.Model;
 using EFO.LD.Core.Constants;
 using EFO.LD.Core.Interfaces;
+using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Adestra;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Adestra;
 using EFO.LD.Lambda.Base;
+using EFO.LD.Service;
 using Newtonsoft.Json;
 using static Amazon.Lambda.SQSEvents.SQSEvent;
 
@@ -26,11 +29,13 @@ namespace EFO.LD.Handlers.AdestraEvents
 
         EfoSettings _efoSettings;
         IAdestraService _adestraService;
+        IEfoService _efoService;
 
-        public AdestraEventsHandler(EfoSettings efoSettings, IAdestraService adestraService)
+        public AdestraEventsHandler(EfoSettings efoSettings, IEfoService efoService, IAdestraService adestraService)
         {
             _efoSettings = efoSettings;
             _adestraService = adestraService;
+            _efoService = efoService;
 
             var region = RegionEndpoint.GetBySystemName(efoSettings.AWSRegion);
 
@@ -57,9 +62,9 @@ namespace EFO.LD.Handlers.AdestraEvents
 
             try
             {
-                var listItem = JsonConvert.DeserializeObject<AdestraLeadsListItemModel>(record.Body);
+                var message = JsonConvert.DeserializeObject<AdestraEventPublishModel>(record.Body);
 
-                if (listItem == null)
+                if (message == null)
                 {
                     var sqsMessage = JsonConvert.SerializeObject(record);
                     LogUtils.LogERROR($"Invalid message.  {sqsMessage}");
@@ -67,13 +72,13 @@ namespace EFO.LD.Handlers.AdestraEvents
                     return Task.CompletedTask;
                 }
 
-                eventInfo = $"WorkspaceId: [{listItem.WorkspaceId}] CampaignId: [{listItem.CampaignId}] LaunchId: [{listItem.LaunchId}] Email: [{listItem.Email}]";
+                eventInfo = $"WorkspaceId: [{message.WorkspaceId}] CampaignId: [{message.CampaignId}] LaunchId: [{message.LaunchId}] Email: [{message.Email}]";
 
                 metaData = new Dictionary<string, string> {
-                    { "WorkspaceId", listItem.WorkspaceId.ToString()},
-                    { "CampaignId", listItem.CampaignId.ToString()},
-                    { "LaunchId", listItem.LaunchId.ToString()},
-                    { "Email", listItem.Email}
+                    { "WorkspaceId", message.WorkspaceId.ToString()},
+                    { "CampaignId", message.CampaignId.ToString()},
+                    { "LaunchId", message.LaunchId.ToString()},
+                    { "Email", message.Email}
                 };
 
                 LogUtils.LogInfo($"Processing {eventInfo}");
@@ -82,24 +87,66 @@ namespace EFO.LD.Handlers.AdestraEvents
                     MetricConstants.AdestraEvent.PROCESS_ADESTRA_EVENT_DURATION,
                     async () =>
                     {
-                        var adestraEventModel = _adestraService.GetItemClickEvent(listItem.WorkspaceId, listItem.CampaignId, listItem.LaunchId, listItem.ContactId, listItem.Id);
+                        var adestraEventModel = _adestraService.GetItemClickEvent(message.WorkspaceId, message.CampaignId, message.LaunchId, message.ContactId, message.LeadsListItemId);
 
                         if (adestraEventModel != null)
                         {
+                            int formId = 0;
+                            string? cq1Response = string.Empty;
+                            string? cq2Response = string.Empty;
+
+                            if (!string.IsNullOrWhiteSpace(adestraEventModel.LinkUrl))
+                            {
+                                if (adestraEventModel.LinkUrl.ToLower().Contains("frm="))
+                                {
+                                    if (!Int32.TryParse(HttpUtility.ParseQueryString(adestraEventModel.LinkUrl.ToString()).Get("frm"), out formId))
+                                    {
+                                        LogUtils.LogInfo($"Invalid FormId  {eventInfo}");
+                                    }
+                                }
+
+                                if (adestraEventModel.LinkUrl.Contains("cq1"))
+                                {
+                                    cq1Response = HttpUtility.ParseQueryString(adestraEventModel.LinkUrl).Get("cq1");
+                                }
+                                else
+                                {
+                                    LogUtils.LogInfo($"CQ1 not found {eventInfo}");
+                                }
+
+                                if (adestraEventModel.LinkUrl.Contains("cq2"))
+                                {
+                                    cq2Response = HttpUtility.ParseQueryString(adestraEventModel.LinkUrl).Get("cq2");
+                                }
+                                else 
+                                {
+                                    LogUtils.LogInfo($"CQ2 not found {eventInfo}");
+                                }
+                            }
+
                             // publish event to process lead queue
+                            var entry = new EntryResultModel
+                            {
+                                WorkspaceId = message.WorkspaceId,
+                                CampaignId = message.CampaignId,
+                                Email = message.Email,
+                                FormId = formId,
+                                PublisherCreatedDate = DateTime.Now,
+                                AssetDownloaded = "",
+                                LinkUrl = adestraEventModel.LinkUrl,
+                                Cq1Response = cq1Response,
+                                Cq2Response = cq2Response
+                            };
+
+                            entry.JsonResult = JsonConvert.SerializeObject(entry);
+
+                            await _efoService.PublishEfoEntry(entry);
                         }
 
                         Console.WriteLine($"Done Processing  {eventInfo}.");
                     });
 
-                MetricUtils.RecordCounter(
-                    MetricConstants.AdestraEvent.PROCESS_ADESTRA_EVENT_PROCESSED,
-                        additionalInfo: new Dictionary<string, string> {
-                            { "WorkspaceId", listItem.WorkspaceId.ToString()},
-                            { "CampaignId", listItem.CampaignId.ToString()},
-                            { "LaunchId", listItem.LaunchId.ToString()},
-                            { "Email", listItem.Email},
-                        });
+                MetricUtils.RecordCounter(MetricConstants.AdestraEvent.PROCESS_ADESTRA_EVENT_PROCESSED, metaData);
             }
             catch (Exception ex)
             {

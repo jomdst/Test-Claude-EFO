@@ -24,8 +24,8 @@ namespace EFO.LD.Service
     public class AdestraService : IAdestraService
     {
         IMapper _mapper;
-        EfoSettings _efoSettings;
-        ICmsSiteListSettings _siteListSettings;
+        private readonly EfoSettings _efoSettings;
+        private readonly ICmsSiteListSettings _siteListSettings;
         private readonly IAdestraGateway _adestraGateway;
         private readonly IWordPressGateway _wordPressGateway;
         private readonly IAdestraRepository _adestraRepository;
@@ -34,7 +34,7 @@ namespace EFO.LD.Service
         public AdestraService(
             IMapper mapper,
             EfoSettings efoSettings,
-            ICmsSiteListSettings cmsSiteListSettings,
+            ICmsSiteListSettings siteListSettings,
             IAdestraGateway adestraGateway,
             IWordPressGateway wordPressGateway,
             IAdestraRepository adestraRepository,
@@ -42,7 +42,7 @@ namespace EFO.LD.Service
         {
             _mapper = mapper;
             _efoSettings = efoSettings;
-            _siteListSettings = cmsSiteListSettings;
+            _siteListSettings = siteListSettings;
             _adestraGateway = adestraGateway;
             _wordPressGateway = wordPressGateway;
             _adestraRepository = adestraRepository;
@@ -380,7 +380,6 @@ namespace EFO.LD.Service
             AdestraEventSearchModel adestraEventSearchModel = null;
 
             int page = 1;
-
             string siteUrl = _siteListSettings.Sites.Where(x => x.WorkspaceId == workspaceId).FirstOrDefault().SiteUrl;
             string campaign = $"utm_id={campaignId}";
 
