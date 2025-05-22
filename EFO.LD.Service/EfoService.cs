@@ -14,7 +14,6 @@ using EFO.LD.Core.Dto;
 using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
-using EFO.LD.Core.Models.Adestra;
 using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Models.SQS;
 using EFO.LD.Core.Settings;
@@ -23,17 +22,15 @@ using EFO.LD.Gateways.Convertr;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using Stripe.Issuing;
 
 namespace EFO.LD.Service
 {
     public class EfoService : IEfoService
     {
-        EfoSettings _efoSettings;
-        AmazonSQSClient _client;
-
         IMapper _mapper;
-
+        AmazonSQSClient _client;
+        private readonly EfoSettings _efoSettings;
+        private readonly ICmsSiteListSettings _siteListSettings;
         private readonly IWordPressGateway _wordPressGateway;
         private readonly IConvertrGateway _convertrGateway;
         private readonly IEfoSubmissionRepository _efoSubmissionRepository;
@@ -42,6 +39,7 @@ namespace EFO.LD.Service
 
         public EfoService(
             EfoSettings efoSettings,
+            ICmsSiteListSettings siteListSettings,
             IMapper mapper,
             IWordPressGateway wordPressGateway,
             IConvertrGateway convertrGateway,
@@ -51,6 +49,7 @@ namespace EFO.LD.Service
         {
             _mapper = mapper;
             _efoSettings = efoSettings;
+            _siteListSettings = siteListSettings;
             _wordPressGateway = wordPressGateway;
             _convertrGateway = convertrGateway;
             _efoSubmissionRepository = efoSubmissionRepository;
@@ -769,13 +768,14 @@ namespace EFO.LD.Service
                 var serialized = JsonConvert.SerializeObject(entry);
 
                 var req = new SendMessageRequest();
-                req.QueueUrl = _efoSettings.WPQueueUrl;
+                req.QueueUrl = _siteListSettings.Sites.Where(x => x.WorkspaceId == entry.WorkspaceId).FirstOrDefault().SaveLeadQueueUrl;
                 req.MessageBody = serialized;
 
                 LogUtils.LogInfo($"Publishing: {serialized}");
+
                 await _sqsPublisher.PublishMessage(req);
 
-                LogUtils.LogInfo($"Successfully published WP Queue entry.");
+                LogUtils.LogInfo($"Successfully published SaveLead Queue entry.");
             }
             catch (Exception ex)
             {

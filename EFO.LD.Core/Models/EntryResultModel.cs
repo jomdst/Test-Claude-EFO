@@ -9,6 +9,8 @@ namespace EFO.LD.Core.Models
 {
     public class EntryResultModel
     {
+        public int WorkspaceId { get; set; }
+
         public int CampaignId { get; set; }
 
         [JsonProperty(PropertyName = "email")]
