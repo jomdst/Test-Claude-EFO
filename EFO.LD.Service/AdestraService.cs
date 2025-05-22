@@ -7,6 +7,7 @@ using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Constants;
 using EFO.LD.Core.Dto;
+using EFO.LD.Core.Dto.Base;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Adestra;
@@ -23,8 +24,8 @@ namespace EFO.LD.Service
     public class AdestraService : IAdestraService
     {
         IMapper _mapper;
-        EfoSettings _efoSettings;
-        ICmsSiteListSettings _siteListSettings;
+        private readonly EfoSettings _efoSettings;
+        private readonly ICmsSiteListSettings _siteListSettings;
         private readonly IAdestraGateway _adestraGateway;
         private readonly IWordPressGateway _wordPressGateway;
         private readonly IAdestraRepository _adestraRepository;
@@ -33,15 +34,15 @@ namespace EFO.LD.Service
         public AdestraService(
             IMapper mapper,
             EfoSettings efoSettings,
-            ICmsSiteListSettings cmsSiteListSettings,
+            ICmsSiteListSettings siteListSettings,
             IAdestraGateway adestraGateway,
             IWordPressGateway wordPressGateway,
             IAdestraRepository adestraRepository,
-            ISQSPublisher sqsPublisher) 
+            ISQSPublisher sqsPublisher)
         {
             _mapper = mapper;
             _efoSettings = efoSettings;
-            _siteListSettings = cmsSiteListSettings;
+            _siteListSettings = siteListSettings;
             _adestraGateway = adestraGateway;
             _wordPressGateway = wordPressGateway;
             _adestraRepository = adestraRepository;
@@ -56,7 +57,7 @@ namespace EFO.LD.Service
 
             var contact = _adestraGateway.GetContactByContactId(contactId);
 
-            if (contact != null) 
+            if (contact != null)
             {
                 response.Data.Items = contact;
             }
@@ -65,7 +66,7 @@ namespace EFO.LD.Service
                 errorList.Add("No result");
             }
 
-            if(errorList.Any())
+            if (errorList.Any())
             {
                 response.Data.Success = false;
                 response.Errors = errorList;
@@ -82,7 +83,7 @@ namespace EFO.LD.Service
 
             var events = _adestraGateway.GetEvents(request);
 
-            if(events.Events.Any())
+            if (events.Events.Any())
             {
                 response.Data.Items = events.Events;
                 response.Data.Count = events.Events.Count();
@@ -135,7 +136,7 @@ namespace EFO.LD.Service
 
             var dtopMap = _mapper.Map<AdestraConfigurationDto>(request);
 
-            if(dtopMap != null)
+            if (dtopMap != null)
             {
                 dtopMap.IsDeleted = false;
 
@@ -154,7 +155,7 @@ namespace EFO.LD.Service
             {
                 errorList.Add("Bad request");
             }
-            
+
             if (errorList.Any())
             {
                 response.Data.Success = false;
@@ -174,12 +175,12 @@ namespace EFO.LD.Service
 
             formId = _wordPressGateway.SearchCampaignByCampaignId(_efoSettings.STWordpressUrl, $"custom/v1/forms/search/?name={campaignId}");
 
-            if(formId != null)
+            if (formId != null)
             {
                 formId = _wordPressGateway.SearchCampaignByCampaignId(_efoSettings.EGWordpressUrl, $"custom/v1/forms/search/?name={campaignId}");
             }
 
-            if(formId != null)
+            if (formId != null)
             {
                 response.Data.Result = formId.ToString();
             }
@@ -210,7 +211,7 @@ namespace EFO.LD.Service
 
             var fields = FormidableFormsHelper.MapFormidableFields(result);
 
-            if(fields.Any())
+            if (fields.Any())
             {
                 response = fields;
             }
@@ -242,15 +243,15 @@ namespace EFO.LD.Service
 
                 var payload = PropertyHelper.GetObjectJson(request, Convert.ToInt32(request.FormId));
 
-                if(payload != null)
-                { 
+                if (payload != null)
+                {
                     var serializedPayload = JsonConvert.SerializeObject(payload);
 
-                    if(!string.IsNullOrEmpty(serializedPayload))
+                    if (!string.IsNullOrEmpty(serializedPayload))
                     {
                         JToken published = null;
 
-                        if(sites == SiteConstants.ST)
+                        if (sites == SiteConstants.ST)
                         {
                             _wordPressGateway.SiteSettings = _siteListSettings.Sites.FirstOrDefault(s => s.Id == 1);
                             _wordPressGateway.GenerateRequestHeaders();
@@ -261,7 +262,7 @@ namespace EFO.LD.Service
                             _wordPressGateway.SiteSettings = _siteListSettings.Sites.FirstOrDefault(s => s.Id == 2);
                             _wordPressGateway.GenerateRequestHeaders();
                             published = _wordPressGateway.WordPressPost(_efoSettings.EGWordpressUrl, "frm/v2/entries", serializedPayload);
-                        }  
+                        }
                     }
                 }
             }
@@ -379,7 +380,6 @@ namespace EFO.LD.Service
             AdestraEventSearchModel adestraEventSearchModel = null;
 
             int page = 1;
-
             string siteUrl = _siteListSettings.Sites.Where(x => x.WorkspaceId == workspaceId).FirstOrDefault().SiteUrl;
             string campaign = $"utm_id={campaignId}";
 
@@ -408,5 +408,116 @@ namespace EFO.LD.Service
 
             return adestraEventSearchModel;
         }
+
+        public IEnumerable<AdestraWorkspaceDto> GetAllWorkspace()
+        {
+            return _adestraRepository.GetAllWorkspace();
+        }
+
+        #region Adestra Lists
+
+        public AdestraListDto AddAdestraList(AdestraListDto dto)
+        {
+            return _adestraRepository.AddAdestraList(dto);
+        }
+
+        public AdestraListDto GetLatestAdestraList()
+        {
+            return _adestraRepository.GetLatestAdestraList();
+        }
+
+        #endregion
+
+        #region Adestra Leads List Header
+
+        public AdestraLeadsListHeaderDto AddLeadsListHeader(AdestraLeadsListHeaderDto dto)
+        {
+            return _adestraRepository.AddLeadsListHeader(dto);
+        }
+
+        public PaginatedResultDto<AdestraLeadsListHeaderDto> GetAllLeadsListHeader(PaginationDto dto)
+        {
+            return _adestraRepository.GetAllLeadsListHeader(dto);
+        }
+
+        public AdestraLeadsListHeaderDto GetLeadsListHeaderByWorkspaceIdAndCampaignId(int workspaceId, int campaignId)
+        {
+            return _adestraRepository.GetLeadsListHeaderByWorkspaceIdAndCampaignId(workspaceId, campaignId);
+        }
+
+        public AdestraLeadsListHeaderDto GetLeadsListHeaderById(long id)
+        {
+            return _adestraRepository.GetLeadsListHeaderById(id);
+        }
+
+        public AdestraLeadsListHeaderDto GetLeadsListHeaderByListId(int listId)
+        {
+            return _adestraRepository.GetLeadsListHeaderByListId(listId);
+        }
+
+        public AdestraLeadsListHeaderDto UpdateLeadsListHeader(AdestraLeadsListHeaderDto dto)
+        {
+            return _adestraRepository.UpdateLeadsListHeader(dto);
+        }
+
+        public AdestraLeadsListHeaderDto GetLatestLeadsListHeader()
+        {
+            return _adestraRepository.GetLatestLeadsListHeader();
+        }
+
+        public AdestraLeadsListHeaderDto GetLeadsListHeaderByWorkspaceIdAndCampaignIdAndListId(int workspaceId, int campaignId, int listId)
+        {
+            return _adestraRepository.GetLeadsListHeaderByWorkspaceIdAndCampaignIdAndListId(workspaceId, campaignId, listId);
+        }
+
+        #endregion
+
+        #region Adestra Leads List Items
+
+        public AdestraLeadsListItemDto GetLeadsListItem(long id)
+        {
+            return _adestraRepository.GetLeadsListItem(id);
+        }
+
+        public AdestraLeadsListItemDto GetLeadsListItem(int listId, int workspaceId, int campaignId, string email)
+        {
+            return _adestraRepository.GetLeadsListItem(listId, workspaceId, campaignId, email);
+        }
+
+        public AdestraLeadsListItemDto GetLeadsListItem(int listId, int workspaceId, int campaignId, int contactId)
+        {
+            return _adestraRepository.GetLeadsListItem(listId, workspaceId, campaignId, contactId);
+        }
+
+        public AdestraLeadsListItemDto AddLeadsListItem(AdestraLeadsListItemDto dto)
+        {
+            return _adestraRepository.AddLeadsListItem(dto);
+        }
+
+        public PaginatedResultDto<AdestraLeadsListItemDto> GetAllLeadsListItems(PaginationDto dto)
+        {
+            return _adestraRepository.GetAllLeadsListItems(dto);
+        }
+
+        public AdestraLeadsListItemDto UpdateLeadsListItem(AdestraLeadsListItemDto dto)
+        {
+            return _adestraRepository.UpdateLeadsListItem(dto);
+        }
+
+        #endregion
+
+        #region Leads List Crawler
+
+        public LeadsListCrawlerDto AddLeadsListCrawler(LeadsListCrawlerDto dto)
+        {
+            return _adestraRepository.AddLeadsListCrawler(dto);
+        }
+
+        public LeadsListCrawlerDto GetLatestLeadsListCrawler()
+        {
+            return _adestraRepository.GetLatestLeadsListCrawler();
+        }
+
+        #endregion
     }
 }

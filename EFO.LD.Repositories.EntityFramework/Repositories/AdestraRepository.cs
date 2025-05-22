@@ -359,7 +359,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
-        public AdestraLeadsListHeaderDto GetLeadsListHeaderById(int id)
+        public AdestraLeadsListHeaderDto GetLeadsListHeaderById(long id)
         {
             AdestraLeadsListHeaderDto response = null;
 
@@ -443,6 +443,23 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                               .OrderByDescending(ord => ord.Id)
                               .Select(s => _mapper.Map<AdestraLeadsListHeaderDto>(s))
                               .FirstOrDefault();
+            });
+
+            return response;
+        }
+
+        public AdestraLeadsListHeaderDto GetLeadsListHeaderByWorkspaceIdAndCampaignIdAndListId(int workspaceId, int campaignId, int listId)
+        {
+            AdestraLeadsListHeaderDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.AdestraLeadsListHeader
+                              .AsNoTracking()
+                              .Where(w => !w.IsDeleted && w.WorkspaceId == workspaceId && w.CampaignId == campaignId && w.ListId == listId)
+                              .Select(s => _mapper.Map<AdestraLeadsListHeaderDto>(s))
+                              .FirstOrDefault();
+
             });
 
             return response;

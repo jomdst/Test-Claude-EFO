@@ -1,36 +1,23 @@
-﻿using Amazon;
+﻿using System.Diagnostics;
+using System.Text.RegularExpressions;
+using Amazon;
 using Amazon.Lambda.Core;
 using Amazon.SQS;
 using Amazon.SQS.Model;
 using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
-using EFO.LD.Core.Constants;
 using EFO.LD.Core.Dto;
-using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
-using EFO.LD.Core.Models.Adestra;
 using EFO.LD.Core.Models.Contact;
 using EFO.LD.Core.Models.ContentHub;
-using EFO.LD.Core.Models.Convertr;
 using EFO.LD.Core.Settings;
-using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Contact;
 using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
-using EFO.LD.Service;
-using Microsoft.VisualBasic;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using PostmarkDotNet.Model;
-using StackExchange.Redis;
-using System.Diagnostics;
-using System.Reactive.Concurrency;
-using System.Security.Claims;
-using System.Text.RegularExpressions;
-using System.Web;
 using static Amazon.Lambda.SQSEvents.SQSEvent;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace EFO.LD.Handlers.WPSubmission.Handlers
 {

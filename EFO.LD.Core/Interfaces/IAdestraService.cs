@@ -1,4 +1,5 @@
 ﻿using EFO.LD.Core.Dto;
+using EFO.LD.Core.Dto.Base;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Adestra;
 using EFO.LD.Core.Models.Formidable;
@@ -24,5 +25,28 @@ namespace EFO.LD.Core.Interfaces
         Task PublishAdestraDLQEntry(AdestraEntryModel adestraEntry);
         Task SQSQueue(string queueUrl, string serializedBody);
         AdestraEventDto GetItemClickEvent(int workspaceId, int campaignId, int launchId, int contactId, long leadsListItemId);
+        IEnumerable<AdestraWorkspaceDto> GetAllWorkspace();
+
+        AdestraListDto AddAdestraList(AdestraListDto dto);
+        AdestraListDto GetLatestAdestraList();
+
+        AdestraLeadsListHeaderDto AddLeadsListHeader(AdestraLeadsListHeaderDto dto);
+        PaginatedResultDto<AdestraLeadsListHeaderDto> GetAllLeadsListHeader(PaginationDto dto);
+        AdestraLeadsListHeaderDto GetLeadsListHeaderByWorkspaceIdAndCampaignId(int workspaceId, int campaignId);
+        AdestraLeadsListHeaderDto GetLeadsListHeaderById(long id);
+        AdestraLeadsListHeaderDto GetLeadsListHeaderByListId(int listId);
+        AdestraLeadsListHeaderDto UpdateLeadsListHeader(AdestraLeadsListHeaderDto dto);
+        AdestraLeadsListHeaderDto GetLatestLeadsListHeader();
+        AdestraLeadsListHeaderDto GetLeadsListHeaderByWorkspaceIdAndCampaignIdAndListId(int workspaceId, int campaignId, int listId);
+
+        AdestraLeadsListItemDto GetLeadsListItem(long id);
+        AdestraLeadsListItemDto GetLeadsListItem(int listId, int workspaceId, int campaignId, string email);
+        AdestraLeadsListItemDto GetLeadsListItem(int listId, int workspaceId, int campaignId, int contactId);
+        AdestraLeadsListItemDto AddLeadsListItem(AdestraLeadsListItemDto dto);
+        PaginatedResultDto<AdestraLeadsListItemDto> GetAllLeadsListItems(PaginationDto dto);
+        AdestraLeadsListItemDto UpdateLeadsListItem(AdestraLeadsListItemDto dto);
+
+        LeadsListCrawlerDto AddLeadsListCrawler(LeadsListCrawlerDto dto);
+        LeadsListCrawlerDto GetLatestLeadsListCrawler();
     }
 }
