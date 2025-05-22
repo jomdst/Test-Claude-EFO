@@ -41,20 +41,17 @@ namespace EFO.LD.Handlers.LeadsListCrawler
         IMapper _mapper;
         ICmsSiteListSettings _siteListSettings;
         IAdestraGateway _adestraGateway;
-        IAdestraRepository _adestraRepository;
         IAdestraService _adestraService;
 
         public LeadsListCrawlerHandler(
             IMapper mapper,
             ICmsSiteListSettings siteListSettings,
             IAdestraGateway adestraGateway,
-            IAdestraRepository adestraRepository,
             IAdestraService adestraService)
         {
             _mapper = mapper;
             _siteListSettings = siteListSettings;
             _adestraGateway = adestraGateway;
-            _adestraRepository = adestraRepository;
             _adestraService = adestraService;
         }
 
@@ -78,9 +75,9 @@ namespace EFO.LD.Handlers.LeadsListCrawler
                 {
 
                     // Get latest leads list crawler latest record
-                    var latestRecord = _adestraRepository.GetLatestLeadsListCrawler();
+                    var latestRecord = _adestraService.GetLatestLeadsListCrawler();
 
-                    var latestLeadsListHeader = _adestraRepository.GetLatestLeadsListHeader();
+                    var latestLeadsListHeader = _adestraService.GetLatestLeadsListHeader();
 
                     take = 25;
 
@@ -116,7 +113,7 @@ namespace EFO.LD.Handlers.LeadsListCrawler
 
                     Console.WriteLine($"Leads list crawler - LastId: {lastId} Take: {take} Skip: {skip}");
 
-                    var crawler = _adestraRepository.GetAllLeadsListHeader(paginationDto);
+                    var crawler = _adestraService.GetAllLeadsListHeader(paginationDto);
 
                     if (crawler.Items.Any())
                     {
@@ -138,7 +135,7 @@ namespace EFO.LD.Handlers.LeadsListCrawler
 
                                 // update list count
                                 item.ListCount = leadsList.ListCount;
-                                var updatedLeadsList = _adestraRepository.UpdateLeadsListHeader(item);
+                                var updatedLeadsList = _adestraService.UpdateLeadsListHeader(item);
 
                                 if (updatedLeadsList == null)
                                 {
@@ -200,7 +197,7 @@ namespace EFO.LD.Handlers.LeadsListCrawler
                         newCrawler.LastId = lastId;
                         newCrawler.JsonResult = JsonConvert.SerializeObject(crawler.Items);
 
-                        var crawlerAdded = _adestraRepository.AddLeadsListCrawler(newCrawler);
+                        var crawlerAdded = _adestraService.AddLeadsListCrawler(newCrawler);
 
                         if (crawlerAdded != null)
                         {
