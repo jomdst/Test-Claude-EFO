@@ -39,9 +39,7 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
         EfoSettings _efoSettings;
         ICmsSiteListSettings _siteListSettings;
         IAdestraGateway _adestraGateway;
-        IWordPressGateway _wordPressGateway;
         IAdestraRepository _adestraRepository;
-        ISQSPublisher _sqsPublisher;
         IAdestraService _adestraService;
 
         public LeadsListItemsHandler(
@@ -49,18 +47,14 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
             EfoSettings efoSettings,
             ICmsSiteListSettings siteListSettings,
             IAdestraGateway adestraGateway,
-            IWordPressGateway wordPressGateway,
             IAdestraRepository adestraRepository,
-            ISQSPublisher sqsPublisher,
             IAdestraService adestraService)
         {
             _mapper = mapper;
             _efoSettings = efoSettings;
             _siteListSettings = siteListSettings;
             _adestraGateway = adestraGateway;
-            _wordPressGateway = wordPressGateway;
             _adestraRepository = adestraRepository;
-            _sqsPublisher = sqsPublisher;
             _adestraService = adestraService;
 
             var region = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);

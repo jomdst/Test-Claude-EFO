@@ -9,6 +9,7 @@ using EFO.LD.Core.Constants;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Dto.Base;
 using EFO.LD.Core.Interfaces;
+using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Adestra;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
@@ -43,29 +44,26 @@ namespace EFO.LD.Handlers.ReprocessLeads
         EfoSettings _efoSettings;
         ICmsSiteListSettings _siteListSettings;
         IAdestraGateway _adestraGateway;
-        IWordPressGateway _wordPressGateway;
         IAdestraRepository _adestraRepository;
-        ISQSPublisher _sqsPublisher;
         IAdestraService _adestraService;
+        IReprocessLeadsService _reprocessLeadsService;
 
         public ReprocessLeadsHandler(
             IMapper mapper,
             EfoSettings efoSettings,
             ICmsSiteListSettings siteListSettings,
             IAdestraGateway adestraGateway,
-            IWordPressGateway wordPressGateway,
             IAdestraRepository adestraRepository,
-            ISQSPublisher sqsPublisher,
-            IAdestraService adestraService)
+            IAdestraService adestraService,
+            IReprocessLeadsService reprocessLeadsService)
         {
             _mapper = mapper;
             _efoSettings = efoSettings;
             _siteListSettings = siteListSettings;
             _adestraGateway = adestraGateway;
-            _wordPressGateway = wordPressGateway;
             _adestraRepository = adestraRepository;
-            _sqsPublisher = sqsPublisher;
             _adestraService = adestraService;
+            _reprocessLeadsService = reprocessLeadsService;
 
             var region = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);
 
@@ -86,11 +84,6 @@ namespace EFO.LD.Handlers.ReprocessLeads
 
             Console.WriteLine($"Initializing reprocess leads");
 
-            int take = 0;
-            int skip = 0;
-            long lastId = 0;
-            int pageResult = 0;
-
             try
             {
                 MetricUtils.TrackDuration(
@@ -98,14 +91,67 @@ namespace EFO.LD.Handlers.ReprocessLeads
                 async () =>
                 {
 
-                    
+                    var reprocessLeadsModel = new ReprocessLeadsModel()
+                    {
+                        LeadsListHeaderId = 10,
+                        TableId = 1,
+                        WorkspaceId = 27,
+                        CampaignId = 12345,
+                        ListId = 1,
+                        ListName = "Test List",
+                        ListCount = 10
+                    };
+
+                    var reprocessLeads = _reprocessLeadsService.AddReprocessLeads(reprocessLeadsModel);
+
+                    if (reprocessLeads != null)
+                    {
+                        Console.WriteLine($"Reprocess leads successfully to add - WorkspaceId : {reprocessLeads.WorkspaceId} CampaignId: {reprocessLeads.CampaignId} ListId: {reprocessLeads.ListId} ListName: {reprocessLeads.ListName}");
+
+                        var queueUrl = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == reprocessLeads.WorkspaceId).ProcessLeadsListQueueUrl;
+
+                        // send to sqs
+
+                        var sqsPayload = new ProcessLeadsListModel()
+                        {
+                            LeadsListHeaderId = reprocessLeads.LeadsListHeaderId,
+                            TableId = reprocessLeads.TableId,
+                            ListId = reprocessLeads.ListId,
+                            WorkspaceId = reprocessLeads.WorkspaceId,
+                            CampaignId = reprocessLeads.CampaignId,
+                            ListName = reprocessLeads.ListName,
+                            ListCount = reprocessLeads.ListCount,
+                            IsReprocessed = true
+                        };
+
+                        // send to sqs 
+                        _adestraService.SQSQueue(queueUrl, JsonConvert.SerializeObject(sqsPayload)).GetAwaiter().GetResult();
+
+                        Console.WriteLine($"SQS Payload - LeadsListHeaderId: {sqsPayload.LeadsListHeaderId} TableId: {sqsPayload.TableId} ListId: {sqsPayload.ListId} ListName: {sqsPayload.ListName} WorkspaceId: {sqsPayload.WorkspaceId} CampaignId: {sqsPayload.CampaignId} LeadsCount: {sqsPayload.ListCount}");
+
+                        MetricUtils.RecordCounter(
+                        MetricConstants.AdestraLeadsListHeader.PROCESS_LEADS_LIST_HEADER_COUNT,
+                            additionalInfo: new Dictionary<string, string> {
+                                            { "TableId",  sqsPayload.TableId.ToString()},
+                                            { "LeadsListHeaderId", sqsPayload.LeadsListHeaderId.ToString()},
+                                            { "ListId", sqsPayload.ListId.ToString()},
+                                            { "ListName", sqsPayload.ListName},
+                                            { "WorkspaceId", sqsPayload.WorkspaceId.ToString()},
+                                            { "CampaignId", sqsPayload.CampaignId.ToString()},
+                                            { "LeadCount", sqsPayload.ListCount.ToString()}
+                            });
+                    }
+                    else
+                    {
+                        Console.WriteLine($"Reprocess leads failed to add - WorkspaceId : {reprocessLeads.WorkspaceId} CampaignId: {reprocessLeads.CampaignId} ListId: {reprocessLeads.ListId} ListName: {reprocessLeads.ListName}");
+                    }
 
                 });
             }
             catch (Exception ex)
             {
                 MetricUtils.RecordCounter(MetricConstants.ReprocessLeads.REPROCESS_LEADS_COUNT_ERROR_COUNT);
-                Console.WriteLine($"Reprocess eads - Error: {ex.Message} StackTrace: {ex.StackTrace} Source: {ex.Source}");
+                Console.WriteLine($"Reprocess leads - Error: {ex.Message} StackTrace: {ex.StackTrace} Source: {ex.Source}");
             }
 
             stopWatch.Stop();

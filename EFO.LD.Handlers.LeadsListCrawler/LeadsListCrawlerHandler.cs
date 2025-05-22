@@ -38,45 +38,24 @@ namespace EFO.LD.Handlers.LeadsListCrawler
 
     public class LeadsListCrawlerHandler : ILeadsListItemsHandler
     {
-        AmazonSQSClient _client;
         IMapper _mapper;
-        EfoSettings _efoSettings;
         ICmsSiteListSettings _siteListSettings;
         IAdestraGateway _adestraGateway;
-        IWordPressGateway _wordPressGateway;
         IAdestraRepository _adestraRepository;
-        ISQSPublisher _sqsPublisher;
         IAdestraService _adestraService;
 
         public LeadsListCrawlerHandler(
             IMapper mapper,
-            EfoSettings efoSettings,
             ICmsSiteListSettings siteListSettings,
             IAdestraGateway adestraGateway,
-            IWordPressGateway wordPressGateway,
             IAdestraRepository adestraRepository,
-            ISQSPublisher sqsPublisher,
             IAdestraService adestraService)
         {
             _mapper = mapper;
-            _efoSettings = efoSettings;
             _siteListSettings = siteListSettings;
             _adestraGateway = adestraGateway;
-            _wordPressGateway = wordPressGateway;
             _adestraRepository = adestraRepository;
-            _sqsPublisher = sqsPublisher;
             _adestraService = adestraService;
-
-            var region = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);
-
-            if (!string.IsNullOrWhiteSpace(_efoSettings.AccessKey) && !string.IsNullOrWhiteSpace(_efoSettings.SecretKey) && !string.IsNullOrEmpty(_efoSettings.SessionToken))
-            {
-                _client = new AmazonSQSClient(_efoSettings.AccessKey, _efoSettings.SecretKey, _efoSettings.SessionToken, region);
-            }
-            else
-            {
-                _client = new AmazonSQSClient(region);
-            }
         }
 
         public Task Handle(Func<string, string> resetAlarm)

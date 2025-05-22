@@ -64,9 +64,11 @@ namespace EFO.LD.Handlers.ReprocessLeads
             // Services
             services.AddScoped<IAdestraService, AdestraService>();
             services.AddScoped<ISQSPublisher, SQSPublisher>();
+            services.AddScoped<IReprocessLeadsService, ReprocessLeadsService>();
 
             // Repositories
             services.AddScoped<IAdestraRepository, AdestraRepository>();
+            services.AddScoped<IReprocessLeadsRepository, ReprocessLeadsRepository>();
 
             // Gateways
             services.AddScoped<IAdestraGateway, AdestraGateway>();

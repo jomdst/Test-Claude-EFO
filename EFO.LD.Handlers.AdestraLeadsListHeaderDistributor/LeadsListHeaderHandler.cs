@@ -28,31 +28,22 @@ namespace EFO.LD.Handlers.AdestraLeadsListHeaderDistributor
     public class LeadsListHeaderHandler : ILeadsListHeaderHandler
     {
         IMapper _mapper;
-        EfoSettings _efoSettings;
         ICmsSiteListSettings _siteListSettings;
         IAdestraGateway _adestraGateway;
-        IWordPressGateway _wordPressGateway;
         IAdestraRepository _adestraRepository;
-        ISQSPublisher _sqsPublisher;
         IAdestraService _adestraService;
 
         public LeadsListHeaderHandler(
             IMapper mapper,
-            EfoSettings efoSettings,
             ICmsSiteListSettings siteListSettings,
             IAdestraGateway adestraGateway,
-            IWordPressGateway wordPressGateway,
             IAdestraRepository adestraRepository,
-            ISQSPublisher sqsPublisher,
             IAdestraService adestraService)
         {
             _mapper = mapper;
-            _efoSettings = efoSettings;
             _siteListSettings = siteListSettings;
             _adestraGateway = adestraGateway;
-            _wordPressGateway = wordPressGateway;
             _adestraRepository = adestraRepository;
-            _sqsPublisher = sqsPublisher;
             _adestraService = adestraService;
         }
 
