@@ -147,7 +147,7 @@ namespace EFO.LD.Handlers.ReprocessLeads
                             Console.WriteLine($"SQS Payload - LeadsListHeaderId: {sqsPayload.LeadsListHeaderId} TableId: {sqsPayload.TableId} ListId: {sqsPayload.ListId} ListName: {sqsPayload.ListName} WorkspaceId: {sqsPayload.WorkspaceId} CampaignId: {sqsPayload.CampaignId} LeadsCount: {sqsPayload.ListCount}");
 
                             MetricUtils.RecordCounter(
-                            MetricConstants.AdestraLeadsListHeader.PROCESS_LEADS_LIST_HEADER_COUNT,
+                            MetricConstants.ReprocessLeads.REPROCESS_LEADS_COUNT,
                                 additionalInfo: new Dictionary<string, string> {
                                             { "TableId",  sqsPayload.TableId.ToString()},
                                             { "LeadsListHeaderId", sqsPayload.LeadsListHeaderId.ToString()},
