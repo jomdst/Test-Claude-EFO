@@ -1006,7 +1006,7 @@ Resources:
         ReprocessLeads:
           Type: HttpApi
           Properties:
-            Path: "/api/{proxy+}"
+            Path: "/api/reprocessleads"
             Method: any
             ApiId: !Ref HttpApi
 
