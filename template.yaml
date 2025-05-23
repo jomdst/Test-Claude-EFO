@@ -1003,7 +1003,7 @@ Resources:
         SecurityGroupIds: !Ref VPCSecurityGroupIds
         SubnetIds: !Ref VPCSubnetIds
       Events:
-        DynamicProxy:
+        ReprocessLeads:
           Type: HttpApi
           Properties:
             Path: "/api/{proxy+}"
