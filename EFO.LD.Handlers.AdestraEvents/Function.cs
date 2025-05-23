@@ -1,12 +1,14 @@
 ﻿using Amazon.Lambda.Core;
 using Amazon.Lambda.SQSEvents;
 using AutoMapper;
+using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Transformation;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Adestra;
 using EFO.LD.Lambda.Base;
+using EFO.LD.Repositories.DynamoDB;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
 using EFO.LD.Repositories.EntityFramework.Repositories;
 using EFO.LD.Service;
@@ -63,9 +65,11 @@ namespace EFO.LD.Handlers.AdestraEvents
 
             // Repositories
             services.AddScoped<IAdestraRepository, AdestraRepository>();
+            services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
 
             // Gateways
             services.AddScoped<IAdestraGateway, AdestraGateway>();
+            services.AddScoped<IWordPressGateway, WordPressGateway>();
         }
 
         public void FunctionHandler(SQSEvent evnt, ILambdaContext context)
