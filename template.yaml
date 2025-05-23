@@ -989,6 +989,33 @@ Resources:
       Principal: events.amazonaws.com
       SourceArn: !GetAtt LeadsListCrawlerScheduler.Arn
 
+  ReprocessLeadsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.Handlers.ReprocessLeads
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:   
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+      Handler: "EFO.LD.Handlers.ReprocessLeads::EFO.LD.Handlers.ReprocessLeads.Function::FunctionHandler"      
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
+      Events:
+        DynamicProxy:
+          Type: HttpApi
+          Properties:
+            Path: "/api/{proxy+}"
+            Method: any
+            ApiId: !Ref HttpApi
+
+  ReprocessLeadsFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${ReprocessLeadsFunction}'
+      RetentionInDays: 90
+
   CredentialsSecret:
     Type: AWS::SecretsManager::Secret
     Properties:
