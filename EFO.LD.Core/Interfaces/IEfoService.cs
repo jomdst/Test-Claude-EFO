@@ -21,6 +21,8 @@ namespace EFO.LD.Core.Interfaces
         Task<LeadFileTemplateModel> GetLeadFileTemplate(GetLeadFileTemplateRequestModel request);
         Task<BaseChangeTrackedResponseModel<LeadFileTemplateDto>> UpsertLeadFileTemplate(LeadFileTemplateDto dto);
 
+        Task PublishSQSMessage(string queueUrl, string payload, string title);
+
         JToken GetEntries(int sites, int timeInSeconds, int? campaignId);
         Task PublishSubmissionEntry(EFOSubmissionEntryModel submissionEntry);
 

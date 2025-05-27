@@ -55,7 +55,7 @@ namespace EFO.LD.Handlers.SaveLead
             );
 
             services.AddSingleton<ConvertrSettings>((srv) =>
-                Core.Utils.SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
+                SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
             );
 
             // Services

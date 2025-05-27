@@ -231,26 +231,30 @@ namespace EFO.LD.Service
             return response;
         }
 
-        public async Task PublishSubmissionEntry(EFOSubmissionEntryModel submissionEntry)
+        public async Task PublishSQSMessage(string queueUrl, string payload, string title)
         {
             try
             {
-                var serialized = JsonConvert.SerializeObject(submissionEntry);
+                var req = new SendMessageRequest()
+                {
+                    QueueUrl = queueUrl,
+                    MessageBody = payload
+                };
 
-                var req = new SendMessageRequest();
-                req.QueueUrl = _efoSettings.ProcessLeadQueueUrl;
-                req.MessageBody = serialized;
-
-                LogUtils.LogInfo($"Publishing: {serialized}");
+                LogUtils.LogInfo($"Publishing {title}: {payload}");
                 await _sqsPublisher.PublishMessage(req);
-
-                LogUtils.LogInfo($"Successfully published efo submission entry.");
+                LogUtils.LogInfo($"Successfully published {title}.");
             }
             catch (Exception ex)
             {
                 LogUtils.LogERROR(ex);
                 throw;
             }
+        }
+
+        public async Task PublishSubmissionEntry(EFOSubmissionEntryModel submissionEntry)
+        {
+            await PublishSQSMessage(_efoSettings.ProcessLeadQueueUrl, JsonConvert.SerializeObject(submissionEntry), "EFO submission entry");
         }
 
         #region Lead Processing

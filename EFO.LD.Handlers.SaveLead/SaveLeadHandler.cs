@@ -1,22 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Diagnostics;
 using Amazon;
 using Amazon.Lambda.Core;
 using Amazon.SQS;
 using Amazon.SQS.Model;
 using AutoMapper;
+using EFO.LD.Core.Constants;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Contact;
 using EFO.LD.Core.Settings;
+using EFO.LD.Core.Utils;
 using EFO.LD.Lambda.Base;
 using Newtonsoft.Json;
-using PostmarkDotNet.Model;
 using static Amazon.Lambda.SQSEvents.SQSEvent;
 
 namespace EFO.LD.Handlers.SaveLead
@@ -30,20 +26,24 @@ namespace EFO.LD.Handlers.SaveLead
     {
         private readonly IMapper _mapper;
 
-        AmazonSQSClient _client;
+        private readonly AmazonSQSClient _client;
         private readonly EfoSettings _efoSettings;
+        private readonly ICmsSiteListSettings _siteListSettings;
         private readonly IEfoService _efoService;
         private readonly ICampaignService _campaignService;
+        private CmsSettings _site;
 
         public SaveLeadHandler(
             IMapper mapper,
             EfoSettings efoSettings,
+            ICmsSiteListSettings siteListSettings,
             IEfoService efoService,
             ICampaignService campaignService
             )
         {
             _mapper = mapper;
             _efoSettings = efoSettings;
+            _siteListSettings = siteListSettings;
             _efoService = efoService;
             _campaignService = campaignService;
 
@@ -64,12 +64,25 @@ namespace EFO.LD.Handlers.SaveLead
             Stopwatch stopWatch = new Stopwatch();
             stopWatch.Start();
 
-            Console.WriteLine($"Start Time Processing Lead. MesssageId: {record.MessageId}");
+            Dictionary<string, string> metaData = new Dictionary<string, string>();
+            string eventInfo = string.Empty;
 
-            var message = JsonConvert.DeserializeObject<EntryResultModel>(record.Body);
+            Console.WriteLine($"Save Lead Handler started. MesssageId: {record.MessageId}");
 
             try
             {
+                var message = JsonConvert.DeserializeObject<EntryResultModel>(record.Body);
+
+                _site = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == message.WorkspaceId);
+
+                eventInfo = $"MesssageId: {record.MessageId} WorkspaceId: [{message.WorkspaceId}] CampaignId: [{message.CampaignId}] FormId: [{message.FormId}] Email: [{message.Email}]";
+                metaData = new Dictionary<string, string> {
+                    { "WorkspaceId", message.WorkspaceId.ToString()},
+                    { "CampaignId", message.CampaignId.ToString()},
+                    { "FormId", message.FormId.ToString()},
+                    { "Email", message.Email}
+                };
+
                 if (!message.FormId.HasValue || message.FormId.Value == 0)
                 {
                     Console.WriteLine($"Error. Invalid message. FormId: {(message.FormId.HasValue ? message.FormId.Value : 0)}");
@@ -85,27 +98,46 @@ namespace EFO.LD.Handlers.SaveLead
                     return Task.CompletedTask;
                 }
 
-                // add asset download if it doesn't exist
-                if (string.IsNullOrEmpty(message.AssetDownloaded))
-                {
-                    // TODO: Get AssessDownloaded  (whitepeper title) from Jerome's module
-                }
+                Console.WriteLine($"Processing {eventInfo}");
 
-                ProcessSubmission(message);
+                MetricUtils.TrackDuration(
+                    MetricConstants.SaveLead.SAVE_LEAD_DURATION,
+                    async () =>
+                    {
+                        // add asset download if it doesn't exist
+                        if (string.IsNullOrEmpty(message.AssetDownloaded))
+                        {
+                            // TODO: Get AssetDownloaded  (whitepaper title) from Jerome's module
+                        }
+
+                        ProcessSubmission(message);
+                    });
 
                 DeleteMessage(record.ReceiptHandle);
+
+                MetricUtils.RecordCounter(MetricConstants.SaveLead.SAVE_LEAD_PROCESSED, metaData);
             }
-            catch (Exception error)
+            catch (Exception ex)
             {
-                Console.WriteLine($"WPSubmission Error - {error.Message}");
+                MetricUtils.RecordCounter(MetricConstants.SaveLead.SAVE_LEAD_ERROR, metaData);
+
+                var errrorMessage = (ex is RestServerSideException) ? $"{((RestServerSideException)ex).Content}. status[{((RestServerSideException)ex).HttpCode}]. {ex.Message}" : ex.Message;
+                Console.WriteLine($"Error executing record[{JsonConvert.SerializeObject(record)}]. Exception: {errrorMessage}, StackTrace: {ex.StackTrace}]");
 
                 // Send to DLQ
-                _efoService.PublishWPSubmissionDLQ(message).GetAwaiter().GetResult();
-
-                Console.WriteLine($"Successfully published to WPSubmissionDLQ MesssageId: {record.MessageId} Email: {message.Email} CampaignId: {message.CampaignId} FormId: {message.FormId}");
-
-                // Delete this message if published to DLQ successfully
+                _efoService.PublishSQSMessage(_site.SaveLeadDLQQueueUrl, record.Body, "SaveLead DLQ");
+            }
+            finally
+            {
+                Console.WriteLine($"Deleting message with {eventInfo}");
                 DeleteMessage(record.ReceiptHandle);
+                Console.WriteLine($"Deleted message with {eventInfo}");
+
+                stopWatch.Stop();
+
+                double durationInSecods = stopWatch.Elapsed.TotalSeconds;
+
+                LogUtils.LogInfo($"Save Lead Handler finished. {eventInfo} ElapsedInSeconds: [{durationInSecods}].");
             }
 
             return Task.CompletedTask;
@@ -219,12 +251,13 @@ namespace EFO.LD.Handlers.SaveLead
                                 // Publish to SQS
                                 var payload = new EFOSubmissionEntryModel()
                                 {
+                                    WorkspaceId = message.WorkspaceId,
                                     CampaignId = updateSubmission.Data.CampaignId,
                                     FormId = updateSubmission.Data.FormId,
                                     Email = updateSubmission.Data.Email
                                 };
 
-                                _efoService.PublishSubmissionEntry(payload).GetAwaiter().GetResult();
+                                _efoService.PublishSQSMessage(_site.ProcessLeadQueueUrl, JsonConvert.SerializeObject(payload), "EFO submission entry").GetAwaiter().GetResult();
 
                                 Console.WriteLine($"Successfully published efo submission entry CampaignId : {updateSubmission.Data.CampaignId} Email: {updateSubmission.Data.Email} FormId: {submission.Data.FormId}.");
                             }
@@ -293,15 +326,13 @@ namespace EFO.LD.Handlers.SaveLead
 
         private void DeleteMessage(string receiptHandle)
         {
-            DeleteMessageRequest request = new DeleteMessageRequest();
-
             _client.DeleteMessageAsync(new DeleteMessageRequest
             {
-                QueueUrl = _efoSettings.AdestraQueueUrl,
+                QueueUrl = _site.SaveLeadQueueUrl,
                 ReceiptHandle = receiptHandle
             });
 
-            Console.WriteLine($"Successfully deleted message. ReceiptID: {receiptHandle}");
+            Console.WriteLine($"Successfully deleted message. ReceiptID: {receiptHandle} from {_site.SaveLeadQueueUrl}");
         }
     }
 }

@@ -198,6 +198,8 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
                                     else
                                     {
                                         Console.WriteLine($"Adestra leads list item lead exist - ContactId: {leadItem.ContactId} Email: {lead.Email} ListName: {message.ListName} ListId: {leadItem.ListId} WorkspaceId: {leadItem.WorkspaceId} CampaignId: {leadItem.CampaignId}");
+                                    
+                                        // TODO: if reprocess still send the existing record in the queue
                                     }
 
                                     MetricUtils.RecordCounter(

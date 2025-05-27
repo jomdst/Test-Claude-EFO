@@ -18,6 +18,15 @@ namespace EFO.LD.Core.Constants
             public static string PROCESS_LEAD_GENERAL_ERROR_COUNT = "PROCESS_LEAD_GENERAL_ERROR_COUNT";
         }
 
+        public sealed class SaveLead
+        {
+            public static string SAVE_LEAD_TRIGGERED = "SAVE_LEAD_EVENT_TRIGGERED";
+            public static string SAVE_LEAD_METADATA = "SAVE_LEAD_METADATA";
+            public static string SAVE_LEAD_PROCESSED = "SAVE_LEAD_PROCESSED";
+            public static string SAVE_LEAD_DURATION = "SAVE_LEAD_DURATION";
+            public static string SAVE_LEAD_ERROR = "SAVE_LEAD_ERROR";
+        }
+
         public sealed class AdestraLeadsListHeader
         {
             public static string PROCESS_LEADS_LIST_HEADER_COUNT = "PROCESS_LEADS_LIST_HEADER_COUNT";
