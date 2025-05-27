@@ -67,7 +67,7 @@ namespace EFO.LD.Handlers.SaveLead
             Dictionary<string, string> metaData = new Dictionary<string, string>();
             string eventInfo = string.Empty;
 
-            Console.WriteLine($"Start Saving Lead. MesssageId: {record.MessageId}");
+            Console.WriteLine($"Save Lead Handler started. MesssageId: {record.MessageId}");
 
             try
             {
@@ -75,7 +75,7 @@ namespace EFO.LD.Handlers.SaveLead
 
                 _site = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == message.WorkspaceId);
 
-                eventInfo = $"MesssageId: {record.MessageId} WorkspaceId: [{message.WorkspaceId}] CampaignId: [{message.CampaignId}] LaunchId: [{message.FormId}] Email: [{message.Email}]";
+                eventInfo = $"MesssageId: {record.MessageId} WorkspaceId: [{message.WorkspaceId}] CampaignId: [{message.CampaignId}] FormId: [{message.FormId}] Email: [{message.Email}]";
                 metaData = new Dictionary<string, string> {
                     { "WorkspaceId", message.WorkspaceId.ToString()},
                     { "CampaignId", message.CampaignId.ToString()},
@@ -98,6 +98,8 @@ namespace EFO.LD.Handlers.SaveLead
                     return Task.CompletedTask;
                 }
 
+                Console.WriteLine($"Processing {eventInfo}");
+
                 MetricUtils.TrackDuration(
                     MetricConstants.SaveLead.SAVE_LEAD_DURATION,
                     async () =>
@@ -115,17 +117,27 @@ namespace EFO.LD.Handlers.SaveLead
 
                 MetricUtils.RecordCounter(MetricConstants.SaveLead.SAVE_LEAD_PROCESSED, metaData);
             }
-            catch (Exception error)
+            catch (Exception ex)
             {
                 MetricUtils.RecordCounter(MetricConstants.SaveLead.SAVE_LEAD_ERROR, metaData);
 
-                Console.WriteLine($"Error: {eventInfo} - {error.Message}");
+                var errrorMessage = (ex is RestServerSideException) ? $"{((RestServerSideException)ex).Content}. status[{((RestServerSideException)ex).HttpCode}]. {ex.Message}" : ex.Message;
+                Console.WriteLine($"Error executing record[{JsonConvert.SerializeObject(record)}]. Exception: {errrorMessage}, StackTrace: {ex.StackTrace}]");
 
                 // Send to DLQ
                 _efoService.PublishSQSMessage(_site.SaveLeadDLQQueueUrl, record.Body, "SaveLead DLQ");
-
-                // Delete this message if published to DLQ successfully
+            }
+            finally
+            {
+                Console.WriteLine($"Deleting message with {eventInfo}");
                 DeleteMessage(record.ReceiptHandle);
+                Console.WriteLine($"Deleted message with {eventInfo}");
+
+                stopWatch.Stop();
+
+                double durationInSecods = stopWatch.Elapsed.TotalSeconds;
+
+                LogUtils.LogInfo($"Save Lead Handler finished. {eventInfo} ElapsedInSeconds: [{durationInSecods}].");
             }
 
             return Task.CompletedTask;
@@ -239,6 +251,7 @@ namespace EFO.LD.Handlers.SaveLead
                                 // Publish to SQS
                                 var payload = new EFOSubmissionEntryModel()
                                 {
+                                    WorkspaceId = message.WorkspaceId,
                                     CampaignId = updateSubmission.Data.CampaignId,
                                     FormId = updateSubmission.Data.FormId,
                                     Email = updateSubmission.Data.Email

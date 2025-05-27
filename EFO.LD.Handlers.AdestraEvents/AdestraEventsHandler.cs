@@ -33,7 +33,7 @@ namespace EFO.LD.Handlers.AdestraEvents
         public AdestraEventsHandler(
             EfoSettings efoSettings,
             ICmsSiteListSettings siteListSettings,
-            IEfoService efoService, 
+            IEfoService efoService,
             IAdestraService adestraService)
         {
             _efoSettings = efoSettings;
@@ -57,12 +57,11 @@ namespace EFO.LD.Handlers.AdestraEvents
         {
             var stopWatch = new Stopwatch();
             stopWatch.Start();
-            double durationInSecods;
 
             Dictionary<string, string> metaData = new Dictionary<string, string>();
             string eventInfo = string.Empty;
 
-            LogUtils.LogInfo($"Adestra Event Handler started.");
+            Console.WriteLine($"Adestra Event Handler started. MesssageId: {record.MessageId}");
 
             try
             {
@@ -124,7 +123,7 @@ namespace EFO.LD.Handlers.AdestraEvents
                                 {
                                     cq2Response = HttpUtility.ParseQueryString(adestraEventModel.LinkUrl).Get("cq2");
                                 }
-                                else 
+                                else
                                 {
                                     LogUtils.LogInfo($"CQ2 not found {eventInfo}");
                                 }
@@ -163,9 +162,6 @@ namespace EFO.LD.Handlers.AdestraEvents
 
                 // Send to DLQ
                 _efoService.PublishSQSMessage(_site.ProcessAdestaEventDLQQueueUrl, JsonConvert.SerializeObject(record.Body), "AdestraEvent DLQ");
-
-                // Delete this message if published to DLQ successfully
-                DeleteMessage(record.ReceiptHandle);
             }
             finally
             {
@@ -175,11 +171,11 @@ namespace EFO.LD.Handlers.AdestraEvents
 
                 stopWatch.Stop();
 
-                durationInSecods = stopWatch.Elapsed.TotalSeconds;
+                double durationInSecods = stopWatch.Elapsed.TotalSeconds;
 
                 LogUtils.LogInfo($"Adestra Event Handler finished. {eventInfo} ElapsedInSeconds: [{durationInSecods}].");
             }
-            
+
             return Task.CompletedTask;
         }
 

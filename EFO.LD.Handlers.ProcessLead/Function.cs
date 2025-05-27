@@ -48,12 +48,20 @@ namespace EFO.LD.Handlers.ProcessLead
             var efoSettings = ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings");
             services.AddSingleton<EfoSettings>(efoSettings);
 
+            services.AddSingleton<ICmsSiteListSettings>((srv) =>
+               ConfigurationFactory.GetConfig<CmsSiteListSettings>("CmsSiteListSettings")
+            );
+
+            services.AddSingleton<ICmsSiteListSettings>((srv) =>
+                SecretManagerHelper.GetAwsSecret<CmsSiteListSettings>(efoSettings.SiteSettingsSecretName).GetAwaiter().GetResult()
+            );
+
             services.AddSingleton<ContactSettings>((srv) =>
-                Core.Utils.SecretManagerHelper.GetAwsSecret<ContactSettings>(efoSettings.ContactCredentialsSecretName).GetAwaiter().GetResult()
+                SecretManagerHelper.GetAwsSecret<ContactSettings>(efoSettings.ContactCredentialsSecretName).GetAwaiter().GetResult()
             );
 
             services.AddSingleton<ConvertrSettings>((srv) =>
-                Core.Utils.SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()            
+                SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
             );
 
             // Handlers

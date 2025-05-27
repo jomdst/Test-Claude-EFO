@@ -8,6 +8,7 @@ namespace EFO.LD.Core.Models
 {
     public class EFOSubmissionEntryModel
     {
+        public int WorkspaceId { get; set; }
         public int CampaignId { get; set; }
         public int FormId { get; set; }
         public string Email { get; set; }
