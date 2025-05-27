@@ -10,9 +10,7 @@ using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Adestra;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
-using EFO.LD.Gateways.Adestra;
 using EFO.LD.Lambda.Base;
-using EFO.LD.Service;
 using Newtonsoft.Json;
 using static Amazon.Lambda.SQSEvents.SQSEvent;
 
@@ -25,15 +23,21 @@ namespace EFO.LD.Handlers.AdestraEvents
 
     public class AdestraEventsHandler : IAdestraEventsHandler
     {
-        AmazonSQSClient _client;
+        private readonly AmazonSQSClient _client;
+        private readonly EfoSettings _efoSettings;
+        private readonly ICmsSiteListSettings _siteListSettings;
+        private readonly IAdestraService _adestraService;
+        private readonly IEfoService _efoService;
+        private CmsSettings _site;
 
-        EfoSettings _efoSettings;
-        IAdestraService _adestraService;
-        IEfoService _efoService;
-
-        public AdestraEventsHandler(EfoSettings efoSettings, IEfoService efoService, IAdestraService adestraService)
+        public AdestraEventsHandler(
+            EfoSettings efoSettings,
+            ICmsSiteListSettings siteListSettings,
+            IEfoService efoService, 
+            IAdestraService adestraService)
         {
             _efoSettings = efoSettings;
+            _siteListSettings = siteListSettings;
             _adestraService = adestraService;
             _efoService = efoService;
 
@@ -63,6 +67,8 @@ namespace EFO.LD.Handlers.AdestraEvents
             try
             {
                 var message = JsonConvert.DeserializeObject<AdestraEventPublishModel>(record.Body);
+
+                _site = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == message.WorkspaceId);
 
                 if (message == null)
                 {
@@ -140,7 +146,7 @@ namespace EFO.LD.Handlers.AdestraEvents
 
                             entry.JsonResult = JsonConvert.SerializeObject(entry);
 
-                            await _efoService.PublishEfoEntry(entry);
+                            await _efoService.PublishSQSMessage(_site.SaveLeadQueueUrl, JsonConvert.SerializeObject(entry), "SaveLead entry");
                         }
 
                         Console.WriteLine($"Done Processing  {eventInfo}.");
@@ -154,6 +160,12 @@ namespace EFO.LD.Handlers.AdestraEvents
 
                 var errrorMessage = (ex is RestServerSideException) ? $"{((RestServerSideException)ex).Content}. status[{((RestServerSideException)ex).HttpCode}]. {ex.Message}" : ex.Message;
                 Console.WriteLine($"Error executing record[{JsonConvert.SerializeObject(record)}]. Exception: {errrorMessage}, StackTrace: {ex.StackTrace}]");
+
+                // Send to DLQ
+                _efoService.PublishSQSMessage(_site.ProcessAdestaEventDLQQueueUrl, JsonConvert.SerializeObject(record.Body), "AdestraEvent DLQ");
+
+                // Delete this message if published to DLQ successfully
+                DeleteMessage(record.ReceiptHandle);
             }
             finally
             {
@@ -173,13 +185,13 @@ namespace EFO.LD.Handlers.AdestraEvents
 
         private void DeleteMessage(string receiptHandle)
         {
-            DeleteMessageRequest request = new DeleteMessageRequest();
-
             _client.DeleteMessageAsync(new DeleteMessageRequest
             {
-                QueueUrl = _efoSettings.ProcessLeadQueueUrl,
+                QueueUrl = _site.ProcessAdestaEventQueueUrl,
                 ReceiptHandle = receiptHandle
             });
+
+            Console.WriteLine($"Successfully deleted message. ReceiptID: {receiptHandle} from {_site.ProcessAdestaEventQueueUrl}");
         }
     }
 }
