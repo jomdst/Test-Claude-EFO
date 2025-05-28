@@ -60,6 +60,10 @@ namespace EFO.LD.Handlers.SaveLead
                 SecretManagerHelper.GetAwsSecret<CmsSiteListSettings>(efoSettings.SiteSettingsSecretName).GetAwaiter().GetResult()
             );
 
+            services.AddSingleton<ContactSettings>((srv) =>
+                SecretManagerHelper.GetAwsSecret<ContactSettings>(efoSettings.ContactCredentialsSecretName).GetAwaiter().GetResult()
+            );
+
             services.AddSingleton<ConvertrSettings>((srv) =>
                 SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
             );
