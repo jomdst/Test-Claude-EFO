@@ -170,13 +170,20 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                     // get the adestra campaign ids with 2nd touch
                                     var ids = secondTouchCampaigns.Select(w => w.Id).Distinct().ToList();
 
-                                    // get all 2nd touch launch ids
-                                    var launchesIds = _adestraGateway.GetLaunchesByCampaignId(ids);
-
-                                    if (launchesIds.Launches.Any())
+                                    for (int i = 1; i <= 30; i++)
                                     {
-                                        // add all lauchIds into the list
-                                        secondTouchLaunchIds.AddRange(launchesIds.Launches.Select(s => s.Id));
+                                        // get all 2nd touch launch ids
+                                        var launchesIds = _adestraGateway.GetLaunchesByCampaignId(ids, i);
+
+                                        if (launchesIds.Launches.Any())
+                                        {
+                                            // add all lauchIds into the list
+                                            secondTouchLaunchIds.AddRange(launchesIds.Launches.Select(s => s.Id));
+                                        }
+                                        else
+                                        {
+                                            break;
+                                        }
                                     }
 
                                     // set the 2nd touch to true
@@ -275,7 +282,6 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                                                 AdestraSearchModel cq2Link = null;
 
-                                                int counter = 1;
                                                 for (int i = 1; i <= 30; i++)
                                                 {
                                                     var cq2Event = _adestraGateway.GetEventsByContactId(message.ContactId, i);
@@ -332,7 +338,6 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                                                 AdestraSearchModel cq1Link = null;
 
-                                                int counter = 1;
                                                 for (int i = 1; i <= 30; i++)
                                                 {
                                                     var cq1Event = _adestraGateway.GetEventsByContactId(message.ContactId, i);
@@ -368,7 +373,6 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                             if (isSecondTouch && secondTouchLaunchIds.Any())
                                             {
 
-                                                int counter = 1;
                                                 for (int i = 1; i <= 30; i++)
                                                 {
                                                     var secondTouchEvents = _adestraGateway.GetEventsByContactIdAndLaunchIds(message.ContactId, i, secondTouchLaunchIds);

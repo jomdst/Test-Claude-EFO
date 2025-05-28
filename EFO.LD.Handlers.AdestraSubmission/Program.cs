@@ -30,7 +30,7 @@ namespace EFO.LD.Handlers.AdestraSubmission
                 evnt.Records.Add(new SQSMessage
                 {
                     MessageId = "aa619a2b-c091-4caa-90ff-ec43129b9d6a",
-                    Body = "{\"ContactId\":13594261,\"LaunchId\":33330,\"LinkUrl\":\"https://softwaretrends.com/whitepaper/cash-flow-management-for-small-business-owners/?ddg=ccc2e10a94154dacbfe8be4ba94e0885&frm=14114&utm_source=adestra&utm_medium=email&utm_id=72316&em=$AMF_FIELD_email$\",\"WorkspaceId\":25,\"WordpressEndpoint\":\"https://sqa.softwaretrends.com/wp-json/\"}",
+                    Body = "{\"ContactId\":18345997,\"LaunchId\":34233,\"LinkUrl\":\"https://theenterpriseguide.com/whitepaper/the-definitive-guide-to-onboarding-8/?ddg=675fc1aea4434ce88fd0efecfa8a5885&frm=14032&utm_source=adestra&utm_medium=email&utm_id=72561&em=$AMF_FIELD_email$&cq1=Compliance_and_regulatory_issues\",\"WorkspaceId\":26,\"WordpressEndpoint\":\"https://sqa.theenterpriseguide.com/wp-json/\"}",
                     Attributes = new Dictionary<string, string>()
                     {
                         {
