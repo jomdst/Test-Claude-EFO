@@ -32,6 +32,9 @@ namespace EFO.LD.Core.Models
         [JsonProperty(PropertyName = "cq_response2__c")]
         public string Cq2Response { get; set; }
 
+        [JsonProperty(PropertyName = "2nd_touch_timestamp")]
+        public DateTime? SecondTouchTimestamp { get; set; }
+
         public string JsonResult { get; set; }
         public bool? IsReprocessedLead { get; set; }
     }
