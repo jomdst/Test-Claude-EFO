@@ -195,7 +195,6 @@ namespace EFO.LD.Handlers.SaveLead
                 {
                     Console.WriteLine($"Successfully Inserted EFO Submission Entry. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email} FormId: {submission.Data.FormId}");
 
-                    // TODO: CALL John Wallace API
                     var contactPayload = new EFO.LD.Core.Models.Contact.ContactRequestModel
                     {
                         Email = submission.Data.Email,
