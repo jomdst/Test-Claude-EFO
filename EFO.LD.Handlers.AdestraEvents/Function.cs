@@ -7,6 +7,7 @@ using EFO.LD.Core.Settings;
 using EFO.LD.Core.Transformation;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Adestra;
+using EFO.LD.Gateways.Convertr;
 using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.DynamoDB;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
@@ -70,6 +71,7 @@ namespace EFO.LD.Handlers.AdestraEvents
             // Gateways
             services.AddScoped<IAdestraGateway, AdestraGateway>();
             services.AddScoped<IWordPressGateway, WordPressGateway>();
+            services.AddScoped<IConvertrGateway, ConvertrGateway>();
         }
 
         public void FunctionHandler(SQSEvent evnt, ILambdaContext context)

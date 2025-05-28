@@ -6,11 +6,17 @@ using System.Threading.Tasks;
 using Amazon.Lambda.Core;
 using Amazon.Lambda.SQSEvents;
 using AutoMapper;
+using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Transformation;
 using EFO.LD.Core.Utils;
+using EFO.LD.Gateways.Adestra;
+using EFO.LD.Gateways.Convertr;
 using EFO.LD.Lambda.Base;
+using EFO.LD.Repositories.DynamoDB;
+using EFO.LD.Repositories.EntityFramework.Interfaces;
+using EFO.LD.Repositories.EntityFramework.Repositories;
 using EFO.LD.Service;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -58,13 +64,23 @@ namespace EFO.LD.Handlers.SaveLead
                 SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
             );
 
+            // Handlers
+            services.AddScoped<ISaveLeadHandler, SaveLeadHandler>();
+
             // Services
             services.AddScoped<IEfoService, EfoService>();
             services.AddScoped<ISQSPublisher, SQSPublisher>();
             services.AddScoped<ICampaignService, CampaignService>();
+            services.AddScoped<IAdestraService, AdestraService>();
+            
+            // Repositories
+            services.AddScoped<IAdestraRepository, AdestraRepository>();
+            services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
 
-            // Handlers
-            services.AddScoped<ISaveLeadHandler, SaveLeadHandler>();
+            // Gateways
+            services.AddScoped<IAdestraGateway, AdestraGateway>();
+            services.AddScoped<IWordPressGateway, WordPressGateway>();
+            services.AddScoped<IConvertrGateway, ConvertrGateway>();
         }
 
         public void FunctionHandler(SQSEvent evnt, ILambdaContext context)
