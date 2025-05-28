@@ -549,7 +549,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                     var f_publishedDate = formFields.Where(w => w.Name.ToLower() == "publisher_created_date__c").FirstOrDefault();
                                                     var f_assetDownloaded = formFields.Where(w => w.Name.ToLower() == "asset_downloaded__c").FirstOrDefault();
                                                     var f_linkUrl = formFields.Where(w => w.Name.ToLower() == "link_url").FirstOrDefault();
-                                                    var f_2ndTouch = formFields.Where(w => w.Name.ToLower() == "2nd_touch_timestamp").FirstOrDefault();
+                                                    var f_2ndTouch = formFields.Where(w => w.Name.ToLower() == "second_touch_timestamp__c").FirstOrDefault();
 
                                                     if (f_Id == null)
                                                     {
