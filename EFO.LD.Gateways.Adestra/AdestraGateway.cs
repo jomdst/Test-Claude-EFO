@@ -8,6 +8,7 @@ using Polly;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.NetworkInformation;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -161,7 +162,7 @@ namespace EFO.LD.Gateways.Adestra
             return response;
         }
 
-        public AdestraLaunchListModel GetLaunchesByCampaignId(List<int> campaignIds)
+        public AdestraLaunchListModel GetLaunchesByCampaignId(List<int> campaignIds, int page)
         {
             AdestraLaunchListModel response = null;
 
@@ -197,7 +198,7 @@ namespace EFO.LD.Gateways.Adestra
                        {
                            return WebApiHelper.GetRestData<AdestraLaunchListModel>(
                            _efoSettings.AdestraApiUrl,
-                           $"/launches?{searchPayload}",
+                           $"/launches?{searchPayload}&paging:page={page}",
                            _authHeaders);
                        });
 
