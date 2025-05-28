@@ -126,7 +126,7 @@ namespace EFO.LD.API.Controller
             {
                 var dtoMap = _mapper.Map<LeadFileTemplateDto>(request);
 
-                var response = _efoService.UpsertLeadFileTemplate(dtoMap);
+                var response = _efoService.UpsertLeadFileTemplate(dtoMap).GetAwaiter().GetResult();
 
                 return Ok(response);
             }
