@@ -495,8 +495,8 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                                                          new FormFieldModel()
                                                          {
-                                                            Name = "2nd_touch_timestamp",
-                                                            FieldKey = $"{newForm.Id}_2nd_touch_timestamp",
+                                                            Name = "second_touch_timestamp__c",
+                                                            FieldKey = $"{newForm.Id}_second_touch_timestamp__c",
                                                             Text = "text"
                                                          }
                                                     };
@@ -626,8 +626,8 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                     {
                                                         var u_2ndTouch = new FormFieldModel()
                                                         {
-                                                            Name = "2nd_touch_timestamp",
-                                                            FieldKey = $"{formId}_2nd_touch_timestamp",
+                                                            Name = "second_touch_timestamp__c",
+                                                            FieldKey = $"{formId}_second_touch_timestamp__c",
                                                             Text = "text"
                                                         };
 
