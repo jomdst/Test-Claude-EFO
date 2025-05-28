@@ -167,18 +167,19 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                     // filtered campaigns get 2nd touch only
                                     secondTouchCampaigns = campaigns.Campaigns.Where(w => w.Name.ToLower().Contains("2nd touch")).ToList();
 
-                                    // get all 2nd touch launch ids
-
+                                    // get the adestra campaign ids with 2nd touch
                                     var ids = secondTouchCampaigns.Select(w => w.Id).Distinct().ToList();
 
+                                    // get all 2nd touch launch ids
                                     var launchesIds = _adestraGateway.GetLaunchesByCampaignId(ids);
 
                                     if (launchesIds.Launches.Any())
                                     {
+                                        // add all lauchIds into the list
                                         secondTouchLaunchIds.AddRange(launchesIds.Launches.Select(s => s.Id));
                                     }
 
-                                    // get the 2nd touch timestamp
+                                    // set the 2nd touch to true
                                     isSecondTouch = true;
                                 }
                             }
@@ -377,7 +378,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                         break;
                                                     }
 
-                                                    // get the latest link url contains .pdf file witch was the downloaded file 
+                                                    // get the latest link url contains .pdf file which was the downloaded file 
                                                     var secondTouch = secondTouchEvents
                                                                       .Events
                                                                       .Where(w => w.LinkUrl.ToLower().Contains(".pdf"))
