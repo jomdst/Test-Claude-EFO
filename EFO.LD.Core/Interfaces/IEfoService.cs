@@ -45,5 +45,7 @@ namespace EFO.LD.Core.Interfaces
         List<string> ReadQueueMessages(SQSReadQueueMessageRequestModel request);
 
         Task PublishWPSubmissionDLQ(EntryResultModel entry);
+
+        string GetWhitepaperTitle(int campaignId, int whitepaperId, int siteId);
     }
 }

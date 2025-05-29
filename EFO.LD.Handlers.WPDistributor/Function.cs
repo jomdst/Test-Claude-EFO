@@ -77,7 +77,6 @@ namespace EFO.LD.Handlers.WPDistributor
             services.AddScoped<ILeadReprocessingRepository, LeadReprocessingRepository>();
 
             // Gateways
-            services.AddScoped<IContentHubGateway, ContentHubGateway>();
             services.AddScoped<IWordPressGateway, WordPressGateway>();
             services.AddScoped<IConvertrGateway, ConvertrGateway>();
         }

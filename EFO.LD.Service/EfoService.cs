@@ -1,10 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
-using System.Web;
 using Amazon;
 using Amazon.EventBridge;
 using Amazon.EventBridge.Model;
@@ -16,13 +14,11 @@ using EFO.LD.Core.Dto;
 using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
-using EFO.LD.Core.Models.Adestra;
 using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Models.SQS;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Convertr;
-using EFO.LD.Repositories.EntityFramework.Entities;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -924,26 +920,20 @@ namespace EFO.LD.Service
             }
         }
 
-        public void GetDownloadedAsset(EntryResultModel entry)
+        public string GetWhitepaperTitle(int campaignId, int whitepaperId, int siteId)
         {
-            // get ddg id
-            if (entry.LinkUrl.Contains("ddg"))
+            var whitepapers = _adestraRepository.SearchWhitepaper(campaignId, whitepaperId, siteId);
+
+            if (whitepapers != null)
             {
-                var ddgId = HttpUtility.ParseQueryString(entry.LinkUrl).Get("ddg");
-
-                //get form
-
-                //var whitepapers = _adestraRepository.SearchWhitepaper(entry.CampaignId, whitepaperId, entry.WorkspaceId);
-
-                //if (whitepapers != null)
-                //{
-                //    entry.AssetDownloaded = whitepapers.FirstOrDefault()?.Title;
-                //}
+                return whitepapers.FirstOrDefault()?.Title;
             }
-            //else
-            //{
-            //    // try another way?
-            //}
+            else
+            {
+                LogUtils.LogInfo($"Unableto find whitepaper for CampaignId:[{campaignId}] WhitepaperId:[{whitepaperId}] SiteId:[{siteId}].");
+            }
+
+            return string.Empty;
         }
     }
 }
