@@ -57,7 +57,6 @@ namespace EFO.LD.API.Loaders
             );
 
             // Services
-            services.AddScoped<IContactService, ContactService>();
             services.AddScoped<IEfoService, EfoService>();
             services.AddScoped<ISQSPublisher, SQSPublisher>();
             services.AddScoped<ILeadFile, LeadFileService>();

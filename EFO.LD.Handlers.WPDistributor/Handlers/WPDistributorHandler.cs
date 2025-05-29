@@ -1,28 +1,15 @@
-﻿using AutoMapper;
-using DSG.Analaytics.Gateways.WordPress;
-using EFO.LD.Core.Constants;
+﻿using System.Diagnostics;
+using System.Text.RegularExpressions;
+using EFO.LD.Core.Dto;
+using EFO.LD.Core.Dto.Base;
+using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
-using EFO.LD.Core.Models.ContentHub;
-using EFO.LD.Core.Models.Convertr;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Settings;
-using EFO.LD.Gateways.Contact;
 using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
-using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using System.Web;
-using EFO.LD.Core.Enums;
-using EFO.LD.Core.Dto.Base;
-using EFO.LD.Core.Dto;
-using Microsoft.EntityFrameworkCore.Design;
+using Newtonsoft.Json.Linq;
 
 
 namespace EFO.LD.Handlers.WPDistributor.Handlers
@@ -34,40 +21,20 @@ namespace EFO.LD.Handlers.WPDistributor.Handlers
 
     public class WPDistributorHandler : IWPDistributorHandler
     {
-        private readonly IMapper _mapper;
-
         private readonly EfoSettings _efoSettings;
-
         private readonly IEfoService _efoService;
-        private readonly ISQSPublisher _sqsPublisher;
-        private readonly IContactGateway _contactGateway;
-        private readonly IWordPressGateway _wordPressGateway;
-        private readonly ICampaignRepository _campaignRepository;
-        private readonly ICampaignService _campaignService;
         private readonly IAdestraRepository _adestraRepository;
         private readonly ILeadReprocessingRepository _leadReprocessingRepository;
 
         public WPDistributorHandler(
-            IMapper mapper,
             EfoSettings efoSettings,
             IEfoService efoService,
-            ISQSPublisher sqsPublisher,
-            IContactGateway contactGateway,
-            IWordPressGateway wordPressGateway,
-            ICampaignRepository campaignRepository,
-            ICampaignService campaignService,
             IAdestraRepository adestraRepository,
             ILeadReprocessingRepository leadReprocessingRepository
             )
         {
-            _mapper = mapper;
             _efoSettings = efoSettings;
             _efoService = efoService;
-            _sqsPublisher = sqsPublisher;
-            _contactGateway = contactGateway;
-            _wordPressGateway = wordPressGateway;
-            _campaignRepository = campaignRepository;
-            _campaignService = campaignService;
             _adestraRepository = adestraRepository;
             _leadReprocessingRepository = leadReprocessingRepository;
         }

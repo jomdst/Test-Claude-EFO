@@ -6,6 +6,7 @@ using EFO.LD.Core.Settings;
 using EFO.LD.Core.Transformation;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Contact;
+using EFO.LD.Gateways.ContentHub;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Handlers.WPDistributor.Handlers;
 using EFO.LD.Lambda.Base;
@@ -66,7 +67,6 @@ namespace EFO.LD.Handlers.WPDistributor
 
             // Services
             services.AddScoped<IEfoService, EfoService>();
-            services.AddScoped<IContactService, ContactService>();
             services.AddScoped<ISQSPublisher, SQSPublisher>();
             services.AddScoped<ICampaignService, CampaignService>();
 
@@ -77,7 +77,7 @@ namespace EFO.LD.Handlers.WPDistributor
             services.AddScoped<ILeadReprocessingRepository, LeadReprocessingRepository>();
 
             // Gateways
-            services.AddScoped<IContactGateway, ContactGateway>();
+            services.AddScoped<IContentHubGateway, ContentHubGateway>();
             services.AddScoped<IWordPressGateway, WordPressGateway>();
             services.AddScoped<IConvertrGateway, ConvertrGateway>();
         }

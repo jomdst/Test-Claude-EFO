@@ -1169,7 +1169,7 @@ Resources:
     Type: AWS::Events::Rule
     Properties:
       Name: !Sub 'leads-list-crawler-scheduler-${AppEnvironment}'
-      ScheduleExpression: "cron(*/5 * ? * MON,TUE,WED,THU,FRI,SAT,SUN *)"
+      ScheduleExpression: "cron(*/10 * ? * MON,TUE,WED,THU,FRI,SAT,SUN *)"
       State: "ENABLED"
       Targets: 
         - Arn: !GetAtt LeadsListCrawlerFunction.Arn
