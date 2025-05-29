@@ -1,11 +1,10 @@
-﻿using EFO.LD.Core.Dto;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq.Expressions;
+using EFO.LD.Core.Dto;
 using EFO.LD.Core.Dto.Base;
 using EFO.LD.Repositories.EntityFramework.Base;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using EFO.LD.Repositories.EntityFramework.Entities;
 
 namespace EFO.LD.Repositories.EntityFramework.Interfaces
 {
@@ -42,10 +41,15 @@ namespace EFO.LD.Repositories.EntityFramework.Interfaces
         PaginatedResultDto<AdestraEventDto> GetAdestraEvents(PaginationDto dto);
         AdestraEventDto GetAdestraEvent(int id);
         AdestraEventDto GetAdestraEvent(int workspaceId, int launchId, int contactId);
+        AdestraEventDto CreateOrUpdateAdestraEvent(AdestraEventDto dto);
         AdestraEventDto AddAdestraEvent(AdestraEventDto dto);
         AdestraEventDto UpdateAdestraEvent(AdestraEventDto dto);
 
         LeadsListCrawlerDto AddLeadsListCrawler(LeadsListCrawlerDto dto);
         LeadsListCrawlerDto GetLatestLeadsListCrawler();
+
+        List<WhitepaperDto> SearchWhitepaper(int campaignId, int whitepaperId);
+        List<WhitepaperDto> SearchWhitepaper(int campaignId, int whitepaperId, int siteId);
+        List<WhitepaperDto> SearchWhitepaper(Expression<Func<Whitepaper, bool>> exppression);
     }
 }

@@ -3,11 +3,6 @@ using EFO.LD.Repositories.EntityFramework.Entities;
 using EFO.LD.Repositories.EntityFramework.Mappings.Base;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EFO.LD.Repositories.EntityFramework.Mappings
 {
@@ -26,7 +21,6 @@ namespace EFO.LD.Repositories.EntityFramework.Mappings
             builder.Property(t => t.EventType).HasColumnName("event_type");            
             builder.Property(t => t.TimeStamp).HasColumnName("time_stamp");
             builder.Property(t => t.LinkUrl).HasColumnName("link_url");
-
 
             base.Configure(builder);
         }
