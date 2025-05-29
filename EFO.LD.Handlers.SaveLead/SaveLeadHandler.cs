@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Web;
 using Amazon;
 using Amazon.Lambda.Core;
 using Amazon.SQS;
@@ -11,6 +12,7 @@ using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Contact;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
+using EFO.LD.Gateways.ContentHub;
 using EFO.LD.Lambda.Base;
 using Newtonsoft.Json;
 using static Amazon.Lambda.SQSEvents.SQSEvent;
@@ -25,12 +27,12 @@ namespace EFO.LD.Handlers.SaveLead
     public class SaveLeadHandler : ISaveLeadHandler
     {
         private readonly IMapper _mapper;
-
         private readonly AmazonSQSClient _client;
         private readonly EfoSettings _efoSettings;
         private readonly ICmsSiteListSettings _siteListSettings;
         private readonly IEfoService _efoService;
         private readonly ICampaignService _campaignService;
+        private readonly IContentHubGateway _contentHubGateway;
         private CmsSettings _site;
 
         public SaveLeadHandler(
@@ -38,7 +40,8 @@ namespace EFO.LD.Handlers.SaveLead
             EfoSettings efoSettings,
             ICmsSiteListSettings siteListSettings,
             IEfoService efoService,
-            ICampaignService campaignService
+            ICampaignService campaignService,
+            IContentHubGateway contentHubGateway
             )
         {
             _mapper = mapper;
@@ -46,6 +49,7 @@ namespace EFO.LD.Handlers.SaveLead
             _siteListSettings = siteListSettings;
             _efoService = efoService;
             _campaignService = campaignService;
+            _contentHubGateway = contentHubGateway;
 
             var region = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);
 
@@ -107,7 +111,35 @@ namespace EFO.LD.Handlers.SaveLead
                         // add asset download if it doesn't exist
                         if (string.IsNullOrEmpty(message.AssetDownloaded))
                         {
+                            LogUtils.LogInfo($"AssetDownloaded field is empty {eventInfo}");
+
                             // TODO: Get AssetDownloaded  (whitepaper title) from Jerome's module
+                            if (message.LinkUrl.Contains("ddg"))
+                            {
+                                var ddgId = HttpUtility.ParseQueryString(message.LinkUrl).Get("ddg");
+
+                                if (!string.IsNullOrEmpty(ddgId))
+                                {
+                                    var form = _contentHubGateway.GetForm(ddgId).Data;
+
+                                    if (form != null)
+                                    {
+                                        message.AssetDownloaded = _efoService.GetWhitepaperTitle(form.CampaignId, form.WhitePaperId, form.SiteId);
+                                    }
+                                    else
+                                    {
+                                        LogUtils.LogERROR($"Unable to retrieve FormId [{ddgId}] {eventInfo}");
+                                    }
+                                }
+                                else
+                                {
+                                    LogUtils.LogERROR($"LinkUrl 'ddg' field is empty {eventInfo}");
+                                }
+                            }
+                            else
+                            {
+                                LogUtils.LogERROR($"LinkUrl does not contain 'ddg' information {eventInfo}");
+                            }
                         }
 
                         ProcessSubmission(message);
