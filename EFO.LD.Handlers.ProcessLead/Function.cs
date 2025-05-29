@@ -69,7 +69,6 @@ namespace EFO.LD.Handlers.ProcessLead
 
             // Services
             services.AddScoped<IEfoService, EfoService>();
-            services.AddScoped<IContactService, ContactService>();
             services.AddScoped<ISQSPublisher, SQSPublisher>();
             services.AddScoped<ICampaignService, CampaignService>();
 
@@ -79,7 +78,6 @@ namespace EFO.LD.Handlers.ProcessLead
             services.AddScoped<ICampaignRepository, CampaignRepository>();
 
             // Gateways
-            services.AddScoped<IContactGateway, ContactGateway>();
             services.AddScoped<IWordPressGateway, WordPressGateway>();
             services.AddScoped<IConvertrGateway, ConvertrGateway>();
         }

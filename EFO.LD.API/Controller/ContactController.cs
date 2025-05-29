@@ -1,12 +1,6 @@
-﻿using EFO.LD.Core.Interfaces;
-using EFO.LD.Core.Models.Contact;
-using Microsoft.AspNetCore.Identity;
+﻿using EFO.LD.Core.Models.Contact;
+using EFO.LD.Gateways.Contact;
 using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EFO.LD.API.Controller
 {
@@ -14,10 +8,10 @@ namespace EFO.LD.API.Controller
     [ApiController]
     public class ContactController : ControllerBase
     {
-        private readonly IContactService _contactService;
-        public ContactController(IContactService contactService)
+        private readonly IContactGateway _contactGateway;
+        public ContactController(IContactGateway contactGateway)
         {
-            _contactService = contactService;
+            _contactGateway = contactGateway;
         }
 
         [HttpPost("getContactByCidAndEmail")]
@@ -25,7 +19,7 @@ namespace EFO.LD.API.Controller
         {
             try
             {
-                var response = _contactService.GetContactByCidAndEmail(request);
+                var response = _contactGateway.GetContactByCidAndEmail(request);
 
                 return Ok(response);
             }

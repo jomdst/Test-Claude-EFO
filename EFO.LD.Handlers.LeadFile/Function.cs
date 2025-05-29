@@ -72,7 +72,6 @@ namespace EFO.LD.Handlers.LeadFile
 
             // Services
             services.AddScoped<ILeadFile, LeadFileService>();
-            services.AddScoped<IContactService, ContactService>();
             services.AddScoped<IEfoService, EfoService>();
             services.AddScoped<ISQSPublisher, SQSPublisher>();
 
@@ -83,7 +82,6 @@ namespace EFO.LD.Handlers.LeadFile
             services.AddScoped<IAdestraRepository, AdestraRepository>();
 
             // Gateways
-            services.AddScoped<IContactGateway, ContactGateway>();
             services.AddScoped<IConvertrGateway, ConvertrGateway>();
             services.AddScoped<IWordPressGateway, WordPressGateway>();
 
