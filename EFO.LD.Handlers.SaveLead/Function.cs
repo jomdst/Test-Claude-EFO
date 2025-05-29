@@ -76,16 +76,16 @@ namespace EFO.LD.Handlers.SaveLead
             services.AddScoped<ISQSPublisher, SQSPublisher>();
             services.AddScoped<ICampaignService, CampaignService>();
             services.AddScoped<IAdestraService, AdestraService>();
-            
+
             // Repositories
             services.AddScoped<IAdestraRepository, AdestraRepository>();
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
+            services.AddScoped<ICampaignRepository, CampaignRepository>();
 
             // Gateways
             services.AddScoped<IAdestraGateway, AdestraGateway>();
             services.AddScoped<IWordPressGateway, WordPressGateway>();
             services.AddScoped<IConvertrGateway, ConvertrGateway>();
-            services.AddScoped<ICampaignService, CampaignService>();
         }
 
         public void FunctionHandler(SQSEvent evnt, ILambdaContext context)
