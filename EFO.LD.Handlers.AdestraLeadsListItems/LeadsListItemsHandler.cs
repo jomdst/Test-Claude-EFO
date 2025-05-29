@@ -199,7 +199,26 @@ namespace EFO.LD.Handlers.AdestraLeadsListItems
                                     {
                                         Console.WriteLine($"Adestra leads list item lead exist - ContactId: {leadItem.ContactId} Email: {lead.Email} ListName: {message.ListName} ListId: {leadItem.ListId} WorkspaceId: {leadItem.WorkspaceId} CampaignId: {leadItem.CampaignId}");
                                     
-                                        // TODO: if reprocess still send the existing record in the queue
+                                        if (message.IsReprocessed)
+                                        {
+                                            var eventQueueUrl = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == leadItem.WorkspaceId).ProcessAdestaEventQueueUrl;
+
+                                            var sqsPayload = new AdestraEventPublishModel()
+                                            {
+                                                LeadsListItemId = leadItem.Id,
+                                                CampaignId = leadItem.CampaignId,
+                                                WorkspaceId = leadItem.WorkspaceId,
+                                                ContactId = leadItem.ContactId,
+                                                Email = leadItem.Email,
+                                                LaunchId = leadItem.LaunchId
+                                            };
+
+                                            // send to sqs
+                                            _adestraService.SQSQueue(eventQueueUrl, JsonConvert.SerializeObject(sqsPayload)).GetAwaiter().GetResult();
+
+                                            Console.WriteLine($"Adestra leads list item reprocess lead send to event - LeadListItemId: {leadItem.Id} ContactId: {leadItem.ContactId} Email: {lead.Email} ListName: {message.ListName} ListId: {leadItem.ListId} WorkspaceId: {leadItem.WorkspaceId} CampaignId: {leadItem.CampaignId}");
+
+                                        }
                                     }
 
                                     MetricUtils.RecordCounter(

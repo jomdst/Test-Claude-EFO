@@ -352,7 +352,7 @@ namespace EFO.LD.Service
             if (adestraEventSearchModel != null)
             {
                 // save to adestra events table
-                var adestraEventModel = _adestraRepository.AddAdestraEvent(new AdestraEventDto
+                var adestraEventModel = _adestraRepository.CreateOrUpdateAdestraEvent(new AdestraEventDto
                 {
                     Id = adestraEventSearchModel.Id,
                     LeadListItemId = leadsListItemId,

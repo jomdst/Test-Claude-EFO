@@ -62,32 +62,85 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
+        public AdestraEventDto CreateOrUpdateAdestraEvent(AdestraEventDto dto)
+        {
+            long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
+
+            AdestraEventDto response = null;
+
+            var newEvent = _mapper.Map<AdestraEvent>(dto);
+            newEvent.IsDeleted = false;
+
+            UseWriterDataContext(ctx =>
+            {
+                var foundEvent = ctx.AdestraEvents
+                                   .AsNoTracking()
+                                   .Where(w => w.Id == dto.Id && !w.IsDeleted)
+                                   .FirstOrDefault();
+
+                if (foundEvent == null)
+                {
+                    ctx.AdestraEvents.Add(newEvent);
+                    newEvent.FillCreated(createdBy);
+                    newEvent.FillUpdated(createdBy);
+
+                    ctx.SaveChanges();
+
+                    response = _mapper.Map<AdestraEventDto>(newEvent);
+                }
+                else
+                {
+                    foundEvent.LeadListItemId = dto.LeadListItemId;
+                    foundEvent.ContactId = dto.ContactId;
+                    foundEvent.WorkspaceId = dto.WorkspaceId;
+                    foundEvent.CampaignId = dto.CampaignId;
+                    foundEvent.LaunchId = dto.LaunchId;
+                    foundEvent.TimeStamp = dto.TimeStamp;
+                    foundEvent.EventType = dto.EventType;
+                    foundEvent.LinkUrl = dto.LinkUrl;
+                    foundEvent.IsDeleted = dto.IsDeleted;
+
+                    foundEvent.FillUpdated(createdBy);
+
+                    ctx.AdestraEvents.Update(foundEvent);
+
+                    ctx.SaveChanges();
+
+                    response = _mapper.Map<AdestraEventDto>(foundEvent);
+                }
+
+            });
+
+            return response;
+        }
+
         public AdestraEventDto AddAdestraEvent(AdestraEventDto dto)
         {
             long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
 
             AdestraEventDto response = null;
 
-            var newItem = _mapper.Map<AdestraEvent>(dto);
-            newItem.IsDeleted = false;
+            var newEvent = _mapper.Map<AdestraEvent>(dto);
+            newEvent.IsDeleted = false;
 
             UseWriterDataContext(ctx =>
             {
-                var foundItem = ctx.AdestraEvents
+                var foundEvent = ctx.AdestraEvents
                                    .AsNoTracking()
                                    .Where(w => w.Id == dto.Id && !w.IsDeleted)
                                    .FirstOrDefault();
 
-                if (foundItem == null)
+                if (foundEvent == null)
                 {
-                    ctx.AdestraEvents.Add(newItem);
-                    newItem.FillCreated(createdBy);
-                    newItem.FillUpdated(createdBy);
+                    ctx.AdestraEvents.Add(newEvent);
+                    newEvent.FillCreated(createdBy);
+                    newEvent.FillUpdated(createdBy);
 
                     ctx.SaveChanges();
 
-                    response = _mapper.Map<AdestraEventDto>(newItem);
+                    response = _mapper.Map<AdestraEventDto>(newEvent);
                 }
+                
             });
 
             return response;
