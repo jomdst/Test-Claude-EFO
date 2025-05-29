@@ -349,30 +349,43 @@ namespace EFO.LD.Service
             // get event from adestra
             AdestraEventSearchModel adestraEventSearchModel = FindItemClickEvent(workspaceId, campaignId, launchId, contactId);
 
-            // save to adestra events table
-            var adestraEventModel = _adestraRepository.AddAdestraEvent(new AdestraEventDto
+            if (adestraEventSearchModel != null)
             {
-                Id = adestraEventSearchModel.Id,
-                LeadListItemId = leadsListItemId,
-                WorkspaceId = workspaceId,
-                CampaignId = campaignId,
-                LaunchId = adestraEventSearchModel.LaunchId,
-                ContactId = adestraEventSearchModel.ContactId,
-                EventType = adestraEventSearchModel.Type,
-                TimeStamp = adestraEventSearchModel.TimeStamp,
-                LinkUrl = adestraEventSearchModel.LinkUrl,
-                IsDeleted = false
-            });
+                // save to adestra events table
+                var adestraEventModel = _adestraRepository.AddAdestraEvent(new AdestraEventDto
+                {
+                    Id = adestraEventSearchModel.Id,
+                    LeadListItemId = leadsListItemId,
+                    WorkspaceId = workspaceId,
+                    CampaignId = campaignId,
+                    LaunchId = adestraEventSearchModel.LaunchId,
+                    ContactId = adestraEventSearchModel.ContactId,
+                    EventType = adestraEventSearchModel.Type,
+                    TimeStamp = adestraEventSearchModel.TimeStamp,
+                    LinkUrl = adestraEventSearchModel.LinkUrl,
+                    IsDeleted = false
+                });
 
-            // update launchid of adestralistitem
-            var leadsListItem = _adestraRepository.GetLeadsListItem(leadsListItemId);
-            if (leadsListItem != null)
+                // update launchid of adestralistitem
+                var leadsListItem = _adestraRepository.GetLeadsListItem(leadsListItemId);
+                if (leadsListItem != null)
+                {
+                    leadsListItem.LaunchId = adestraEventSearchModel.LaunchId;
+                    _adestraRepository.UpdateLeadsListItem(leadsListItem);
+                }
+                else
+                {
+                    LogUtils.LogERROR($"Unable to find and update LeadsListItemId:[{leadsListItemId}]");
+                }
+
+                return adestraEventModel;
+            }
+            else
             {
-                leadsListItem.LaunchId = adestraEventSearchModel.LaunchId;
-                _adestraRepository.UpdateLeadsListItem(leadsListItem);
+                LogUtils.LogERROR($"Unable to find click event for WorkspaceId:[{workspaceId}] CampaignId:[{campaignId}], LaunchId:[{launchId}], ContactId:[{contactId}] LeadsListItemId:[{leadsListItemId}]");
             }
 
-            return adestraEventModel;
+            return null;
         }
 
         private AdestraEventSearchModel FindItemClickEvent(int workspaceId, int campaignId, int launchId, int contactId)

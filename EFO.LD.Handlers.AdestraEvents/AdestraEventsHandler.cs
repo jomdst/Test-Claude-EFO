@@ -147,8 +147,13 @@ namespace EFO.LD.Handlers.AdestraEvents
 
                             await _efoService.PublishSQSMessage(_site.SaveLeadQueueUrl, JsonConvert.SerializeObject(entry), "SaveLead entry");
                         }
+                        else
+                        {
+                            //TODO: decide what to do in this case
+                            LogUtils.LogERROR($"Unable to get click event for {eventInfo}.");
+                        }
 
-                        Console.WriteLine($"Done Processing  {eventInfo}.");
+                        LogUtils.LogInfo($"Done Processing  {eventInfo}.");
                     });
 
                 MetricUtils.RecordCounter(MetricConstants.AdestraEvent.PROCESS_ADESTRA_EVENT_PROCESSED, metaData);
