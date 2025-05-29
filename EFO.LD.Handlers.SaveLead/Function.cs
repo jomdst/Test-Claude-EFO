@@ -85,6 +85,7 @@ namespace EFO.LD.Handlers.SaveLead
             services.AddScoped<IAdestraGateway, AdestraGateway>();
             services.AddScoped<IWordPressGateway, WordPressGateway>();
             services.AddScoped<IConvertrGateway, ConvertrGateway>();
+            services.AddScoped<ICampaignService, CampaignService>();
         }
 
         public void FunctionHandler(SQSEvent evnt, ILambdaContext context)
