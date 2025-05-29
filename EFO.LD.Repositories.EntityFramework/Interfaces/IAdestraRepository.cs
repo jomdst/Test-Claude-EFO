@@ -44,7 +44,6 @@ namespace EFO.LD.Repositories.EntityFramework.Interfaces
         AdestraEventDto CreateOrUpdateAdestraEvent(AdestraEventDto dto);
         AdestraEventDto AddAdestraEvent(AdestraEventDto dto);
         AdestraEventDto UpdateAdestraEvent(AdestraEventDto dto);
-        AdestraEventDto CreateOrUpdateAdestraEvent(AdestraEventDto dto);
 
         LeadsListCrawlerDto AddLeadsListCrawler(LeadsListCrawlerDto dto);
         LeadsListCrawlerDto GetLatestLeadsListCrawler();
