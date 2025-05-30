@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Amazon.SQS.Model;
 using AutoMapper;
@@ -623,8 +624,16 @@ namespace EFO.LD.Service
                             // get second touch timestamp
                             if (secondTouchTimestamp != null || secondTouchAsset != null)
                             {
+                                var asset = secondTouchAsset?.Split("/?ddg");
+
+                                if (asset.Length > 0)
+                                {
+                                    asset = asset[0]?.Split("whitepaper/");
+
+                                    secondTouchResult.SecondTouchAsset = TransformTitle(asset[1]).Trim();
+                                }
+
                                 secondTouchResult.SecondTouchTimestamp = secondTouchTimestamp;
-                                secondTouchResult.SecondTouchAsset = secondTouchAsset;
 
                                 response = secondTouchResult;
                             }
@@ -635,6 +644,22 @@ namespace EFO.LD.Service
 
                     }
                 }
+            }
+
+            return response;
+        }
+
+        private string TransformTitle(string title)
+        {
+            var response = string.Empty;
+
+            if (!string.IsNullOrEmpty(title))
+            {
+                // get only these characters 'a' or 'z' or 'A' or 'Z'
+                string pattern = @"[^a-zA-Z]"; 
+                string replacement = " ";
+
+                response = Regex.Replace(title, pattern, replacement);
             }
 
             return response;
