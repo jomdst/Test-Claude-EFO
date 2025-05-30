@@ -13,9 +13,14 @@ namespace EFO.LD.Core.Utils
             Console.WriteLine(log);
         }
 
+        public static void LogERROR(string log)
+        {
+            Console.WriteLine($"ERROR: {log}");
+        }
+
         public static void LogERROR(Exception exception, string log = "")
         {
-            Console.WriteLine("ERROR:" + log + exception.ToString());
+            Console.WriteLine($"ERROR: {log} {exception.ToString()}");
         }
     }
 }

@@ -22,7 +22,7 @@ namespace EFO.LD.Core.Utils
             string addInfo = "";
             if (additionalInfo != null && additionalInfo.Count() > 0)
             {
-                addInfo = " , " + string.Join(", ", additionalInfo.Select(x => x.Key + ": " + x.Value));
+                addInfo = " - " + string.Join(", ", additionalInfo.Select(x => x.Key + ": " + x.Value));
             }
 
             Console.WriteLine(counterName + addInfo); // custom metric to be recorded by aws metric filter

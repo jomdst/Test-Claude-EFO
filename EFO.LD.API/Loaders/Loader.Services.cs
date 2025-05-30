@@ -57,13 +57,13 @@ namespace EFO.LD.API.Loaders
             );
 
             // Services
-            services.AddScoped<IContactService, ContactService>();
             services.AddScoped<IEfoService, EfoService>();
             services.AddScoped<ISQSPublisher, SQSPublisher>();
             services.AddScoped<ILeadFile, LeadFileService>();
             services.AddScoped<ICampaignService, CampaignService>();
             services.AddScoped<IAdestraService, AdestraService>();
             services.AddScoped<ILeadReprocessingService, LeadReprocessingService>();
+            services.AddScoped<IReprocessLeadsService, ReprocessLeadsService>();
 
             // Repositories
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
@@ -72,6 +72,7 @@ namespace EFO.LD.API.Loaders
             services.AddScoped<ICampaignRepository, CampaignRepository>();
             services.AddScoped<IAdestraRepository, AdestraRepository>();
             services.AddScoped<ILeadReprocessingRepository, LeadReprocessingRepository>();
+            services.AddScoped<IReprocessLeadsRepository, ReprocessLeadsRepository>();
 
             // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();
