@@ -181,7 +181,6 @@ namespace EFO.LD.Handlers.SaveLead
                     submissionDto.FormId = message.FormId ?? 0;
                     submissionDto.CampaignId = message.CampaignId;
                     submissionDto.Email = message.Email;
-                    submissionDto.IsProcessed = false;
                     submissionDto.IsNotInContactDB = false;
                 }
 
