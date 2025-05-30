@@ -84,7 +84,7 @@ namespace EFO.LD.Gateways.ContentHub
                     {
                         return WebApiHelper.GetRestData<FormResponseModel>(
                             _efoSettings.ContentHubApiUrl,
-                            $"/api/contenthub/getForm/{formId}",
+                            $"/api/ContentHubForms/getFormByPk/{formId}",
                             _authHeaders);
                     });
             }
