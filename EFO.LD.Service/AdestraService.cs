@@ -500,6 +500,7 @@ namespace EFO.LD.Service
 
                     if (cq1Event != null)
                     {
+                        // add cq1 linkUrl
                         adestraEventSearchModel.Add(cq1Event);
                     }
 
@@ -512,7 +513,20 @@ namespace EFO.LD.Service
 
                     if (cq2Event != null)
                     {
+                        // add cq2 linkUrl
                         adestraEventSearchModel.Add(cq2Event);
+                    }
+
+                    var noCQs = adestraEventSearchResult
+                                    .Events.Where(x =>
+                                        x.LinkUrl.StartsWith(siteUrl, StringComparison.OrdinalIgnoreCase) &&
+                                        x.LinkUrl.Contains(campaign, StringComparison.OrdinalIgnoreCase))
+                                    .OrderByDescending(x => x.TimeStamp).FirstOrDefault();
+
+                    if (cq1Event == null && cq2Event == null && noCQs != null)
+                    {
+                        // if no cq1 or cq2 add linkUrl
+                        adestraEventSearchModel.Add(noCQs);
                     }
 
                 }
