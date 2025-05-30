@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Reflection;
 using Amazon;
 using Amazon.Lambda.Core;
 using Amazon.SQS;
@@ -9,8 +10,6 @@ using EFO.LD.Core.Models;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Lambda.Base;
-using EFO.LD.Repositories.EntityFramework.Interfaces;
-using EFO.LD.Repositories.EntityFramework.Repositories;
 using Newtonsoft.Json;
 using static Amazon.Lambda.SQSEvents.SQSEvent;
 
@@ -23,17 +22,20 @@ namespace EFO.LD.Handlers.ProcessLead
 
     public class ProcessLeadHandler : IProcessLeadHandler
     {
-        AmazonSQSClient _client;
+        private readonly AmazonSQSClient _client;
+        private readonly EfoSettings _efoSettings;
+        private readonly ICmsSiteListSettings _siteListSettings;
+        private readonly IEfoService _efoService;
+        private CmsSettings _site;
 
-        EfoSettings _efoSettings;
-        IEfoService _efoService;
-        IAdestraRepository _adestraRepository;
-
-        public ProcessLeadHandler(EfoSettings efoSettings, IEfoService efoService, IAdestraRepository adestraRepository)
+        public ProcessLeadHandler(
+            EfoSettings efoSettings,            
+            ICmsSiteListSettings siteListSettings,
+            IEfoService efoService)
         {
             _efoSettings = efoSettings;
+            _siteListSettings = siteListSettings;
             _efoService = efoService;
-            _adestraRepository = adestraRepository;
 
             var region = RegionEndpoint.GetBySystemName(efoSettings.AWSRegion);
 
@@ -51,11 +53,16 @@ namespace EFO.LD.Handlers.ProcessLead
         {
             var stopWatch = new Stopwatch();
             stopWatch.Start();
-            double durationInSecods;
+
+            Dictionary<string, string> metaData = new Dictionary<string, string>();
+            string eventInfo = string.Empty;
+
+            Console.WriteLine($"Process Lead Handler started. MesssageId: {record.MessageId}");
 
             try
             {
                 var message = JsonConvert.DeserializeObject<EFOSubmissionEntryModel>(record.Body);
+                _site = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == message.WorkspaceId);
 
                 if (message == null)
                 {
@@ -72,45 +79,50 @@ namespace EFO.LD.Handlers.ProcessLead
                     return Task.CompletedTask;
                 }
 
-                Console.WriteLine($"Processing CampaignId [{message.CampaignId}] FormId [{message.FormId}] Email [{message.Email}]");
+                eventInfo = $"MesssageId: {record.MessageId} WorkspaceId: [{message.WorkspaceId}] CampaignId: [{message.CampaignId}] FormId: [{message.FormId}] Email: [{message.Email}]";
+                metaData = new Dictionary<string, string> {
+                    { "WorkspaceId", message.WorkspaceId.ToString()},
+                    { "CampaignId", message.CampaignId.ToString()},
+                    { "FormId", message.FormId.ToString()},
+                    { "Email", message.Email}
+                };
+
+                Console.WriteLine($"Processing {eventInfo}");
 
                 MetricUtils.TrackDuration(
                     MetricConstants.ProcessLead.PROCESS_LEAD_HANDLER_DURATION,
                     async () =>
                     {
                         var result = _efoService.ProcessLead(message.CampaignId, message.FormId, message.Email);
-                        stopWatch.Stop();
-                        durationInSecods = stopWatch.Elapsed.TotalSeconds;
-                        Console.WriteLine($"Done Processing CampaignId [{message.CampaignId}] FormId [{message.FormId}] Email [{message.Email}]. Errors[{!result}]. ElapsedInSeconds:[{durationInSecods}].");
+
+                        Console.WriteLine($"Done Processing {eventInfo}. Errors[{!result}].");
+
+                        MetricUtils.RecordCounter(MetricConstants.ProcessLead.PROCESS_LEAD_COUNT, metaData);
                     });
-
-                MetricUtils.RecordCounter(
-                    MetricConstants.ProcessLead.PROCESS_LEAD_COUNT,
-                        additionalInfo: new Dictionary<string, string> {
-                            { "CampaignId", message.CampaignId.ToString()},
-                            { "FormId", message.FormId.ToString()},
-                            { "Email", message.Email}
-                        });
-
-                Console.WriteLine($"Deleting message with CampaignId [{message.CampaignId}] FormId [{message.FormId}] Email [{message.Email}]");
-                DeleteMessage(record.ReceiptHandle);
-                Console.WriteLine($"Deleted message with CampaignId [{message.CampaignId}] FormId [{message.FormId}] Email [{message.Email}]");
-
             }
             catch (Exception ex)
             {
-                var messageRequest = new SendMessageRequest(_efoSettings.ProcessLeadQueueUrl, JsonConvert.SerializeObject(record));
-                _client.SendMessageAsync(messageRequest).GetAwaiter().GetResult();
+                MetricUtils.RecordCounter(MetricConstants.ProcessLead.PROCESS_LEAD_GENERAL_ERROR_COUNT, metaData);
 
-                stopWatch.Stop();                
-
-                durationInSecods = stopWatch.Elapsed.TotalSeconds;
-                DeleteMessage(record.ReceiptHandle);
                 var errrorMessage = (ex is RestServerSideException) ? $"{((RestServerSideException)ex).Content}. status[{((RestServerSideException)ex).HttpCode}]. {ex.Message}" : ex.Message;
-                Console.WriteLine($"Error executing record[{JsonConvert.SerializeObject(record)}].ElapsedInSeconds:[{durationInSecods}].  Exception: {errrorMessage}, StackTrace: {ex.StackTrace}]");
+                Console.WriteLine($"Error executing record[{JsonConvert.SerializeObject(record)}]. Exception: {errrorMessage}, StackTrace: {ex.StackTrace}]");
 
-                MetricUtils.RecordCounter(MetricConstants.ProcessLead.PROCESS_LEAD_GENERAL_ERROR_COUNT);
+                // Send to DLQ
+                _efoService.PublishSQSMessage(_site.ProcessLeadDLQQueueUrl, record.Body, "ProcessLead DLQ");
             }
+            finally
+            {
+                Console.WriteLine($"Deleting message with {eventInfo}");
+                DeleteMessage(record.ReceiptHandle);
+                Console.WriteLine($"Deleted message with {eventInfo}");
+
+                stopWatch.Stop();
+
+                double durationInSecods = stopWatch.Elapsed.TotalSeconds;
+
+                LogUtils.LogInfo($"Process Lead Handler finished. {eventInfo} ElapsedInSeconds: [{durationInSecods}].");
+            }
+
             return Task.CompletedTask;
         }
 
@@ -120,9 +132,11 @@ namespace EFO.LD.Handlers.ProcessLead
 
             _client.DeleteMessageAsync(new DeleteMessageRequest
             {
-                QueueUrl = _efoSettings.ProcessLeadQueueUrl,
+                QueueUrl = _site.ProcessLeadQueueUrl,
                 ReceiptHandle = receiptHandle
             });
+
+            Console.WriteLine($"Successfully deleted message. ReceiptID: {receiptHandle} from {_site.ProcessLeadQueueUrl}");
         }
     }
 }

@@ -56,11 +56,9 @@ namespace EFO.LD.Gateways.Adestra
             return response;
         }
 
-        public AdestraEventModel GetEvents(AdestraEventSearchRequestModel request)
+        public AdestraEventsSearchModel GetEvents(AdestraEventSearchRequestModel request)
         {
-            AdestraEventModel response = null;
-
-            this.GenerateRequestHeaders();
+            GenerateRequestHeaders();
 
             string searchType = "search:type=";
 
@@ -85,25 +83,21 @@ namespace EFO.LD.Gateways.Adestra
                 }
             }
 
-            response = Policy
+            return Policy
                        .Handle<RestTimeoutException>()
                        .WithRetryPolicy()
-                       .InvokeResiliently<AdestraEventModel>(() =>
+                       .InvokeResiliently<AdestraEventsSearchModel>(() =>
                        {
-                           return WebApiHelper.GetRestData<AdestraEventModel>(
+                           return WebApiHelper.GetRestData<AdestraEventsSearchModel>(
                            _efoSettings.AdestraApiUrl,
                            $"/events?{searchPayload}&paging:page_size=250&paging:page={request.Pagination}&options:include_link_url=true",
                            _authHeaders);
                        });
-
-            return response;
         }
 
-        public AdestraEventStreamModel GetEventStream(AdestraEventStreamRequestModel request)
+        public AdestraEventsStreamModel GetEventStream(AdestraEventStreamRequestModel request)
         {
-            AdestraEventStreamModel response = null;
-
-            this.GenerateRequestHeaders();
+            GenerateRequestHeaders();
 
             string searchType = "options:type=";
 
@@ -128,18 +122,16 @@ namespace EFO.LD.Gateways.Adestra
                 }
             }
 
-            response = Policy
-                       .Handle<RestTimeoutException>()
-                       .WithRetryPolicy()
-                       .InvokeResiliently<AdestraEventStreamModel>(() =>
-                       {
-                           return WebApiHelper.GetRestData<AdestraEventStreamModel>(
-                           _efoSettings.AdestraApiUrl,
-                           $"/events/stream?{searchPayload}&options:include_email=true&options:include_link_url=true&options:rows={request.PageSize}&last_id={request.EventLastId}",
-                           _authHeaders);
-                       });
-
-            return response;
+            return Policy
+                .Handle<RestTimeoutException>()
+                .WithRetryPolicy()
+                .InvokeResiliently<AdestraEventsStreamModel>(() =>
+                {
+                    return WebApiHelper.GetRestData<AdestraEventsStreamModel>(
+                    _efoSettings.AdestraApiUrl,
+                    $"/events/stream?{searchPayload}&options:include_email=true&options:include_link_url=true&options:rows={request.PageSize}&last_id={request.EventLastId}",
+                    _authHeaders);
+                });
         }
 
         public AdestraLaunchModel GetLaunchByLaunchId(int launchId)
@@ -199,6 +191,50 @@ namespace EFO.LD.Gateways.Adestra
                            return WebApiHelper.GetRestData<AdestraLaunchListModel>(
                            _efoSettings.AdestraApiUrl,
                            $"/launches?{searchPayload}&paging:page={page}",
+                           _authHeaders);
+                       });
+
+            return response;
+        }
+
+        public AdestraEventsSearchModel GetEventsByContactIdAndLaunchIds(int contactId, int page, List<int> launchedIds)
+        {
+            AdestraEventsSearchModel response = null;
+
+            string searchType = "search:launch_id=";
+
+            string searchPayload = string.Empty;
+
+            if (launchedIds.Any())
+            {
+                int counter = 0;
+
+                foreach (var projectId in launchedIds)
+                {
+                    if (counter == 0)
+                    {
+                        searchPayload = $"{searchType}{projectId}";
+                    }
+                    else
+                    {
+                        searchPayload += $"&{searchType}{projectId}";
+                    }
+
+                    counter++;
+                }
+            }
+
+            this.GenerateRequestHeaders();
+
+
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<AdestraEventsSearchModel>(() =>
+                       {
+                           return WebApiHelper.GetRestData<AdestraEventsSearchModel>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/events?search:type=click&options:include_link_url=true&paging:page={page}&search:contact_id={contactId}&{searchPayload}",
                            _authHeaders);
                        });
 
@@ -305,86 +341,115 @@ namespace EFO.LD.Gateways.Adestra
             return response;
         }
 
-        public AdestraEventModel GetEventsByContactIdAndLaunchId(int contactId, int launchId)
+        public AdestraEventsSearchModel GetClickEventsByContactIdAndLaunchId(int contactId, int launchId)
         {
-            AdestraEventModel response = null;
+            GenerateRequestHeaders();
+
+            return Policy
+                .Handle<RestTimeoutException>()
+                .WithRetryPolicy()
+                .InvokeResiliently<AdestraEventsSearchModel>(() =>
+                {
+                    return WebApiHelper.GetRestData<AdestraEventsSearchModel>(
+                    _efoSettings.AdestraApiUrl,
+                    $"/events?search:type=click&options:include_link_url=true&search:contact_id={contactId}&search:launch_id={launchId}",
+                    _authHeaders);
+                });
+        }
+
+        public AdestraEventsSearchModel GetClickEventsByContactId(int contactId, int page)
+        {
+            GenerateRequestHeaders();
+
+            return Policy
+                .Handle<RestTimeoutException>()
+                .WithRetryPolicy()
+                .InvokeResiliently<AdestraEventsSearchModel>(() =>
+                {
+                    return WebApiHelper.GetRestData<AdestraEventsSearchModel>(
+                    _efoSettings.AdestraApiUrl,
+                    $"/events?search:type=click&options:include_link_url=true&paging:page={page}&search:contact_id={contactId}",
+                    _authHeaders);
+                });
+        }
+
+        public AdestraLeadsListModel GetLeadsListByWorkspaceIds(List<int> workspaceIds, int page)
+        {
+            AdestraLeadsListModel response = null;
 
             this.GenerateRequestHeaders();
 
-
-            response = Policy
-                       .Handle<RestTimeoutException>()
-                       .WithRetryPolicy()
-                       .InvokeResiliently<AdestraEventModel>(() =>
-                       {
-                           return WebApiHelper.GetRestData<AdestraEventModel>(
-                           _efoSettings.AdestraApiUrl,
-                           $"/events?search:type=click&options:include_link_url=true&search:contact_id={contactId}&search:launch_id={launchId}",
-                           _authHeaders);
-                       });
-
-            return response;
-        }
-
-        public AdestraEventModel GetEventsByContactId(int contactId, int page)
-        {
-            AdestraEventModel response = null;
-
-            this.GenerateRequestHeaders();
-
-
-            response = Policy
-                       .Handle<RestTimeoutException>()
-                       .WithRetryPolicy()
-                       .InvokeResiliently<AdestraEventModel>(() =>
-                       {
-                           return WebApiHelper.GetRestData<AdestraEventModel>(
-                           _efoSettings.AdestraApiUrl,
-                           $"/events?search:type=click&options:include_link_url=true&paging:page={page}&search:contact_id={contactId}",
-                           _authHeaders);
-                       });
-
-            return response;
-        }
-
-        public AdestraEventModel GetEventsByContactIdAndLaunchIds(int contactId, int page, List<int> launchedIds)
-        {
-            AdestraEventModel response = null;
-
-            string searchType = "search:launch_id=";
+            string search = "search:workspace_id=";
 
             string searchPayload = string.Empty;
 
-            if (launchedIds.Any())
+            if (workspaceIds.Any())
             {
                 int counter = 0;
 
-                foreach (var projectId in launchedIds)
+                foreach (var workspaceId in workspaceIds)
                 {
                     if (counter == 0)
                     {
-                        searchPayload = $"{searchType}{projectId}";
+                        searchPayload = $"{search}{workspaceId}";
                     }
                     else
                     {
-                        searchPayload += $"&{searchType}{projectId}";
+                        searchPayload += $"&{search}{workspaceId}";
                     }
 
                     counter++;
                 }
             }
 
-            this.GenerateRequestHeaders();
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<AdestraLeadsListModel>(() =>
+                       {
+                           return WebApiHelper.GetRestData<AdestraLeadsListModel>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/lists?{searchPayload}&paging:page_size=250&paging:page={page}",
+                           _authHeaders);
+                       });
 
+            return response;
+        }
+
+        public AdestraContactListModel GetContactByTableIdAndListId(int tableId, int listId, int page)
+        {
+            AdestraContactListModel response = null;
+
+            this.GenerateRequestHeaders();
 
             response = Policy
                        .Handle<RestTimeoutException>()
                        .WithRetryPolicy()
-                       .InvokeResiliently<AdestraEventModel>(() =>
+                       .InvokeResiliently<AdestraContactListModel>(() =>
                        {
-                           return WebApiHelper.GetRestData<AdestraEventModel>(
+                           return WebApiHelper.GetRestData<AdestraContactListModel>(
                            _efoSettings.AdestraApiUrl,
-                           $"/events?search:type=click&options:include_link_url=true&paging:page={page}&search:contact_id={contactId}&{searchPayload}",
+                           $"/core_tables/{tableId}/contacts?search:_list_id={listId}&paging:page_size=250&paging:page={page}",
+                           _authHeaders);
+                       });
+
+            return response;
+        }
+
+        public AdestraListResponseModel GetLeadsListById(int listId)
+        {
+            AdestraListResponseModel response = null;
+
+            this.GenerateRequestHeaders();
+
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<AdestraListResponseModel>(() =>
+                       {
+                           return WebApiHelper.GetRestData<AdestraListResponseModel>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/lists/{listId}",
                            _authHeaders);
                        });
 

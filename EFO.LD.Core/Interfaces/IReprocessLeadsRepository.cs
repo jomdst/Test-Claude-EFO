@@ -1,4 +1,4 @@
-﻿using EFO.LD.Core.Models.Contact;
+﻿using EFO.LD.Core.Dto;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,8 +7,8 @@ using System.Threading.Tasks;
 
 namespace EFO.LD.Core.Interfaces
 {
-    public interface IContactService
+    public interface IReprocessLeadsRepository
     {
-        ContactResponseModel GetContactByCidAndEmail(ContactRequestModel request);
+        ReprocessLeadsDto AddReprocessLeads(ReprocessLeadsDto dto);
     }
 }

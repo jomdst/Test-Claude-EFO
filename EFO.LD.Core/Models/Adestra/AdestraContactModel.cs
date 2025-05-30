@@ -16,7 +16,7 @@ namespace EFO.LD.Core.Models.Adestra
     public class AdestraContactModel
     {
         [JsonProperty(PropertyName = "id")]
-        public int Id { get; set; }
+        public int ContactId { get; set; }
 
         [JsonProperty(PropertyName = "email")]
         public string Email { get; set; }

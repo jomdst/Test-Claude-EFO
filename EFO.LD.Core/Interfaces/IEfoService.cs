@@ -21,6 +21,8 @@ namespace EFO.LD.Core.Interfaces
         Task<LeadFileTemplateModel> GetLeadFileTemplate(GetLeadFileTemplateRequestModel request);
         Task<BaseChangeTrackedResponseModel<LeadFileTemplateDto>> UpsertLeadFileTemplate(LeadFileTemplateDto dto);
 
+        void PublishSQSMessage(string queueUrl, string payload, string title);
+
         JToken GetEntries(int sites, int timeInSeconds, int? campaignId);
         Task PublishSubmissionEntry(EFOSubmissionEntryModel submissionEntry);
 
@@ -43,5 +45,7 @@ namespace EFO.LD.Core.Interfaces
         List<string> ReadQueueMessages(SQSReadQueueMessageRequestModel request);
 
         Task PublishWPSubmissionDLQ(EntryResultModel entry);
+
+        string GetWhitepaperTitle(int campaignId, int whitepaperId, int siteId);
     }
 }

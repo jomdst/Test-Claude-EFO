@@ -7,6 +7,12 @@ using System.Threading.Tasks;
 
 namespace EFO.LD.Core.Models.Adestra
 {
+    public class AdestraCampaignListModel
+    {
+        [JsonProperty(PropertyName = "campaigns")]
+        public IEnumerable<AdestraCampaignModel> Campaigns { get; set; }
+    }
+
     public class AdestraCampaignModel
     {
         [JsonProperty(PropertyName = "id")]
@@ -53,11 +59,5 @@ namespace EFO.LD.Core.Models.Adestra
 
         [JsonProperty(PropertyName = "client_ref")]
         public string ClientRef { get; set; }
-    }
-
-    public class AdestraCampaignListModel
-    {
-        [JsonProperty(PropertyName = "campaigns")]
-        public IEnumerable<AdestraCampaignModel> Campaigns { get; set; }
     }
 }

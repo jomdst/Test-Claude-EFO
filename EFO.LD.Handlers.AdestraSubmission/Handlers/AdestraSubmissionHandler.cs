@@ -150,8 +150,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                         var adestaCampaign = _adestraGateway.GetCampaignByCampaignId(launch.CampaignId);
 
                         if (adestaCampaign != null)
-                        {
-
+                        { 
                             var campaignId = adestaCampaign.ClientRef; // ClientRef is the Campaign ID in convertr
                             projectId = adestaCampaign.ProjectId;
 
@@ -240,7 +239,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                     {
                                         // Confirm if contact is in the Campaign Leads List
 
-                                        var leadsInLeadsList = _adestraGateway.GetContactByListIdAndEmail(siteLeadsList.Id, lead.Email);
+                                        var leadsInLeadsList = _adestraGateway.GetContactByListIdAndEmail(siteLeadsList.ListId, lead.Email);
 
                                         if (leadsInLeadsList != null && leadsInLeadsList.contactList.Any())
                                         {
@@ -260,7 +259,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                             if (message.LinkUrl.ToLower().Contains("cq1"))
                                             {
 
-                                                var cq1Event = _adestraGateway.GetEventsByContactIdAndLaunchId(message.ContactId, message.LaunchId);
+                                                var cq1Event = _adestraGateway.GetClickEventsByContactIdAndLaunchId(message.ContactId, message.LaunchId);
 
                                                 var cq1Link = cq1Event.Events.LastOrDefault();
 
@@ -280,11 +279,11 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                     cq1Answer = cq1;
                                                 }
 
-                                                AdestraSearchModel cq2Link = null;
+                                                AdestraEventSearchModel cq2Link = null;
 
                                                 for (int i = 1; i <= 30; i++)
                                                 {
-                                                    var cq2Event = _adestraGateway.GetEventsByContactId(message.ContactId, i);
+                                                    var cq2Event = _adestraGateway.GetClickEventsByContactId(message.ContactId, i);
 
                                                     if (!cq2Event.Events.Any())
                                                     {
@@ -316,7 +315,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                                             if (message.LinkUrl.ToLower().Contains("cq2"))
                                             {
-                                                var cq2Event = _adestraGateway.GetEventsByContactIdAndLaunchId(message.ContactId, message.LaunchId);
+                                                var cq2Event = _adestraGateway.GetClickEventsByContactIdAndLaunchId(message.ContactId, message.LaunchId);
 
                                                 var cq2Link = cq2Event.Events.LastOrDefault();
 
@@ -336,11 +335,11 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                     cq2Answer = cq2;
                                                 }
 
-                                                AdestraSearchModel cq1Link = null;
+                                                AdestraEventSearchModel cq1Link = null;
 
                                                 for (int i = 1; i <= 30; i++)
                                                 {
-                                                    var cq1Event = _adestraGateway.GetEventsByContactId(message.ContactId, i);
+                                                    var cq1Event = _adestraGateway.GetClickEventsByContactId(message.ContactId, i);
 
                                                     if (!cq1Event.Events.Any())
                                                     {

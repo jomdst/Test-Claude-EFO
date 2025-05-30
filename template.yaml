@@ -241,7 +241,6 @@ Resources:
         Variables:           
           ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
           EfoSettings__EfoSubmissionTable: !Ref EfoSubmissionTable
-          EfoSettings__ProcessLeadQueueUrl: !Ref ProcessLeadQueue
           EfoSettings__WPDLQueueUrl: !Ref WPSubmissionDLQ
           LAMBDA_NET_SERIALIZER_DEBUG: true
       Handler: "EFO.LD.Handlers.WPSubmission::EFO.LD.Handlers.WPSubmission.Function::FunctionHandler"
@@ -419,10 +418,10 @@ Resources:
       Principal: events.amazonaws.com
       SourceArn: !GetAtt WPDistributorScheduler.Arn
 
-  ProcessLeadDLQ:
+  ProcessLeadSTDLQ:
     Type: AWS::SQS::Queue
     
-  ProcessLeadQueue:
+  ProcessLeadSTQueue:
     Type: AWS::SQS::Queue
     Properties:
       DelaySeconds: 0
@@ -435,7 +434,61 @@ Resources:
       MessageRetentionPeriod: 345600 #4 days
       ReceiveMessageWaitTimeSeconds: 20
       RedrivePolicy:
-        deadLetterTargetArn : !GetAtt ProcessLeadDLQ.Arn
+        deadLetterTargetArn : !GetAtt ProcessLeadSTDLQ.Arn
+        maxReceiveCount : 5
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  ProcessLeadEGDLQ:
+    Type: AWS::SQS::Queue
+    
+  ProcessLeadEGQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt ProcessLeadEGDLQ.Arn
+        maxReceiveCount : 5
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  ProcessLeadTTIDLQ:
+    Type: AWS::SQS::Queue
+    
+  ProcessLeadTTIQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt ProcessLeadTTIDLQ.Arn
         maxReceiveCount : 5
       Tags: 
         - Key: ENVIRONMENT
@@ -457,13 +510,6 @@ Resources:
           EfoSettings__EfoSubmissionTable: !Ref EfoSubmissionTable
           LAMBDA_NET_SERIALIZER_DEBUG: true
       Handler: "EFO.LD.Handlers.ProcessLead::EFO.LD.Handlers.ProcessLead.Function::FunctionHandler"    
-      Events:
-        SQSEvent:
-          Type: SQS
-          Properties:
-            Queue: !GetAtt ProcessLeadQueue.Arn
-            BatchSize: 1
-            Enabled: true
       VpcConfig:
         SecurityGroupIds: !Ref VPCSecurityGroupIds
         SubnetIds: !Ref VPCSubnetIds
@@ -474,14 +520,164 @@ Resources:
       LogGroupName: !Sub '/aws/lambda/${ProcessLeadFunction}'
       RetentionInDays: 90
 
-  ProcessLeadEventSourceMap:
+  ProcessLeadSTEventSourceMap:
     Type: AWS::Lambda::EventSourceMapping
     Properties:
-      EventSourceArn: !GetAtt ProcessLeadQueue.Arn
+      EventSourceArn: !GetAtt ProcessLeadSTQueue.Arn
       ScalingConfig:
         MaximumConcurrency: 10
       FunctionName: !GetAtt ProcessLeadFunction.Arn
       BatchSize: 1
+
+  ProcessLeadEGEventSourceMap:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      EventSourceArn: !GetAtt ProcessLeadEGQueue.Arn
+      ScalingConfig:
+        MaximumConcurrency: 10
+      FunctionName: !GetAtt ProcessLeadFunction.Arn
+      BatchSize: 1
+
+  ProcessLeadTTIEventSourceMap:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      EventSourceArn: !GetAtt ProcessLeadTTIQueue.Arn
+      ScalingConfig:
+        MaximumConcurrency: 10
+      FunctionName: !GetAtt ProcessLeadFunction.Arn
+      BatchSize: 1
+
+  SaveLeadSTDLQ:
+    Type: AWS::SQS::Queue
+    
+  SaveLeadSTQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt SaveLeadSTDLQ.Arn
+        maxReceiveCount : 11
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  SaveLeadEGDLQ:
+    Type: AWS::SQS::Queue
+    
+  SaveLeadEGQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt SaveLeadEGDLQ.Arn
+        maxReceiveCount : 11
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  SaveLeadTTIDLQ:
+    Type: AWS::SQS::Queue
+    
+  SaveLeadTTIQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt SaveLeadTTIDLQ.Arn
+        maxReceiveCount : 11
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  SaveLeadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.Handlers.SaveLead
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:   
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          EfoSettings__EfoSubmissionTable: !Ref EfoSubmissionTable
+      Handler: "EFO.LD.Handlers.SaveLead::EFO.LD.Handlers.SaveLead.Function::FunctionHandler"
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
+
+  SaveLeadFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${SaveLeadFunction}'
+      RetentionInDays: 90
+
+  SaveLeadSTEventSourceMap:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: !Ref SaveLeadFunction
+      EventSourceArn: !GetAtt SaveLeadSTQueue.Arn
+      BatchSize: 2
+      Enabled: True
+      ScalingConfig:
+        MaximumConcurrency: 10
+
+  SaveLeadEGEventSourceMap:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: !Ref SaveLeadFunction
+      EventSourceArn: !GetAtt SaveLeadEGQueue.Arn
+      BatchSize: 2
+      Enabled: True
+      ScalingConfig:
+        MaximumConcurrency: 10
+
+  SaveLeadTTIEventSourceMap:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: !Ref SaveLeadFunction
+      EventSourceArn: !GetAtt SaveLeadTTIQueue.Arn
+      BatchSize: 2
+      Enabled: True
+      ScalingConfig:
+        MaximumConcurrency: 10
 
   LeadReprocessedBucket:
     Type: 'AWS::S3::Bucket'
@@ -555,7 +751,6 @@ Resources:
           LeadFileSettings__LeadFileQueueUrl: !Ref LeadFileQueue
           LeadFileSettings__LeadFileDlqUrl: !Ref LeadFileDLQ
           EfoSettings__EfoSubmissionTable: !Ref EfoSubmissionTable
-          EfoSettings__ProcessLeadQueueUrl: !Ref ProcessLeadQueue
           LAMBDA_NET_SERIALIZER_DEBUG: true
       Handler: "EFO.LD.Handlers.LeadFile::EFO.LD.Handlers.LeadFile.Function::FunctionHandler"    
       Events:
@@ -613,7 +808,6 @@ Resources:
           ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
           LAMBDA_NET_SERIALIZER_DEBUG: true
           EfoSettings__EfoSubmissionTable: !Ref EfoSubmissionTable
-          EfoSettings__ProcessLeadQueueUrl: !Ref ProcessLeadQueue
           EfoSettings__AdestraQueueUrl: !Ref AdestraSubmissionQueue
           EfoSettings__WPQueueUrl: !Ref WPSubmissionQueue
           EfoSettings__WPDLQueueUrl: !Ref WPSubmissionDLQ
@@ -651,6 +845,371 @@ Resources:
       Value: !GetAtt LeadReprocessedFunction.Arn
       Description: "ARN of the S3Handler Reprocessed Lambda Function"
 
+  AdestraEventsSTDLQ:
+    Type: AWS::SQS::Queue
+    
+  AdestraEventsSTQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt AdestraEventsSTDLQ.Arn
+        maxReceiveCount : 11
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  AdestraEventsEGDLQ:
+    Type: AWS::SQS::Queue
+    
+  AdestraEventsEGQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt AdestraEventsEGDLQ.Arn
+        maxReceiveCount : 11
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  AdestraEventsTTIDLQ:
+    Type: AWS::SQS::Queue
+    
+  AdestraEventsTTIQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt AdestraEventsTTIDLQ.Arn
+        maxReceiveCount : 11
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  AdestraEventsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.Handlers.AdestraEvents
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:   
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+      Handler: "EFO.LD.Handlers.AdestraEvents::EFO.LD.Handlers.AdestraEvents.Function::FunctionHandler"
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
+
+  AdestraEventsFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AdestraEventsFunction}'
+      RetentionInDays: 90
+
+  AdestraEventsSTEventSourceMap:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: !Ref AdestraEventsFunction
+      EventSourceArn: !GetAtt AdestraEventsSTQueue.Arn
+      BatchSize: 2
+      Enabled: True
+      ScalingConfig:
+        MaximumConcurrency: 10
+
+  AdestraEventsEGEventSourceMap:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: !Ref AdestraEventsFunction
+      EventSourceArn: !GetAtt AdestraEventsEGQueue.Arn
+      BatchSize: 2
+      Enabled: True
+      ScalingConfig:
+        MaximumConcurrency: 10
+
+  AdestraEventsTTIEventSourceMap:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: !Ref AdestraEventsFunction
+      EventSourceArn: !GetAtt AdestraEventsTTIQueue.Arn
+      BatchSize: 2
+      Enabled: True
+      ScalingConfig:
+        MaximumConcurrency: 10
+
+  ProcessLeadsListItemSTDLQ:
+    Type: AWS::SQS::Queue
+    
+  ProcessLeadsListItemSTQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt ProcessLeadsListItemSTDLQ.Arn
+        maxReceiveCount : 11
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  ProcessLeadsListItemEGDLQ:
+    Type: AWS::SQS::Queue
+    
+  ProcessLeadsListItemEGQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt ProcessLeadsListItemEGDLQ.Arn
+        maxReceiveCount : 11
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  ProcessLeadsListItemTTIDLQ:
+    Type: AWS::SQS::Queue
+    
+  ProcessLeadsListItemTTIQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt ProcessLeadsListItemTTIDLQ.Arn
+        maxReceiveCount : 11
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  AdestraLeadsListItemsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.Handlers.AdestraLeadsListItems
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:   
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+      Handler: "EFO.LD.Handlers.AdestraLeadsListItems::EFO.LD.Handlers.AdestraLeadsListItems.Function::FunctionHandler"
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
+
+  AdestraLeadsListItemsFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AdestraLeadsListItemsFunction}'
+      RetentionInDays: 90
+
+  ProcessLeadsListItemSTMapping:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: !Ref AdestraLeadsListItemsFunction
+      EventSourceArn: !GetAtt ProcessLeadsListItemSTQueue.Arn
+      BatchSize: 2
+      Enabled: True
+      ScalingConfig:
+        MaximumConcurrency: 10
+
+  ProcessLeadsListItemEGMapping:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: !Ref AdestraLeadsListItemsFunction
+      EventSourceArn: !GetAtt ProcessLeadsListItemEGQueue.Arn
+      BatchSize: 2
+      Enabled: True
+      ScalingConfig:
+        MaximumConcurrency: 10
+
+  ProcessLeadsListItemTTIMapping:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: !Ref AdestraLeadsListItemsFunction
+      EventSourceArn: !GetAtt ProcessLeadsListItemTTIQueue.Arn
+      BatchSize: 2
+      Enabled: True
+      ScalingConfig:
+        MaximumConcurrency: 10
+
+  AdestraLeadsListHeaderDistributorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.Handlers.AdestraLeadsListHeaderDistributor
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:   
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+      Handler: "EFO.LD.Handlers.AdestraLeadsListHeaderDistributor::EFO.LD.Handlers.AdestraLeadsListHeaderDistributor.Function::FunctionHandler"      
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
+
+  AdestraLeadsListHeaderDistributorFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AdestraLeadsListHeaderDistributorFunction}'
+      RetentionInDays: 90
+
+  AdestraLeadsListHeaderDistributorScheduler:
+    Type: AWS::Events::Rule
+    Properties:      
+      Name: !Sub 'adestra-leads-list-header-distributor-scheduler-${AppEnvironment}'
+      ScheduleExpression: "cron(*/15 * ? * MON,TUE,WED,THU,FRI,SAT,SUN *)"
+      State: "ENABLED"
+      Targets: 
+        - Arn: !GetAtt AdestraLeadsListHeaderDistributorFunction.Arn
+          Id: "Id123456"
+
+  EventBridgeAdestraLeadsListHeaderDistributorPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt AdestraLeadsListHeaderDistributorFunction.Arn
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt AdestraLeadsListHeaderDistributorScheduler.Arn
+
+  LeadsListCrawlerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.Handlers.LeadsListCrawler
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:   
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+      Handler: "EFO.LD.Handlers.LeadsListCrawler::EFO.LD.Handlers.LeadsListCrawler.Function::FunctionHandler"      
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
+
+  LeadsListCrawlerFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${LeadsListCrawlerFunction}'
+      RetentionInDays: 90
+
+  LeadsListCrawlerScheduler:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: !Sub 'leads-list-crawler-scheduler-${AppEnvironment}'
+      ScheduleExpression: "cron(*/10 * ? * MON,TUE,WED,THU,FRI,SAT,SUN *)"
+      State: "ENABLED"
+      Targets: 
+        - Arn: !GetAtt LeadsListCrawlerFunction.Arn
+          Id: "Id123456"
+
+  EventBridgeLeadsListCrawlerPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt LeadsListCrawlerFunction.Arn
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt LeadsListCrawlerScheduler.Arn
+
+  ReprocessLeadsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.Handlers.ReprocessLeads
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:   
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+      Handler: "EFO.LD.Handlers.ReprocessLeads::EFO.LD.Handlers.ReprocessLeads.Function::FunctionHandler"      
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
+      Events:
+        ReprocessLeads:
+          Type: HttpApi
+          Properties:
+            Path: "/api/reprocessleads"
+            Method: any
+            ApiId: !Ref HttpApi
+
+  ReprocessLeadsFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${ReprocessLeadsFunction}'
+      RetentionInDays: 90
+
   CredentialsSecret:
     Type: AWS::SecretsManager::Secret
     Properties:
@@ -677,6 +1236,13 @@ Resources:
     Properties:
       Description: 'EFO Convertr access token'
       Name: 'efo-convertr-accesstoken'
+      SecretString: '{}'
+
+  SiteSettingsSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: 'site settings'
+      Name: 'site-settings'
       SecretString: '{}'
 
   HttpApi:

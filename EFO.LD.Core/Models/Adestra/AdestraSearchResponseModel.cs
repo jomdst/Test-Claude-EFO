@@ -19,7 +19,7 @@ namespace EFO.LD.Core.Models.Adestra
     }
     public class AdestraSearchResponseDataModel
     {
-        public IEnumerable<AdestraSearchModel> Items { get; set; }
+        public IEnumerable<AdestraEventSearchModel> Items { get; set; }
         public int Count { get; set; }
         public bool Success { get; set; } = true;
     }

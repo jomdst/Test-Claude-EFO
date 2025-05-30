@@ -14,7 +14,6 @@ using EFO.LD.Core.Dto;
 using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
-using EFO.LD.Core.Models.Adestra;
 using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Models.SQS;
 using EFO.LD.Core.Settings;
@@ -23,17 +22,15 @@ using EFO.LD.Gateways.Convertr;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using Stripe.Issuing;
 
 namespace EFO.LD.Service
 {
     public class EfoService : IEfoService
     {
-        EfoSettings _efoSettings;
-        AmazonSQSClient _client;
-
         IMapper _mapper;
-
+        AmazonSQSClient _client;
+        private readonly EfoSettings _efoSettings;
+        private readonly ICmsSiteListSettings _siteListSettings;
         private readonly IWordPressGateway _wordPressGateway;
         private readonly IConvertrGateway _convertrGateway;
         private readonly IEfoSubmissionRepository _efoSubmissionRepository;
@@ -42,6 +39,7 @@ namespace EFO.LD.Service
 
         public EfoService(
             EfoSettings efoSettings,
+            ICmsSiteListSettings siteListSettings,
             IMapper mapper,
             IWordPressGateway wordPressGateway,
             IConvertrGateway convertrGateway,
@@ -51,6 +49,7 @@ namespace EFO.LD.Service
         {
             _mapper = mapper;
             _efoSettings = efoSettings;
+            _siteListSettings = siteListSettings;
             _wordPressGateway = wordPressGateway;
             _convertrGateway = convertrGateway;
             _efoSubmissionRepository = efoSubmissionRepository;
@@ -232,26 +231,30 @@ namespace EFO.LD.Service
             return response;
         }
 
-        public async Task PublishSubmissionEntry(EFOSubmissionEntryModel submissionEntry)
+        public void PublishSQSMessage(string queueUrl, string payload, string title)
         {
             try
             {
-                var serialized = JsonConvert.SerializeObject(submissionEntry);
+                var req = new SendMessageRequest()
+                {
+                    QueueUrl = queueUrl,
+                    MessageBody = payload
+                };
 
-                var req = new SendMessageRequest();
-                req.QueueUrl = _efoSettings.ProcessLeadQueueUrl;
-                req.MessageBody = serialized;
-
-                LogUtils.LogInfo($"Publishing: {serialized}");
-                await _sqsPublisher.PublishMessage(req);
-
-                LogUtils.LogInfo($"Successfully published efo submission entry.");
+                LogUtils.LogInfo($"Publishing {title}: {payload}");
+                _sqsPublisher.PublishMessage(req).GetAwaiter().GetResult();
+                LogUtils.LogInfo($"Successfully published {title}.");
             }
             catch (Exception ex)
             {
                 LogUtils.LogERROR(ex);
                 throw;
             }
+        }
+
+        public async Task PublishSubmissionEntry(EFOSubmissionEntryModel submissionEntry)
+        {
+            PublishSQSMessage(_efoSettings.ProcessLeadQueueUrl, JsonConvert.SerializeObject(submissionEntry), "EFO submission entry");
         }
 
         #region Lead Processing
@@ -769,13 +772,14 @@ namespace EFO.LD.Service
                 var serialized = JsonConvert.SerializeObject(entry);
 
                 var req = new SendMessageRequest();
-                req.QueueUrl = _efoSettings.WPQueueUrl;
+                req.QueueUrl = _siteListSettings.Sites.Where(x => x.WorkspaceId == entry.WorkspaceId).FirstOrDefault().SaveLeadQueueUrl;
                 req.MessageBody = serialized;
 
                 LogUtils.LogInfo($"Publishing: {serialized}");
+
                 await _sqsPublisher.PublishMessage(req);
 
-                LogUtils.LogInfo($"Successfully published WP Queue entry.");
+                LogUtils.LogInfo($"Successfully published SaveLead Queue entry.");
             }
             catch (Exception ex)
             {
@@ -914,6 +918,22 @@ namespace EFO.LD.Service
                 LogUtils.LogERROR(ex);
                 throw;
             }
+        }
+
+        public string GetWhitepaperTitle(int campaignId, int whitepaperId, int siteId)
+        {
+            var whitepapers = _adestraRepository.SearchWhitepaper(campaignId, whitepaperId, siteId);
+
+            if (whitepapers != null)
+            {
+                return whitepapers.FirstOrDefault()?.Title;
+            }
+            else
+            {
+                LogUtils.LogInfo($"Unableto find whitepaper for CampaignId:[{campaignId}] WhitepaperId:[{whitepaperId}] SiteId:[{siteId}].");
+            }
+
+            return string.Empty;
         }
     }
 }

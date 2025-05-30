@@ -7,19 +7,19 @@ using System.Threading.Tasks;
 
 namespace EFO.LD.Core.Models.Adestra
 {
-    public class AdestraEventModel
+    public class AdestraEventsSearchModel
     {
         [JsonProperty(PropertyName = "events")]
-        public IEnumerable<AdestraSearchModel> Events { get; set; }
+        public IEnumerable<AdestraEventSearchModel> Events { get; set; }
     }
 
-    public class AdestraEventStreamModel
+    public class AdestraEventsStreamModel
     {
         [JsonProperty(PropertyName = "events")]
-        public IEnumerable<AdestraStreamModel> Events { get; set; }
+        public IEnumerable<AdestraEventStreamModel> Events { get; set; }
     }
 
-    public class AdestraSearchModel
+    public class AdestraEventSearchModel
     {
         [JsonProperty(PropertyName = "id")]
         public int Id { get; set; }
@@ -40,7 +40,7 @@ namespace EFO.LD.Core.Models.Adestra
         public string LinkUrl { get; set; }
     }
 
-    public class AdestraStreamModel
+    public class AdestraEventStreamModel
     {
         [JsonProperty(PropertyName = "id")]
         public int Id { get; set; }

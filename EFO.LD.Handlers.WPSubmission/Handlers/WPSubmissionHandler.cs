@@ -1,36 +1,24 @@
-﻿using Amazon;
+﻿using System.Diagnostics;
+using System.Text.RegularExpressions;
+using Amazon;
 using Amazon.Lambda.Core;
 using Amazon.SQS;
 using Amazon.SQS.Model;
 using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
-using EFO.LD.Core.Constants;
 using EFO.LD.Core.Dto;
-using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
-using EFO.LD.Core.Models.Adestra;
 using EFO.LD.Core.Models.Contact;
 using EFO.LD.Core.Models.ContentHub;
-using EFO.LD.Core.Models.Convertr;
 using EFO.LD.Core.Settings;
-using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Contact;
+using EFO.LD.Gateways.ContentHub;
 using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
-using EFO.LD.Service;
-using Microsoft.VisualBasic;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using PostmarkDotNet.Model;
-using StackExchange.Redis;
-using System.Diagnostics;
-using System.Reactive.Concurrency;
-using System.Security.Claims;
-using System.Text.RegularExpressions;
-using System.Web;
 using static Amazon.Lambda.SQSEvents.SQSEvent;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace EFO.LD.Handlers.WPSubmission.Handlers
 {
@@ -48,10 +36,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
         private readonly EfoSettings _efoSettings;
 
         private readonly IEfoService _efoService;
-        private readonly ISQSPublisher _sqsPublisher;
-        private readonly IContactGateway _contactGateway;
-        private readonly IWordPressGateway _wordPressGateway;
-        private readonly ICampaignRepository _campaignRepository;
+        private readonly IContentHubGateway _contentHubGateway;
         private readonly ICampaignService _campaignService;
         private readonly IAdestraRepository _adestraRepository;
 
@@ -59,10 +44,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
             IMapper mapper,
             EfoSettings efoSettings,
             IEfoService efoService,
-            ISQSPublisher sqsPublisher,
-            IContactGateway contactGateway,
-            IWordPressGateway wordPressGateway,
-            ICampaignRepository campaignRepository,
+            IContentHubGateway contentHubGateway,
             ICampaignService campaignService,
             IAdestraRepository adestraRepository
             ) 
@@ -70,10 +52,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
             _mapper = mapper;
             _efoSettings = efoSettings;
             _efoService = efoService;
-            _sqsPublisher = sqsPublisher;
-            _contactGateway = contactGateway;
-            _wordPressGateway = wordPressGateway;
-            _campaignRepository = campaignRepository;
+            _contentHubGateway = contentHubGateway;
             _campaignService = campaignService;
             _adestraRepository = adestraRepository;
 
@@ -136,7 +115,7 @@ namespace EFO.LD.Handlers.WPSubmission.Handlers
                                 }
                             };
 
-                            var whitePapers = _contactGateway.GetWhitePaperTitleByCampaignId(payload);
+                            var whitePapers = _contentHubGateway.GetWhitePaperTitleByCampaignId(payload);
 
                             if (whitePapers.Data.Items.Any() && !string.IsNullOrEmpty(message.LinkUrl))
                             {

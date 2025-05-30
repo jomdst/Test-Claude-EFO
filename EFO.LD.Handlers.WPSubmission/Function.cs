@@ -1,25 +1,21 @@
-﻿using EFO.LD.Handlers.WPSubmission.Handlers;
-using EFO.LD.Lambda.Base;
-using Amazon.Lambda.Core;
-using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using EFO.LD.Core.Interfaces;
-using EFO.LD.Repositories.DynamoDB;
-using EFO.LD.Core.Settings;
-using DSG.Analaytics.Gateways.WordPress;
-using EFO.LD.Service;
-using EFO.LD.Gateways.Contact;
+﻿using Amazon.Lambda.Core;
+using Amazon.Lambda.SQSEvents;
 using AutoMapper;
+using DSG.Analaytics.Gateways.WordPress;
+using EFO.LD.Core.Interfaces;
+using EFO.LD.Core.Settings;
 using EFO.LD.Core.Transformation;
-using EFO.LD.Gateways.Convertr;
 using EFO.LD.Core.Utils;
+using EFO.LD.Gateways.Contact;
+using EFO.LD.Gateways.ContentHub;
+using EFO.LD.Gateways.Convertr;
+using EFO.LD.Handlers.WPSubmission.Handlers;
+using EFO.LD.Lambda.Base;
+using EFO.LD.Repositories.DynamoDB;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
 using EFO.LD.Repositories.EntityFramework.Repositories;
-using Amazon.Lambda.SQSEvents;
+using EFO.LD.Service;
+using Microsoft.Extensions.DependencyInjection;
 
 // Assembly attribute to enable the Lambda function's JSON input to be converted into a .NET class.
 [assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
@@ -67,7 +63,6 @@ namespace EFO.LD.Handlers.WPSubmission
 
             // Services
             services.AddScoped<IEfoService, EfoService>();
-            services.AddScoped<IContactService, ContactService>();
             services.AddScoped<ISQSPublisher, SQSPublisher>();
             services.AddScoped<ICampaignService, CampaignService>();
 
@@ -77,7 +72,7 @@ namespace EFO.LD.Handlers.WPSubmission
             services.AddScoped<IAdestraRepository, AdestraRepository>();
 
             // Gateways
-            services.AddScoped<IContactGateway, ContactGateway>();
+            services.AddScoped<IContentHubGateway, ContentHubGateway>();
             services.AddScoped<IWordPressGateway, WordPressGateway>();
             services.AddScoped<IConvertrGateway, ConvertrGateway>();
         }
