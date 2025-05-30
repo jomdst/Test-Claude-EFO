@@ -146,7 +146,7 @@ namespace EFO.LD.Handlers.AdestraEvents
                                 FormId = formId,
                                 PublisherCreatedDate = DateTime.Now,
                                 AssetDownloaded = "",
-                                //LinkUrl = adestraEventModel.LinkUrl,
+                                LinkUrl = adestraEvents.LastOrDefault().LinkUrl,
                                 Cq1Response = cq1Response,
                                 Cq2Response = cq2Response,
                                 SecondTouchAsset = secondTouch != null ? secondTouch.SecondTouchAsset : string.Empty,
