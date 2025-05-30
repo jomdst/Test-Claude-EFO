@@ -231,7 +231,7 @@ namespace EFO.LD.Service
             return response;
         }
 
-        public async Task PublishSQSMessage(string queueUrl, string payload, string title)
+        public void PublishSQSMessage(string queueUrl, string payload, string title)
         {
             try
             {
@@ -242,7 +242,7 @@ namespace EFO.LD.Service
                 };
 
                 LogUtils.LogInfo($"Publishing {title}: {payload}");
-                await _sqsPublisher.PublishMessage(req);
+                _sqsPublisher.PublishMessage(req).GetAwaiter().GetResult();
                 LogUtils.LogInfo($"Successfully published {title}.");
             }
             catch (Exception ex)
@@ -254,7 +254,7 @@ namespace EFO.LD.Service
 
         public async Task PublishSubmissionEntry(EFOSubmissionEntryModel submissionEntry)
         {
-            await PublishSQSMessage(_efoSettings.ProcessLeadQueueUrl, JsonConvert.SerializeObject(submissionEntry), "EFO submission entry");
+            PublishSQSMessage(_efoSettings.ProcessLeadQueueUrl, JsonConvert.SerializeObject(submissionEntry), "EFO submission entry");
         }
 
         #region Lead Processing

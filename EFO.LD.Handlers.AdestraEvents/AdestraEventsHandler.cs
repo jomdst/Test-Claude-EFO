@@ -102,9 +102,11 @@ namespace EFO.LD.Handlers.AdestraEvents
 
                             if (!string.IsNullOrWhiteSpace(adestraEventModel.LinkUrl))
                             {
+                                var queryString = new Uri(adestraEventModel.LinkUrl).Query;
+
                                 if (adestraEventModel.LinkUrl.ToLower().Contains("frm="))
                                 {
-                                    if (!Int32.TryParse(HttpUtility.ParseQueryString(adestraEventModel.LinkUrl.ToString()).Get("frm"), out formId))
+                                    if (!Int32.TryParse(HttpUtility.ParseQueryString(queryString).Get("frm"), out formId))
                                     {
                                         LogUtils.LogInfo($"Invalid FormId  {eventInfo}");
                                     }
@@ -112,7 +114,7 @@ namespace EFO.LD.Handlers.AdestraEvents
 
                                 if (adestraEventModel.LinkUrl.Contains("cq1"))
                                 {
-                                    cq1Response = HttpUtility.ParseQueryString(adestraEventModel.LinkUrl).Get("cq1");
+                                    cq1Response = HttpUtility.ParseQueryString(queryString).Get("cq1");
                                 }
                                 else
                                 {
@@ -121,7 +123,7 @@ namespace EFO.LD.Handlers.AdestraEvents
 
                                 if (adestraEventModel.LinkUrl.Contains("cq2"))
                                 {
-                                    cq2Response = HttpUtility.ParseQueryString(adestraEventModel.LinkUrl).Get("cq2");
+                                    cq2Response = HttpUtility.ParseQueryString(queryString).Get("cq2");
                                 }
                                 else
                                 {
@@ -145,7 +147,7 @@ namespace EFO.LD.Handlers.AdestraEvents
 
                             entry.JsonResult = JsonConvert.SerializeObject(entry);
 
-                            await _efoService.PublishSQSMessage(_site.SaveLeadQueueUrl, JsonConvert.SerializeObject(entry), "SaveLead entry");
+                            _efoService.PublishSQSMessage(_site.SaveLeadQueueUrl, JsonConvert.SerializeObject(entry), "SaveLead entry");
                         }
                         else
                         {
@@ -154,9 +156,9 @@ namespace EFO.LD.Handlers.AdestraEvents
                         }
 
                         LogUtils.LogInfo($"Done Processing  {eventInfo}.");
-                    });
 
-                MetricUtils.RecordCounter(MetricConstants.AdestraEvent.PROCESS_ADESTRA_EVENT_PROCESSED, metaData);
+                        MetricUtils.RecordCounter(MetricConstants.AdestraEvent.PROCESS_ADESTRA_EVENT_PROCESSED, metaData);
+                    });
             }
             catch (Exception ex)
             {

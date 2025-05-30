@@ -75,16 +75,23 @@ namespace EFO.LD.Gateways.ContentHub
 
         public FormResponseModel GetForm(string formId)
         {
-            return Policy
-                .Handle<RestTimeoutException>()
-                .WithRetryPolicy()
-                .InvokeResiliently<FormResponseModel>(() =>
-                {
-                    return WebApiHelper.GetRestData<FormResponseModel>(
-                        _efoSettings.ContentHubApiUrl,
-                        $"/contenthub/getForm/{formId}",
-                        _authHeaders);
-                });
+            try
+            {
+                return Policy
+                    .Handle<RestTimeoutException>()
+                    .WithRetryPolicy()
+                    .InvokeResiliently<FormResponseModel>(() =>
+                    {
+                        return WebApiHelper.GetRestData<FormResponseModel>(
+                            _efoSettings.ContentHubApiUrl,
+                            $"/contenthub/getForm/{formId}",
+                            _authHeaders);
+                    });
+            }
+            catch (Exception ex) {
+                LogUtils.LogERROR(ex, $"Unable to find FormId:[{formId}]");
+                return null;
+            }
         }
     }
 }

@@ -368,7 +368,7 @@ namespace EFO.LD.Service
 
                 // update launchid of adestralistitem
                 var leadsListItem = _adestraRepository.GetLeadsListItem(leadsListItemId);
-                if (leadsListItem != null)
+                if (leadsListItem != null && leadsListItem.LaunchId != adestraEventSearchModel.LaunchId)
                 {
                     leadsListItem.LaunchId = adestraEventSearchModel.LaunchId;
                     _adestraRepository.UpdateLeadsListItem(leadsListItem);

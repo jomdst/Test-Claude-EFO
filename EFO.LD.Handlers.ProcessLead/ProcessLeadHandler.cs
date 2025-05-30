@@ -96,9 +96,9 @@ namespace EFO.LD.Handlers.ProcessLead
                         var result = _efoService.ProcessLead(message.CampaignId, message.FormId, message.Email);
 
                         Console.WriteLine($"Done Processing {eventInfo}. Errors[{!result}].");
-                    });
 
-                MetricUtils.RecordCounter(MetricConstants.ProcessLead.PROCESS_LEAD_COUNT, metaData);
+                        MetricUtils.RecordCounter(MetricConstants.ProcessLead.PROCESS_LEAD_COUNT, metaData);
+                    });
             }
             catch (Exception ex)
             {
