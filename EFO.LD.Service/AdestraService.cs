@@ -18,6 +18,7 @@ using EFO.LD.Gateways.Adestra;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using PostmarkDotNet.Model;
 
 namespace EFO.LD.Service
 {
@@ -540,6 +541,103 @@ namespace EFO.LD.Service
             } while (adestraEventSearchResult != null);
 
             return adestraEventSearchModel;
+        }
+
+        public AdestraSecondTouchModel GetSecondTouch(int campaignId, int contactId)
+        {
+            AdestraSecondTouchModel response = null;
+
+            List<int> secondTouchLaunchIds = new List<int>();
+
+            // get all adestra campaign related to this campaign id
+            var campaign = _adestraGateway.GetCampaignListByClientRef(campaignId);
+
+            if (campaign.Campaigns.Any())
+            {
+
+                // filtered campaigns get 2nd touch only
+                var secondTouchCampaigns = campaign.Campaigns.Where(w => w.Name.ToLower().Contains("2nd touch")).ToList();
+
+                if(secondTouchCampaigns.Any())
+                {
+                    // get the adestra campaign ids with 2nd touch
+                    var ids = secondTouchCampaigns.Select(w => w.Id).Distinct().ToList();
+
+                    AdestraLaunchListModel launches = null;
+
+                    int page = 1;
+
+                    do
+                    {
+                        // get all 2nd touch launch ids
+                        launches = _adestraGateway.GetLaunchesByCampaignId(ids, page);
+
+                        if (launches.Launches.Any())
+                        {
+                            // add all lauchIds into the list
+                            secondTouchLaunchIds.AddRange(launches.Launches.Select(s => s.Id));
+                        }
+                        else
+                        {
+                            break;
+                        }
+
+                        page++;
+                    }
+                    while (launches != null);
+
+                    if (secondTouchLaunchIds.Any())
+                    {
+
+                        secondTouchLaunchIds = secondTouchLaunchIds.Distinct().ToList();
+
+                        AdestraEventsSearchModel secondTouchEvents = null;
+
+                        int i = 1;
+
+                        do
+                        {
+                            secondTouchEvents = _adestraGateway.GetEventsByContactIdAndLaunchIds(contactId, i, secondTouchLaunchIds);
+
+                            if (!secondTouchEvents.Events.Any())
+                            {
+                                break;
+                            }
+
+                            // get the latest link url contains .pdf file which was the downloaded file 
+                            var secondTouchTimestamp = secondTouchEvents
+                                                      .Events
+                                                      .Where(w => w.LinkUrl.ToLower().Contains(".pdf"))
+                                                      .Select(s => s.TimeStamp)
+                                                      .LastOrDefault();
+
+                            // get the title of last cq2 in the link url
+                            var secondTouchAsset = secondTouchEvents
+                                                   .Events
+                                                   .Where(w => w.LinkUrl.ToLower().Contains("cq2"))
+                                                   .Select(s => s.LinkUrl)
+                                                   .LastOrDefault();
+
+                            var secondTouchResult = new AdestraSecondTouchModel();
+
+                            // get second touch timestamp
+                            if (secondTouchTimestamp != null || secondTouchAsset != null)
+                            {
+                                secondTouchResult.SecondTouchTimestamp = secondTouchTimestamp;
+                                secondTouchResult.SecondTouchAsset = secondTouchAsset;
+
+                                response = secondTouchResult;
+                            }
+
+                            i++;
+                        }
+                        while (secondTouchEvents != null);
+
+                    }
+                }
+            }
+
+            return response;
         }
 
         public IEnumerable<AdestraWorkspaceDto> GetAllWorkspace()

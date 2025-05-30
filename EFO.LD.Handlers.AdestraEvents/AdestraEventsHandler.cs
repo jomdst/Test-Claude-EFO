@@ -134,6 +134,10 @@ namespace EFO.LD.Handlers.AdestraEvents
                                 }
                             }
 
+                            // get second touch
+
+                            var secondTouch = _adestraService.GetSecondTouch(message.CampaignId, message.ContactId);
+
                             // publish event to process lead queue
                             var entry = new EntryResultModel
                             {
@@ -145,7 +149,9 @@ namespace EFO.LD.Handlers.AdestraEvents
                                 AssetDownloaded = "",
                                 //LinkUrl = adestraEventModel.LinkUrl,
                                 Cq1Response = cq1Response,
-                                Cq2Response = cq2Response
+                                Cq2Response = cq2Response,
+                                SecondTouchAsset = secondTouch != null ? secondTouch.SecondTouchAsset : string.Empty,
+                                SecondTouchTimestamp = secondTouch != null ? secondTouch.SecondTouchTimestamp : null,
                             };
 
                             entry.JsonResult = JsonConvert.SerializeObject(entry);

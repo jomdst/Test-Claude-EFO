@@ -145,7 +145,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                         if (adestaCampaign != null)
                         {
                             var campaignId = adestaCampaign.ClientRef; //adestaCampaign.Name.Split(' ')[0];
-                            projectId = adestaCampaign.ProjectId.Value;
+                            projectId = adestaCampaign.ProjectId;
 
                             if (campaignId != null)
                             {
