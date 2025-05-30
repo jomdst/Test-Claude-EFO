@@ -33,7 +33,7 @@ namespace EFO.LD.Handlers.SaveLead
         private readonly IEfoService _efoService;
         private readonly ICampaignService _campaignService;
         private readonly IContentHubGateway _contentHubGateway;
-        private CmsSettings _site;
+        private CmsSettings _site = new CmsSettings();
 
         public SaveLeadHandler(
             IMapper mapper,
@@ -116,15 +116,15 @@ namespace EFO.LD.Handlers.SaveLead
                             // TODO: Get AssetDownloaded  (whitepaper title) from Jerome's module
                             if (message.LinkUrl.Contains("ddg"))
                             {
-                                var ddgId = HttpUtility.ParseQueryString(message.LinkUrl).Get("ddg");
+                                var ddgId = HttpUtility.ParseQueryString(new Uri(message.LinkUrl).Query).Get("ddg");
 
                                 if (!string.IsNullOrEmpty(ddgId))
                                 {
-                                    var form = _contentHubGateway.GetForm(ddgId).Data;
+                                    var formData = _contentHubGateway.GetForm(ddgId);
 
-                                    if (form != null)
+                                    if (formData?.Data != null)
                                     {
-                                        message.AssetDownloaded = _efoService.GetWhitepaperTitle(form.CampaignId, form.WhitePaperId, form.SiteId);
+                                        message.AssetDownloaded = _efoService.GetWhitepaperTitle(formData.Data.CampaignId, formData.Data.WhitePaperId, formData.Data.SiteId);
                                     }
                                     else
                                     {
@@ -143,11 +143,9 @@ namespace EFO.LD.Handlers.SaveLead
                         }
 
                         ProcessSubmission(message);
+
+                        MetricUtils.RecordCounter(MetricConstants.SaveLead.SAVE_LEAD_PROCESSED, metaData);
                     });
-
-                DeleteMessage(record.ReceiptHandle);
-
-                MetricUtils.RecordCounter(MetricConstants.SaveLead.SAVE_LEAD_PROCESSED, metaData);
             }
             catch (Exception ex)
             {
@@ -188,7 +186,7 @@ namespace EFO.LD.Handlers.SaveLead
 
             var submissionData = _efoService.GetEfoSubmission(request).GetAwaiter().GetResult();
 
-            if (submissionData == null || (submissionData != null && !submissionData.IsProcessed && !(submissionData.IsNotInContactDB ?? false)))
+            if (submissionData == null || (submissionData != null && !(submissionData.IsNotInContactDB ?? false)))
             {
                 if (submissionData == null)
                 {
@@ -213,7 +211,6 @@ namespace EFO.LD.Handlers.SaveLead
                     submissionDto.FormId = message.FormId ?? 0;
                     submissionDto.CampaignId = message.CampaignId;
                     submissionDto.Email = message.Email;
-                    submissionDto.IsProcessed = false;
                     submissionDto.IsNotInContactDB = false;
                 }
 
@@ -288,7 +285,7 @@ namespace EFO.LD.Handlers.SaveLead
                                     Email = updateSubmission.Data.Email
                                 };
 
-                                _efoService.PublishSQSMessage(_site.ProcessLeadQueueUrl, JsonConvert.SerializeObject(payload), "EFO submission entry").GetAwaiter().GetResult();
+                                _efoService.PublishSQSMessage(_site.ProcessLeadQueueUrl, JsonConvert.SerializeObject(payload), "EFO submission entry");
 
                                 Console.WriteLine($"Successfully published efo submission entry CampaignId : {updateSubmission.Data.CampaignId} Email: {updateSubmission.Data.Email} FormId: {submission.Data.FormId}.");
                             }
@@ -340,7 +337,7 @@ namespace EFO.LD.Handlers.SaveLead
             {
                 if (submissionData.IsProcessed)
                 {
-                    Console.WriteLine($"Entry skipped, it was previously processed. CampaignId: {message.CampaignId} Email: {message.Email} FormId: {message.FormId}");
+                    Console.WriteLine($"Entry reprocess. CampaignId: {message.CampaignId} Email: {message.Email} FormId: {message.FormId}");
                 }
                 if (submissionData.IsNotInContactDB ?? false)
                 {

@@ -7,6 +7,12 @@ using System.Threading.Tasks;
 
 namespace EFO.LD.Core.Models.Adestra
 {
+    public class AdestraLaunchListModel
+    {
+        [JsonProperty(PropertyName = "launches")]
+        public IEnumerable<AdestraLaunchModel> Launches { get; set; }
+    }
+
     public class AdestraLaunchModel
     {
         [JsonProperty(PropertyName = "id")]

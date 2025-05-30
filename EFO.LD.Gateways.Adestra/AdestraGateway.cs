@@ -153,6 +153,93 @@ namespace EFO.LD.Gateways.Adestra
             return response;
         }
 
+        public AdestraLaunchListModel GetLaunchesByCampaignId(List<int> campaignIds, int page)
+        {
+            AdestraLaunchListModel response = null;
+
+            string searchType = "search:campaign_id=";
+
+            string searchPayload = string.Empty;
+
+            if (campaignIds.Any())
+            {
+                int counter = 0;
+
+                foreach (var id in campaignIds)
+                {
+                    if (counter == 0)
+                    {
+                        searchPayload = $"{searchType}{id}";
+                    }
+                    else
+                    {
+                        searchPayload += $"&{searchType}{id}";
+                    }
+
+                    counter++;
+                }
+            }
+
+            this.GenerateRequestHeaders();
+
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<AdestraLaunchListModel>(() =>
+                       {
+                           return WebApiHelper.GetRestData<AdestraLaunchListModel>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/launches?{searchPayload}&paging:page={page}",
+                           _authHeaders);
+                       });
+
+            return response;
+        }
+
+        public AdestraEventsSearchModel GetEventsByContactIdAndLaunchIds(int contactId, int page, List<int> launchedIds)
+        {
+            AdestraEventsSearchModel response = null;
+
+            string searchType = "search:launch_id=";
+
+            string searchPayload = string.Empty;
+
+            if (launchedIds.Any())
+            {
+                int counter = 0;
+
+                foreach (var projectId in launchedIds)
+                {
+                    if (counter == 0)
+                    {
+                        searchPayload = $"{searchType}{projectId}";
+                    }
+                    else
+                    {
+                        searchPayload += $"&{searchType}{projectId}";
+                    }
+
+                    counter++;
+                }
+            }
+
+            this.GenerateRequestHeaders();
+
+
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<AdestraEventsSearchModel>(() =>
+                       {
+                           return WebApiHelper.GetRestData<AdestraEventsSearchModel>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/events?search:type=click&options:include_link_url=true&paging:page={page}&search:contact_id={contactId}&{searchPayload}",
+                           _authHeaders);
+                       });
+
+            return response;
+        }
+
         public AdestraCampaignModel GetCampaignByCampaignId(int campaignId)
         {
             AdestraCampaignModel response = null;
@@ -167,6 +254,26 @@ namespace EFO.LD.Gateways.Adestra
                            return WebApiHelper.GetRestData<AdestraCampaignModel>(
                            _efoSettings.AdestraApiUrl,
                            $"/campaigns/{campaignId}",
+                           _authHeaders);
+                       });
+
+            return response;
+        }
+
+        public AdestraCampaignListModel GetCampaignListByClientRef(int campaignId)
+        {
+            AdestraCampaignListModel response = null;
+
+            this.GenerateRequestHeaders();
+
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<AdestraCampaignListModel>(() =>
+                       {
+                           return WebApiHelper.GetRestData<AdestraCampaignListModel>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/campaigns?search:client_ref={campaignId}",
                            _authHeaders);
                        });
 
