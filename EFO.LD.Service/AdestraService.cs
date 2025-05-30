@@ -388,6 +388,57 @@ namespace EFO.LD.Service
             return null;
         }
 
+        public List<AdestraEventDto> GetItemClickEventList(int workspaceId, int campaignId, int launchId, int contactId, long leadsListItemId)
+        {
+            List<AdestraEventDto> response = new List<AdestraEventDto>();
+
+            // get event from adestra both cq1 and cq2
+            List<AdestraEventSearchModel> adestraEventSearchListModel = FindItemClickEventList(workspaceId, campaignId, launchId, contactId);
+
+            if (adestraEventSearchListModel.Any())
+            {
+                foreach(var evnt in adestraEventSearchListModel)
+                {
+                    // save to adestra events table
+                    var adestraEventModel = _adestraRepository.CreateOrUpdateAdestraEvent(new AdestraEventDto
+                    {
+                        Id = evnt.Id,
+                        LeadListItemId = leadsListItemId,
+                        WorkspaceId = workspaceId,
+                        CampaignId = campaignId,
+                        LaunchId = evnt.LaunchId,
+                        ContactId = evnt.ContactId,
+                        EventType = evnt.Type,
+                        TimeStamp = evnt.TimeStamp,
+                        LinkUrl = evnt.LinkUrl,
+                        IsDeleted = false
+                    });
+
+                    //// update launchid of adestralistitem
+                    //var leadsListItem = _adestraRepository.GetLeadsListItem(leadsListItemId);
+                    //if (leadsListItem != null)
+                    //{
+                    //    leadsListItem.LaunchId = adestraEventSearchModel.LaunchId;
+                    //    _adestraRepository.UpdateLeadsListItem(leadsListItem);
+                    //}
+                    //else
+                    //{
+                    //    LogUtils.LogERROR($"Unable to find and update LeadsListItemId:[{leadsListItemId}]");
+                    //}
+
+                    response.Add(adestraEventModel);
+                }
+
+                return response;
+            }
+            else
+            {
+                LogUtils.LogERROR($"Unable to find click event for WorkspaceId:[{workspaceId}] CampaignId:[{campaignId}], LaunchId:[{launchId}], ContactId:[{contactId}] LeadsListItemId:[{leadsListItemId}]");
+            }
+
+            return null;
+        }
+
         private AdestraEventSearchModel FindItemClickEvent(int workspaceId, int campaignId, int launchId, int contactId)
         {
             AdestraEventSearchModel adestraEventSearchModel = null;
@@ -418,6 +469,61 @@ namespace EFO.LD.Service
                 page++;
 
             } while (adestraEventSearchModel == null);
+
+            return adestraEventSearchModel;
+        }
+
+        private List<AdestraEventSearchModel> FindItemClickEventList(int workspaceId, int campaignId, int launchId, int contactId)
+        {
+            var adestraEventSearchModel = new List<AdestraEventSearchModel>();
+
+            AdestraEventsSearchModel adestraEventSearchResult = null;
+
+            int page = 1;
+            string siteUrl = _siteListSettings.Sites.Where(x => x.WorkspaceId == workspaceId).FirstOrDefault().SiteUrl;
+            string campaign = $"utm_id={campaignId}";
+
+            do
+            {
+                // get click events from adestra
+                adestraEventSearchResult = _adestraGateway.GetClickEventsByContactId(contactId, page);
+
+                // find correct click entry based on campaignId
+                if (adestraEventSearchResult?.Events?.Count() > 0)
+                {
+                    var cq1Event = adestraEventSearchResult
+                                    .Events.Where(x =>
+                                        x.LinkUrl.StartsWith(siteUrl, StringComparison.OrdinalIgnoreCase) &&
+                                        x.LinkUrl.Contains(campaign, StringComparison.OrdinalIgnoreCase) &&
+                                        x.LinkUrl.ToLower().Contains("cq1"))
+                                    .OrderByDescending(x => x.TimeStamp).FirstOrDefault();
+
+                    if (cq1Event != null)
+                    {
+                        adestraEventSearchModel.Add(cq1Event);
+                    }
+
+                    var cq2Event = adestraEventSearchResult
+                                    .Events.Where(x =>
+                                        x.LinkUrl.StartsWith(siteUrl, StringComparison.OrdinalIgnoreCase) &&
+                                        x.LinkUrl.Contains(campaign, StringComparison.OrdinalIgnoreCase) &&
+                                        x.LinkUrl.ToLower().Contains("cq2"))
+                                    .OrderByDescending(x => x.TimeStamp).FirstOrDefault();
+
+                    if (cq2Event != null)
+                    {
+                        adestraEventSearchModel.Add(cq2Event);
+                    }
+
+                }
+                else
+                {
+                    break;
+                }
+
+                page++;
+
+            } while (adestraEventSearchResult != null);
 
             return adestraEventSearchModel;
         }

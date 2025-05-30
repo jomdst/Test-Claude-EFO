@@ -25,6 +25,7 @@ namespace EFO.LD.Core.Interfaces
         Task PublishAdestraDLQEntry(AdestraEntryModel adestraEntry);
         Task SQSQueue(string queueUrl, string serializedBody);
         AdestraEventDto GetItemClickEvent(int workspaceId, int campaignId, int launchId, int contactId, long leadsListItemId);
+        List<AdestraEventDto> GetItemClickEventList(int workspaceId, int campaignId, int launchId, int contactId, long leadsListItemId);
         IEnumerable<AdestraWorkspaceDto> GetAllWorkspace();
 
         AdestraListDto AddAdestraList(AdestraListDto dto);

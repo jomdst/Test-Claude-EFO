@@ -27,20 +27,23 @@ namespace EFO.LD.Handlers.SaveLead
 
                 var payload = new EntryResultModel()
                 {
-                    Email = "rleonard@ltcr.com",
-                    PublisherCreatedDate = DateTime.Now,
                     CampaignId = 72024,
+                    Cq1Response = "Time_consuming_manual_processes",
+                    Cq2Response = "HRIS_Software",
+                    Email = "tczubak@madisonlogic.com",
+                    PublisherCreatedDate = DateTime.Now,
                     FormId = 14032,
-                    LinkUrl = "https://softwaretrends.com/whitepaper/hris-buyers-guide-4",
-                    JsonResult = "{\"CampaignId\":72024,\"email\":\"rleonard@ltcr.com\",\"form_id\":14032,\"publisher_created_date__c\":\"2025-04-16T08:52:11.2360212Z\",\"asset_downloaded__c\":null,\"link_url\":\"https://softwaretrends.com/whitepaper/hris-buyers-guide-4\",\"JsonResult\":null}"
+                    WorkspaceId = 25,
+                    //LinkUrl = "https://softwaretrends.com/whitepaper/hris-buyers-guide-4",
+                    JsonResult = "{\"WorkspaceId\":25,\"CampaignId\":72024,\"email\":\"tczubak@madisonlogic.com\",\"form_id\":14032,\"publisher_created_date__c\":\"2025-05-30T10:22:22.5208006+08:00\",\"asset_downloaded__c\":\"\",\"link_url\":null,\"cq_response1__c\":\"Time_consuming_manual_processes\",\"cq_response2__c\":\"HRIS_Software\",\"JsonResult\":null,\"IsReprocessedLead\":null}"
 
                 };
 
                 evnt.Records.Add(new SQSMessage
                 {
                     MessageId = "aa619a2b-c091-4caa-90ff-ec43129b9d6a",
-                    //Body = JsonConvert.SerializeObject(payload)
-                    Body = "{\"WorkspaceId\":25,\"CampaignId\":72024,\"email\":\"nickmoran@omnimed.ai\",\"form_id\":14032,\"publisher_created_date__c\":\"2025-05-29T18:41:30.9930933+00:00\",\"asset_downloaded__c\":\"\",\"link_url\":\"https://softwaretrends.com/whitepaper/hris-buyers-guide-4/?ddg=c4fdbbc6d2494c159af8cf5c32b15610&frm=14032&utm_source=adestra&utm_medium=email&utm_id=72024&em=$AMF_FIELD_email$&cq2=Payroll_Software\",\"cq_response1__c\":\"\",\"cq_response2__c\":\"Payroll_Software\",\"JsonResult\":\"{\\\"WorkspaceId\\\":25,\\\"CampaignId\\\":72024,\\\"email\\\":\\\"nickmoran@omnimed.ai\\\",\\\"form_id\\\":14032,\\\"publisher_created_date__c\\\":\\\"2025-05-29T18:41:30.9930933+00:00\\\",\\\"asset_downloaded__c\\\":\\\"\\\",\\\"link_url\\\":\\\"https://softwaretrends.com/whitepaper/hris-buyers-guide-4/?ddg=c4fdbbc6d2494c159af8cf5c32b15610&frm=14032&utm_source=adestra&utm_medium=email&utm_id=72024&em=$AMF_FIELD_email$&cq2=Payroll_Software\\\",\\\"cq_response1__c\\\":\\\"\\\",\\\"cq_response2__c\\\":\\\"Payroll_Software\\\",\\\"JsonResult\\\":null,\\\"IsReprocessedLead\\\":null}\",\"IsReprocessedLead\":null}"
+                    Body = JsonConvert.SerializeObject(payload)
+                    //Body = "{\"WorkspaceId\":25,\"CampaignId\":72024,\"email\":\"nickmoran@omnimed.ai\",\"form_id\":14032,\"publisher_created_date__c\":\"2025-05-29T18:41:30.9930933+00:00\",\"asset_downloaded__c\":\"\",\"link_url\":\"https://softwaretrends.com/whitepaper/hris-buyers-guide-4/?ddg=c4fdbbc6d2494c159af8cf5c32b15610&frm=14032&utm_source=adestra&utm_medium=email&utm_id=72024&em=$AMF_FIELD_email$&cq2=Payroll_Software\",\"cq_response1__c\":\"\",\"cq_response2__c\":\"Payroll_Software\",\"JsonResult\":\"{\\\"WorkspaceId\\\":25,\\\"CampaignId\\\":72024,\\\"email\\\":\\\"nickmoran@omnimed.ai\\\",\\\"form_id\\\":14032,\\\"publisher_created_date__c\\\":\\\"2025-05-29T18:41:30.9930933+00:00\\\",\\\"asset_downloaded__c\\\":\\\"\\\",\\\"link_url\\\":\\\"https://softwaretrends.com/whitepaper/hris-buyers-guide-4/?ddg=c4fdbbc6d2494c159af8cf5c32b15610&frm=14032&utm_source=adestra&utm_medium=email&utm_id=72024&em=$AMF_FIELD_email$&cq2=Payroll_Software\\\",\\\"cq_response1__c\\\":\\\"\\\",\\\"cq_response2__c\\\":\\\"Payroll_Software\\\",\\\"JsonResult\\\":null,\\\"IsReprocessedLead\\\":null}\",\"IsReprocessedLead\":null}"
                 });
 
                 func.FunctionHandler(evnt, null);

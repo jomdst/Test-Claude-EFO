@@ -92,40 +92,45 @@ namespace EFO.LD.Handlers.AdestraEvents
                     MetricConstants.AdestraEvent.PROCESS_ADESTRA_EVENT_DURATION,
                     async () =>
                     {
-                        var adestraEventModel = _adestraService.GetItemClickEvent(message.WorkspaceId, message.CampaignId, message.LaunchId, message.ContactId, message.LeadsListItemId);
+                        //var adestraEventModel = _adestraService.GetItemClickEvent(message.WorkspaceId, message.CampaignId, message.LaunchId, message.ContactId, message.LeadsListItemId);
 
-                        if (adestraEventModel != null)
+                        var adestraEventModel = _adestraService.GetItemClickEventList(message.WorkspaceId, message.CampaignId, message.LaunchId, message.ContactId, message.LeadsListItemId);
+
+                        if (adestraEventModel.Any())
                         {
                             int formId = 0;
                             string? cq1Response = string.Empty;
                             string? cq2Response = string.Empty;
 
-                            if (!string.IsNullOrWhiteSpace(adestraEventModel.LinkUrl))
+                            foreach(var evnt in adestraEventModel)
                             {
-                                if (adestraEventModel.LinkUrl.ToLower().Contains("frm="))
+                                if (!string.IsNullOrWhiteSpace(evnt.LinkUrl))
                                 {
-                                    if (!Int32.TryParse(HttpUtility.ParseQueryString(adestraEventModel.LinkUrl.ToString()).Get("frm"), out formId))
+                                    if (evnt.LinkUrl.ToLower().Contains("frm="))
                                     {
-                                        LogUtils.LogInfo($"Invalid FormId  {eventInfo}");
+                                        if (!Int32.TryParse(HttpUtility.ParseQueryString(evnt.LinkUrl.ToString()).Get("frm"), out formId))
+                                        {
+                                            LogUtils.LogInfo($"Invalid FormId  {eventInfo}");
+                                        }
                                     }
-                                }
 
-                                if (adestraEventModel.LinkUrl.Contains("cq1"))
-                                {
-                                    cq1Response = HttpUtility.ParseQueryString(adestraEventModel.LinkUrl).Get("cq1");
-                                }
-                                else
-                                {
-                                    LogUtils.LogInfo($"CQ1 not found {eventInfo}");
-                                }
+                                    if (evnt.LinkUrl.Contains("cq1"))
+                                    {
+                                        cq1Response = HttpUtility.ParseQueryString(evnt.LinkUrl).Get("cq1");
+                                    }
+                                    else
+                                    {
+                                        LogUtils.LogInfo($"CQ1 not found {eventInfo}");
+                                    }
 
-                                if (adestraEventModel.LinkUrl.Contains("cq2"))
-                                {
-                                    cq2Response = HttpUtility.ParseQueryString(adestraEventModel.LinkUrl).Get("cq2");
-                                }
-                                else
-                                {
-                                    LogUtils.LogInfo($"CQ2 not found {eventInfo}");
+                                    if (evnt.LinkUrl.Contains("cq2"))
+                                    {
+                                        cq2Response = HttpUtility.ParseQueryString(evnt.LinkUrl).Get("cq2");
+                                    }
+                                    else
+                                    {
+                                        LogUtils.LogInfo($"CQ2 not found {eventInfo}");
+                                    }
                                 }
                             }
 
@@ -138,7 +143,7 @@ namespace EFO.LD.Handlers.AdestraEvents
                                 FormId = formId,
                                 PublisherCreatedDate = DateTime.Now,
                                 AssetDownloaded = "",
-                                LinkUrl = adestraEventModel.LinkUrl,
+                                //LinkUrl = adestraEventModel.LinkUrl,
                                 Cq1Response = cq1Response,
                                 Cq2Response = cq2Response
                             };

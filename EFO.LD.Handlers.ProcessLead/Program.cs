@@ -30,7 +30,7 @@ namespace EFO.LD.Handlers.ProcessLead
                 evnt.Records.Add(new SQSMessage
                 {
                     MessageId = "aa619a2b-c091-4caa-90ff-ec43129b9d6a",
-                    Body = "{\"CampaignId\":72024,\"WorkspaceId\":25,\"FormId\":14032,\"Email\":\"nickmoran@omnimed.ai\"}"
+                    Body = "{\"CampaignId\":72024,\"WorkspaceId\":25,\"FormId\":14032,\"Email\":\"tczubak@madisonlogic.com\"}"
                 });
 
                 func.FunctionHandler(evnt, null);
