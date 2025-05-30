@@ -186,7 +186,7 @@ namespace EFO.LD.Handlers.SaveLead
 
             var submissionData = _efoService.GetEfoSubmission(request).GetAwaiter().GetResult();
 
-            if (submissionData == null || (submissionData != null && !submissionData.IsProcessed && !(submissionData.IsNotInContactDB ?? false)))
+            if (submissionData == null || (submissionData != null && !(submissionData.IsNotInContactDB ?? false)))
             {
                 if (submissionData == null)
                 {
@@ -211,7 +211,6 @@ namespace EFO.LD.Handlers.SaveLead
                     submissionDto.FormId = message.FormId ?? 0;
                     submissionDto.CampaignId = message.CampaignId;
                     submissionDto.Email = message.Email;
-                    submissionDto.IsProcessed = false;
                     submissionDto.IsNotInContactDB = false;
                 }
 
@@ -338,7 +337,7 @@ namespace EFO.LD.Handlers.SaveLead
             {
                 if (submissionData.IsProcessed)
                 {
-                    Console.WriteLine($"Entry skipped, it was previously processed. CampaignId: {message.CampaignId} Email: {message.Email} FormId: {message.FormId}");
+                    Console.WriteLine($"Entry reprocess. CampaignId: {message.CampaignId} Email: {message.Email} FormId: {message.FormId}");
                 }
                 if (submissionData.IsNotInContactDB ?? false)
                 {

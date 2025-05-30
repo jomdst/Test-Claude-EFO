@@ -92,44 +92,50 @@ namespace EFO.LD.Handlers.AdestraEvents
                     MetricConstants.AdestraEvent.PROCESS_ADESTRA_EVENT_DURATION,
                     async () =>
                     {
-                        var adestraEventModel = _adestraService.GetItemClickEvent(message.WorkspaceId, message.CampaignId, message.LaunchId, message.ContactId, message.LeadsListItemId);
+                        var adestraEvents = _adestraService.GetItemClickEventList(message.WorkspaceId, message.CampaignId, message.LaunchId, message.ContactId, message.LeadsListItemId);
 
-                        if (adestraEventModel != null)
+                        if (adestraEvents.Any())
                         {
                             int formId = 0;
                             string? cq1Response = string.Empty;
                             string? cq2Response = string.Empty;
 
-                            if (!string.IsNullOrWhiteSpace(adestraEventModel.LinkUrl))
+                            foreach (var evnt in adestraEvents)
                             {
-                                var queryString = new Uri(adestraEventModel.LinkUrl).Query;
-
-                                if (adestraEventModel.LinkUrl.ToLower().Contains("frm="))
+                                if (!string.IsNullOrWhiteSpace(evnt.LinkUrl))
                                 {
-                                    if (!Int32.TryParse(HttpUtility.ParseQueryString(queryString).Get("frm"), out formId))
+                                    var queryString = new Uri(evnt.LinkUrl).Query;
+
+                                    if (queryString.ToLower().Contains("frm="))
                                     {
-                                        LogUtils.LogInfo($"Invalid FormId  {eventInfo}");
+                                        if (!Int32.TryParse(HttpUtility.ParseQueryString(queryString).Get("frm"), out formId))
+                                        {
+                                            LogUtils.LogInfo($"Invalid FormId {eventInfo}");
+                                        }
+                                    }
+
+                                    if (queryString.ToLower().Contains("cq1"))
+                                    {
+                                        cq1Response = HttpUtility.ParseQueryString(queryString).Get("cq1");
+                                    }
+                                    else
+                                    {
+                                        LogUtils.LogInfo($"CQ1 not found {eventInfo}");
+                                    }
+
+                                    if (queryString.ToLower().Contains("cq2"))
+                                    {
+                                        cq2Response = HttpUtility.ParseQueryString(queryString).Get("cq2");
+                                    }
+                                    else
+                                    {
+                                        LogUtils.LogInfo($"CQ2 not found {eventInfo}");
                                     }
                                 }
-
-                                if (adestraEventModel.LinkUrl.Contains("cq1"))
-                                {
-                                    cq1Response = HttpUtility.ParseQueryString(queryString).Get("cq1");
-                                }
-                                else
-                                {
-                                    LogUtils.LogInfo($"CQ1 not found {eventInfo}");
-                                }
-
-                                if (adestraEventModel.LinkUrl.Contains("cq2"))
-                                {
-                                    cq2Response = HttpUtility.ParseQueryString(queryString).Get("cq2");
-                                }
-                                else
-                                {
-                                    LogUtils.LogInfo($"CQ2 not found {eventInfo}");
-                                }
                             }
+
+                            // get second touch
+                            var secondTouch = _adestraService.GetSecondTouch(message.CampaignId, message.ContactId);
 
                             // publish event to process lead queue
                             var entry = new EntryResultModel
@@ -140,9 +146,11 @@ namespace EFO.LD.Handlers.AdestraEvents
                                 FormId = formId,
                                 PublisherCreatedDate = DateTime.Now,
                                 AssetDownloaded = "",
-                                LinkUrl = adestraEventModel.LinkUrl,
+                                //LinkUrl = adestraEventModel.LinkUrl,
                                 Cq1Response = cq1Response,
-                                Cq2Response = cq2Response
+                                Cq2Response = cq2Response,
+                                SecondTouchAsset = secondTouch != null ? secondTouch.SecondTouchAsset : string.Empty,
+                                SecondTouchTimestamp = secondTouch != null ? secondTouch.SecondTouchTimestamp : null,
                             };
 
                             entry.JsonResult = JsonConvert.SerializeObject(entry);

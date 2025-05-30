@@ -7,10 +7,16 @@ using System.Threading.Tasks;
 
 namespace EFO.LD.Core.Models.Adestra
 {
+    public class AdestraCampaignListModel
+    {
+        [JsonProperty(PropertyName = "campaigns")]
+        public IEnumerable<AdestraCampaignModel> Campaigns { get; set; }
+    }
+
     public class AdestraCampaignModel
     {
         [JsonProperty(PropertyName = "id")]
-        public int? Id { get; set; }
+        public int Id { get; set; }
 
         [JsonProperty(PropertyName = "name")]
         public string Name { get; set; }
@@ -34,13 +40,13 @@ namespace EFO.LD.Core.Models.Adestra
         public DateTime? EditedDate { get; set; }
 
         [JsonProperty(PropertyName = "project_id")]
-        public int? ProjectId { get; set; }
+        public int ProjectId { get; set; }
 
         [JsonProperty(PropertyName = "owner_user_id")]
-        public int? OwnerUserId { get; set; }
+        public int OwnerUserId { get; set; }
 
         [JsonProperty(PropertyName = "list_id")]
-        public int? ListId { get; set; }
+        public int ListId { get; set; }
 
         [JsonProperty(PropertyName = "colour")]
         public string Colour { get; set; }
