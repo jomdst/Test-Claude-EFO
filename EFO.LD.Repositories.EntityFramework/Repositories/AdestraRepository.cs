@@ -617,6 +617,25 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
+        public int GetLeadsListItemCount(int listId, int workspaceId)
+        {
+            int response = 0;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.AdestraLeadsListItem
+                              .AsNoTracking()
+                              .Where(w =>
+                                    !w.IsDeleted &&
+                                     w.ListId == listId &&
+                                     w.WorkspaceId == workspaceId)
+                              .Count();
+
+            });
+
+            return response;
+        }
+
         #endregion
 
         #region Leads List Crawler

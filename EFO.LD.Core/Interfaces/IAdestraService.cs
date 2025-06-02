@@ -47,6 +47,7 @@ namespace EFO.LD.Core.Interfaces
         AdestraLeadsListItemDto AddLeadsListItem(AdestraLeadsListItemDto dto);
         PaginatedResultDto<AdestraLeadsListItemDto> GetAllLeadsListItems(PaginationDto dto);
         AdestraLeadsListItemDto UpdateLeadsListItem(AdestraLeadsListItemDto dto);
+        int GetLeadsListItemCount(int listId, int workspaceId);
 
         LeadsListCrawlerDto AddLeadsListCrawler(LeadsListCrawlerDto dto);
         LeadsListCrawlerDto GetLatestLeadsListCrawler();
