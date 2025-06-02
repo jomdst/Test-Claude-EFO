@@ -760,6 +760,11 @@ namespace EFO.LD.Service
             return _adestraRepository.UpdateLeadsListItem(dto);
         }
 
+        public int GetLeadsListItemCount(int listId, int workspaceId)
+        {
+            return _adestraRepository.GetLeadsListItemCount(listId, workspaceId);
+        }
+
         #endregion
 
         #region Leads List Crawler
