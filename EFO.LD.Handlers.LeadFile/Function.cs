@@ -57,6 +57,13 @@ namespace EFO.LD.Handlers.LeadFile
             var efoSettings = ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings");
             services.AddSingleton<EfoSettings>(efoSettings);
 
+            services.AddSingleton<ICmsSiteListSettings>((srv) =>
+               ConfigurationFactory.GetConfig<CmsSiteListSettings>("CmsSiteListSettings")
+            );
+
+            services.AddSingleton<ICmsSiteListSettings>((srv) =>
+                SecretManagerHelper.GetAwsSecret<CmsSiteListSettings>(efoSettings.SiteSettingsSecretName).GetAwaiter().GetResult()
+            );
 
             services.AddSingleton<ContactSettings>((srv) =>
                SecretManagerHelper.GetAwsSecret<ContactSettings>(efoSettings.ContactCredentialsSecretName).GetAwaiter().GetResult()
