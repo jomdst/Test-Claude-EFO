@@ -135,7 +135,7 @@ namespace EFO.LD.Handlers.AdestraEvents
                             }
 
                             // get second touch
-                            var secondTouch = _adestraService.GetSecondTouch(message.CampaignId, message.ContactId);
+                            var secondTouch = _adestraService.GetSecondTouch(message.CampaignId, message.ContactId, message.WorkspaceId);
 
                             // publish event to process lead queue
                             var entry = new EntryResultModel

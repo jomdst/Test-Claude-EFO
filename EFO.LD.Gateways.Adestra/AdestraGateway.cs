@@ -153,6 +153,26 @@ namespace EFO.LD.Gateways.Adestra
             return response;
         }
 
+        public AdestraLaunchListModel GetLaunchByCampaignIdAndLaunchId(int campaignId, int launchId)
+        {
+            AdestraLaunchListModel response = null;
+
+            this.GenerateRequestHeaders();
+
+            response = Policy
+                       .Handle<RestTimeoutException>()
+                       .WithRetryPolicy()
+                       .InvokeResiliently<AdestraLaunchListModel>(() =>
+                       {
+                           return WebApiHelper.GetRestData<AdestraLaunchListModel>(
+                           _efoSettings.AdestraApiUrl,
+                           $"/launches?search:campaign_id={campaignId}&search:id={launchId}",
+                           _authHeaders);
+                       });
+
+            return response;
+        }
+
         public AdestraLaunchListModel GetLaunchesByCampaignId(List<int> campaignIds, int page)
         {
             AdestraLaunchListModel response = null;

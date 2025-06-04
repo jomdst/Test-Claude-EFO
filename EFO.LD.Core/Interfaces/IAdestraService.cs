@@ -26,7 +26,7 @@ namespace EFO.LD.Core.Interfaces
         Task SQSQueue(string queueUrl, string serializedBody);
         AdestraEventDto GetItemClickEvent(int workspaceId, int campaignId, int launchId, int contactId, long leadsListItemId);
         List<AdestraEventDto> GetItemClickEventList(int workspaceId, int campaignId, int launchId, int contactId, long leadsListItemId);
-        AdestraSecondTouchModel GetSecondTouch(int campaignId, int contactId);
+        AdestraSecondTouchModel GetSecondTouch(int campaignId, int contactId, int workspaceId);
         IEnumerable<AdestraWorkspaceDto> GetAllWorkspace();
 
         AdestraListDto AddAdestraList(AdestraListDto dto);
