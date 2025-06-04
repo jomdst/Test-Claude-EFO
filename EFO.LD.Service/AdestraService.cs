@@ -544,11 +544,13 @@ namespace EFO.LD.Service
             return adestraEventSearchModel;
         }
 
-        public AdestraSecondTouchModel GetSecondTouch(int campaignId, int contactId)
+        public AdestraSecondTouchModel GetSecondTouch(int campaignId, int contactId, int workspaceId)
         {
             AdestraSecondTouchModel response = null;
 
             List<int> secondTouchLaunchIds = new List<int>();
+
+            string siteUrl = _siteListSettings.Sites.Where(x => x.WorkspaceId == workspaceId).FirstOrDefault().SiteUrl;
 
             // get all adestra campaign related to this campaign id
             var campaign = _adestraGateway.GetCampaignListByClientRef(campaignId);
@@ -564,28 +566,54 @@ namespace EFO.LD.Service
                     // get the adestra campaign ids with 2nd touch
                     var ids = secondTouchCampaigns.Select(w => w.Id).Distinct().ToList();
 
-                    AdestraLaunchListModel launches = null;
+                    AdestraEventsSearchModel eventLaunches = null;
 
                     int page = 1;
 
                     do
                     {
-                        // get all 2nd touch launch ids
-                        launches = _adestraGateway.GetLaunchesByCampaignId(ids, page);
+                        // get all 2nd touch launch ids in events of the contactId
+                        eventLaunches = _adestraGateway.GetClickEventsByContactId(contactId, page);
 
-                        if (launches.Launches.Any())
-                        {
-                            // add all lauchIds into the list
-                            secondTouchLaunchIds.AddRange(launches.Launches.Select(s => s.Id));
-                        }
-                        else
+                        if (!eventLaunches.Events.Any())
                         {
                             break;
                         }
 
+                        var events = eventLaunches.Events
+                                                  .Where(w =>
+                                                         w.LinkUrl.StartsWith(siteUrl, StringComparison.OrdinalIgnoreCase) ||
+                                                         w.LinkUrl.Contains(".pdf")
+                                                  )
+                                                  .Select(s => s.LaunchId)
+                                                  .Distinct()
+                                                  .ToList();
+
+                        if (events.Any())
+                        {
+                            foreach(var cid in ids)
+                            {
+                                foreach (var lid in events)
+                                {
+                                    var launches = _adestraGateway.GetLaunchByCampaignIdAndLaunchId(cid, lid);
+
+                                    if (launches != null && launches.Launches.Any())
+                                    {
+                                        // add all lauchIds into the list
+                                        secondTouchLaunchIds.Add(launches.Launches.FirstOrDefault().Id);
+                                        Console.WriteLine($"Second Touch Campaign - LaunchId is part of second touch campaign. CampaignId: {cid} LaunchId: {lid}");
+                                    }
+                                    else
+                                    {
+                                        Console.WriteLine($"Second Touch Campaign - LaunchId don't exist or not part of second touch campaign. CampaignId: {cid} LaunchId: {lid}");
+                                    }
+                                }
+                            }
+                        }
+
                         page++;
                     }
-                    while (launches != null);
+                    while (eventLaunches != null);
 
                     if (secondTouchLaunchIds.Any())
                     {
