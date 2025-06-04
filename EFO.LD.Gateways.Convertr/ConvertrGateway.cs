@@ -1,12 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime;
 using System.Text;
 using System.Threading.Tasks;
 using EFO.LD.Core.Extensions;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Convertr;
+using EFO.LD.Core.Models.ConvertrPublisher;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using Newtonsoft.Json;
@@ -19,16 +21,18 @@ namespace EFO.LD.Gateways.Convertr
     {
         private readonly ConvertrSettings _convertrSettings;
         private readonly EfoSettings _efoSettings;        
+        private readonly PublisherSettings _publisherSettings;
 
         private AuthModel _authModel = new AuthModel();
         private Dictionary<string, string> _authHeaders = new Dictionary<string, string>();
 
         private const string ENABLEDWPROUTE = "&enabled=true";
 
-        public ConvertrGateway(EfoSettings efoSettings, ConvertrSettings convertrSettings)
+        public ConvertrGateway(EfoSettings efoSettings, ConvertrSettings convertrSettings, PublisherSettings publisherSettings)
         {
             _convertrSettings = convertrSettings;
             _efoSettings = efoSettings;
+            _publisherSettings = publisherSettings;
             AuthenticationModel = new AuthModel();
         }
 
@@ -205,6 +209,57 @@ namespace EFO.LD.Gateways.Convertr
                 Console.WriteLine($"Failed to retrieve forms by CID[{cid}]. Message:{ex.Message}. StackTrace :{ex.StackTrace}");
                 throw;
             }
+        }
+
+        public List<PublisherFieldsModel> GetFields(int campaignId, int formId)
+        {
+
+            Console.WriteLine($"Getting fields for CID[{campaignId}]");
+
+            // get from convertr
+            var authModelLite = GetCurrentSecretAccessToken();
+            var headers = new Dictionary<string, string>();
+
+            if (authModelLite != null)
+                headers = this.GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
+            else
+                headers = this.GenerateAuthHeaders();
+
+            return Policy.Handle<RestTimeoutException>()
+                                     .WithRetryPolicy()
+                                     .InvokeResiliently<List<PublisherFieldsModel>>(() =>
+                                     {
+                                         return WebApiHelper.GetRestData<List<PublisherFieldsModel>>(_convertrSettings.BaseApiUrl, $"/api/v2.4/publisher/fields/{campaignId}", headers);
+                                     });
+
+        }
+
+        public PublisherResponse UploadLead(Dictionary<string, string> leadsToUpload, int campaignId, int formId, string email)
+        {
+            // get from convertr
+            var authModelLite = GetCurrentSecretAccessToken();
+            var headers = new Dictionary<string, string>();
+
+            if (authModelLite != null)
+                headers = this.GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
+            else
+                headers = this.GenerateAuthHeaders();
+
+            Console.WriteLine($"field count:[{leadsToUpload.Count}]");
+            Console.WriteLine(JsonConvert.SerializeObject(leadsToUpload));
+
+            Console.WriteLine($"Uploading leads to convertr[{_convertrSettings.BaseApiUrl}/api/v2.4/publisher/{_publisherSettings.PublisherId}/forms/{formId}/campaign/{campaignId}/leads]. campaignid[{campaignId}], formId[{formId}]");
+
+            var result = Policy.Handle<RestTimeoutException>()
+                                     .WithRetryPolicy()
+                                     .InvokeResiliently<PublisherResponse>(() =>
+                                     {
+                                         return WebApiHelper.PostRestUrlEncoded<PublisherResponse>(_convertrSettings.BaseApiUrl,
+                                             $"/api/v2.4/publisher/{_publisherSettings.PublisherId}/forms/{formId}/campaign/{campaignId}/leads", leadsToUpload, headers);
+                                     });
+
+
+            return result;
         }
     }
 }

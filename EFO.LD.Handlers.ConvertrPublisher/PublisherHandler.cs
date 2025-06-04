@@ -1,0 +1,266 @@
+﻿using Amazon;
+using Amazon.Lambda.APIGatewayEvents;
+using Amazon.Lambda.Core;
+using Amazon.S3;
+using Amazon.SQS;
+using Amazon.SQS.Model;
+using AutoMapper;
+using DSG.Analaytics.Gateways.WordPress;
+using EFO.LD.Core.Constants;
+using EFO.LD.Core.Dto;
+using EFO.LD.Core.Dto.Base;
+using EFO.LD.Core.Interfaces;
+using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.Adestra;
+using EFO.LD.Core.Settings;
+using EFO.LD.Core.Utils;
+using EFO.LD.Gateways.Adestra;
+using EFO.LD.Lambda.Base;
+using EFO.LD.Repositories.EntityFramework.Interfaces;
+using EFO.LD.Repositories.EntityFramework.Repositories;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
+using Newtonsoft.Json.Converters;
+using PostmarkDotNet.Model;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using static Amazon.Lambda.SQSEvents.SQSEvent;
+using EFO.LD.Core.Models.ReprocessLeads;
+using EFO.LD.Gateways.Convertr;
+using Newtonsoft.Json.Linq;
+using EFO.LD.Core.Models.Convertr;
+using EFO.LD.Core.Models.ConvertrPublisher;
+using Polly;
+using EFO.LD.Core.Extensions;
+using EFO.LD.Service;
+using EFO.LD.Core.Models.Base;
+
+namespace EFO.LD.Handlers.ConvertrPublisher
+{
+    public interface IPublisherHandler : IHandler
+    {
+        Task Handle(SQSMessage record, ILambdaContext context, Func<string, string> resetAlarm);
+    }
+
+    public class PublisherHandler : IPublisherHandler
+    {
+        AmazonSQSClient _client;
+
+        EfoSettings _efoSettings;
+        PublisherSettings _publisherSettings;
+        IConvertrGateway _convertrGateway;
+        IEfoService _efoService;
+
+        public PublisherHandler(
+            EfoSettings efoSettings,
+            PublisherSettings publisherSettings,
+            IConvertrGateway convertrGateway,
+            IEfoService efoService)
+        {
+            _efoSettings = efoSettings;
+            _publisherSettings = publisherSettings;
+            _convertrGateway = convertrGateway;
+            _efoService = efoService;
+
+            var region = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);
+
+            if (!string.IsNullOrWhiteSpace(_efoSettings.AccessKey) && !string.IsNullOrWhiteSpace(_efoSettings.SecretKey) && !string.IsNullOrEmpty(_efoSettings.SessionToken))
+            {
+                _client = new AmazonSQSClient(_efoSettings.AccessKey, _efoSettings.SecretKey, _efoSettings.SessionToken, region);
+            }
+            else
+            {
+                _client = new AmazonSQSClient(region);
+            }
+
+            _efoService = efoService;
+        }
+
+        public Task Handle(SQSMessage record, ILambdaContext context, Func<string, string> resetAlarm)
+        {
+            try
+            {
+                var message = JsonConvert.DeserializeObject<PublisherModel>(record.Body);
+
+                if (message == null)
+                {
+                    var sqsMessage = JsonConvert.SerializeObject(record);
+                    Console.WriteLine($"Error. Invalid message.  {sqsMessage}");
+                    DeleteMessage(record.ReceiptHandle, message);
+                    return Task.CompletedTask;
+                }
+
+                Console.WriteLine($"Params : {JsonConvert.SerializeObject(message)}");
+
+                var efoRecords = GetLeadsForUpload(message.CampaignId, message.FormId, message.UploadedToConvertr);
+
+                Console.WriteLine($"efoRecords with cid[{message.CampaignId}] count: {efoRecords.TotalCount}");
+
+                foreach (var item in efoRecords.Items)
+                {
+                    try
+                    {
+                        //If formId is not 0, then only process records with the formId 
+                        if (message.FormId != 0)
+                        {
+                            if (item.FormId != message.FormId)
+                                continue;
+                        }
+
+                        if (string.IsNullOrWhiteSpace(item.MergedDetailsJson))
+                        {
+                            Console.WriteLine($"No merged details for record {item.Id}, campaignId[{item.CampaignId}], formID[{item.FormId}]");
+                            continue;
+                        }
+
+                        var leadsToUpload = ParseMergedDetailsJson(item);
+
+                        if (leadsToUpload.Count == 0)
+                        {
+                            Console.WriteLine($"No leads to upload for record {item.Id}, campaignId[{item.CampaignId}], formID[{item.FormId}]");
+                            continue;
+                        }
+
+                        var result = _convertrGateway.UploadLead(leadsToUpload, item.CampaignId, item.FormId, item.Email);
+
+                        if (result.Code != 201)
+                        {
+                            Console.WriteLine($"Failed to upload leads to convertr. campaignid[{item.CampaignId}], formId[{item.FormId}]");
+                            Console.WriteLine($"Message: {result.Message}. Data : {JsonConvert.SerializeObject(result.Data)}");
+
+                            this.UpdateEFORecord(item.CampaignId, item.FormId, item.Email, $"{result.Message}.  Data : {JsonConvert.SerializeObject(result.Data)}", false);
+                        
+                        }
+
+                        Console.WriteLine($"Success Uploading leads to convertr. campaignid[{item.CampaignId}], formId[{item.FormId}]");
+
+                        this.UpdateEFORecord(item.CampaignId, item.FormId, item.Email, "Success", true);
+
+                    }
+                    catch (Exception ex)
+                    {
+                        context.Logger.LogError(ex.Message);
+                        continue;
+                    }
+                }
+
+                DeleteMessage(record.ReceiptHandle, message);
+
+            }
+            catch (Exception ex)
+            {
+                context.Logger.LogError(ex.Message);
+                context.Logger.LogTrace(ex.StackTrace);
+                DeleteMessage(record.ReceiptHandle, null);
+            }
+
+            return Task.CompletedTask;
+        }
+
+        private Dictionary<string, string> ParseMergedDetailsJson(EFOSubmissionModel item)
+        {
+            var efoLeadsDictionary = JsonConvert.DeserializeObject<Dictionary<string, string>>(item.MergedDetailsJson);
+
+            if (efoLeadsDictionary == null)
+            {
+                Console.WriteLine($"Failed to deserialize details for efo record {item.Id}, campaignId[{item.CampaignId}], formID[{item.FormId}]");
+                return new Dictionary<string, string>();
+            }
+
+            var convertrFormFields = _convertrGateway.GetFields(item.CampaignId, item.FormId);
+
+            //Get the fields for the formId
+            var convertrCampaignFields = convertrFormFields.FirstOrDefault(x => x.FormId == item.FormId);
+
+            if (convertrCampaignFields == null)
+            {
+                Console.WriteLine($"No fields found for formId[{item.FormId}] campaignId[{item.CampaignId}] in convertr");
+                return new Dictionary<string, string>();
+            }
+
+            var leadsToUploadDictionary = new Dictionary<string, string>();
+
+            convertrCampaignFields.Fields.ForEach(x =>
+            {
+                var fieldNameArray = x.Split('[');
+                var fieldname = fieldNameArray[1].TrimEnd(']');
+
+                if (efoLeadsDictionary.ContainsKey(fieldname))
+                {
+                    leadsToUploadDictionary.Add(x, efoLeadsDictionary[fieldname]);
+                }
+            });
+
+            return leadsToUploadDictionary;
+        }
+
+        private PaginatedResultModel<EFOSubmissionModel> GetLeadsForUpload(int campaignId, int formId, bool UploadedToConvertr)
+        {
+
+            PaginatedResultModel<EFOSubmissionModel> getEFORecords = null;
+
+            var payload = new EfoRecordsListRequestModel
+            {
+                CampaignId = campaignId,  
+                IsUploadedToConvertr = UploadedToConvertr
+            };
+
+            getEFORecords = _efoService.GetEfoRecords(payload).GetAwaiter().GetResult();
+
+            if (getEFORecords.Items.Any())
+            {
+                Console.WriteLine($"Successful Get EFO Record - CID:{campaignId} FormID: {formId}");
+            }
+            else
+            {
+                Console.WriteLine($"Failed to Get EFO Record - CID:{campaignId} FormID: {formId}");
+            }
+
+            return getEFORecords;
+        }
+
+        private void UpdateEFORecord(int campaignId, int formId, string email, string remarks, bool success)
+        {
+            var payload = new UpdateEfoConvertrUpload
+            {
+                IsUploadedToConvertr = success,
+                CampaignId = campaignId,
+                Email = email,
+                FormId = formId,
+                Remarks = remarks
+            };
+
+            var updateEFORecord = _efoService.UpdateEfoConvertrUpload(payload).GetAwaiter().GetResult();
+
+            if (updateEFORecord != null && updateEFORecord.Data != null && !updateEFORecord.HasErrors)
+            {
+                Console.WriteLine($"Successful Updated EFO Record - Email: {updateEFORecord.Data.Email} CID:{updateEFORecord.Data.CampaignId} FormID: {updateEFORecord.Data.FormId}");
+            }
+            else
+            {
+                Console.WriteLine($"Failed to Updated EFO Record - Email: {updateEFORecord.Data.Email} CID:{updateEFORecord.Data.CampaignId} FormID: {updateEFORecord.Data.FormId}");
+            }
+        }
+
+        private void DeleteMessage(string receiptHandle, PublisherModel? message)
+        {
+            Console.WriteLine($"deleting message with cid[{message?.CampaignId}]");
+            DeleteMessageRequest request = new DeleteMessageRequest();
+
+            _client.DeleteMessageAsync(new DeleteMessageRequest
+            {
+                QueueUrl = string.Empty,
+                ReceiptHandle = receiptHandle
+            });
+
+            Console.WriteLine($"deleted message with cid[{message?.CampaignId}]");
+        }
+    }
+}
