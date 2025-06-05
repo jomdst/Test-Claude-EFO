@@ -21,18 +21,16 @@ namespace EFO.LD.Gateways.Convertr
     {
         private readonly ConvertrSettings _convertrSettings;
         private readonly EfoSettings _efoSettings;        
-        private readonly PublisherSettings _publisherSettings;
 
         private AuthModel _authModel = new AuthModel();
         private Dictionary<string, string> _authHeaders = new Dictionary<string, string>();
 
         private const string ENABLEDWPROUTE = "&enabled=true";
 
-        public ConvertrGateway(EfoSettings efoSettings, ConvertrSettings convertrSettings, PublisherSettings publisherSettings)
+        public ConvertrGateway(EfoSettings efoSettings, ConvertrSettings convertrSettings)
         {
             _convertrSettings = convertrSettings;
             _efoSettings = efoSettings;
-            _publisherSettings = publisherSettings;
             AuthenticationModel = new AuthModel();
         }
 
@@ -248,14 +246,14 @@ namespace EFO.LD.Gateways.Convertr
             Console.WriteLine($"field count:[{leadsToUpload.Count}]");
             Console.WriteLine(JsonConvert.SerializeObject(leadsToUpload));
 
-            Console.WriteLine($"Uploading leads to convertr[{_convertrSettings.BaseApiUrl}/api/v2.4/publisher/{_publisherSettings.PublisherId}/forms/{formId}/campaign/{campaignId}/leads]. campaignid[{campaignId}], formId[{formId}]");
+            Console.WriteLine($"Uploading leads to convertr[{_convertrSettings.BaseApiUrl}/api/v2.4/publisher/{_efoSettings.PublisherId}/forms/{formId}/campaign/{campaignId}/leads]. campaignid[{campaignId}], formId[{formId}]");
 
             var result = Policy.Handle<RestTimeoutException>()
                                      .WithRetryPolicy()
                                      .InvokeResiliently<PublisherResponse>(() =>
                                      {
                                          return WebApiHelper.PostRestUrlEncoded<PublisherResponse>(_convertrSettings.BaseApiUrl,
-                                             $"/api/v2.4/publisher/{_publisherSettings.PublisherId}/forms/{formId}/campaign/{campaignId}/leads", leadsToUpload, headers);
+                                             $"/api/v2.4/publisher/{_efoSettings.PublisherId}/forms/{formId}/campaign/{campaignId}/leads", leadsToUpload, headers);
                                      });
 
 

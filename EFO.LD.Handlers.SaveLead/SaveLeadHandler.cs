@@ -295,6 +295,9 @@ namespace EFO.LD.Handlers.SaveLead
                             Console.WriteLine($"No Contact API Result. CampaignId: {submission.Data.CampaignId} Email: {submission.Data.Email} FormId: {submission.Data.FormId}");
 
                             submission.Data.IsNotInContactDB = true;
+                            submission.Data.DateProcessed = null;
+                            submission.Data.ContactJsonResult = null;
+                            submission.Data.MergedDetailsJson = null;
 
                             var updateSubmission = _efoService.UpsertSubmission(submission.Data).GetAwaiter().GetResult();
 

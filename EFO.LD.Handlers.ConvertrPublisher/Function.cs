@@ -53,9 +53,6 @@ namespace EFO.LD.Handlers.ConvertrPublisher
             var efoSettings = ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings");
             services.AddSingleton<EfoSettings>(efoSettings);
 
-            var publisherSettings = ConfigurationFactory.GetConfig<PublisherSettings>("PublisherSettings");
-            services.AddSingleton<PublisherSettings>(publisherSettings);
-
             services.AddSingleton<ICmsSiteListSettings>((srv) =>
                ConfigurationFactory.GetConfig<CmsSiteListSettings>("CmsSiteListSettings")
             );

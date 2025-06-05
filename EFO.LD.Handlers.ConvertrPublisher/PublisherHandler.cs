@@ -54,18 +54,15 @@ namespace EFO.LD.Handlers.ConvertrPublisher
         AmazonSQSClient _client;
 
         EfoSettings _efoSettings;
-        PublisherSettings _publisherSettings;
         IConvertrGateway _convertrGateway;
         IEfoService _efoService;
 
         public PublisherHandler(
             EfoSettings efoSettings,
-            PublisherSettings publisherSettings,
             IConvertrGateway convertrGateway,
             IEfoService efoService)
         {
             _efoSettings = efoSettings;
-            _publisherSettings = publisherSettings;
             _convertrGateway = convertrGateway;
             _efoService = efoService;
 
