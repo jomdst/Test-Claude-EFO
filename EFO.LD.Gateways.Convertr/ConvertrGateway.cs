@@ -246,7 +246,7 @@ namespace EFO.LD.Gateways.Convertr
             Console.WriteLine($"field count:[{leadsToUpload.Count}]");
             Console.WriteLine(JsonConvert.SerializeObject(leadsToUpload));
 
-            Console.WriteLine($"Uploading leads to convertr[{_convertrSettings.BaseApiUrl}/api/v2.4/publisher/{_efoSettings.PublisherId}/forms/{formId}/campaign/{campaignId}/leads]. campaignid[{campaignId}], formId[{formId}]");
+            Console.WriteLine($"Uploading leads to convertr[{_convertrSettings.BaseApiUrl}/api/v2.4/publisher/{_efoSettings.PublisherId}/forms/{formId}/campaign/{campaignId}/leads]. campaignid[{campaignId}], formId[{formId}], email[{email}]");
 
             var result = Policy.Handle<RestTimeoutException>()
                                      .WithRetryPolicy()

@@ -153,14 +153,14 @@ namespace EFO.LD.Handlers.ConvertrPublisher
 
                         if (result.Code != 201)
                         {
-                            Console.WriteLine($"Failed to upload leads to convertr. campaignid[{item.CampaignId}], formId[{item.FormId}]");
+                            Console.WriteLine($"Failed to upload leads to convertr. campaignid[{item.CampaignId}], formId[{item.FormId}], email[{item.Email}]");
                             Console.WriteLine($"Message: {result.Message}. Data : {JsonConvert.SerializeObject(result.Data)}");
 
                             this.UpdateEFORecord(item.CampaignId, item.FormId, item.Email, $"{result.Message}.  Data : {JsonConvert.SerializeObject(result.Data)}", false);
                         
                         }
 
-                        Console.WriteLine($"Success Uploading leads to convertr. campaignid[{item.CampaignId}], formId[{item.FormId}]");
+                        Console.WriteLine($"Success Uploaded leads to convertr. campaignid[{item.CampaignId}], formId[{item.FormId}], Email[{item.Email}]");
 
                         this.UpdateEFORecord(item.CampaignId, item.FormId, item.Email, "Success", true);
 
@@ -260,7 +260,7 @@ namespace EFO.LD.Handlers.ConvertrPublisher
             }
             else
             {
-                Console.WriteLine($"Failed to Updated EFO Record - Email: {updateEFORecord.Data.Email} CID:{updateEFORecord.Data.CampaignId} FormID: {updateEFORecord.Data.FormId}");
+                Console.WriteLine($"Failed to Updated EFO Record - Email: {email} CID:{campaignId} FormID: {formId}");
             }
         }
 
