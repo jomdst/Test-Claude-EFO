@@ -10,9 +10,10 @@ namespace EFO.LD.Core.Models.ConvertrPublisher
     {
         public int CampaignId { get; set; }
         public int FormId { get; set; }
+        public string FileName { get; set; }
         public bool UploadedToConvertr { get; set; }
-        public DateTime DateFrom { get; set; }
-        public DateTime DateTo { get; set; }
+        public DateTime? DateFrom { get; set; }
+        public DateTime? DateTo { get; set; }
     }
 
     public class PublisherResponse

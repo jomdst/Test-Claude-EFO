@@ -41,6 +41,8 @@ using Polly;
 using EFO.LD.Core.Extensions;
 using EFO.LD.Service;
 using EFO.LD.Core.Models.Base;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+using Microsoft.AspNetCore.Http;
 
 namespace EFO.LD.Handlers.ConvertrPublisher
 {
@@ -84,6 +86,9 @@ namespace EFO.LD.Handlers.ConvertrPublisher
         {
             try
             {
+                DateTime? dateFrom = null;
+                DateTime? dateTo = null;
+
                 var message = JsonConvert.DeserializeObject<PublisherModel>(record.Body);
 
                 if (message == null)
@@ -96,9 +101,28 @@ namespace EFO.LD.Handlers.ConvertrPublisher
 
                 Console.WriteLine($"Params : {JsonConvert.SerializeObject(message)}");
 
-                var efoRecords = GetLeadsForUpload(message.CampaignId, message.FormId, message.UploadedToConvertr);
+                var extract = message.FileName.Split("_");
 
-                Console.WriteLine($"efoRecords with cid[{message.CampaignId}] count: {efoRecords.TotalCount}");
+                var dates = extract[2]?.Split("-");
+
+                if (dates.Length > 0)
+                {
+                    dateFrom = DateTime.ParseExact(dates[0], "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
+                    dateTo = DateTime.ParseExact(dates[1], "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture).AddHours(23).AddMinutes(59);
+                }
+
+                var payload = new EfoRecordsListRequestModel()
+                { 
+                    CampaignId = message.CampaignId,
+                    FormId = message.FormId,
+                    IsUploadedToConvertr = false,
+                    DateFrom = dateFrom,
+                    DateTo = dateTo
+                };
+
+                var efoRecords = GetLeadsForUpload(payload);
+
+                Console.WriteLine($"efoRecords with cid[{message.CampaignId}] formId[{message.FormId}] count: {efoRecords.TotalCount}");
 
                 foreach (var item in efoRecords.Items)
                 {
@@ -143,7 +167,7 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                     }
                     catch (Exception ex)
                     {
-                        context.Logger.LogError(ex.Message);
+                        Console.WriteLine($"Convertr Upload Lead Error CID[{message.CampaignId}] FormId[{message.FormId}] Email[{item.Email}]- {ex.Message.ToString()}");
                         continue;
                     }
                 }
@@ -153,8 +177,8 @@ namespace EFO.LD.Handlers.ConvertrPublisher
             }
             catch (Exception ex)
             {
-                context.Logger.LogError(ex.Message);
-                context.Logger.LogTrace(ex.StackTrace);
+                Console.WriteLine(ex.Message);
+                Console.WriteLine(ex.StackTrace);
                 DeleteMessage(record.ReceiptHandle, null);
             }
 
@@ -198,26 +222,20 @@ namespace EFO.LD.Handlers.ConvertrPublisher
             return leadsToUploadDictionary;
         }
 
-        private PaginatedResultModel<EFOSubmissionModel> GetLeadsForUpload(int campaignId, int formId, bool UploadedToConvertr)
+        private PaginatedResultModel<EFOSubmissionModel> GetLeadsForUpload(EfoRecordsListRequestModel request)
         {
 
             PaginatedResultModel<EFOSubmissionModel> getEFORecords = null;
 
-            var payload = new EfoRecordsListRequestModel
-            {
-                CampaignId = campaignId,  
-                IsUploadedToConvertr = UploadedToConvertr
-            };
-
-            getEFORecords = _efoService.GetEfoRecords(payload).GetAwaiter().GetResult();
+            getEFORecords = _efoService.GetEfoRecords(request).GetAwaiter().GetResult();
 
             if (getEFORecords.Items.Any())
             {
-                Console.WriteLine($"Successful Get EFO Record - CID:{campaignId} FormID: {formId}");
+                Console.WriteLine($"Successful Get EFO Record - CID:{request.CampaignId} FormID: {request.FormId}");
             }
             else
             {
-                Console.WriteLine($"Failed to Get EFO Record - CID:{campaignId} FormID: {formId}");
+                Console.WriteLine($"Failed to Get EFO Record - CID:{request.CampaignId} FormID: {request.FormId}");
             }
 
             return getEFORecords;

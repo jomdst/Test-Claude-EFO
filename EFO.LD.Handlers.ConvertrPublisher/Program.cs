@@ -21,9 +21,10 @@ namespace EFO.LD.Handlers.ConvertrPublisher
             try
             {
                 Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "DEVELOP");
-                Environment.SetEnvironmentVariable("ContentHubSettings__AccessKey", "ASIAS7BTOPVMQVP7RNQK");
-                Environment.SetEnvironmentVariable("ContentHubSettings__SecretKey", "AsGfpYBCw1Volyqtfmg0WE3K+IDR4amFixpZSMMb");
-                Environment.SetEnvironmentVariable("ContentHubSettings__SessionToken", "IQoJb3JpZ2luX2VjEFkaCXVzLWVhc3QtMiJGMEQCIGgdx4KufxHSn7Q9t/RZL5GZNmxpaVeqTd9gVui7asbQAiAd29Kc7f8WTrxdmWQeZ0w3LT6Gb1aHlKGrBO2RFi4lZyqZAwgyEAAaDDIwNDExODg1MDkwNSIMUgr563gqurvgc5hvKvYCqbxH2/EMUiWTyt2fQmMnsRrvbvHAx7TexQ3Fmgj/GCPFeP/jKZnAGiRN6jTp+SSSwZwjqnzFfWBJeekseCpcHVm96axMEg/kKblCC9019PCmJXj+E775UwgAVKxARO2puGuZRJvf0B5FUQRJc+5Hp1YJNEer+oecW7hoeOuRX5/yHPMZ/DZhVJ2Q1ZeUgCAE7UiRkZ647tOOxTAW4mdrBipGM/cZy5+XXNiNfCQXxvlJErIpXIEfE64yJWw9g8Zk+ozn/p9AQgDvLwXeISbVMOqjVdEN2NplP7tq7TTzfnCvx6xAQl1JNc1F9BqesNklAniBkCF0JAphzLIvVyIRpys3XHY1rhHKFvuPY5fDMnMVjdxlC8umUnFQxzDom/XTaWT+uwxdqVqH5wp/3jcwPABiQZPufyIHutkGoUbMWEwdiZfgDQB/9w+JZUwX61sP+0laEd1ly9Jfds3GTKRGuj0zQpPkmnejhSZBc8C1rGBy/nwECzow2f2BwgY6pwF+nepTgz30etadwx8tyA+uDqyHzM53OBBOjh58UF9NNVfxxraaZ8vZ5otgy+GizFjSdMwdnUdao10UDH9MfhYkZufcgyPe5sXW8+X9vInsYyDcnN++8gkd/BNYpJp3LGRsz7uNq2gb0G2wl/HgyPRE7bw7vnU97ebWrPxQjGGTWCrjcgcMUJQs1/M3/PJ25YdWoQvkTTkCbq/k/EpIEhCse1PQpaofwQ==");
+                Environment.SetEnvironmentVariable("EfoSettings__EfoSubmissionTable", "develop-efo-EfoSubmissionTable-89KUH4J0IUB2");
+                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "ASIAS7BTOPVM7IZPWBXF");
+                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "cSZ42iTFban1wELEA14n/Zaa2Ta2VRlt/BnVSfmY");
+                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "IQoJb3JpZ2luX2VjEG4aCXVzLWVhc3QtMiJHMEUCID5Z2FhqC1jK4hrVsnrF6mAL7SCRYgSYJzzzYhju6sjNAiEAkf7hx6F2hsxfnAnheIuhtDAovmHwKKybHWhlBu/CyRsqmQMIRxAAGgwyMDQxMTg4NTA5MDUiDMGuSeWmIMGO/y5OBir2Ar0dpyA335NW67ojy6dfZpq6ZgeIzrjY09Y7Ouyk4+kMWMZ+Jo/rY2XBC1lhstCnMZszZkk/GzD+OY0TM46Yk1aEip9f2UyxPjuv/nVkHUMauDg/2vLCFm+OCVeOBqqkU51zL0toKvFYNYFGMa7BUVUvjgh1DQM5E0qiBqVyvWhbezciQQCvsTsfYv5vD44qnzSJeOgp2OWFP0yLTV3tq4goiNC5+6zchlmg2LLO1FSAKM/7b72bjapNQLDX5UPrPs4WLjT/By0a9wJGLT4FmMaESaUI48RaLE7iYohG23m9GkF2BAX8fL/CHp68FjRrDpkdhOLFTXCI1oey/bVooUEe4jFPLKqhxnWovQ5TWbZ1RoM81kCbQ7K/XbenxncD8qEeLIrIJcpJXSv1XyWL9Dsa+TuumV2mj722+Gqa1R1UXnDFctCjHwdvw5NVR8CMGZW+VuFHJNP+Y5ouWn7PBlGAqjjLZf6d9AsPIXBNxtSaNbShB6UxMPa6hsIGOqYBCFbt7r+ZL4p6k2NriAnKam9lVBylml/jotyb+10PsoD3cHYyNnI/arMoC+T0jQBonY+HbNjdyCn2ViWu4EdhvGkOhC36rnyeijfEacy+X7VcGM8aammaL2v327ZId57UtAG3kZNWj9eQ1khkxAQps7fM1h/XENmGX29nxLjE1aKYihEcXCRBACsmPYpSTL4LFq9F1okchvx+k1H5NsSbecdZxL+hbw==");
 
                 var func = new Function();
                 var evnt = new SQSEvent();
@@ -32,7 +33,7 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                 evnt.Records.Add(new SQSMessage
                 {
                     MessageId = "aa619a2b-c091-4caa-90ff-ec43129b9d6a",
-                    Body = "{\"CampaignId\":72024,\"WorkspaceId\":25,\"FormId\":14032,\"UploadedToConvertr\":\"false\", \"DateFrom\": \"\", \"DateTo\": \"\"}"
+                    Body = "{\"CampaignId\":72561,\"FormId\":14032,\"UploadedToConvertr\":\"false\",\"FileName\":\"72561_14032_20250101-20250605_06042025_3.csv\",\"DateFrom\":null,\"DateTo\":null}"
                 });
 
                 func.FunctionHandler(evnt, null);
