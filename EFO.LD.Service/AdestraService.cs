@@ -654,7 +654,7 @@ namespace EFO.LD.Service
                             {
                                 var asset = secondTouchAsset?.Split("/?ddg");
 
-                                if (asset.Length > 0)
+                                if (asset != null && asset.Length > 0)
                                 {
                                     asset = asset[0]?.Split("whitepaper/");
 
