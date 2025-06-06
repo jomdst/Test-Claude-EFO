@@ -60,5 +60,4 @@ namespace EFO.LD.Core.Models.Adestra
         [JsonProperty(PropertyName = "client_ref")]
         public string ClientRef { get; set; }
     }
-
 }

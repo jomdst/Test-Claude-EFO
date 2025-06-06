@@ -97,8 +97,11 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
             string cq2Answer = string.Empty;
             int projectId = 0;
             int queryStringFormId = 0;
-
+            
             int approximateReceiveCount = 0;
+
+            DateTime? secondTouchTimestamp = null;
+            bool isSecondTouch = false;
 
             if (record.Attributes.Any())
             {
@@ -132,6 +135,10 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                 Console.WriteLine($"Email: {message.Email}");
                 Console.WriteLine($"Site Endpoint: {message.WordpressEndpoint}");
 
+                IEnumerable<AdestraCampaignModel> secondTouchCampaigns = Enumerable.Empty<AdestraCampaignModel>();
+
+                List<int> secondTouchLaunchIds = new List<int>();
+
                 var lead = _adestraGateway.GetContactByContactId(message.ContactId);
 
                 if (lead != null)
@@ -143,9 +150,45 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                         var adestaCampaign = _adestraGateway.GetCampaignByCampaignId(launch.CampaignId);
 
                         if (adestaCampaign != null)
-                        {
-                            var campaignId = adestaCampaign.ClientRef; //adestaCampaign.Name.Split(' ')[0];
+                        { 
+                            var campaignId = adestaCampaign.ClientRef; // ClientRef is the Campaign ID in convertr
                             projectId = adestaCampaign.ProjectId;
+
+                            // adestra campaign contains 1st touch launch should have 2nd touch
+                            if (adestaCampaign.Name.ToLower().Contains("1st touch"))
+                            {
+
+                                // get all launchId of adestra campaign with name contains 2nd touch
+                                var campaigns = _adestraGateway.GetCampaignListByClientRef(int.Parse(campaignId));
+
+                                if (campaigns.Campaigns.Any())
+                                {
+                                    // filtered campaigns get 2nd touch only
+                                    secondTouchCampaigns = campaigns.Campaigns.Where(w => w.Name.ToLower().Contains("2nd touch")).ToList();
+
+                                    // get the adestra campaign ids with 2nd touch
+                                    var ids = secondTouchCampaigns.Select(w => w.Id).Distinct().ToList();
+
+                                    for (int i = 1; i <= 30; i++)
+                                    {
+                                        // get all 2nd touch launch ids
+                                        var launchesIds = _adestraGateway.GetLaunchesByCampaignId(ids, i);
+
+                                        if (launchesIds.Launches.Any())
+                                        {
+                                            // add all lauchIds into the list
+                                            secondTouchLaunchIds.AddRange(launchesIds.Launches.Select(s => s.Id));
+                                        }
+                                        else
+                                        {
+                                            break;
+                                        }
+                                    }
+
+                                    // set the 2nd touch to true
+                                    isSecondTouch = true;
+                                }
+                            }
 
                             if (campaignId != null)
                             {
@@ -238,8 +281,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                                                 AdestraEventSearchModel cq2Link = null;
 
-                                                int counter = 1;
-                                                for (int i = 1; i <= 20; i++)
+                                                for (int i = 1; i <= 30; i++)
                                                 {
                                                     var cq2Event = _adestraGateway.GetClickEventsByContactId(message.ContactId, i);
 
@@ -295,8 +337,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
 
                                                 AdestraEventSearchModel cq1Link = null;
 
-                                                int counter = 1;
-                                                for (int i = 1; i <= 20; i++)
+                                                for (int i = 1; i <= 30; i++)
                                                 {
                                                     var cq1Event = _adestraGateway.GetClickEventsByContactId(message.ContactId, i);
 
@@ -326,6 +367,33 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                 {
                                                     cq1Answer = cq1;
                                                 }
+                                            }
+
+                                            if (isSecondTouch && secondTouchLaunchIds.Any())
+                                            {
+
+                                                for (int i = 1; i <= 30; i++)
+                                                {
+                                                    var secondTouchEvents = _adestraGateway.GetEventsByContactIdAndLaunchIds(message.ContactId, i, secondTouchLaunchIds);
+
+                                                    if (!secondTouchEvents.Events.Any())
+                                                    {
+                                                        break;
+                                                    }
+
+                                                    // get the latest link url contains .pdf file which was the downloaded file 
+                                                    var secondTouch = secondTouchEvents
+                                                                      .Events
+                                                                      .Where(w => w.LinkUrl.ToLower().Contains(".pdf"))
+                                                                      .LastOrDefault();
+
+                                                    // get second touch timestamp
+                                                    if (secondTouch != null)
+                                                    {
+                                                        secondTouchTimestamp = secondTouch.TimeStamp;
+                                                    }
+                                                }
+                                                
                                             }
 
                                             // API call to get formId
@@ -427,7 +495,14 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                             Name = "link_url",
                                                             FieldKey = $"{newForm.Id}_link_url",
                                                             Text = "text"
-                                                        }
+                                                        },
+
+                                                         new FormFieldModel()
+                                                         {
+                                                            Name = "second_touch_timestamp__c",
+                                                            FieldKey = $"{newForm.Id}_second_touch_timestamp__c",
+                                                            Text = "text"
+                                                         }
                                                     };
 
                                                     var fields = new CreateFormFieldModel()
@@ -477,7 +552,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                     var f_publishedDate = formFields.Where(w => w.Name.ToLower() == "publisher_created_date__c").FirstOrDefault();
                                                     var f_assetDownloaded = formFields.Where(w => w.Name.ToLower() == "asset_downloaded__c").FirstOrDefault();
                                                     var f_linkUrl = formFields.Where(w => w.Name.ToLower() == "link_url").FirstOrDefault();
-
+                                                    var f_2ndTouch = formFields.Where(w => w.Name.ToLower() == "second_touch_timestamp__c").FirstOrDefault();
 
                                                     if (f_Id == null)
                                                     {
@@ -551,6 +626,18 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                         updatedformFieldList.Add(u_linkUrl);
                                                     }
 
+                                                    if (f_2ndTouch == null)
+                                                    {
+                                                        var u_2ndTouch = new FormFieldModel()
+                                                        {
+                                                            Name = "second_touch_timestamp__c",
+                                                            FieldKey = $"{formId}_second_touch_timestamp__c",
+                                                            Text = "text"
+                                                        };
+
+                                                        updatedformFieldList.Add(u_2ndTouch);
+                                                    }
+
                                                     if (updatedformFieldList.Any())
                                                     {
                                                         // update this fields in formidable
@@ -583,6 +670,7 @@ namespace EFO.LD.Handlers.AdestraSubmission.Handlers
                                                         postFields.FirstName = lead.FirstName;
                                                         postFields.PublisherCreatedDate = DateTime.UtcNow;
                                                         postFields.AssetDownloaded = string.Empty;
+                                                        postFields.SecondTouchTimestamp = secondTouchTimestamp;
 
                                                         var link = message.LinkUrl.Split("/?ddg");
 
