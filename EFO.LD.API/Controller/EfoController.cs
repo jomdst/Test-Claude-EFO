@@ -119,6 +119,24 @@ namespace EFO.LD.API.Controller
             }
         }
 
+        [HttpPost("upsertLeadFileTemplate")]
+        public IActionResult UpsertLeadFileTemplate([FromBody] LeadFileTemplateModel request)
+        {
+            try
+            {
+                var dtoMap = _mapper.Map<LeadFileTemplateDto>(request);
+
+                var response = _efoService.UpsertLeadFileTemplate(dtoMap).GetAwaiter().GetResult();
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
+
         [HttpPost("processLead")]
         public IActionResult ProcessLead([FromBody] EFOSubmissionEntryModel request)
         {

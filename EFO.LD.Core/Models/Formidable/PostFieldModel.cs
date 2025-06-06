@@ -35,5 +35,8 @@ namespace EFO.LD.Core.Models.Formidable
 
         [JsonProperty(PropertyName = "link_url")]
         public string LinkUrl { get; set; }
+
+        [JsonProperty(PropertyName = "second_touch_timestamp__c")]
+        public DateTime? SecondTouchTimestamp { get; set; }
     }
 }
