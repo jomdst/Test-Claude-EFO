@@ -117,6 +117,7 @@ namespace EFO.LD.Handlers.SaveLead
                             if (message.LinkUrl.Contains("ddg"))
                             {
                                 var ddgId = HttpUtility.ParseQueryString(new Uri(message.LinkUrl).Query).Get("ddg");
+                                LogUtils.LogInfo($"ddg: {ddgId} {eventInfo}");
 
                                 if (!string.IsNullOrEmpty(ddgId))
                                 {
@@ -124,7 +125,10 @@ namespace EFO.LD.Handlers.SaveLead
 
                                     if (formData?.Data != null)
                                     {
+                                        LogUtils.LogInfo($"FormData: [{JsonConvert.SerializeObject(formData.Data)}] {eventInfo}");
                                         message.AssetDownloaded = _efoService.GetWhitepaperTitle(formData.Data.CampaignId, formData.Data.WhitePaperId, formData.Data.SiteId);
+                                        message.JsonResult = JsonConvert.SerializeObject(message);
+                                        LogUtils.LogInfo($"AssetDownloaded: {message.AssetDownloaded} {eventInfo}");
                                     }
                                     else
                                     {
