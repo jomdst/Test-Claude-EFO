@@ -926,6 +926,7 @@ namespace EFO.LD.Service
 
             if (whitepapers != null)
             {
+                LogUtils.LogInfo($"Whitepaper search result: [{JsonConvert.SerializeObject(whitepapers)}] for CampaignId:[{campaignId}] WhitepaperId:[{whitepaperId}] SiteId:[{siteId}].");
                 return whitepapers.FirstOrDefault()?.Title;
             }
             else
