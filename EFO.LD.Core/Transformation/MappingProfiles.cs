@@ -12,6 +12,7 @@ using System.Text;
 using System.Threading.Tasks;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models.Adestra;
+using EFO.LD.Core.Models.ConvertrPublisher;
 
 namespace EFO.LD.Core.Transformation
 {
@@ -49,6 +50,8 @@ namespace EFO.LD.Core.Transformation
             CreateMap<AdestraEventDto, AdestraEventModel>(MemberList.None).ReverseMap();
             CreateMap<LeadsListCrawlerDto, LeadsListCrawlerModel>(MemberList.None).ReverseMap();
             CreateMap<ReprocessLeadsDto, ReprocessLeadsModel>(MemberList.None).ReverseMap();
+            CreateMap<ConvertrPublisherFieldDto, ConvertrPublisherFieldModel>(MemberList.None).ReverseMap();
+            CreateMap<LeadFileDownloadDto, LeadFileDownloadModel>(MemberList.None).ReverseMap();
         }
     }
 }

@@ -553,9 +553,9 @@ namespace EFO.LD.Repositories.DynamoDB
 
                 if(request.CampaignId.HasValue)
                 {
-                    var pk = $"TENANTID#{_tenantID}#CAMPAIGN#{request.CampaignId}";
-                    filter.AddCondition(EFODBKeys.GSI1PK, QueryOperator.Equal, pk);
-                    indexName = EFODBIndexes.GSI1;
+                    var pk = $"TENANTID#{_tenantID}#CAMPAIGN#{request.CampaignId}#FORMID#{request.FormId}";
+                    filter.AddCondition(EFODBKeys.GSI2PK, QueryOperator.Equal, pk);
+                    indexName = EFODBIndexes.GSI2;
                 }
                 else
                 {
@@ -565,10 +565,16 @@ namespace EFO.LD.Repositories.DynamoDB
                 }
 
                 filter.AddCondition(EFODBKeys.SK, QueryOperator.Equal, $"V#0");
+                filter.AddCondition(EFODBKeys.IsProcessed, QueryOperator.Equal, true);
 
                 if (request.IsUploadedToConvertr.HasValue)
                 {
                     filter.AddCondition(EFODBKeys.IsUploadedToConvertr, QueryOperator.Equal, request.IsUploadedToConvertr.Value);
+                }
+
+                if (request.DateFrom.HasValue && request.DateTo.HasValue)
+                {
+                    filter.AddCondition(EFODBKeys.PublisherCreatedDate, QueryOperator.Between, request.DateFrom.Value, request.DateTo.Value);
                 }
 
                 return _mapper.Map<PaginatedResultModel<EFOSubmissionDto>>(await GetPaginatedResult<EFOSubmissionEntity>(request.Pagination.LastPaginationToken, request.Pagination.Take, filter, indexName));

@@ -604,6 +604,42 @@ namespace EFO.LD.Core.Utils
             return responseModel;
         }
 
+        public static T PostRestUrlEncoded<T>(string baseUrl, string route, Dictionary<string, string> parameters, Dictionary<string, string> additionalHeaders = null)
+        {
+            T data = default(T);
+
+            var request = new RestRequest(route, Method.Post);
+            request.AddHeader("Content-Type", "application/x-www-form-urlencoded");
+
+            if (parameters != null)
+            {
+                foreach (var item in parameters)
+                    request.AddParameter(item.Key, item.Value);
+            }
+
+            if (additionalHeaders != null)
+            {
+                foreach (var header in additionalHeaders)
+                    request.AddHeader(header.Key, header.Value);
+            }
+
+            var client = new RestClient(baseUrl);
+            var response = client.Execute(request);
+
+            try
+            {
+                ProcessResponseForPublisher(response);
+                if (!string.IsNullOrWhiteSpace(response.Content))
+                    data = JsonConvert.DeserializeObject<T>(response.Content);
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+
+            return data;
+        }
+
         private static void ProcessResponse(RestResponse response)
         {
             if (HttpStatusCodesTimeout.Contains((int)response.StatusCode) || HttpStatusCodesWorthRetrying.Contains((int)response.StatusCode))
@@ -629,6 +665,23 @@ namespace EFO.LD.Core.Utils
             else if (HttpStatusCodesUnAuthorized.Contains(statusCode))
             {
                 throw new RestUnAuthorizedException(statusCode, string.Empty, new Exception("Non Restsharp web api call exception"), string.Empty);
+            }
+        }
+
+        private static void ProcessResponseForPublisher(RestResponse response)
+        {
+            if (HttpStatusCodesTimeout.Contains((int)response.StatusCode) || HttpStatusCodesWorthRetrying.Contains((int)response.StatusCode))
+            {
+                //will not retry if the status code is 400. This is most probably validation error
+                if (response.StatusCode == HttpStatusCode.BadRequest)
+                {
+                    return;
+                }
+                throw new RestTimeoutException((int)response.StatusCode, response.ErrorMessage, response.ErrorException, response.Content);
+            }
+            else if (HttpStatusCodesUnAuthorized.Contains((int)response.StatusCode))
+            {
+                throw new RestUnAuthorizedException((int)response.StatusCode, response.ErrorMessage, response.ErrorException, response.Content);
             }
         }
     }

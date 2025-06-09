@@ -60,7 +60,7 @@ namespace EFO.LD.Repositories.EntityFramework
         public DbSet<LeadsListCrawler> LeadsListCrawler { get; set; }
         public DbSet<ReprocessLeads> ReprocessLeads { get; set; }
         public DbSet<Whitepaper> Whitepapers { get; set; }
-
+        public DbSet<ConvertrPublisherField> ConvertrPublisherField { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -76,6 +76,7 @@ namespace EFO.LD.Repositories.EntityFramework
             modelBuilder.ApplyConfiguration(new LeadsListCrawlerMap());
             modelBuilder.ApplyConfiguration(new ReprocessLeadsMap());
             modelBuilder.ApplyConfiguration(new WhitepaperMap());
+            modelBuilder.ApplyConfiguration(new ConvertrPublisherFieldMap());
         }
     }
 }

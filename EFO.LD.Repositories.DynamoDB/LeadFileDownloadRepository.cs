@@ -147,7 +147,8 @@ namespace EFO.LD.Repositories.DynamoDB
             var currentEntity = _mapper.Map<LeadFileDownloadEntity>(await GetFormByPk(dto.Id));
 
             if (currentEntity != null)
-            {             
+            {
+                currentEntity.Label = dto.Label;
                 currentEntity.Status = dto.Status;
                 currentEntity.UpdatedOn = DateTime.UtcNow;
 
