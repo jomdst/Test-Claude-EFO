@@ -1092,7 +1092,7 @@ Resources:
     Type: AWS::SecretsManager::Secret
     Properties:
       Description: 'EFO Convertr publisher access token'
-      Name: 'efo-convertr-publisher-accesstoken'
+      Name: 'efo-convertr-publisher-access-token'
       SecretString: '{}'
 
   HttpApi:
