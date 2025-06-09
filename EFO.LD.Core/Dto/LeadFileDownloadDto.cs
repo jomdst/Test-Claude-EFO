@@ -11,6 +11,7 @@ namespace EFO.LD.Core.Dto
         public string PK { get; set; }
         public string SK { get; set; }
         public string Id { get; set; }
+        public string Label { get; set; }
         public string GSI1PK { get; set; }
         public string GSI2PK { get; set; }
         public string TenantId { get; set; }

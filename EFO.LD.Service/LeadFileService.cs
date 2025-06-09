@@ -147,6 +147,7 @@ namespace EFO.LD.Service
                     FileName = x.FileName,
                     FormId = x.FormId,
                     Id = x.Id,
+                    Label = x.Label,
                     Status = (LeadFileEnum)x.Status
                 }).ToList(),
                 Username = leadFileRequest.Username

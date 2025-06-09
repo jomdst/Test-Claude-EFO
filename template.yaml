@@ -205,219 +205,6 @@ Resources:
         - Key: APPLICATION
           Value: CONTENT-HUB
 
-  WPSubmissionDLQ:
-    Type: AWS::SQS::Queue
-    
-  WPSubmissionQueue:
-    Type: AWS::SQS::Queue
-    Properties:
-      DelaySeconds: 0
-      # FifoQueue: true
-      # QueueName: myname.fifo
-      # ContentBasedDeduplication: true
-      # KmsDataKeyReusePeriodSeconds: 5
-      # KmsMasterKeyId: /aws/kms/sqs
-      MaximumMessageSize: 262144 #256 kib
-      MessageRetentionPeriod: 345600 #4 days
-      ReceiveMessageWaitTimeSeconds: 20
-      RedrivePolicy:
-        deadLetterTargetArn : !GetAtt WPSubmissionDLQ.Arn
-        maxReceiveCount : 11
-      Tags: 
-        - Key: ENVIRONMENT
-          Value: !Ref AppEnvironment
-        - Key: COST_CENTER
-          Value: CONTENT-HUB
-        - Key: APPLICATION
-          Value: CONTENT-HUB
-      VisibilityTimeout: 120
-
-  WPSubmissionFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: ./EFO.LD.Handlers.WPSubmission
-      Role: !GetAtt LambdaRole.Arn
-      Environment: 
-        Variables:           
-          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
-          EfoSettings__EfoSubmissionTable: !Ref EfoSubmissionTable
-          EfoSettings__WPDLQueueUrl: !Ref WPSubmissionDLQ
-          LAMBDA_NET_SERIALIZER_DEBUG: true
-      Handler: "EFO.LD.Handlers.WPSubmission::EFO.LD.Handlers.WPSubmission.Function::FunctionHandler"
-      Events:
-        SQSEvent:
-          Type: SQS
-          Properties:
-            Queue: !GetAtt WPSubmissionQueue.Arn
-            BatchSize: 1
-            Enabled: true
-            ScalingConfig:
-              MaximumConcurrency: 10
-      VpcConfig:
-        SecurityGroupIds: !Ref VPCSecurityGroupIds
-        SubnetIds: !Ref VPCSubnetIds
-
-  WPSubmissionFunctionLog:
-    Type: AWS::Logs::LogGroup
-    Properties:
-      LogGroupName: !Sub '/aws/lambda/${WPSubmissionFunction}'
-      RetentionInDays: 90
-
-  WPSubmissionScheduler:
-    Type: AWS::Events::Rule
-    Properties:      
-      Name: !Sub 'efo-wp-submission-scheduler-${AppEnvironment}'
-      ScheduleExpression: "cron(*/15 * ? * MON,TUE,WED,THU,FRI,SAT,SUN *)"
-      State: "ENABLED"
-      Targets: 
-        - Arn: !GetAtt WPSubmissionFunction.Arn
-          Id: "Id12345"
-
-  EventBridgeWPSubmissionFunctionPermission:
-    Type: AWS::Lambda::Permission
-    Properties:
-      FunctionName: !GetAtt WPSubmissionFunction.Arn
-      Action: lambda:InvokeFunction
-      Principal: events.amazonaws.com
-      SourceArn: !GetAtt WPSubmissionScheduler.Arn
-
-  AdestraSubmissionDLQ:
-    Type: AWS::SQS::Queue
-    
-  AdestraSubmissionQueue:
-    Type: AWS::SQS::Queue
-    Properties:
-      DelaySeconds: 0
-      # FifoQueue: true
-      # QueueName: myname.fifo
-      # ContentBasedDeduplication: true
-      # KmsDataKeyReusePeriodSeconds: 5
-      # KmsMasterKeyId: /aws/kms/sqs
-      MaximumMessageSize: 262144 #256 kib
-      MessageRetentionPeriod: 345600 #4 days
-      ReceiveMessageWaitTimeSeconds: 20
-      RedrivePolicy:
-        deadLetterTargetArn : !GetAtt AdestraSubmissionDLQ.Arn
-        maxReceiveCount : 10
-      Tags: 
-        - Key: ENVIRONMENT
-          Value: !Ref AppEnvironment
-        - Key: COST_CENTER
-          Value: CONTENT-HUB
-        - Key: APPLICATION
-          Value: CONTENT-HUB
-      VisibilityTimeout: 120
-
-  AdestraSubmissionFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: ./EFO.LD.Handlers.AdestraSubmission
-      Role: !GetAtt LambdaRole.Arn
-      Environment: 
-        Variables:     
-          LAMBDA_NET_SERIALIZER_DEBUG: true
-          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
-          EfoSettings__AdestraQueueUrl: !Ref AdestraSubmissionQueue
-          EfoSettings__AdestraDLQUrl: !Ref AdestraSubmissionDLQ
-      Handler: "EFO.LD.Handlers.AdestraSubmission::EFO.LD.Handlers.AdestraSubmission.Function::FunctionHandler"
-      Events:
-        SQSEvent:
-          Type: SQS
-          Properties:
-            Queue: !GetAtt AdestraSubmissionQueue.Arn
-            BatchSize: 1
-            Enabled: true
-            ScalingConfig:
-              MaximumConcurrency: 10
-      VpcConfig:
-        SecurityGroupIds: !Ref VPCSecurityGroupIds
-        SubnetIds: !Ref VPCSubnetIds
-
-  AdestraSubmissionFunctionLog:
-    Type: AWS::Logs::LogGroup
-    Properties:
-      LogGroupName: !Sub '/aws/lambda/${AdestraSubmissionFunction}'
-      RetentionInDays: 90
-
-  AdestraDistributorFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: ./EFO.LD.Handlers.AdestraDistributor
-      Role: !GetAtt LambdaRole.Arn
-      Environment: 
-        Variables:   
-          LAMBDA_NET_SERIALIZER_DEBUG: true
-          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
-          EfoSettings__AdestraQueueUrl: !Ref AdestraSubmissionQueue
-      Handler: "EFO.LD.Handlers.AdestraDistributor::EFO.LD.Handlers.AdestraDistributor.Function::FunctionHandler"      
-      VpcConfig:
-        SecurityGroupIds: !Ref VPCSecurityGroupIds
-        SubnetIds: !Ref VPCSubnetIds
-
-  AdestraDistributorFunctionLog:
-    Type: AWS::Logs::LogGroup
-    Properties:
-      LogGroupName: !Sub '/aws/lambda/${AdestraDistributorFunction}'
-      RetentionInDays: 90
-
-  AdestraDistributorScheduler:
-    Type: AWS::Events::Rule
-    Properties:      
-      Name: !Sub 'efo-adestra-distributor-scheduler-${AppEnvironment}'
-      ScheduleExpression: "cron(*/5 * ? * MON,TUE,WED,THU,FRI,SAT,SUN *)"
-      State: "ENABLED"
-      Targets: 
-        - Arn: !GetAtt AdestraDistributorFunction.Arn
-          Id: "Id123456"
-
-  EventBridgeAdestraDistributorPermission:
-    Type: AWS::Lambda::Permission
-    Properties:
-      FunctionName: !GetAtt AdestraDistributorFunction.Arn
-      Action: lambda:InvokeFunction
-      Principal: events.amazonaws.com
-      SourceArn: !GetAtt AdestraDistributorScheduler.Arn
-
-  WPDistributorFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: ./EFO.LD.Handlers.WPDistributor
-      Role: !GetAtt LambdaRole.Arn
-      Environment: 
-        Variables:   
-          LAMBDA_NET_SERIALIZER_DEBUG: true
-          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
-          EfoSettings__AdestraQueueUrl: !Ref AdestraSubmissionQueue
-          EfoSettings__WPQueueUrl: !Ref WPSubmissionQueue
-      Handler: "EFO.LD.Handlers.WPDistributor::EFO.LD.Handlers.WPDistributor.Function::FunctionHandler"      
-      VpcConfig:
-        SecurityGroupIds: !Ref VPCSecurityGroupIds
-        SubnetIds: !Ref VPCSubnetIds
-
-  WPDistributorFunctionLog:
-    Type: AWS::Logs::LogGroup
-    Properties:
-      LogGroupName: !Sub '/aws/lambda/${WPDistributorFunction}'
-      RetentionInDays: 90
-
-  WPDistributorScheduler:
-    Type: AWS::Events::Rule
-    Properties:      
-      Name: !Sub 'efo-wp-distributor-scheduler-${AppEnvironment}'
-      ScheduleExpression: "cron(*/5 * ? * MON,TUE,WED,THU,FRI,SAT,SUN *)"
-      State: "ENABLED"
-      Targets: 
-        - Arn: !GetAtt WPDistributorFunction.Arn
-          Id: "Id123456"
-
-  EventBridgeWPDistributorPermission:
-    Type: AWS::Lambda::Permission
-    Properties:
-      FunctionName: !GetAtt WPDistributorFunction.Arn
-      Action: lambda:InvokeFunction
-      Principal: events.amazonaws.com
-      SourceArn: !GetAtt WPDistributorScheduler.Arn
-
   ProcessLeadSTDLQ:
     Type: AWS::SQS::Queue
     
@@ -808,9 +595,8 @@ Resources:
           ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
           LAMBDA_NET_SERIALIZER_DEBUG: true
           EfoSettings__EfoSubmissionTable: !Ref EfoSubmissionTable
-          EfoSettings__AdestraQueueUrl: !Ref AdestraSubmissionQueue
-          EfoSettings__WPQueueUrl: !Ref WPSubmissionQueue
-          EfoSettings__WPDLQueueUrl: !Ref WPSubmissionDLQ
+          EfoSettings__ConvertrPublisherQueue: !Ref ConvertrPublisherQueue
+          EfoSettings__ConvertrPublisherDLQ: !Ref ConvertrPublisherDLQ
       Handler: "EFO.LD.API::EFO.LD.API.LambdaEntryPoint::FunctionHandlerAsync"
       VpcConfig:
         SecurityGroupIds: !Ref VPCSecurityGroupIds
@@ -1210,6 +996,63 @@ Resources:
       LogGroupName: !Sub '/aws/lambda/${ReprocessLeadsFunction}'
       RetentionInDays: 90
 
+  ConvertrPublisherDLQ:
+    Type: AWS::SQS::Queue
+    
+  ConvertrPublisherQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt ConvertrPublisherDLQ.Arn
+        maxReceiveCount : 11
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
+  ConvertrPublisherFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.Handlers.ConvertrPublisher
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:           
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          EfoSettings__ConvertrPublisherDLQ: !Ref ConvertrPublisherDLQ
+      Handler: "EFO.LD.Handlers.ConvertrPublisher::EFO.LD.Handlers.ConvertrPublisher::FunctionHandler"
+      Events:
+        SQSEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt ConvertrPublisherQueue.Arn
+            BatchSize: 2
+            Enabled: true
+            ScalingConfig:
+              MaximumConcurrency: 10
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
+
+  ConvertrPublisherFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${ConvertrPublisherFunction}'
+      RetentionInDays: 90
+
   CredentialsSecret:
     Type: AWS::SecretsManager::Secret
     Properties:
@@ -1243,6 +1086,13 @@ Resources:
     Properties:
       Description: 'site settings'
       Name: 'site-settings'
+      SecretString: '{}'
+
+  ConvertrPublisherAccessTokenSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: 'EFO Convertr publisher access token'
+      Name: 'efo-convertr-publisher-accesstoken'
       SecretString: '{}'
 
   HttpApi:

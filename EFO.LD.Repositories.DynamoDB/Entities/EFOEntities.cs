@@ -201,7 +201,10 @@ namespace EFO.LD.Repositories.DynamoDB.Entities
         public string Id { get; set; }
 
         [DynamoDBProperty(EFODBConstants.EFODBKeys.TenantId)]
-        public string TenantId { get; set; }      
+        public string TenantId { get; set; }
+
+        [DynamoDBProperty(EFODBConstants.EFODBKeys.Label)]
+        public string Label { get; set; }
 
         [DynamoDBProperty(EFODBConstants.EFODBKeys.CampaignId)]
         public int CampaignId { get; set; }

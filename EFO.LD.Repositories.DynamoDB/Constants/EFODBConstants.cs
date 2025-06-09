@@ -17,6 +17,7 @@ namespace EFO.LD.Repositories.DynamoDB.Constants
             public const string SK = "sk";
             public const string Type = "type";
             public const string TenantId = "tenant_id";
+            public const string Label = "label";
             public const string Id = "id";
             public const string SiteId = "site_id";
             public const string CampaignId = "campaign_id";
