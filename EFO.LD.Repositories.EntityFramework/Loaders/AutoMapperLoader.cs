@@ -26,6 +26,7 @@ namespace EFO.LD.Repositories.EntityFramework.Loaders
             config.CreateMap<AdestraEvent, AdestraEventDto>(MemberList.None).ReverseMap();
             config.CreateMap<LeadsListCrawler, LeadsListCrawlerDto>(MemberList.None).ReverseMap();
             config.CreateMap<ReprocessLeads, ReprocessLeadsDto>(MemberList.None).ReverseMap();
+            config.CreateMap<ConvertrPublisherField, ConvertrPublisherFieldDto>(MemberList.None).ReverseMap();
 
             var mapperConfig = new MapperConfiguration(config);
             mapperConfig.AssertConfigurationIsValid();

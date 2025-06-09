@@ -65,6 +65,35 @@ namespace EFO.LD.Gateways.Convertr
             return result;
         }
 
+        private AuthModel GetConvertrAuthModelPublisher()
+        {
+            var result = Policy.Handle<RestTimeoutException>()
+                                      .WithRetryPolicy()
+                                      .InvokeResiliently<AuthModel>(() =>
+                                      {
+                                          return WebApiHelper.PostRestUrlEncoded2<AuthModel>(_convertrSettings.BaseApiUrl, "/api/login", $"username={_convertrSettings.PublisherUsername}&password={_convertrSettings.PublisherPassword}");
+                                      });
+
+            if (result == null)
+            {
+                throw new Exception("Failed to get convertr publisher access token");
+            }
+
+            var authTokenLite = new AuthModelLite
+            {
+                AccessToken = result.AccessToken,
+                ExpiresIn = result.ExpiresIn
+            };
+
+            if (string.IsNullOrWhiteSpace(_efoSettings.ConvertrPublisherTokenSecretName))
+                throw new Exception("ConvertrPublisherTokenSecretName setting is missing");
+
+            Console.WriteLine($"Updating Convertr Publisher Token Secret. Name[{_efoSettings.ConvertrPublisherTokenSecretName}]");
+            SecretManagerHelper.UpdateSecret(_efoSettings.ConvertrPublisherTokenSecretName, JsonConvert.SerializeObject(authTokenLite)).GetAwaiter().GetResult();
+
+            return result;
+        }
+
         public Dictionary<string, string> GenerateAuthHeaders(long expiresIn = 0, string token = null)
         {
             _authHeaders = new Dictionary<string, string>();
@@ -99,6 +128,47 @@ namespace EFO.LD.Gateways.Convertr
 
             Console.Write("generated new token");
             _authModel = GetConvertrAuthModel();
+            _authHeaders.Add("Authorization", $"Bearer {_authModel.AccessToken}");
+            AuthenticationModel.AccessToken = _authModel.AccessToken;
+            AuthenticationModel.ExpiresIn = _authModel.ExpiresIn;
+
+            return _authHeaders;
+        }
+
+        public Dictionary<string, string> GenerateAuthHeadersPublisher(long expiresIn = 0, string token = null)
+        {
+            _authHeaders = new Dictionary<string, string>();
+
+            if (!string.IsNullOrWhiteSpace(token) && expiresIn != 0)
+            {
+                DateTimeOffset dateTimeOffSet = DateTimeOffset.FromUnixTimeSeconds(expiresIn);
+                var tokenExpires = dateTimeOffSet.DateTime;
+
+                Console.WriteLine($"dateTime utc now:[{DateTime.UtcNow}], expires:[{tokenExpires}]");
+
+                if (DateTime.UtcNow < tokenExpires)
+                {
+                    Console.WriteLine("used old publisher token");
+                    _authHeaders.Add("Authorization", $"Bearer {token}");
+
+                    AuthenticationModel.AccessToken = token;
+                    AuthenticationModel.ExpiresIn = expiresIn;
+                    return _authHeaders;
+                }
+                else
+                {
+                    Console.Write("generated new publisher token due to expiration.");
+
+                    _authModel = GetConvertrAuthModelPublisher();
+                    _authHeaders.Add("Authorization", $"Bearer {_authModel.AccessToken}");
+                    AuthenticationModel.AccessToken = _authModel.AccessToken;
+                    AuthenticationModel.ExpiresIn = _authModel.ExpiresIn;
+                    return _authHeaders;
+                }
+            }
+
+            Console.Write("generated new publisher token");
+            _authModel = GetConvertrAuthModelPublisher();
             _authHeaders.Add("Authorization", $"Bearer {_authModel.AccessToken}");
             AuthenticationModel.AccessToken = _authModel.AccessToken;
             AuthenticationModel.ExpiresIn = _authModel.ExpiresIn;
@@ -184,6 +254,18 @@ namespace EFO.LD.Gateways.Convertr
             }
         }
 
+        public AuthModelLite GetCurrentPublisherSecretAccessToken()
+        {
+            try
+            {
+                return SecretManagerHelper.GetAwsSecret<AuthModelLite>(_efoSettings.ConvertrPublisherTokenSecretName).GetAwaiter().GetResult();
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
         public List<Form> GetFormByCid(int cid)
         {
             try
@@ -215,13 +297,13 @@ namespace EFO.LD.Gateways.Convertr
             Console.WriteLine($"Getting fields for CID[{campaignId}]");
 
             // get from convertr
-            var authModelLite = GetCurrentSecretAccessToken();
+            var authModelLite = GetCurrentPublisherSecretAccessToken();
             var headers = new Dictionary<string, string>();
 
             if (authModelLite != null)
-                headers = this.GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
+                headers = this.GenerateAuthHeadersPublisher(authModelLite.ExpiresIn, authModelLite.AccessToken);
             else
-                headers = this.GenerateAuthHeaders();
+                headers = this.GenerateAuthHeadersPublisher();
 
             return Policy.Handle<RestTimeoutException>()
                                      .WithRetryPolicy()
@@ -235,13 +317,13 @@ namespace EFO.LD.Gateways.Convertr
         public PublisherResponse UploadLead(Dictionary<string, string> leadsToUpload, int campaignId, int formId, string email)
         {
             // get from convertr
-            var authModelLite = GetCurrentSecretAccessToken();
+            var authModelLite = GetCurrentPublisherSecretAccessToken();
             var headers = new Dictionary<string, string>();
 
             if (authModelLite != null)
-                headers = this.GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
+                headers = this.GenerateAuthHeadersPublisher(authModelLite.ExpiresIn, authModelLite.AccessToken);
             else
-                headers = this.GenerateAuthHeaders();
+                headers = this.GenerateAuthHeadersPublisher();
 
             Console.WriteLine($"field count:[{leadsToUpload.Count}]");
             Console.WriteLine(JsonConvert.SerializeObject(leadsToUpload));

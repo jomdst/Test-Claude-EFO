@@ -14,7 +14,9 @@ namespace EFO.LD.Gateways.Convertr
         Form? GetForm(int id);
         string? GetLeadFileTemplate(int campaignId, int formId);
         Dictionary<string, string> GenerateAuthHeaders(long expiresIn = 0, string token = null);
+        Dictionary<string, string> GenerateAuthHeadersPublisher(long expiresIn = 0, string token = null);
         AuthModelLite GetCurrentSecretAccessToken();
+        AuthModelLite GetCurrentPublisherSecretAccessToken();
         List<Form> GetFormByCid(int cid);
         List<PublisherFieldsModel> GetFields(int campaignId, int formId);
         PublisherResponse UploadLead(Dictionary<string, string> leadsToUpload, int campaignId, int formId, string email);

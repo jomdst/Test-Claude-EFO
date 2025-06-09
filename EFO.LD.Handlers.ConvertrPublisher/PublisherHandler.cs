@@ -43,6 +43,7 @@ using EFO.LD.Service;
 using EFO.LD.Core.Models.Base;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using Microsoft.AspNetCore.Http;
+using EFO.LD.Repositories.DynamoDB;
 
 namespace EFO.LD.Handlers.ConvertrPublisher
 {
@@ -58,15 +59,18 @@ namespace EFO.LD.Handlers.ConvertrPublisher
         EfoSettings _efoSettings;
         IConvertrGateway _convertrGateway;
         IEfoService _efoService;
+        IConvertrService _convertrService;
 
         public PublisherHandler(
             EfoSettings efoSettings,
             IConvertrGateway convertrGateway,
-            IEfoService efoService)
+            IEfoService efoService,
+            IConvertrService convertrService)
         {
             _efoSettings = efoSettings;
             _convertrGateway = convertrGateway;
             _efoService = efoService;
+            _convertrService = convertrService;
 
             var region = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);
 
@@ -78,8 +82,6 @@ namespace EFO.LD.Handlers.ConvertrPublisher
             {
                 _client = new AmazonSQSClient(region);
             }
-
-            _efoService = efoService;
         }
 
         public Task Handle(SQSMessage record, ILambdaContext context, Func<string, string> resetAlarm)
@@ -143,7 +145,7 @@ namespace EFO.LD.Handlers.ConvertrPublisher
 
                         var leadsToUpload = ParseMergedDetailsJson(item);
 
-                        if (leadsToUpload.Count == 0)
+                        if (!leadsToUpload.Any())
                         {
                             Console.WriteLine($"No leads to upload for record {item.Id}, campaignId[{item.CampaignId}], formID[{item.FormId}]");
                             continue;
@@ -187,6 +189,10 @@ namespace EFO.LD.Handlers.ConvertrPublisher
 
         private Dictionary<string, string> ParseMergedDetailsJson(EFOSubmissionModel item)
         {
+            ConvertrPublisherFieldDto convertrCampaignFields = null;
+
+            var leadsToUploadDictionary = new Dictionary<string, string>();
+
             var efoLeadsDictionary = JsonConvert.DeserializeObject<Dictionary<string, string>>(item.MergedDetailsJson);
 
             if (efoLeadsDictionary == null)
@@ -195,29 +201,24 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                 return new Dictionary<string, string>();
             }
 
-            var convertrFormFields = _convertrGateway.GetFields(item.CampaignId, item.FormId);
+            // Get the fields in db
+            convertrCampaignFields = _convertrService.GetConvertrFields(item.CampaignId, item.FormId);
 
-            //Get the fields for the formId
-            var convertrCampaignFields = convertrFormFields.FirstOrDefault(x => x.FormId == item.FormId);
-
-            if (convertrCampaignFields == null)
+            if (convertrCampaignFields != null)
             {
-                Console.WriteLine($"No fields found for formId[{item.FormId}] campaignId[{item.CampaignId}] in convertr");
-                return new Dictionary<string, string>();
-            }
+                var fields = JsonConvert.DeserializeObject<List<string>>(convertrCampaignFields.FormFields);
 
-            var leadsToUploadDictionary = new Dictionary<string, string>();
-
-            convertrCampaignFields.Fields.ForEach(x =>
-            {
-                var fieldNameArray = x.Split('[');
-                var fieldname = fieldNameArray[1].TrimEnd(']');
-
-                if (efoLeadsDictionary.ContainsKey(fieldname))
+                fields.ForEach(x =>
                 {
-                    leadsToUploadDictionary.Add(x, efoLeadsDictionary[fieldname]);
-                }
-            });
+                    var fieldNameArray = x.Split('[');
+                    var fieldname = fieldNameArray[1].TrimEnd(']');
+
+                    if (efoLeadsDictionary.ContainsKey(fieldname))
+                    {
+                        leadsToUploadDictionary.Add(x, efoLeadsDictionary[fieldname]);
+                    }
+                });
+            }
 
             return leadsToUploadDictionary;
         }

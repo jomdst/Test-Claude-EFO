@@ -44,5 +44,6 @@ namespace EFO.LD.Core.Settings
         public string WPDLQueueUrl { get; set; }
         public string ProcessLeadsListQueueUrl { get; set; }
         public int PublisherId { get; set; }
+        public string ConvertrPublisherTokenSecretName { get; set; }
     }
 }

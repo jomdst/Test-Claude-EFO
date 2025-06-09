@@ -65,16 +65,19 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                 SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
             );
 
+
             // Handlers
             services.AddScoped<IPublisherHandler, PublisherHandler>();
 
             // Services
             services.AddScoped<IEfoService, EfoService>();
             services.AddScoped<ISQSPublisher, SQSPublisher>();
+            services.AddScoped<IConvertrService, ConvertrService>();
 
             // Repositories
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
             services.AddScoped<IAdestraRepository, AdestraRepository>();
+            services.AddScoped<IConvertrRepository, ConvertrRepository>();
 
             // Gateways
             services.AddScoped<IAdestraGateway, AdestraGateway>();
