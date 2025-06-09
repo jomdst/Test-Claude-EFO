@@ -163,5 +163,35 @@ namespace EFO.LD.Service
                 Status = (short)status,
             });
         }
+
+        public async Task<FileInfoModel> UpdateLeadFile(LeadFileDownloadModel request)
+        {
+            FileInfoModel response = null;
+
+            var dtoMap = _mapper.Map<LeadFileDownloadDto>(request);
+
+            if (dtoMap != null)
+            {
+                var result = await _leadFileDownloadRepository.UpdateLeadFile(dtoMap);
+                
+                if (result.Data != null && !result.HasErrors)
+                {
+                    response = new FileInfoModel
+                    {
+                        Id = result.Data.Id,
+                        CampaignId = result.Data.CampaignId,
+                        FormId = result.Data.FormId,
+                        DateInitiated = result.Data.CreatedOn,
+                        ContentType = result.Data.ContentType,
+                        Extension = result.Data.Extension,
+                        FileName = result.Data.FileName,
+                        Status = (LeadFileEnum)result.Data.Status,
+                        Label = result.Data.Label
+                    };
+                }
+            }
+
+            return response;
+        }
     }
 }

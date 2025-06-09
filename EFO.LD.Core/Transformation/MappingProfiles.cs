@@ -51,6 +51,7 @@ namespace EFO.LD.Core.Transformation
             CreateMap<LeadsListCrawlerDto, LeadsListCrawlerModel>(MemberList.None).ReverseMap();
             CreateMap<ReprocessLeadsDto, ReprocessLeadsModel>(MemberList.None).ReverseMap();
             CreateMap<ConvertrPublisherFieldDto, ConvertrPublisherFieldModel>(MemberList.None).ReverseMap();
+            CreateMap<LeadFileDownloadDto, LeadFileDownloadModel>(MemberList.None).ReverseMap();
         }
     }
 }

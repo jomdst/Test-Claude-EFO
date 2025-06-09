@@ -179,9 +179,12 @@ namespace EFO.LD.Handlers.ConvertrPublisher
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex.Message);
-                Console.WriteLine(ex.StackTrace);
-                DeleteMessage(record.ReceiptHandle, null);
+                Console.WriteLine($"Convertr Publisher - Error: {ex.Message} StackTrace: {ex.StackTrace} Source: {ex.Source}");
+
+                // Send to DLQ
+                _efoService.PublishSQSMessage(_efoSettings.ConvertrPublisherDLQ, JsonConvert.SerializeObject(record.Body), "Convertr Publisher DLQ");
+
+                DeleteMessage(record.ReceiptHandle, JsonConvert.DeserializeObject<PublisherModel>(record.Body));
             }
 
             return Task.CompletedTask;
@@ -267,16 +270,17 @@ namespace EFO.LD.Handlers.ConvertrPublisher
 
         private void DeleteMessage(string receiptHandle, PublisherModel? message)
         {
-            Console.WriteLine($"deleting message with cid[{message?.CampaignId}]");
+            Console.WriteLine($"Deleting message with cid[{message?.CampaignId}] formId[{message?.FormId}]");
+
             DeleteMessageRequest request = new DeleteMessageRequest();
 
             _client.DeleteMessageAsync(new DeleteMessageRequest
             {
-                QueueUrl = string.Empty,
+                QueueUrl = _efoSettings.ConvertrPublisherQueue,
                 ReceiptHandle = receiptHandle
             });
 
-            Console.WriteLine($"deleted message with cid[{message?.CampaignId}]");
+            Console.WriteLine($"Deleted message with cid[{message?.CampaignId}] formId[{message?.FormId}]");
         }
     }
 }
