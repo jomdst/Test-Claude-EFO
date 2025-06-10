@@ -27,6 +27,8 @@ namespace EFO.LD.Repositories.EntityFramework.Loaders
             config.CreateMap<LeadsListCrawler, LeadsListCrawlerDto>(MemberList.None).ReverseMap();
             config.CreateMap<ReprocessLeads, ReprocessLeadsDto>(MemberList.None).ReverseMap();
             config.CreateMap<ConvertrPublisherField, ConvertrPublisherFieldDto>(MemberList.None).ReverseMap();
+            config.CreateMap<UploadedConvertrFiles, UploadedConvertrFilesDto>(MemberList.None).ReverseMap();
+            config.CreateMap<UploadedConvertrFileRecords, UploadedConvertrFileRecordsDto>(MemberList.None).ReverseMap();
 
             var mapperConfig = new MapperConfiguration(config);
             mapperConfig.AssertConfigurationIsValid();

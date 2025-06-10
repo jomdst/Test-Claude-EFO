@@ -1,7 +1,9 @@
 ﻿using Amazon.EventBridge.Model.Internal.MarshallTransformations;
 using EFO.LD.Core.Dto;
+using EFO.LD.Core.Dto.Base;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.Convertr;
 using EFO.LD.Core.Models.ConvertrPublisher;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
@@ -36,6 +38,8 @@ namespace EFO.LD.Service
             _convertrRepository = convertrRepository;
             _adestraRepository = adestraRepository;
         }
+
+        #region ConvertrPublisher
 
         public ConvertrPublisherFieldDto AddPublisherField(ConvertrPublisherFieldDto dto)
         {
@@ -96,5 +100,50 @@ namespace EFO.LD.Service
 
             return convertrCampaignFields;
         }
+
+        #endregion
+
+        #region UploadedConvertrFiles
+
+        public UploadedConvertrFilesDto AddConvertrFile(UploadedConvertrFilesDto dto)
+        {
+            return _convertrRepository.AddConvertrFile(dto);
+        }
+
+        public UploadedConvertrFilesDto UpdateConvertrFile(UploadedConvertrFilesDto dto)
+        {
+            return _convertrRepository.UpdateConvertrFile(dto);
+        }
+
+        public UploadedConvertrFilesDto GetConvertrFileById(long id)
+        {
+            return _convertrRepository.GetConvertrFileById(id);
+        }
+
+        public UploadedConvertrFilesDto GetConvertrFileByCampaignIdAndFormId(int campaignId, int formId)
+        {
+            return _convertrRepository.GetConvertrFileByCampaignIdAndFormId(campaignId, formId);
+        }
+
+        #endregion
+
+        #region UploadedConvertrFileRecords
+
+        public UploadedConvertrFileRecordsDto AddConvertrFileRecord(UploadedConvertrFileRecordsDto dto)
+        {
+            return _convertrRepository.AddConvertrFileRecord(dto);
+        }
+
+        public UploadedConvertrFileRecordsDto GetConvertrRecordFileById(long id)
+        {
+            return _convertrRepository.GetConvertrRecordFileById(id);
+        }
+
+        public PaginatedResultDto<UploadedConvertrFileRecordsDto> GetConvertrFileByCampaignIdAndFormId(int campaignId, int formId, PaginationDto pagination)
+        {
+            return _convertrRepository.GetConvertrFileByCampaignIdAndFormId(campaignId, formId, pagination);
+        }
+
+        #endregion
     }
 }

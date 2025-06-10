@@ -1,7 +1,10 @@
 ﻿using AutoMapper;
 using EFO.LD.Core.Contants;
 using EFO.LD.Core.Dto;
+using EFO.LD.Core.Dto.Base;
+using EFO.LD.Core.Extensions;
 using EFO.LD.Core.Interfaces;
+using EFO.LD.Core.Models.Convertr;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Repositories.EntityFramework.Base;
@@ -48,6 +51,8 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                             _settings.DatabaseMaxRetryCount,
                             _settings.DatabaseMaxRetryDelayInSeconds);
         }
+
+        #region ConvertrPublisher
 
         public ConvertrPublisherFieldDto AddPublisherField(ConvertrPublisherFieldDto dto)
         {
@@ -96,5 +101,184 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
             return response;
         }
+
+        #endregion
+
+        #region UploadedConvertrFiles
+
+        public UploadedConvertrFilesDto AddConvertrFile(UploadedConvertrFilesDto dto)
+        {
+            long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
+
+            var newFiled = _mapper.Map<UploadedConvertrFiles>(dto);
+            newFiled.IsDeleted = false;
+
+            UploadedConvertrFilesDto response = null;
+
+            UseWriterDataContext(ctx =>
+            {
+                var foundFile = ctx.UploadedConvertrFiles
+                                    .AsNoTracking()
+                                    .Where(w => w.Id == dto.Id && !w.IsDeleted)
+                                    .FirstOrDefault();
+
+                if (foundFile == null)
+                {
+                    ctx.UploadedConvertrFiles.Add(newFiled);
+                    newFiled.FillCreated(createdBy);
+                    newFiled.FillUpdated(createdBy);
+
+                    ctx.SaveChanges();
+
+                    response = _mapper.Map<UploadedConvertrFilesDto>(newFiled);
+                }
+            });
+
+            return response;
+        }
+
+        public UploadedConvertrFilesDto UpdateConvertrFile(UploadedConvertrFilesDto dto)
+        {
+            long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
+
+            UploadedConvertrFilesDto response = null;
+
+            UseWriterDataContext(ctx =>
+            {
+                var foundFile = ctx.UploadedConvertrFiles
+                                   .AsNoTracking()
+                                   .Where(w => w.Id == dto.Id && !w.IsDeleted)
+                                   .FirstOrDefault();
+
+                if (foundFile != null)
+                {
+                    foundFile.FileName = dto.FileName;
+                    foundFile.Label = dto.Label;
+                    foundFile.Tag = dto.Tag;
+                    foundFile.UploadedStatus = dto.UploadedStatus;
+                    foundFile.TotalLeadsCount = dto.TotalLeadsCount;
+                    foundFile.SuccessfulLeadsCount = dto.SuccessfulLeadsCount;
+                    foundFile.SuccessfulLeadsFileName = dto.SuccessfulLeadsFileName;
+                    foundFile.FailedLeadsCount = dto.FailedLeadsCount;
+                    foundFile.FailedLeadsFileName = dto.FailedLeadsFileName;
+                    foundFile.IsDeleted = dto.IsDeleted;
+
+                    foundFile.FillUpdated(createdBy);
+
+                    ctx.UploadedConvertrFiles.Update(foundFile);
+
+                    ctx.SaveChanges();
+
+                    response = _mapper.Map<UploadedConvertrFilesDto>(foundFile);
+                }
+            });
+
+            return response;
+        }
+
+        public UploadedConvertrFilesDto GetConvertrFileById(long id)
+        {
+            UploadedConvertrFilesDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.UploadedConvertrFiles
+                              .AsNoTracking()
+                              .Where(w => w.Id == id && !w.IsDeleted)
+                              .Select(s => _mapper.Map<UploadedConvertrFilesDto>(s))
+                              .FirstOrDefault();
+
+            });
+
+            return response;
+        }
+
+        public UploadedConvertrFilesDto GetConvertrFileByCampaignIdAndFormId(int campaignId, int formId)
+        {
+            UploadedConvertrFilesDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.UploadedConvertrFiles
+                              .AsNoTracking()
+                              .Where(w => w.CampaignId == campaignId && w.FormId == formId && !w.IsDeleted)
+                              .Select(s => _mapper.Map<UploadedConvertrFilesDto>(s))
+                              .FirstOrDefault();
+
+            });
+
+            return response;
+        }
+
+        #endregion
+
+        #region UploadedConvertrFileRecords
+
+        public UploadedConvertrFileRecordsDto AddConvertrFileRecord(UploadedConvertrFileRecordsDto dto)
+        {
+            long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
+
+            var newRecord = _mapper.Map<UploadedConvertrFileRecords>(dto);
+            newRecord.IsDeleted = false;
+
+            UploadedConvertrFileRecordsDto response = null;
+
+            UseWriterDataContext(ctx =>
+            {
+                var foundRecord = ctx.UploadedConvertrFileRecords
+                                     .AsNoTracking()
+                                     .Where(w => w.Id == dto.Id && !w.IsDeleted)
+                                     .FirstOrDefault();
+
+                if (foundRecord == null)
+                {
+                    ctx.UploadedConvertrFileRecords.Add(newRecord);
+                    newRecord.FillCreated(createdBy);
+                    newRecord.FillUpdated(createdBy);
+
+                    ctx.SaveChanges();
+
+                    response = _mapper.Map<UploadedConvertrFileRecordsDto>(newRecord);
+                }
+            });
+
+            return response;
+        }
+
+        public UploadedConvertrFileRecordsDto GetConvertrRecordFileById(long id)
+        {
+            UploadedConvertrFileRecordsDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.UploadedConvertrFileRecords
+                              .AsNoTracking()
+                              .Where(w => w.Id == id && !w.IsDeleted)
+                              .Select(s => _mapper.Map<UploadedConvertrFileRecordsDto>(s))
+                              .FirstOrDefault();
+
+            });
+
+            return response;
+        }
+
+        public PaginatedResultDto<UploadedConvertrFileRecordsDto> GetConvertrFileByCampaignIdAndFormId(int campaignId, int formId, PaginationDto pagination)
+        {
+            var response = new PaginatedResultDto<UploadedConvertrFileRecordsDto>();
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.UploadedConvertrFiles
+                              .AsNoTracking()
+                              .Where(w => w.CampaignId == campaignId && w.FormId == formId && !w.IsDeleted)
+                              .PageQuery(pagination)
+                              .Select(s => _mapper.Map<UploadedConvertrFileRecordsDto>(s));
+
+            });
+
+            return response;
+        }
+
+        #endregion
     }
 }
