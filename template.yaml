@@ -1062,6 +1062,8 @@ Resources:
           ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
           LAMBDA_NET_SERIALIZER_DEBUG: true
           EfoSettings__ConvertrPublisherDLQ: !Ref ConvertrPublisherDLQ
+          LeadFileSettings__UploadedConvertFileQueue: !Ref UploadedConvertFileQueue
+          LeadFileSettings__UploadedConvertFileDLQ: !Ref UploadedConvertFileDLQ
       Handler: "EFO.LD.Handlers.ConvertrPublisher::EFO.LD.Handlers.ConvertrPublisher::FunctionHandler"
       Events:
         SQSEvent:
