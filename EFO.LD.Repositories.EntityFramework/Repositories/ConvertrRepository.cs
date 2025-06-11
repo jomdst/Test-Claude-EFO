@@ -2,6 +2,7 @@
 using EFO.LD.Core.Contants;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Dto.Base;
+using EFO.LD.Core.Enums;
 using EFO.LD.Core.Extensions;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models.Convertr;
@@ -268,11 +269,49 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
             UseReaderDataContext(ctx =>
             {
-                response = ctx.UploadedConvertrFiles
+                response = ctx.UploadedConvertrFileRecords
                               .AsNoTracking()
                               .Where(w => w.CampaignId == campaignId && w.FormId == formId && !w.IsDeleted)
                               .PageQuery(pagination)
                               .Select(s => _mapper.Map<UploadedConvertrFileRecordsDto>(s));
+
+            });
+
+            return response;
+        }
+
+        public PaginatedResultDto<UploadedConvertrFileRecordsDto> GetConvertrFileByCampaignIdAndFormIdAndRecordStatus(int campaignId, int formId, int recordStatus, PaginationDto pagination)
+        {
+            var response = new PaginatedResultDto<UploadedConvertrFileRecordsDto>();
+
+            UseReaderDataContext(ctx =>
+            {
+                switch (recordStatus)
+                {
+                    case (int)RecordStatusEnum.All:
+
+                        Console.WriteLine($"Get all records of CID[{campaignId}] FormId[{formId}]");
+
+                        response = ctx.UploadedConvertrFileRecords
+                                      .AsNoTracking()
+                                      .Where(w => w.CampaignId == campaignId && w.FormId == formId && !w.IsDeleted)
+                                      .PageQuery(pagination)
+                                      .Select(s => _mapper.Map<UploadedConvertrFileRecordsDto>(s));
+
+                        break;
+
+                    default:
+
+                        Console.WriteLine($"Get {(RecordStatusEnum)recordStatus} records of CID[{campaignId}] FormId[{formId}]");
+
+                        response = ctx.UploadedConvertrFileRecords
+                                      .AsNoTracking()
+                                      .Where(w => w.CampaignId == campaignId && w.FormId == formId && w.RecordStatus == recordStatus && !w.IsDeleted)
+                                      .PageQuery(pagination)
+                                      .Select(s => _mapper.Map<UploadedConvertrFileRecordsDto>(s));
+
+                        break;
+                }
 
             });
 

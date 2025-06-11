@@ -21,5 +21,6 @@ namespace EFO.LD.Core.Interfaces
         UploadedConvertrFileRecordsDto AddConvertrFileRecord(UploadedConvertrFileRecordsDto dto);
         UploadedConvertrFileRecordsDto GetConvertrRecordFileById(long id);
         PaginatedResultDto<UploadedConvertrFileRecordsDto> GetConvertrFileByCampaignIdAndFormId(int campaignId, int formId, PaginationDto pagination);
+        PaginatedResultDto<UploadedConvertrFileRecordsDto> GetConvertrFileByCampaignIdAndFormIdAndRecordStatus(int campaignId, int formId, int recordStatus, PaginationDto pagination);
     }
 }

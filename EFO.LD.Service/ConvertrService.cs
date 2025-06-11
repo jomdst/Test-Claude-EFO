@@ -1,8 +1,11 @@
 ﻿using Amazon.EventBridge.Model.Internal.MarshallTransformations;
+using Amazon.Runtime.Internal;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Dto.Base;
+using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.ContentHub;
 using EFO.LD.Core.Models.Convertr;
 using EFO.LD.Core.Models.ConvertrPublisher;
 using EFO.LD.Core.Settings;
@@ -10,33 +13,51 @@ using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
 using Newtonsoft.Json;
+using Polly;
+using Stripe.Forwarding;
 using System;
 using System.Collections.Generic;
+using System.Formats.Asn1;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace EFO.LD.Service
 {
     public class ConvertrService : IConvertrService
     {
         EfoSettings _efoSettings;
+        LeadFileSettings _leadFileSettings;
+
+        IS3Settings _s3Settings;
+
         private readonly IConvertrGateway _convertrGateway;
         private readonly IConvertrRepository _convertrRepository;
         private readonly IAdestraRepository _adestraRepository;
+        private readonly IFileRepository _fileRepository;
+
 
         public ConvertrService(
             EfoSettings efoSettings,
+            LeadFileSettings leadFileSettings,
+            IS3Settings s3Settings,
             IConvertrGateway convertrGateway,
             IConvertrRepository convertrRepository,
-            IAdestraRepository adestraRepository) 
+            IAdestraRepository adestraRepository,
+            IFileRepository fileRepository)
         {
             _efoSettings = efoSettings;
+            _leadFileSettings = leadFileSettings;
+            _s3Settings = s3Settings;
             _convertrGateway = convertrGateway;
             _convertrRepository = convertrRepository;
             _adestraRepository = adestraRepository;
+            _fileRepository = fileRepository;
         }
 
         #region ConvertrPublisher
@@ -142,6 +163,122 @@ namespace EFO.LD.Service
         public PaginatedResultDto<UploadedConvertrFileRecordsDto> GetConvertrFileByCampaignIdAndFormId(int campaignId, int formId, PaginationDto pagination)
         {
             return _convertrRepository.GetConvertrFileByCampaignIdAndFormId(campaignId, formId, pagination);
+        }
+
+        #endregion
+
+        #region GenerateUploadedConvertrFile
+
+        public async Task<bool> ExtractUploadedFile(long convertrFileId, int campaignId, int formId, int recordStatus)
+        {
+            bool response = false;
+
+            PaginatedResultDto<UploadedConvertrFileRecordsDto> leads = null;
+
+            var leadItems = new List<UploadedConvertrFileRecordsDto>();
+
+            string fileName = string.Empty;
+
+            RecordStatusEnum recStatus = (RecordStatusEnum)recordStatus;
+
+            var convertrFile = _convertrRepository.GetConvertrFileById(convertrFileId);
+
+            if (convertrFile != null)
+            {
+                int pagesize = 250;
+                int currentPage = 0;
+
+                var pagination = new PaginationDto()
+                {
+                    Take = pagesize,
+                    Skip = 0,
+                    IncludeTotal = true
+                };
+
+                do
+                {
+                    pagination.Skip = pagesize * currentPage;
+
+                    leads = _convertrRepository.GetConvertrFileByCampaignIdAndFormIdAndRecordStatus(campaignId, formId, recordStatus, pagination);
+
+                    if (!leads.Items.Any())
+                    {
+                        break;
+                    }
+
+                    leadItems.AddRange(leads.Items);
+
+                    currentPage++;
+
+                } while (leads != null);
+
+
+                var exportedLeads = new StringBuilder();
+                var headers = new List<string>();
+
+                if (leadItems.Any())
+                {
+
+                    foreach (var lead in leadItems)
+                    {
+                        var jsonKeyValue = JsonConvert.DeserializeObject<Dictionary<string, string>>(lead.JsonResult);
+
+                        foreach (var field in jsonKeyValue)
+                        {
+                            string originalKey = field.Key;
+                            string cleanedKey = originalKey.Substring(5, originalKey.Length - 6); // Removes "form[" and "]"
+                            Console.WriteLine($"Key: {cleanedKey}, Value: {field.Value}");
+
+                            headers.Add(CSVHelper.SafelyEncodeToCsvField(cleanedKey));
+                        }
+
+                        exportedLeads.AppendLine(string.Join(",", headers));
+
+                        if (!string.IsNullOrWhiteSpace(lead.JsonResult))
+                        {
+                            var row = new List<string>();
+
+                            foreach (var field in jsonKeyValue)
+                            {
+                                row.Add(CSVHelper.SafelyEncodeToCsvField($"{field.Value}"));
+                            }
+
+                            exportedLeads.AppendLine(string.Join(",", row));
+                        }
+                    }
+
+                    if (exportedLeads != null && !string.IsNullOrWhiteSpace(exportedLeads.ToString()))
+                    {
+                        fileName = $"{campaignId}_{formId}_{convertrFileId.ToString()}_{recStatus.ToString()}";
+
+                        await _fileRepository.UploadFile($"{_s3Settings.LeadFilesDirectory}/{campaignId}/{formId}", fileName, UTF8Encoding.UTF8.GetBytes(exportedLeads.ToString()));
+                    }
+                }
+
+                switch (recStatus)
+                {
+                    case RecordStatusEnum.Success:
+
+                        convertrFile.SuccessfulLeadsFileName = fileName;
+
+                    break;
+
+                    case RecordStatusEnum.Failed:
+
+                        convertrFile.FailedLeadsFileName = fileName;
+
+                    break;
+                }
+
+                var updateConvertrFile = _convertrRepository.UpdateConvertrFile(convertrFile);
+
+                if (updateConvertrFile != null)
+                {
+                    response = true;
+                }
+            }
+
+            return response;
         }
 
         #endregion

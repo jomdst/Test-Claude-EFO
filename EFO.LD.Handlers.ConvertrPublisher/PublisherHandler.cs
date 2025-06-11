@@ -274,6 +274,8 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                     Console.WriteLine($"Successfully updated file - failed to updated - NewFileId[{newFile.Id}] FileName[{newFile.FileName}] CID[{newFile.CampaignId}] FormId[{newFile.FormId}] TotalLeadsCount[{newFile.TotalLeadsCount}] SuccessLeadsCount[{newFile.SuccessfulLeadsCount}] FailedLeadsCount[{newFile.FailedLeadsCount}]");
                 }
 
+                // Send Queue for Process of Successful Leads and Failed Leads
+
                 DeleteMessage(record.ReceiptHandle, message);
 
             }

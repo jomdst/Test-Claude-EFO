@@ -9,6 +9,7 @@ namespace EFO.LD.Core.Enums
     public enum RecordStatusEnum
     {
         Success = 1,
-        Failed = 2
+        Failed = 2,
+        All = 3
     }
 }
