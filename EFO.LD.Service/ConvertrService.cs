@@ -251,7 +251,7 @@ namespace EFO.LD.Service
                     {
                         fileName = $"{campaignId}_{formId}_{convertrFileId.ToString()}_{recStatus.ToString()}";
 
-                        await _fileRepository.UploadFile($"{_s3Settings.LeadFilesDirectory}/{campaignId}/{formId}", fileName, UTF8Encoding.UTF8.GetBytes(exportedLeads.ToString()));
+                        await _fileRepository.UploadFile($"{_s3Settings.LeadFilesDirectory}", fileName, UTF8Encoding.UTF8.GetBytes(exportedLeads.ToString()));
                     }
                 }
 
