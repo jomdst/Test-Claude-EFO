@@ -1,4 +1,5 @@
 ﻿using EFO.LD.Core.Dto;
+using EFO.LD.Core.Dto.Base;
 using EFO.LD.Core.Models.ConvertrPublisher;
 using System;
 using System.Collections.Generic;
@@ -13,5 +14,16 @@ namespace EFO.LD.Core.Interfaces
         ConvertrPublisherFieldDto AddPublisherField(ConvertrPublisherFieldDto dto);
         ConvertrPublisherFieldDto GetPublisherFields(int campaignId, int formId);
         ConvertrPublisherFieldDto GetConvertrFields(int campaignId, int formId);
+
+        UploadedConvertrFilesDto AddConvertrFile(UploadedConvertrFilesDto dto);
+        UploadedConvertrFilesDto UpdateConvertrFile(UploadedConvertrFilesDto dto);
+        UploadedConvertrFilesDto GetConvertrFileById(long id);
+        UploadedConvertrFilesDto GetConvertrFileByCampaignIdAndFormId(int campaignId, int formId);
+
+        UploadedConvertrFileRecordsDto AddConvertrFileRecord(UploadedConvertrFileRecordsDto dto);
+        UploadedConvertrFileRecordsDto GetConvertrRecordFileById(long id);
+        PaginatedResultDto<UploadedConvertrFileRecordsDto> GetConvertrFileByCampaignIdAndFormId(int campaignId, int formId, PaginationDto pagination);
+
+        Task<bool> ExtractUploadedFile(long convertrFileId, int campaignId, int formId, int recordStatus);
     }
 }

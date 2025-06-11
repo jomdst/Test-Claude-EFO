@@ -44,6 +44,7 @@ using EFO.LD.Core.Models.Base;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using Microsoft.AspNetCore.Http;
 using EFO.LD.Repositories.DynamoDB;
+using EFO.LD.Core.Enums;
 
 namespace EFO.LD.Handlers.ConvertrPublisher
 {
@@ -86,6 +87,14 @@ namespace EFO.LD.Handlers.ConvertrPublisher
 
         public Task Handle(SQSMessage record, ILambdaContext context, Func<string, string> resetAlarm)
         {
+            Stopwatch stopWatch = new Stopwatch();
+            stopWatch.Start();
+
+            Console.WriteLine($"Initializing Convertr Publisher.");
+
+            int successfulLeadsCount = 0;
+            int failedLeadsCount = 0;
+
             try
             {
                 DateTime? dateFrom = null;
@@ -124,6 +133,38 @@ namespace EFO.LD.Handlers.ConvertrPublisher
 
                 var efoRecords = GetLeadsForUpload(payload);
 
+                // Create new file in UploadedConvertrFile
+
+                var newFileDto = new UploadedConvertrFilesDto()
+                {
+                    FileName = message.FileName,
+                    Label = null,
+                    Tag = message.Tag,
+                    CampaignId = message.CampaignId,
+                    FormId = message.FormId,
+                    UploadedStatus = (int)UploadedStatusEnum.Uploading,
+                    TotalLeadsCount = efoRecords.Items.Any() ? efoRecords.TotalCount : 0,
+                    SuccessfulLeadsCount = successfulLeadsCount,
+                    SuccessfulLeadsFileName = null,
+                    FailedLeadsCount = failedLeadsCount,
+                    FailedLeadsFileName = null
+                };
+
+                var newFile = _convertrService.AddConvertrFile(newFileDto);
+
+                if (newFile == null)
+                {
+                    // send to DLQ
+                    Console.WriteLine($"New convertr file - Failed to add. Filename[{message.FileName}] CID[{message.CampaignId}] FormId[{message.FormId}]");
+                    _efoService.PublishSQSMessage(_efoSettings.ConvertrPublisherDLQ, JsonConvert.SerializeObject(record.Body), "Convertr Publisher DLQ");
+                    DeleteMessage(record.ReceiptHandle, message);
+                    return Task.CompletedTask;
+                }
+                else
+                {
+                    Console.WriteLine($"New convertr file - Successfully added. NewFileId[{newFile.Id}] Filename[{newFile.FileName}] CID[{newFile.CampaignId}] FormId[{newFile.FormId}]");
+                }
+
                 Console.WriteLine($"efoRecords with cid[{message.CampaignId}] formId[{message.FormId}] count: {efoRecords.TotalCount}");
 
                 foreach (var item in efoRecords.Items)
@@ -145,27 +186,70 @@ namespace EFO.LD.Handlers.ConvertrPublisher
 
                         var leadsToUpload = ParseMergedDetailsJson(item);
 
-                        if (!leadsToUpload.Any())
+                        var newFileRecordDto = new UploadedConvertrFileRecordsDto()
+                        { 
+                            UploadedConvertrFileId = newFile.Id,
+                            CampaignId = newFile.CampaignId,
+                            FormId = newFile.FormId,
+                            Email = item.Email,
+                            JsonResult = JsonConvert.SerializeObject(leadsToUpload)
+                        };
+
+                        if (leadsToUpload.Any())
                         {
-                            Console.WriteLine($"No leads to upload for record {item.Id}, campaignId[{item.CampaignId}], formID[{item.FormId}]");
+                            Console.WriteLine($"Leads to upload for record {item.Id} - CID[{item.CampaignId}] FormId[{item.FormId}] Email[{item.Email}]");
+
+                            var result = _convertrGateway.UploadLead(leadsToUpload, item.CampaignId, item.FormId, item.Email);
+
+                            if (result != null && result.Code != 201)
+                            {
+                                Console.WriteLine($"Failed to upload leads to convertr. campaignid[{item.CampaignId}], formId[{item.FormId}], email[{item.Email}]");
+                                Console.WriteLine($"Message: {result.Message}. Data : {JsonConvert.SerializeObject(result.Data)}");
+
+                                List<ConvertrErrorResponseModel> errors = JsonConvert.DeserializeObject<List<ConvertrErrorResponseModel>>(result.Data.ToString());
+
+                                var errorRemarks = string.Join(", ", errors.Select(e => $"FieldName: {e.FieldName}, Message: {e.Message}" + (string.IsNullOrEmpty(e.AvailableValues) ? "" : $", AvailableValues: {e.AvailableValues}")));
+
+                                // Save db for UploadedConvertrFileRecord for Failed Record
+                                newFileRecordDto.RecordStatus = (int)RecordStatusEnum.Failed;
+                                newFileRecordDto.Remarks = errorRemarks;
+
+                                this.UpdateEFORecord(item.CampaignId, item.FormId, item.Email, $"{result.Message}.  Data : {JsonConvert.SerializeObject(result.Data)}", false);
+
+                                failedLeadsCount++;
+                                Console.WriteLine($"Failed count: {failedLeadsCount}");
+                            }
+                            else
+                            {
+                                Console.WriteLine($"Success Uploaded leads to convertr. CID[{item.CampaignId}] FormId[{item.FormId}] Email[{item.Email}]");
+
+                                // Save db for UploadedConvertrFileRecord for Success Record
+                                newFileRecordDto.RecordStatus = (int)RecordStatusEnum.Success;
+                                newFileRecordDto.Remarks = result.Message.ToString();
+
+                                this.UpdateEFORecord(item.CampaignId, item.FormId, item.Email, "Success", true);
+
+                                successfulLeadsCount++;
+                                Console.WriteLine($"Successfully count: {failedLeadsCount}");
+                            }
+
+                            var newFileRecord = _convertrService.AddConvertrFileRecord(newFileRecordDto);
+
+                            if (newFileRecord == null)
+                            {
+                                Console.WriteLine($"New file record. Failed to add - CID[{item.CampaignId}] FormId[{item.FormId}] Email[{item.Email}]");
+                                continue;
+                            }
+                            else
+                            {
+                                Console.WriteLine($"New file record. Successfully added - FileRecord[{newFileRecord.Id}] CID[{newFileRecord.CampaignId}] FormId[{newFileRecord.FormId}] Email[{newFileRecord.Email}]");
+                            }    
+                        }
+                        else
+                        {
+                            Console.WriteLine($"No leads to upload for record {item.Id} - CID[{item.CampaignId}] FormId[{item.FormId}] Email[{item.Email}]");
                             continue;
                         }
-
-                        var result = _convertrGateway.UploadLead(leadsToUpload, item.CampaignId, item.FormId, item.Email);
-
-                        if (result.Code != 201)
-                        {
-                            Console.WriteLine($"Failed to upload leads to convertr. campaignid[{item.CampaignId}], formId[{item.FormId}], email[{item.Email}]");
-                            Console.WriteLine($"Message: {result.Message}. Data : {JsonConvert.SerializeObject(result.Data)}");
-
-                            this.UpdateEFORecord(item.CampaignId, item.FormId, item.Email, $"{result.Message}.  Data : {JsonConvert.SerializeObject(result.Data)}", false);
-                        
-                        }
-
-                        Console.WriteLine($"Success Uploaded leads to convertr. campaignid[{item.CampaignId}], formId[{item.FormId}], Email[{item.Email}]");
-
-                        this.UpdateEFORecord(item.CampaignId, item.FormId, item.Email, "Success", true);
-
                     }
                     catch (Exception ex)
                     {
@@ -173,6 +257,24 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                         continue;
                     }
                 }
+
+                newFile.UploadedStatus = (int)UploadedStatusEnum.Uploaded;
+                newFile.SuccessfulLeadsCount = successfulLeadsCount;
+                newFile.FailedLeadsCount = failedLeadsCount;
+
+                // update UploadedConvertrFile
+                var updatedFile = _convertrService.UpdateConvertrFile(newFile);
+
+                if (updatedFile == null)
+                {
+                    Console.WriteLine($"Updated file - failed to updated - NewFileId[{newFile.Id}] FileName[{newFile.FileName}] CID[{newFile.CampaignId}] FormId[{newFile.FormId}]");
+                }
+                else
+                {
+                    Console.WriteLine($"Successfully updated file - failed to updated - NewFileId[{newFile.Id}] FileName[{newFile.FileName}] CID[{newFile.CampaignId}] FormId[{newFile.FormId}] TotalLeadsCount[{newFile.TotalLeadsCount}] SuccessLeadsCount[{newFile.SuccessfulLeadsCount}] FailedLeadsCount[{newFile.FailedLeadsCount}]");
+                }
+
+                // Send Queue for Process of Successful Leads and Failed Leads
 
                 DeleteMessage(record.ReceiptHandle, message);
 
@@ -186,6 +288,15 @@ namespace EFO.LD.Handlers.ConvertrPublisher
 
                 DeleteMessage(record.ReceiptHandle, JsonConvert.DeserializeObject<PublisherModel>(record.Body));
             }
+
+            stopWatch.Stop();
+
+            TimeSpan ts = stopWatch.Elapsed;
+
+            // Format and display the TimeSpan value
+            string elapsedTime = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", ts.Hours, ts.Minutes, ts.Seconds, ts.Milliseconds / 10);
+
+            Console.WriteLine($"Done processing convertr publisher - {elapsedTime}");
 
             return Task.CompletedTask;
         }

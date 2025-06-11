@@ -12,6 +12,8 @@ namespace EFO.LD.Core.Settings
         public string AWSRegion { get; set; }
         public string LeadFileQueueUrl { get; set; }
         public string LeadFileDlqUrl { get; set; }
+        public string UploadedConvertFileQueue { get; set; }
+        public string UploadedConvertFileDLQ { get; set; }
         public string AccessKey { get; set; }
         public string SecretKey { get; set; }
         public string SessionToken { get; set; }

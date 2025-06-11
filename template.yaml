@@ -612,6 +612,33 @@ Resources:
           Value: CONTENT-HUB
       VisibilityTimeout: 900
 
+  UploadedConvertFileDLQ:
+    Type: AWS::SQS::Queue
+    
+  UploadedConvertFileQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt UploadedConvertFileDLQ.Arn
+        maxReceiveCount : 11
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900
+
   EFOApiFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -624,6 +651,8 @@ Resources:
           EfoSettings__EfoSubmissionTable: !Ref EfoSubmissionTable
           EfoSettings__ConvertrPublisherQueue: !Ref ConvertrPublisherQueue
           EfoSettings__ConvertrPublisherDLQ: !Ref ConvertrPublisherDLQ
+          LeadFileSettings__UploadedConvertFileQueue: !Ref UploadedConvertFileQueue
+          LeadFileSettings__UploadedConvertFileDLQ: !Ref UploadedConvertFileDLQ
       Handler: "EFO.LD.API::EFO.LD.API.LambdaEntryPoint::FunctionHandlerAsync"
       VpcConfig:
         SecurityGroupIds: !Ref VPCSecurityGroupIds
@@ -1033,6 +1062,8 @@ Resources:
           ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
           LAMBDA_NET_SERIALIZER_DEBUG: true
           EfoSettings__ConvertrPublisherDLQ: !Ref ConvertrPublisherDLQ
+          LeadFileSettings__UploadedConvertFileQueue: !Ref UploadedConvertFileQueue
+          LeadFileSettings__UploadedConvertFileDLQ: !Ref UploadedConvertFileDLQ
       Handler: "EFO.LD.Handlers.ConvertrPublisher::EFO.LD.Handlers.ConvertrPublisher::FunctionHandler"
       Events:
         SQSEvent:
@@ -1051,6 +1082,37 @@ Resources:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub '/aws/lambda/${ConvertrPublisherFunction}'
+      RetentionInDays: 90
+
+  UploadedConvertrFileFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.Handlers.UploadedConvertrFile
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:           
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          LeadFileSettings__UploadedConvertFileQueue: !Ref UploadedConvertFileQueue
+          LeadFileSettings__UploadedConvertFileDLQ: !Ref UploadedConvertFileDLQ
+      Handler: "EFO.LD.Handlers.UploadedConvertrFile::EFO.LD.Handlers.UploadedConvertrFile::FunctionHandler"
+      Events:
+        SQSEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt ConvertrPublisherQueue.Arn
+            BatchSize: 1
+            Enabled: true
+            ScalingConfig:
+              MaximumConcurrency: 10
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds
+
+  UploadedConvertrFileFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${UploadedConvertrFileFunction}'
       RetentionInDays: 90
 
   CredentialsSecret:
