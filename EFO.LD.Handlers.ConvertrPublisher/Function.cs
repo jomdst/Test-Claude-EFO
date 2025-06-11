@@ -13,6 +13,7 @@ using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.DynamoDB;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
 using EFO.LD.Repositories.EntityFramework.Repositories;
+using EFO.LD.Repositories.S3;
 using EFO.LD.Service;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -57,6 +58,14 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                ConfigurationFactory.GetConfig<CmsSiteListSettings>("CmsSiteListSettings")
             );
 
+            services.AddSingleton<LeadFileSettings>((srv) =>
+                 ConfigurationFactory.GetConfig<LeadFileSettings>("LeadFileSettings")
+            );
+
+            services.AddSingleton<IS3Settings>((srv) =>
+                ConfigurationFactory.GetConfig<S3Settings>("S3Settings")
+            );
+
             services.AddSingleton<ICmsSiteListSettings>((srv) =>
                 SecretManagerHelper.GetAwsSecret<CmsSiteListSettings>(efoSettings.SiteSettingsSecretName).GetAwaiter().GetResult()
             );
@@ -78,6 +87,7 @@ namespace EFO.LD.Handlers.ConvertrPublisher
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
             services.AddScoped<IAdestraRepository, AdestraRepository>();
             services.AddScoped<IConvertrRepository, ConvertrRepository>();
+            services.AddScoped<IFileRepository, S3Repository>();
 
             // Gateways
             services.AddScoped<IAdestraGateway, AdestraGateway>();

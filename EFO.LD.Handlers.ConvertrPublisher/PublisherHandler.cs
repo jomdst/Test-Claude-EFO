@@ -45,6 +45,7 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 using Microsoft.AspNetCore.Http;
 using EFO.LD.Repositories.DynamoDB;
 using EFO.LD.Core.Enums;
+using EFO.LD.Core.Models.UploadedConvertr;
 
 namespace EFO.LD.Handlers.ConvertrPublisher
 {
@@ -58,17 +59,20 @@ namespace EFO.LD.Handlers.ConvertrPublisher
         AmazonSQSClient _client;
 
         EfoSettings _efoSettings;
+        LeadFileSettings _leadFileSettings;
         IConvertrGateway _convertrGateway;
         IEfoService _efoService;
         IConvertrService _convertrService;
 
         public PublisherHandler(
             EfoSettings efoSettings,
+            LeadFileSettings leadFileSettings,
             IConvertrGateway convertrGateway,
             IEfoService efoService,
             IConvertrService convertrService)
         {
             _efoSettings = efoSettings;
+            _leadFileSettings = leadFileSettings;
             _convertrGateway = convertrGateway;
             _efoService = efoService;
             _convertrService = convertrService;
@@ -275,6 +279,28 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                 }
 
                 // Send Queue for Process of Successful Leads and Failed Leads
+
+                if (newFile.SuccessfulLeadsCount > 0)
+                {
+                    var successGeneratedFile = new GenerateUploadedConvertrFileModel()
+                    {
+                        UploadedFileId = newFile.Id,
+                        RecordStatus = (int)RecordStatusEnum.Success
+                    };
+
+                    _efoService.PublishSQSMessage(_leadFileSettings.UploadedConvertFileQueue, JsonConvert.SerializeObject(successGeneratedFile), $"Generated successful lead CID[{message.CampaignId}] FormId[{message.FormId}]");
+                }
+
+                if (newFile.FailedLeadsCount > 0)
+                {
+                    var failedGeneratedFile = new GenerateUploadedConvertrFileModel()
+                    {
+                        UploadedFileId = newFile.Id,
+                        RecordStatus = (int)RecordStatusEnum.Failed
+                    };
+
+                    _efoService.PublishSQSMessage(_leadFileSettings.UploadedConvertFileQueue, JsonConvert.SerializeObject(failedGeneratedFile), $"Generated failed lead CID[{message.CampaignId}] FormId[{message.FormId}]");
+                }
 
                 DeleteMessage(record.ReceiptHandle, message);
 
