@@ -15,21 +15,25 @@ namespace EFO.LD.Handlers.UploadedConvertrFile
         {
             try
             {
+                string accessKey = "ASIAS7BTOPVMZHL4NWXC";
+                string secretKey = "J8ZkJk8UgIMP8F2e6hkAcf8caGLDdXGQ7/AtiHkA";
+                string sessionKey = "IQoJb3JpZ2luX2VjEKb//////////wEaCXVzLWVhc3QtMiJGMEQCIFf7hdoMDOuX7oZm4XusJwl+K6k7zMiIHIS+C9eia//EAiAkaVVMDgz6HCWDLrI2aXJrvAA/T2iFQpiTx1SVIfnrDCqiAwiP//////////8BEAAaDDIwNDExODg1MDkwNSIMx4lLsH/9Js1Zxs/fKvYC0HiaW2bDVMV9PrhB6AFIMofJNcTLkSXpcq62B2H+1Y+SjoRvoZgiuV/Q+dAEwQ1SqYlxGoqgIZijM3TC5ggION7OZCdmrlrfjBE1qoCG+DtiOR7ZYdS50iPLC+rYaHOA8pxTZZYFYsxz5EFtS8CYwJLQrI0fG9MGoykrCV/7T1+SX5Mys1kr3K/GOX3g1LoEl94Wcn9bn3NtmCIElDOxIaKI2msGZNyEIeNQC0tXXHPnI1VXgh6ZP9BROgYiNZtfj+2o/nOJprpDoDnFJOXXirI3Bj/DP+dSGROlWUvOZXwg63w6AgC6cILA7Z0N5a67bUgl+p2RJUpyXs1cBPxPHBhGr7yXoWJJMUHu0UQjEEA60+mCSKF0SfgPKK7Qwx30gb3EGAslFISRXjgkAY2uN16J7QJMI0F5p0PBQ7S15y1r7f5j2AicIUOTh+bfDtbu8ovjGzyy+BDe0ds7Zjk4/ZqiVJ0VB7pm3PWFz4q8vgjlQz8ZfE4w5pDLwgY6pwHOeo9DSJsyKsP52mRiQhRABCKeKpyAC2OhyP5BZCaClYFoJk9y8bF2zexWsQSIFTJTIzRZglj7HZRfhYMhyQco6JPYwghLB4QACu4TIWQa2ipe+s4+HnPK895fLv9ruym//j1bTPfeIgrR98vbdbYumXuW6jh+m6DJyBIq+vZVUfZTuBrPxuv7xeFe03DB9ucDaZslPiKhbwFx3FFDRBcQsqfea0OVtw==";
+
                 Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "DEVELOP");
                 Environment.SetEnvironmentVariable("EfoSettings__EfoSubmissionTable", "develop-efo-EfoSubmissionTable-89KUH4J0IUB2");
                 Environment.SetEnvironmentVariable("EfoSettings__AdestraQueueUrl", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-AdestraSubmissionQueue-RbyGjbigb0Hy");
                 Environment.SetEnvironmentVariable("EfoSettings__AdestraDLQUrl", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-AdestraSubmissionDLQ-I2SNfYtER5e4");
-                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "ASIAS7BTOPVM5FHVA443");
-                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "ySrDICiC45Ij5UKOPQ7Oa0K83b9WZ+Pjz+CiWpd9");
-                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "IQoJb3JpZ2luX2VjEP7//////////wEaCXVzLWVhc3QtMiJFMEMCIB/bYT8K6yS+dVwCEbDiNeDjDQR3gk11FCCBqjL3s/FmAh8Qbe4fwWVh9vQMuiBtBQi/TT86lb5rWl38C8SVgKCnKqIDCNf//////////wEQABoMMjA0MTE4ODUwOTA1IgwnTvyEQ88F7fPzTisq9gIWoSp+RrI3I98S86mntdIdrld2FZSCE2SyhP1srekAKtH9RgRLj95F4vaDvKULqFMuaNLsynTgbg5sQUgs+ZyS2Ur52U/b3E4h+A+euwbQ+YRcs+WoB9Rr9zfEr68HxX3bi8bMg9wDE/tDaTeLlJ4zPiviWLTuuMp1P5UUXOZZvShpJNO11VMCDPpJjUW+eTmPZidkrQN83qzPO7NgetkSsZex/DAlSnDBifKmCQ8rdJk+jQSP8xSamomaaEGGwFFuxQV3xMPvZm7e08JbnOni7TyEAIq8rpkSGK4e/BRLQvx7tZaLxIQi/7skMefhIj/E+6v8zH1LTkpewbj6h8E6LEFJJPFEgn97fvMcbPlFb4NY8lnUWxhUBn9/jCHH64gez6/xTsZIBqp1mnEKWTgDH4vHo9n/fhbR5DdatjvcdA7Z3i5DbLJSXdkH6y8IZZHxhvY1ERYlYq+Bwo9dSIZyUTZK821PzU9ASrTsmg5z3z2a688yDjDelqbCBjqoAVdd6VJfszP9LwnV8qvxEPG0hIOA/xB3pVYzzsHNA6YGS4kJok11c+2gpJ2fh/yV/Krweoipczt/sAGgpWQyuQn4MLXYgU4W5r7rUuyQyVwkdbUoVGETFfJHHp4jkLSqCqG48XeR00MWO4KI3X2E4wR224/EOjXk7NyX5Jd94VH26WnfhAwaXQiMlJzh2VUAlgTffISAy56hrufH3Yn13fQNjX4Bj7A3TQ==");
+                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", accessKey);
+                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", secretKey);
+                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", sessionKey);
                 
-                Environment.SetEnvironmentVariable("LeadFileSettings__AccessKey", "ASIAS7BTOPVM5FHVA443");
-                Environment.SetEnvironmentVariable("LeadFileSettings__SecretKey", "ySrDICiC45Ij5UKOPQ7Oa0K83b9WZ+Pjz+CiWpd9");
-                Environment.SetEnvironmentVariable("LeadFileSettings__SessionToken", "IQoJb3JpZ2luX2VjEP7//////////wEaCXVzLWVhc3QtMiJFMEMCIB/bYT8K6yS+dVwCEbDiNeDjDQR3gk11FCCBqjL3s/FmAh8Qbe4fwWVh9vQMuiBtBQi/TT86lb5rWl38C8SVgKCnKqIDCNf//////////wEQABoMMjA0MTE4ODUwOTA1IgwnTvyEQ88F7fPzTisq9gIWoSp+RrI3I98S86mntdIdrld2FZSCE2SyhP1srekAKtH9RgRLj95F4vaDvKULqFMuaNLsynTgbg5sQUgs+ZyS2Ur52U/b3E4h+A+euwbQ+YRcs+WoB9Rr9zfEr68HxX3bi8bMg9wDE/tDaTeLlJ4zPiviWLTuuMp1P5UUXOZZvShpJNO11VMCDPpJjUW+eTmPZidkrQN83qzPO7NgetkSsZex/DAlSnDBifKmCQ8rdJk+jQSP8xSamomaaEGGwFFuxQV3xMPvZm7e08JbnOni7TyEAIq8rpkSGK4e/BRLQvx7tZaLxIQi/7skMefhIj/E+6v8zH1LTkpewbj6h8E6LEFJJPFEgn97fvMcbPlFb4NY8lnUWxhUBn9/jCHH64gez6/xTsZIBqp1mnEKWTgDH4vHo9n/fhbR5DdatjvcdA7Z3i5DbLJSXdkH6y8IZZHxhvY1ERYlYq+Bwo9dSIZyUTZK821PzU9ASrTsmg5z3z2a688yDjDelqbCBjqoAVdd6VJfszP9LwnV8qvxEPG0hIOA/xB3pVYzzsHNA6YGS4kJok11c+2gpJ2fh/yV/Krweoipczt/sAGgpWQyuQn4MLXYgU4W5r7rUuyQyVwkdbUoVGETFfJHHp4jkLSqCqG48XeR00MWO4KI3X2E4wR224/EOjXk7NyX5Jd94VH26WnfhAwaXQiMlJzh2VUAlgTffISAy56hrufH3Yn13fQNjX4Bj7A3TQ==");
+                Environment.SetEnvironmentVariable("LeadFileSettings__AccessKey", accessKey);
+                Environment.SetEnvironmentVariable("LeadFileSettings__SecretKey", secretKey);
+                Environment.SetEnvironmentVariable("LeadFileSettings__SessionToken", sessionKey);
 
-                Environment.SetEnvironmentVariable("S3Settings__AWSAccessKey", "ASIAS7BTOPVM5FHVA443");
-                Environment.SetEnvironmentVariable("S3Settings__AWSSecretKey", "ySrDICiC45Ij5UKOPQ7Oa0K83b9WZ+Pjz+CiWpd9");
-                Environment.SetEnvironmentVariable("S3Settings__AWSSessionToken", "IQoJb3JpZ2luX2VjEP7//////////wEaCXVzLWVhc3QtMiJFMEMCIB/bYT8K6yS+dVwCEbDiNeDjDQR3gk11FCCBqjL3s/FmAh8Qbe4fwWVh9vQMuiBtBQi/TT86lb5rWl38C8SVgKCnKqIDCNf//////////wEQABoMMjA0MTE4ODUwOTA1IgwnTvyEQ88F7fPzTisq9gIWoSp+RrI3I98S86mntdIdrld2FZSCE2SyhP1srekAKtH9RgRLj95F4vaDvKULqFMuaNLsynTgbg5sQUgs+ZyS2Ur52U/b3E4h+A+euwbQ+YRcs+WoB9Rr9zfEr68HxX3bi8bMg9wDE/tDaTeLlJ4zPiviWLTuuMp1P5UUXOZZvShpJNO11VMCDPpJjUW+eTmPZidkrQN83qzPO7NgetkSsZex/DAlSnDBifKmCQ8rdJk+jQSP8xSamomaaEGGwFFuxQV3xMPvZm7e08JbnOni7TyEAIq8rpkSGK4e/BRLQvx7tZaLxIQi/7skMefhIj/E+6v8zH1LTkpewbj6h8E6LEFJJPFEgn97fvMcbPlFb4NY8lnUWxhUBn9/jCHH64gez6/xTsZIBqp1mnEKWTgDH4vHo9n/fhbR5DdatjvcdA7Z3i5DbLJSXdkH6y8IZZHxhvY1ERYlYq+Bwo9dSIZyUTZK821PzU9ASrTsmg5z3z2a688yDjDelqbCBjqoAVdd6VJfszP9LwnV8qvxEPG0hIOA/xB3pVYzzsHNA6YGS4kJok11c+2gpJ2fh/yV/Krweoipczt/sAGgpWQyuQn4MLXYgU4W5r7rUuyQyVwkdbUoVGETFfJHHp4jkLSqCqG48XeR00MWO4KI3X2E4wR224/EOjXk7NyX5Jd94VH26WnfhAwaXQiMlJzh2VUAlgTffISAy56hrufH3Yn13fQNjX4Bj7A3TQ==");
+                Environment.SetEnvironmentVariable("S3Settings__AWSAccessKey", accessKey);
+                Environment.SetEnvironmentVariable("S3Settings__AWSSecretKey", secretKey);
+                Environment.SetEnvironmentVariable("S3Settings__AWSSessionToken", sessionKey);
 
 
                 var func = new Function();
@@ -39,7 +43,7 @@ namespace EFO.LD.Handlers.UploadedConvertrFile
                 evnt.Records.Add(new SQSMessage
                 {
                     MessageId = "976fad69-3c2a-4733-8f31-173fa23cd35b",
-                    Body = "{\"UploadedFileId\":8,\"RecordStatus\":2}"
+                    Body = "{\"UploadedFileId\":8,\"RecordStatus\":1}"
                 });
 
                 func.FunctionHandler(evnt, null);
