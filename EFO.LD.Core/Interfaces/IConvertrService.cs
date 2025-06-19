@@ -1,6 +1,8 @@
 ﻿using EFO.LD.Core.Dto;
 using EFO.LD.Core.Dto.Base;
+using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.ConvertrPublisher;
+using EFO.LD.Core.Models.UploadedConvertr;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,5 +27,9 @@ namespace EFO.LD.Core.Interfaces
         PaginatedResultDto<UploadedConvertrFileRecordsDto> GetConvertrFileByCampaignIdAndFormId(int campaignId, int formId, PaginationDto pagination);
 
         Task<bool> ExtractUploadedFile(long convertrFileId, int campaignId, int formId, int recordStatus);
+
+        BoolResponseModel UploadExtractedFile(PublisherModel publisherModel);
+
+        Task<string> DownloadConvertrFile(GenerateUploadedConvertrFileModel request);
     }
 }

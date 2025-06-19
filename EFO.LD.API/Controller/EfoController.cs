@@ -3,6 +3,8 @@ using EFO.LD.Core.Dto;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.SQS;
+using EFO.LD.Core.Models.UploadedConvertr;
+using EFO.LD.Service;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EFO.LD.API.Controller
@@ -13,11 +15,16 @@ namespace EFO.LD.API.Controller
     {
         IMapper _mapper;
         private readonly IEfoService _efoService;
+        private readonly IConvertrService _convertrService;
 
-        public EfoController(IMapper mapper, IEfoService efoService)
+        public EfoController(
+            IMapper mapper, 
+            IEfoService efoService,
+            IConvertrService convertrService)
         {
             _mapper = mapper;
             _efoService = efoService;
+            _convertrService = convertrService;
         }
 
         [HttpPost("getEfoSubmission")]
@@ -351,6 +358,29 @@ namespace EFO.LD.API.Controller
                 var response = _efoService.ReadQueueMessages(request);
 
                 return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
+
+        [HttpPost("downloadConvertrFile")]
+        public async Task<IActionResult> DownloadConvertrFile([FromBody] GenerateUploadedConvertrFileModel request)
+        {
+            try
+            {
+
+                var response = await _convertrService.DownloadConvertrFile(request);
+
+                var result = new
+                {
+                    PresignedUrl = response
+                };
+
+                return Ok(result);
             }
             catch (Exception ex)
             {

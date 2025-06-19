@@ -1,5 +1,6 @@
 ﻿using Amazon.EventBridge.Model.Internal.MarshallTransformations;
 using Amazon.Runtime.Internal;
+using Amazon.SQS.Model;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Dto.Base;
 using EFO.LD.Core.Enums;
@@ -8,6 +9,7 @@ using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.ContentHub;
 using EFO.LD.Core.Models.Convertr;
 using EFO.LD.Core.Models.ConvertrPublisher;
+using EFO.LD.Core.Models.UploadedConvertr;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Convertr;
@@ -40,7 +42,7 @@ namespace EFO.LD.Service
         private readonly IConvertrRepository _convertrRepository;
         private readonly IAdestraRepository _adestraRepository;
         private readonly IFileRepository _fileRepository;
-
+        private readonly ISQSPublisher _sqsPublisher;
 
         public ConvertrService(
             EfoSettings efoSettings,
@@ -49,7 +51,8 @@ namespace EFO.LD.Service
             IConvertrGateway convertrGateway,
             IConvertrRepository convertrRepository,
             IAdestraRepository adestraRepository,
-            IFileRepository fileRepository)
+            IFileRepository fileRepository,
+            ISQSPublisher sqsPublisher)
         {
             _efoSettings = efoSettings;
             _leadFileSettings = leadFileSettings;
@@ -58,6 +61,7 @@ namespace EFO.LD.Service
             _convertrRepository = convertrRepository;
             _adestraRepository = adestraRepository;
             _fileRepository = fileRepository;
+            _sqsPublisher = sqsPublisher;
         }
 
         #region ConvertrPublisher
@@ -223,6 +227,11 @@ namespace EFO.LD.Service
                     {
                         var jsonKeyValue = JsonConvert.DeserializeObject<Dictionary<string, string>>(lead.JsonResult);
 
+                        if (lead.RecordStatus == (int)RecordStatusEnum.Failed)
+                        {
+                            jsonKeyValue.Add("form[remarks]", lead.Remarks);
+                        }
+
                         foreach (var field in jsonKeyValue)
                         {
                             string originalKey = field.Key;
@@ -249,9 +258,9 @@ namespace EFO.LD.Service
 
                     if (exportedLeads != null && !string.IsNullOrWhiteSpace(exportedLeads.ToString()))
                     {
-                        fileName = $"{campaignId}_{formId}_{convertrFileId.ToString()}_{recStatus.ToString()}";
+                        fileName = $"{campaignId}_{formId}_{convertrFileId.ToString()}_{recStatus.ToString()}.csv";
 
-                        await _fileRepository.UploadFile($"{_s3Settings.LeadFilesDirectory}/{campaignId}/{formId}", fileName, UTF8Encoding.UTF8.GetBytes(exportedLeads.ToString()));
+                        await _fileRepository.UploadFile($"{_s3Settings.LeadFilesDirectory}", fileName, UTF8Encoding.UTF8.GetBytes(exportedLeads.ToString()));
                     }
                 }
 
@@ -261,13 +270,13 @@ namespace EFO.LD.Service
 
                         convertrFile.SuccessfulLeadsFileName = fileName;
 
-                    break;
+                        break;
 
                     case RecordStatusEnum.Failed:
 
                         convertrFile.FailedLeadsFileName = fileName;
 
-                    break;
+                        break;
                 }
 
                 var updateConvertrFile = _convertrRepository.UpdateConvertrFile(convertrFile);
@@ -277,6 +286,61 @@ namespace EFO.LD.Service
                     response = true;
                 }
             }
+
+            return response;
+        }
+
+        public BoolResponseModel UploadExtractedFile(PublisherModel publisherModel)
+        {
+            var response = new BoolResponseModel();
+
+            try
+            {
+                var req = new SendMessageRequest()
+                {
+                    QueueUrl = _leadFileSettings.UploadedConvertFileQueue,
+                    MessageBody = JsonConvert.SerializeObject(publisherModel)
+                };
+
+                _sqsPublisher.PublishMessage(req).GetAwaiter().GetResult();
+                LogUtils.LogInfo($"Successfully published CID[{publisherModel.CampaignId}] FormId[{publisherModel.FormId}].");
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+
+            return response;
+        }
+
+        #endregion
+
+        #region DownloadedUploadedConvertrFile
+
+        public async Task<string> DownloadConvertrFile(GenerateUploadedConvertrFileModel request)
+        {
+            string fileName = string.Empty;
+
+            var convertrFile = _convertrRepository.GetConvertrFileById(request.UploadedFileId);
+
+            if (convertrFile == null)
+            {
+                throw new Exception("File doesn't exist.");
+            }
+
+            if (request.RecordStatus == (int)RecordStatusEnum.Success && !string.IsNullOrWhiteSpace(convertrFile.SuccessfulLeadsFileName))
+            {
+                fileName = convertrFile.SuccessfulLeadsFileName;
+            }
+
+            if (request.RecordStatus == (int)RecordStatusEnum.Failed && !string.IsNullOrWhiteSpace(convertrFile.FailedLeadsFileName))
+            {
+                fileName = convertrFile.FailedLeadsFileName;
+            }
+
+            DateTime expiry = DateTime.UtcNow.AddMinutes(30);
+            var response = _fileRepository.GetPreSignedUrl(_s3Settings.LeadFilesDirectory, fileName, "csv", fileName, expiry);
 
             return response;
         }
