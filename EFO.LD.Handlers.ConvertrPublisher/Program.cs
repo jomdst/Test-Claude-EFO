@@ -21,12 +21,25 @@ namespace EFO.LD.Handlers.ConvertrPublisher
         {
             try
             {
+                string accessKey = "ASIAS7BTOPVMR4QEEFFR";
+                string secretKey = "PmeLebU9OYxOIb1pkLKmi1/ULFZbhwLjYqrwU7yg";
+                string sessionKey = "IQoJb3JpZ2luX2VjEBcaCXVzLWVhc3QtMiJHMEUCIQDLx6htakq0p8VjdCUAi3cjauW4udJDRvPeRtxqU3TbfwIgSYmKS0MiYQgJ/tHUqzpdSpiv3dB4Cu2B3uiT1kGgQTgqmQMIEBAAGgwyMDQxMTg4NTA5MDUiDJMzQedpI01j2JaQRir2AhdDGVOC7wSoQENyUaivnhuf9LJb2+YFkeuKIqN3LMeCDIGWmPQiAPVg4oE+SONhX7UB/zCUJLuouzaCzQ+hSWvJM5JEIcBYcbyJ3MKe1iHeypSDZySOxSbPlRMyEN7ZhqhnG/E/ZVFn0SEpyPtB7Hru/D01jR+BLTdHbnJ6DZhUDG7aod18oUv+rOYtYHHdfWm2s8yqL8uT2slEg1uIecRabTVB2k+0O8T44nuPupii+8W1sx11nYqbELTiZAqHCNxHw3dxJ2NChZaW1o2BtLTC3WraYrjPfxmNEr2jrYEGj7hjwkGIrkJ6pTNYAVIxb9FNjBGLbq4+ZkfPtTzZLAR6HZvCLBGiMMHvAkn4nAznqjh37NCJo/M5RvRpvjAAs7pG9tW+xdJga3r6hSfE9avEcBOoogvy5Sxkxp1xvVpxSv99eySRCKUyvivmqz8337wISzuclikJVxxkx3YQfWdF4hHyu1BiQSJePlwedLVroY9VlqfwMMH348IGOqYB3fFlBog+VPxYNYkJtQVdkKwFMgLwClVgIfAeo0Wl/nYMXNucWQl2peQySVWzI/CiGHQkdzbk+nyx5om8UKZKU/Eq/kng6cQfxZr0piglR31qTKRlpsZVNxUwPtVfTheB6ehN0nyi1NsROuf1qWnh0SJeYRatdH+tpHdU2oLFY/nJoYcrkzUZ8cUaCxY6w1t3w0kRzFAldpwWNysjA623jlsobY2O7A==";
+
+
                 Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "DEVELOP");
                 Environment.SetEnvironmentVariable("EfoSettings__EfoSubmissionTable", "develop-efo-EfoSubmissionTable-89KUH4J0IUB2");
-                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "ASIAS7BTOPVM7VJY2NBC");
-                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "LmZoyz5t2cEpT01Chy2Moz1dMS4gNGS6ublL3bDm");
-                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "IQoJb3JpZ2luX2VjEOj//////////wEaCXVzLWVhc3QtMiJIMEYCIQCtKxUKyt8Xzm25pqpDAO7P10OmJ3a429pF0CkI3bub1gIhAIiJeyrwdqXgRRKpPUl/zZ0xejQLTZrwH/A7bSRNLEPFKqIDCMH//////////wEQABoMMjA0MTE4ODUwOTA1Igy4u/dkkQ+zjh1yPOAq9gKV0FOQfKuhf+CXmRjxZ3R2DQBfRWNWlZGo3qK3a+C0/0tuH7csmXlWD1Sy8Sta31L9Z4t054iQfsHS2nJM4Wyia7wXoxfAEEkvxe/wiXpd4BewcpGvTooVtwLfwVNYPBd4rKMA/RRDrj18rRZ0QX6CMcqG5AvwjZ+77APVvddzR3bBPext8QKdfT78pS4opNhd7AQbmRasqy4/GuWc2GUXqu5FCRQOsrrfQBjZvVb/yCrwY5nvpaGw6To6om8TQtvlrmOdsCjkklyVKxoGmGplLBx7K1zr4GAXF1Y6QZOPbCB2yaUYSnVx7CpoEPFk0lplNxM1MvOp16WQdQSEpcBEf3KV3aDpjUVqqT8TQyX7UC7e2Sz58aPye6WkMDw5gZOrEnJjt8Jq0QGqyyYFCK2Rg+NeaQssHDCketflV1SaB4TpVHVJh1sWr7/+SaugZ8d33iPB+mpEI6SZT+tQx7GW5dyyIoYVm6TurYViYdbh1jL82Sn36DD7oqHCBjqlAVVZPk2M8JNW/vYUl6wLK6SsxppFxy9q7wB8UIHsZuDcmaI/pX7EPVxKHgBsb8xlWbBF65CV8953D6f2kKUOmD265yHSvC6XLt5SwOq4xL2zXvw1Qrm5oovjafQhrfoNcIYbN+UQpUIat1vhJ3a8O/t1WvzGBkQB+sZkKkZzb0x30Z1IFPIu0pqU7QbTK6JzwguGskzWrB+MU4NnqLFeg2Aidz76CQ==");
+                
+                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", accessKey);
+                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", secretKey);
+                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", sessionKey);
 
+                Environment.SetEnvironmentVariable("LeadFileSettings__AccessKey", accessKey);
+                Environment.SetEnvironmentVariable("LeadFileSettings__SecretKey", secretKey);
+                Environment.SetEnvironmentVariable("LeadFileSettings__SessionToken", sessionKey);
+
+                Environment.SetEnvironmentVariable("S3Settings__AWSAccessKey", accessKey);
+                Environment.SetEnvironmentVariable("S3Settings__AWSSecretKey", secretKey);
+                Environment.SetEnvironmentVariable("S3Settings__AWSSessionToken", sessionKey);
                 var convertrSettings = new ConvertrSettings()
                 { 
                     BaseApiUrl = "https://dev.cvtr.io",
@@ -45,7 +58,7 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                 evnt.Records.Add(new SQSMessage
                 {
                     MessageId = "aa619a2b-c091-4caa-90ff-ec43129b9d6a",
-                    Body = "{\"CampaignId\":71203,\"FormId\":14182,\"UploadedToConvertr\":\"false\",\"FileName\":\"71203_14182_20250101-20250605_06042025_3.csv\",\"DateFrom\":null,\"DateTo\":null}"
+                    Body = "{\"CampaignId\":71203,\"FormId\":14182,\"UploadedToConvertr\":\"false\",\"FileName\":\"Test.csv\",\"Tag\":1}"
                 });
 
                 func.FunctionHandler(evnt, null);

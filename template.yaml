@@ -1100,7 +1100,7 @@ Resources:
         SQSEvent:
           Type: SQS
           Properties:
-            Queue: !GetAtt ConvertrPublisherQueue.Arn
+            Queue: !GetAtt UploadedConvertFileQueue.Arn
             BatchSize: 1
             Enabled: true
             ScalingConfig:

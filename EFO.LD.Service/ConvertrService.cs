@@ -1,5 +1,7 @@
-﻿using Amazon.EventBridge.Model.Internal.MarshallTransformations;
+﻿using Amazon;
+using Amazon.EventBridge.Model.Internal.MarshallTransformations;
 using Amazon.Runtime.Internal;
+using Amazon.SQS;
 using Amazon.SQS.Model;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Dto.Base;
@@ -33,6 +35,8 @@ namespace EFO.LD.Service
 {
     public class ConvertrService : IConvertrService
     {
+        AmazonSQSClient _client;
+
         EfoSettings _efoSettings;
         LeadFileSettings _leadFileSettings;
 
@@ -62,6 +66,17 @@ namespace EFO.LD.Service
             _adestraRepository = adestraRepository;
             _fileRepository = fileRepository;
             _sqsPublisher = sqsPublisher;
+
+            var region = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);
+
+            if (!string.IsNullOrWhiteSpace(_efoSettings.AccessKey) && !string.IsNullOrWhiteSpace(_efoSettings.SecretKey) && !string.IsNullOrEmpty(_efoSettings.SessionToken))
+            {
+                _client = new AmazonSQSClient(_efoSettings.AccessKey, _efoSettings.SecretKey, _efoSettings.SessionToken, region);
+            }
+            else
+            {
+                _client = new AmazonSQSClient(region);
+            }
         }
 
         #region ConvertrPublisher
@@ -341,6 +356,67 @@ namespace EFO.LD.Service
 
             DateTime expiry = DateTime.UtcNow.AddMinutes(30);
             var response = _fileRepository.GetPreSignedUrl(_s3Settings.LeadFilesDirectory, fileName, "csv", fileName, expiry);
+
+            return response;
+        }
+
+        public async Task<BoolResponseModel> UploadConvertFile(UploadFileRequestModel request)
+        {
+            var response = new BoolResponseModel();
+            var errorList = new List<string>();
+
+            string sqsPayload = string.Empty;
+
+            var publisherModel = new PublisherModel()
+            {
+                CampaignId = request.CampaignId,
+                FormId = request.FormId
+            };
+
+            if (request.Tag == (int)TagEnum.CustomFile)
+            {
+                if (request.File != null)
+                {
+                    // save file to s3
+
+                    var fileName = $"{request.File.FileName}";
+
+                    var fileBytes = FileHelper.FileMemoryStreamConverter(request.File);
+
+                    if (fileBytes.Length > 0)
+                    {
+                        _fileRepository.UploadFile(_s3Settings.LeadFilesDirectory, fileName, fileBytes).GetAwaiter().GetResult();
+
+                        response.Data.Success = true;
+
+                        publisherModel.Tag = (int)TagEnum.CustomFile;
+                        publisherModel.FileName = fileName;
+                    }
+                }
+                else
+                {
+                    errorList.Add("File is empty.");
+                }
+            }
+            else
+            {
+                publisherModel.Tag = (int)TagEnum.Extracted;
+                publisherModel.FileName = request.FileName;
+            }
+
+            if (publisherModel != null)
+            {
+                sqsPayload = JsonConvert.SerializeObject(publisherModel);
+
+                var messageRequest = new SendMessageRequest(_leadFileSettings.UploadedConvertFileQueue, sqsPayload);
+                _client.SendMessageAsync(messageRequest).GetAwaiter().GetResult();
+            }
+                
+            if (errorList.Any())
+            {
+                response.Data.Success = false;
+                response.Errors = errorList;
+            }
 
             return response;
         }
