@@ -2,6 +2,7 @@
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.ConvertrPublisher;
 using EFO.LD.Core.Models.SQS;
 using EFO.LD.Core.Models.UploadedConvertr;
 using EFO.LD.Service;
@@ -381,6 +382,22 @@ namespace EFO.LD.API.Controller
                 };
 
                 return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
+
+        public async Task<IActionResult> UploadConvertFile([FromForm] UploadFileRequestModel request)
+        {
+            try
+            {
+                var response = await _convertrService.UploadConvertFile(request);
+
+                return Ok(response);
             }
             catch (Exception ex)
             {
