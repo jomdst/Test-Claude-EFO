@@ -391,11 +391,29 @@ namespace EFO.LD.API.Controller
             }
         }
 
+        [HttpPost("uploadConvertFile")]
         public async Task<IActionResult> UploadConvertFile([FromForm] UploadFileRequestModel request)
         {
             try
             {
                 var response = await _convertrService.UploadConvertFile(request);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
+
+        [HttpPost("getUploadedFileConvertrFiles")]
+        public IActionResult GetUploadedFileConvertrFiles([FromBody] UploadedConvertrFileListRequestModel request)
+        {
+            try
+            {
+                var response = _convertrService.GetUploadedConvertrFiles(request);
 
                 return Ok(response);
             }

@@ -32,5 +32,7 @@ namespace EFO.LD.Core.Interfaces
 
         Task<string> DownloadConvertrFile(GenerateUploadedConvertrFileModel request);
         Task<BoolResponseModel> UploadConvertFile(UploadFileRequestModel request);
+
+        UploadedConvertrFileListResponseModel GetUploadedConvertrFiles(UploadedConvertrFileListRequestModel request);
     }
 }

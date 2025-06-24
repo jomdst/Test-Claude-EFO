@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using Amazon.Runtime;
+using AutoMapper;
 using EFO.LD.Core.Contants;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Dto.Base;
@@ -12,11 +13,14 @@ using EFO.LD.Repositories.EntityFramework.Base;
 using EFO.LD.Repositories.EntityFramework.Entities;
 using EFO.LD.Repositories.EntityFramework.Loaders;
 using Microsoft.EntityFrameworkCore;
+using Polly;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using LinqKit;
 using System.Text;
 using System.Threading.Tasks;
+using EFO.LD.Core.Constants;
 
 namespace EFO.LD.Repositories.EntityFramework.Repositories
 {
@@ -316,6 +320,172 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             });
 
             return response;
+        }
+
+        #endregion
+
+        #region SearchUploadedConvertrFiles
+
+
+        private IQueryable<UploadedConvertrFilesDto> ApplySearchFile(EFOContext ctx, IQueryable<UploadedConvertrFiles> files, IEnumerable<FilterCriteriaDto> criteriaDto)
+        {
+            var searchResult = _mapper.Map<IEnumerable<UploadedConvertrFilesDto>>(files);
+
+            var whereClause = LinqKit.PredicateBuilder.New<UploadedConvertrFilesDto>();
+
+            foreach (var criteriaItem in criteriaDto)
+            {
+                // For enumValues
+
+                var searchEnumValue = new List<string>();
+
+                if (criteriaItem.EnumValue.Any())
+                {
+                    foreach (var enumVal in criteriaItem.EnumValue)
+                    {
+                        searchEnumValue.Add(enumVal.Text.ToLower());
+                    }
+                }
+                else
+                {
+                    if (!string.IsNullOrWhiteSpace(criteriaItem.Value))
+                    {
+                        criteriaItem.Value = criteriaItem.Value.ToLower();
+                    }
+                }
+
+                if (criteriaItem.FieldCode == UploadedConvertrFileFields.Id)
+                {
+                    whereClause = whereClause.Or(w => w.Id.ToString().ToLower().Contains(criteriaItem.Value));
+                }
+
+                if (criteriaItem.FieldCode == UploadedConvertrFileFields.Filename)
+                {
+                    whereClause = whereClause.Or(w => w.FileName.ToLower().ToLower().Contains(criteriaItem.Value));
+                }
+
+                if (criteriaItem.FieldCode == UploadedConvertrFileFields.Label)
+                {
+                    whereClause = whereClause.Or(w => w.Label.ToLower().ToLower().Contains(criteriaItem.Value));
+                }
+
+                if (criteriaItem.FieldCode == UploadedConvertrFileFields.Tag)
+                {
+                    whereClause = whereClause.Or(w => w.Tag.ToString().ToLower().Contains(criteriaItem.Value));
+                }
+
+                if (criteriaItem.FieldCode == UploadedConvertrFileFields.CampaignId)
+                {
+                    whereClause = whereClause.Or(w => w.CampaignId.ToString().ToLower().Contains(criteriaItem.Value));
+                }
+
+                if (criteriaItem.FieldCode == UploadedConvertrFileFields.FormId)
+                {
+                    whereClause = whereClause.Or(w => w.FormId.ToString().ToLower().Contains(criteriaItem.Value));
+                }
+
+                if (criteriaItem.FieldCode == UploadedConvertrFileFields.Email)
+                {
+                    whereClause = whereClause.Or(w => w.Email.ToLower().Contains(criteriaItem.Value));
+                }
+
+                if (criteriaItem.FieldCode == UploadedConvertrFileFields.UploadedStatus)
+                {
+                    whereClause = whereClause.Or(w => w.UploadedStatus.ToString().ToLower().Contains(criteriaItem.Value));
+                }
+
+                if (criteriaItem.FieldCode == UploadedConvertrFileFields.TotalLeadsCount)
+                {
+                    whereClause = whereClause.Or(w => w.TotalLeadsCount.ToString().ToLower().Contains(criteriaItem.Value));
+                }
+
+                if (criteriaItem.FieldCode == UploadedConvertrFileFields.SuccessfulLeadsCount)
+                {
+                    whereClause = whereClause.Or(w => w.SuccessfulLeadsCount.ToString().ToLower().Contains(criteriaItem.Value));
+                }
+
+                if (criteriaItem.FieldCode == UploadedConvertrFileFields.SuccessfulLeadsFilename)
+                {
+                    whereClause = whereClause.Or(w => w.SuccessfulLeadsFileName.ToLower().Contains(criteriaItem.Value));
+                }
+
+                if (criteriaItem.FieldCode == UploadedConvertrFileFields.FailedLeadsCount)
+                {
+                    whereClause = whereClause.Or(w => w.FailedLeadsCount.ToString().ToLower().Contains(criteriaItem.Value));
+                }
+
+                if (criteriaItem.FieldCode == UploadedConvertrFileFields.FailedLeadsFilename)
+                {
+                    whereClause = whereClause.Or(w => w.FailedLeadsFileName.ToLower().Contains(criteriaItem.Value));
+                }
+
+                if (criteriaItem.FieldCode == UploadedConvertrFileFields.IsDeleted)
+                {
+                    whereClause = whereClause.Or(w => w.IsDeleted.ToString().ToLower().Contains(criteriaItem.Value));
+                }
+            }
+
+            var result = searchResult.AsQueryable().AsExpandable().Where(whereClause);
+
+            if (result != null && result.Any())
+            {
+                foreach (var file in result)
+                {
+                    // presigned Url
+                }
+            }
+
+            return result;
+        }
+
+        public PaginatedResultDto<UploadedConvertrFilesDto> GetUploadedConvertrFiles(PaginationDto paginationDto, IEnumerable<FilterCriteriaDto> criteriaDto, IEnumerable<SortColumnDto> sortColumnDto)
+        {
+            var searchFile = new List<UploadedConvertrFilesDto>();
+            var sortedFile = new List<UploadedConvertrFilesDto>();
+            var searchResult = new PaginatedResultDto<UploadedConvertrFilesDto>();
+            
+
+            UseReaderDataContext(ctx =>
+            {
+                var foundFile = ctx.UploadedConvertrFiles.AsNoTracking().Where(w => !w.IsDeleted);
+
+                // For search filter
+                var getSearchFilter = criteriaDto.Where(w => w.Type != nameof(FilterTypeEnum.Array)).Count();
+
+                if (getSearchFilter > 0)
+                {
+                    searchFile = ApplySearchFile(ctx, foundFile, criteriaDto).ToList();
+                }
+
+                if (sortColumnDto.Any())
+                {
+                    if (getSearchFilter > 0)
+                    {
+                        sortedFile = searchFile.MultipleSort<UploadedConvertrFilesDto>(SortFieldEnum.UploadedConvertrFile, sortColumnDto.ToList()).ToList();
+                    }
+                    else
+                    {
+                        var uploadedFile = foundFile.Select(s => _mapper.Map<UploadedConvertrFilesDto>(s)).ToList();
+                        sortedFile = searchFile.MultipleSort<UploadedConvertrFilesDto>(SortFieldEnum.UploadedConvertrFile, sortColumnDto.ToList()).ToList();
+                    }
+
+                    searchResult = sortedFile.AsQueryable().PageQuery(paginationDto);
+                }
+                else
+                {
+                    if (getSearchFilter > 0)
+                    {
+                        searchResult = searchFile.PageQuery(paginationDto).Select(s => _mapper.Map<UploadedConvertrFilesDto>(s));
+                    }
+                    else
+                    {
+                        searchResult = foundFile.PageQuery(paginationDto).Select(s => _mapper.Map<UploadedConvertrFilesDto>(s));
+                    }
+                }
+
+            });
+
+            return searchResult;
         }
 
         #endregion
