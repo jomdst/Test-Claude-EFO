@@ -149,6 +149,8 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
                     foundLead.FillUpdated(createdBy);
 
+                    ctx.LeadReprocessing.Update(foundLead);
+
                     ctx.SaveChanges();
 
                     response = _mapper.Map<LeadReprocessingDto>(foundLead);

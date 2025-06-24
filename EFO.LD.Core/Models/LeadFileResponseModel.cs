@@ -16,6 +16,7 @@ namespace EFO.LD.Core.Models
     public class FileInfoModel
     {
         public string Id { get; set; }
+        public string Label { get; set; }
         public string FileName { get; set; }
         public int CampaignId { get; set; }
         public int FormId { get; set; }

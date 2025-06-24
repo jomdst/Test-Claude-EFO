@@ -12,5 +12,7 @@ namespace EFO.LD.Core.Settings
         public string Username { get; set; }
         public string Password { get; set; }
         public string BaseApiUrl { get; set; }
+        public string PublisherUsername { get; set; }
+        public string PublisherPassword { get; set; }
     }
 }
