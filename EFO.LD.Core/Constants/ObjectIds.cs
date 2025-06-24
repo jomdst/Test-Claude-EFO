@@ -12,5 +12,6 @@ namespace EFO.LD.Core.Constants
         public const int Group = 2;
         public const int Role = 3;
         public const int Product = 4;
+        public const int UploadedConvertrFile = 5;
     }
 }

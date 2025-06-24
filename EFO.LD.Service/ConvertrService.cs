@@ -3,11 +3,13 @@ using Amazon.EventBridge.Model.Internal.MarshallTransformations;
 using Amazon.Runtime.Internal;
 using Amazon.SQS;
 using Amazon.SQS.Model;
+using AutoMapper;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Dto.Base;
 using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Models.ContentHub;
 using EFO.LD.Core.Models.Convertr;
 using EFO.LD.Core.Models.ConvertrPublisher;
@@ -40,6 +42,7 @@ namespace EFO.LD.Service
         EfoSettings _efoSettings;
         LeadFileSettings _leadFileSettings;
 
+        IMapper _mapper;
         IS3Settings _s3Settings;
 
         private readonly IConvertrGateway _convertrGateway;
@@ -51,6 +54,7 @@ namespace EFO.LD.Service
         public ConvertrService(
             EfoSettings efoSettings,
             LeadFileSettings leadFileSettings,
+            IMapper mapper,
             IS3Settings s3Settings,
             IConvertrGateway convertrGateway,
             IConvertrRepository convertrRepository,
@@ -61,6 +65,7 @@ namespace EFO.LD.Service
             _efoSettings = efoSettings;
             _leadFileSettings = leadFileSettings;
             _s3Settings = s3Settings;
+            _mapper = mapper;
             _convertrGateway = convertrGateway;
             _convertrRepository = convertrRepository;
             _adestraRepository = adestraRepository;
@@ -416,6 +421,42 @@ namespace EFO.LD.Service
             {
                 response.Data.Success = false;
                 response.Errors = errorList;
+            }
+
+            return response;
+        }
+
+        #endregion
+
+        #region GetUploadedFileList
+
+        public UploadedConvertrFileListResponseModel GetUploadedConvertrFiles(UploadedConvertrFileListRequestModel request)
+        {
+            var response = new UploadedConvertrFileListResponseModel();
+            var errorList = new List<string>();
+
+            var paginationDto = _mapper.Map<PaginationDto>((request.Pagination != null && !request.Pagination.IsEmpty()) ? request.Pagination : PaginationModel.Default);
+            var criteriaDto = request.FilterCriteria?.Select(s => _mapper.Map<FilterCriteriaDto>(s));
+            var sortColumnDto = request.Sort?.Select(s => _mapper.Map<SortColumnDto>(s));
+
+            var result = _convertrRepository.GetUploadedConvertrFiles(paginationDto, criteriaDto, sortColumnDto);
+            var items = result.Items.Select(s => _mapper.Map<UploadedConvertrFilesModel>(s)).ToList();
+
+            if (items.Any())
+            {
+                response.Data.Items = items;
+                response.Data.Count = items.Count;
+                response.Data.TotalCount = result.TotalCount;
+            }
+            else
+            {
+                errorList.Add("No results");
+            }
+
+            if (errorList.Any())
+            {
+                response.Errors = errorList;
+                response.Data.Success = false;
             }
 
             return response;

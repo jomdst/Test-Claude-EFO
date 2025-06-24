@@ -11,6 +11,7 @@ namespace EFO.LD.Core.Enums
         User = 1,
         Group = 2,
         Role = 3,
-        Product = 4
+        Product = 4,
+        UploadedConvertrFile = 5
     }
 }
