@@ -21,6 +21,7 @@ using LinqKit;
 using System.Text;
 using System.Threading.Tasks;
 using EFO.LD.Core.Constants;
+using Microsoft.SqlServer.Server;
 
 namespace EFO.LD.Repositories.EntityFramework.Repositories
 {
@@ -443,18 +444,21 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             var searchFile = new List<UploadedConvertrFilesDto>();
             var sortedFile = new List<UploadedConvertrFilesDto>();
             var searchResult = new PaginatedResultDto<UploadedConvertrFilesDto>();
-            
 
             UseReaderDataContext(ctx =>
             {
-                var foundFile = ctx.UploadedConvertrFiles.AsNoTracking().Where(w => !w.IsDeleted);
+
+                var foundFile = ctx.UploadedConvertrFiles
+                                   .AsNoTracking()
+                                   .Where(w => !w.IsDeleted)
+                                   .ToList();
 
                 // For search filter
                 var getSearchFilter = criteriaDto.Where(w => w.Type != nameof(FilterTypeEnum.Array)).Count();
 
                 if (getSearchFilter > 0)
                 {
-                    searchFile = ApplySearchFile(ctx, foundFile, criteriaDto).ToList();
+                    searchFile = ApplySearchFile(ctx, foundFile.AsQueryable(), criteriaDto).ToList();
                 }
 
                 if (sortColumnDto.Any())
