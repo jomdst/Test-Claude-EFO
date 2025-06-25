@@ -63,7 +63,7 @@ namespace EFO.LD.API.Controller
         {
             try
             {
-                Console.WriteLine("Getting campaign sync logs.");
+                Console.WriteLine("Getting lead files list.");
 
                 if (request == null)
                 {
