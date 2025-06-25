@@ -9,7 +9,10 @@ using EFO.LD.Core.Dto;
 using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.Base;
+using EFO.LD.Core.Models.ContentHub;
 using EFO.LD.Core.Settings;
+using EFO.LD.Core.Utils;
 using Newtonsoft.Json;
 using Stripe.Forwarding;
 using System;
@@ -153,6 +156,19 @@ namespace EFO.LD.Service
                 Username = leadFileRequest.Username
 
             };
+        }
+
+        public async Task<PaginatedResultModel<LeadFileDownloadDto>> GetLeadFileList(LeadFileRequestModel request)
+        {
+            try
+            {
+                return await _leadFileDownloadRepository.GetLeadFilesByUser(request);
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
         }
 
         public async Task UpdateStatus(string Id, LeadFileEnum status)
