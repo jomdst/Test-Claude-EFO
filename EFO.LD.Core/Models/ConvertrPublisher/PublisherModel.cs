@@ -10,6 +10,7 @@ namespace EFO.LD.Core.Models.ConvertrPublisher
 {
     public class UploadFileRequestModel
     {
+        public int CreatedByUserId { get; set; }
         public int CampaignId { get; set; }
         public int FormId { get; set; }
         public string FileName { get; set; }
@@ -19,6 +20,7 @@ namespace EFO.LD.Core.Models.ConvertrPublisher
 
     public class PublisherModel
     {
+        public int CreatedByUserId { get; set; }
         public int CampaignId { get; set; }
         public int FormId { get; set; }
         public string FileName { get; set; }
