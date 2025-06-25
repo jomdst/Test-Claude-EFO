@@ -198,7 +198,9 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                     SuccessfulLeadsCount = successfulLeadsCount,
                     SuccessfulLeadsFileName = null,
                     FailedLeadsCount = failedLeadsCount,
-                    FailedLeadsFileName = null
+                    FailedLeadsFileName = null,
+                    CreatedBy = message.CreatedByUserId,
+                    UpdatedBy = message.CreatedByUserId
                 };
 
                 var newFile = _convertrService.AddConvertrFile(newFileDto);
@@ -245,7 +247,9 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                                 CampaignId = newFile.CampaignId,
                                 FormId = newFile.FormId,
                                 Email = item.Email,
-                                JsonResult = JsonConvert.SerializeObject(leadsToUpload)
+                                JsonResult = JsonConvert.SerializeObject(leadsToUpload),
+                                CreatedBy = message.CreatedByUserId,
+                                UpdatedBy = message.CreatedByUserId
                             };
 
                             if (leadsToUpload.Any())
@@ -335,7 +339,9 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                                 CampaignId = newFile.CampaignId,
                                 FormId = newFile.FormId,
                                 Email = emailValue.ToString(),
-                                JsonResult = JsonConvert.SerializeObject(leadsToUpload)
+                                JsonResult = JsonConvert.SerializeObject(leadsToUpload),
+                                CreatedBy = message.CreatedByUserId,
+                                UpdatedBy = message.CreatedByUserId
                             };
 
                             if (leadsToUpload.Any())
