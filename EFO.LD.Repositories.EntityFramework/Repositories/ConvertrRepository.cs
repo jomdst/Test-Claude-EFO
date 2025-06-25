@@ -419,9 +419,9 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                     whereClause = whereClause.Or(w => w.FailedLeadsFileName.ToLower().Contains(criteriaItem.Value));
                 }
 
-                if (criteriaItem.FieldCode == UploadedConvertrFileFields.IsDeleted)
+                if (criteriaItem.FieldCode == UploadedConvertrFileFields.CreatedBy)
                 {
-                    whereClause = whereClause.Or(w => w.IsDeleted.ToString().ToLower().Contains(criteriaItem.Value));
+                    whereClause = whereClause.Or(w => w.CreatedBy.ToString().ToLower().Contains(criteriaItem.Value));
                 }
             }
 

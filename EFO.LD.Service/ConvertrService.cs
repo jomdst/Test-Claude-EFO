@@ -374,6 +374,7 @@ namespace EFO.LD.Service
 
             var publisherModel = new PublisherModel()
             {
+                CreatedByUserId = request.CreatedByUserId,
                 CampaignId = request.CampaignId,
                 FormId = request.FormId
             };
