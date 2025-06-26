@@ -414,7 +414,7 @@ namespace EFO.LD.Service
             {
                 sqsPayload = JsonConvert.SerializeObject(publisherModel);
 
-                var messageRequest = new SendMessageRequest(_leadFileSettings.UploadedConvertFileQueue, sqsPayload);
+                var messageRequest = new SendMessageRequest(_efoSettings.ConvertrPublisherQueue, sqsPayload);
                 _client.SendMessageAsync(messageRequest).GetAwaiter().GetResult();
             }
                 
