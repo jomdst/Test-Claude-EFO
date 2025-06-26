@@ -1064,7 +1064,7 @@ Resources:
           EfoSettings__ConvertrPublisherDLQ: !Ref ConvertrPublisherDLQ
           LeadFileSettings__UploadedConvertFileQueue: !Ref UploadedConvertFileQueue
           LeadFileSettings__UploadedConvertFileDLQ: !Ref UploadedConvertFileDLQ
-      Handler: "EFO.LD.Handlers.ConvertrPublisher::EFO.LD.Handlers.ConvertrPublisher::FunctionHandler"
+      Handler: "EFO.LD.Handlers.ConvertrPublisher::EFO.LD.Handlers.ConvertrPublisher.Function::FunctionHandler"
       Events:
         SQSEvent:
           Type: SQS
@@ -1095,7 +1095,7 @@ Resources:
           LAMBDA_NET_SERIALIZER_DEBUG: true
           LeadFileSettings__UploadedConvertFileQueue: !Ref UploadedConvertFileQueue
           LeadFileSettings__UploadedConvertFileDLQ: !Ref UploadedConvertFileDLQ
-      Handler: "EFO.LD.Handlers.UploadedConvertrFile::EFO.LD.Handlers.UploadedConvertrFile::FunctionHandler"
+      Handler: "EFO.LD.Handlers.UploadedConvertrFile::EFO.LD.Handlers.UploadedConvertrFile.Function::FunctionHandler"
       Events:
         SQSEvent:
           Type: SQS
