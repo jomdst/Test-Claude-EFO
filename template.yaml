@@ -1064,6 +1064,8 @@ Resources:
           EfoSettings__ConvertrPublisherDLQ: !Ref ConvertrPublisherDLQ
           LeadFileSettings__UploadedConvertFileQueue: !Ref UploadedConvertFileQueue
           LeadFileSettings__UploadedConvertFileDLQ: !Ref UploadedConvertFileDLQ
+          LeadFileSettings__LeadFileTable: !Ref EfoLeadFileTable
+          EfoSettings__EfoSubmissionTable: !Ref EfoSubmissionTable
       Handler: "EFO.LD.Handlers.ConvertrPublisher::EFO.LD.Handlers.ConvertrPublisher.Function::FunctionHandler"
       Events:
         SQSEvent:
