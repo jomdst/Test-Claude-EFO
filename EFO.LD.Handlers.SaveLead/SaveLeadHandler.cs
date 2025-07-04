@@ -1,4 +1,6 @@
 ﻿using System.Diagnostics;
+using System.Text.Json.Nodes;
+using System.Text.Json;
 using System.Web;
 using Amazon;
 using Amazon.Lambda.Core;
@@ -126,8 +128,27 @@ namespace EFO.LD.Handlers.SaveLead
                                     if (formData?.Data != null)
                                     {
                                         LogUtils.LogInfo($"FormData: [{JsonConvert.SerializeObject(formData.Data)}] {eventInfo}");
+                                        
                                         message.AssetDownloaded = _efoService.GetWhitepaperTitle(formData.Data.CampaignId, formData.Data.WhitePaperId, formData.Data.SiteId);
-                                        message.JsonResult = JsonConvert.SerializeObject(message);
+
+                                        var json = JsonConvert.SerializeObject(message);
+
+                                        JsonNode root = JsonNode.Parse(json);
+
+                                        if (root is JsonObject obj && obj["CustomQuestionReponses"] is JsonObject customResponses)
+                                        {
+                                            foreach (var kvp in customResponses)
+                                            {
+                                                obj[kvp.Key] = kvp.Value?.DeepClone();
+                                            }
+
+                                            obj.Remove("CustomQuestionReponses");
+                                        }
+
+                                        string updatedJson = root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+
+                                        message.JsonResult = updatedJson.Trim();
+
                                         LogUtils.LogInfo($"AssetDownloaded: {message.AssetDownloaded} {eventInfo}");
                                     }
                                     else
