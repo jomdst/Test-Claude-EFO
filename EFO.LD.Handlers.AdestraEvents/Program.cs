@@ -9,13 +9,13 @@ namespace EFO.LD.Handlers.AdestraEvents
         {
             try
             {
-                Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "DEVELOP");
+                Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "STAGING");
                 Environment.SetEnvironmentVariable("EfoSettings__EfoSubmissionTable", "develop-efo-EfoSubmissionTable-89KUH4J0IUB2");
                 Environment.SetEnvironmentVariable("EfoSettings__AdestraQueueUrl", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-AdestraSubmissionQueue-RbyGjbigb0Hy");
                 Environment.SetEnvironmentVariable("EfoSettings__AdestraDLQUrl", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-AdestraSubmissionDLQ-I2SNfYtER5e4");
-                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "ASIAS7BTOPVMVVKHAD77");
-                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "XfFlK3D5l+a1yCJWhBiEHG/fUBqJhi7TnK/S+woh");
-                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "IQoJb3JpZ2luX2VjEN3//////////wEaCXVzLWVhc3QtMiJIMEYCIQCHPdqA9DfLAFmLrW+h2TdB39xAOTrNSfLaWS8EOIfVVQIhAKsxpO8+9N76olW97c52pTR1Gf/L8uyz0EEAF6eqNVZyKqIDCKb//////////wEQABoMMjA0MTE4ODUwOTA1Igy+Cxp1J1FY4+HARNgq9gKuei1KwK/D6LDIkk52RuUOlSsnBs87o0AgheJhZaxzf38y6Yqtr7sWmNrzeNZrC5gLMu8dsonT1v+sRj0/8rNlYEwVOzn3RdytYDlV2WXkfKJ7xvBB8qBdDSNTrcOKpnKBxCS5IgiQ8mb4oevrF1sANm4UP2S0HTdqsHaCfNvLlTQ4n4ggYhuQzOJo9MrylyouX78jLPpzIDl8Ks5GPz+dMeZXPX4JBbfHUXi8zPhe8UkpMGipj5Qam7YnNe59uVJ+tIUy7vy4Z4HhKWtG+e+FrPngle9Ba70cdRLpsvMHZUzjR+jD0wOA6FayGxJ9s6U/4Yo4rh/fM03/CFyf1yb8DW70TmCcRBfjO/UGeisJC82A7l+igZujag7zUF/LRQ2Kq/44hvmdoOrq4yCsVwRWaCZqQq6q00opb3MzFeF8XgaY+ispTeUEQRwM8Nz6z8KU2yAnKJLVigPuaq1ZP3yHc/IaoVPk2ZCIAvG9DlsQ4AoqZ23FoDC30ubBBjqlAX+J9ETTtbegYWQUQA84kgnS8XmHyoYxjwxfHcXrFLpKFSr9i1dilst8JemIiaWGdCpT/8i48wVtcob0fDhwcXR50ogNTW8Dj9Gi6wuxJu9CFcM7XWIaazz4XYJTWq6Dh72BXdFM3BAYPUw/iKu9R5EHAfrk/KGOT++8zwG0bxMYZDHYDoYjAabJhd+qyxjA7KmEs6aFHPMRs2ah78HQE4jXoskfvw==");
+                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "ASIAS7BTOPVM4U2SQWT4");
+                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "hIBY/TC7X0bxjBz8Iukz5J3UsAKSDkXgBjwausC3");
+                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "IQoJb3JpZ2luX2VjEGEaCXVzLWVhc3QtMiJGMEQCIBdrPWuKmHoNMqZMxSrz3i0p5cdi/gNpm/7KqvUNoqGNAiATc8o2CFE1ezi2vqmroAHcTTHB5SoZdvqRtbStRW/fYyqZAwg7EAAaDDIwNDExODg1MDkwNSIM+MyEdYCmo5yMatpuKvYC+oVMADYa7pdt/rzh+fXiDq2RefnrCKIfmT8Lmz1Qamr8MpjZFgBDOHQoCInDo2NESCjqxIUS9ZPUHObKuPBSJfcg98Y8s049uy6nwmbfqoLO5n3Y2VvXZArgtGTFz1yrw58X/hwkiGRx4F2JsXhmpR79LXtsrjHNuqfWhdqAq+Ljip0y80veupWHeNbsHy2QpeneVEPDA9fzQeWdevp25OGtl2orlvck/SHl0bh/y2O2XCEp2wMqVNjyDVJAMtDVu3w8gHS9uqPEJru8gq80J+7utHESlvul8jSUYHt2EfvsyzKOIJKJ4Jb5gVXRqruK1Fy+HCozu0LodrAdZjsoUECR+EEwuRxzNymRoEJnuyd262DdvfCHADH8y73QbgnUVnqE4et2xwptZnrVkpRb8le47EvLqx8qScWCqIjbmgv076DYbU+rPMCfqTbJyv9OR9juv65q9Y2Jdgc1bBQN3rRJ8R7H85lxiPEqyCS+obwZ6eB6NmowluWDwgY6pwFAQDzN1M51bBNfimAWvb+BVULj/e6LzpLb1B72zJqi+FUk6KOCWytunVoqx2SU+sGjQvxoO6v45n5XTCEd2E9hsk9zqgW0lb3dbFOx6IaY0By+h3B7ATnpb2I5WlnFpK7uLctX8KYAO96+agAeICEGNE/zyx3j27iyj3DawVXVgcLqYO2A+ss2qjmK7gz8wGBCTq4jTAqpXKi0HTBJodLkxSu7Gcs7dA==");
 
                 var func = new Function();
                 var evnt = new SQSEvent();
@@ -24,7 +24,7 @@ namespace EFO.LD.Handlers.AdestraEvents
                 evnt.Records.Add(new SQSMessage
                 {
                     MessageId = "aa619a2b-c091-4caa-90ff-ec43129b9d6a",
-                    Body = "{\"LeadsListItemId\":38802,\"ContactId\":18533227,\"Email\":\"tczubak@madisonlogic.com\",\"WorkspaceId\":25,\"CampaignId\":72024,\"LaunchId\":0}"
+                    Body = "{\"LeadsListItemId\":59493,\"ContactId\":17178428,\"Email\":\"cpinaroc@basaresources.com\",\"WorkspaceId\":26,\"CampaignId\":72561,\"LaunchId\":0}"
                 });
 
                 func.FunctionHandler(evnt, null);

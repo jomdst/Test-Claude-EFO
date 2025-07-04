@@ -147,14 +147,15 @@ namespace EFO.LD.Repositories.S3
         {
             return await DownloadFile(_s3Settings.BucketName, externalKey);
         }
+
         public async Task<byte[]> DownloadFile(string directory, string externalKey)
         {
             try
             {
                 GetObjectRequest request = new GetObjectRequest
                 {
-                    BucketName = $"{_s3Settings.BucketName}{directory}",
-                    Key = externalKey
+                    BucketName = _s3Settings.BucketName,
+                    Key = $"{directory}/{externalKey}"
                 };
 
                 IAmazonS3 client = CreateS3Client();

@@ -128,8 +128,10 @@ namespace EFO.LD.Handlers.LeadsListCrawler
                             // Get latest updated list details in adestra
                             var leadsList = _adestraGateway.GetLeadsListById(item.ListId);
 
+                            var dbListCount = _adestraService.GetLeadsListItemCount(item.ListId, item.WorkspaceId);
+
                             // Check if adestra leads count > db leads count means new leads is added in the leads list
-                            if (leadsList.ListCount > item.ListCount)
+                            if (leadsList.ListCount > item.ListCount || leadsList.ListCount > dbListCount)
                             {
                                 Console.WriteLine($"Leads list crawler HeaderId: {item.Id} previous leads count: {item.ListCount} current leads count: {leadsList.ListCount} - ListId: {item.ListId} ListName: {item.ListName} WorkspaceId: {item.WorkspaceId} CampaignId: {item.CampaignId}");
 

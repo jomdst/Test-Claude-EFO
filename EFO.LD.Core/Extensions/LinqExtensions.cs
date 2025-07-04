@@ -42,6 +42,37 @@ namespace EFO.LD.Core.Extensions
             return pagedResults;
         }
 
+        public static PaginatedResultDto<TSource> PageQuery<TSource>(this IEnumerable<TSource> source, PaginationDto pagination)
+        {
+            var pagedResults = new PaginatedResultDto<TSource>();
+
+            if (pagination != null)
+            {
+                var query = source;
+                int totalCount = 0;
+
+                if (pagination.IncludeTotal)
+                {
+                    totalCount = query.Count();
+                }
+
+                if (pagination.Skip > 0)
+                {
+                    query = query.Skip(pagination.Skip);
+                }
+
+                if (pagination.Take > 0)
+                {
+                    query = query.Take(pagination.Take);
+                }
+
+                pagedResults.Items = query.ToList();
+                pagedResults.TotalCount = totalCount;
+            }
+
+            return pagedResults;
+        }
+
         public static IEnumerable<T> MultipleSort<T>(this IEnumerable<T> data, SortFieldEnum sortField, List<SortColumnDto> sortColumn)
         {
             var sortExpressions = new List<Tuple<string, string>>();
@@ -69,6 +100,11 @@ namespace EFO.LD.Core.Extensions
                     case SortFieldEnum.Product:
                         {
                             fieldName = ProductFields.GetName(sortColumn[i].FieldCode);
+                            break;
+                        }
+                    case SortFieldEnum.UploadedConvertrFile:
+                        {
+                            fieldName = UploadedConvertrFileFields.GetName(sortColumn[i].FieldCode);
                             break;
                         }
                 }

@@ -9,7 +9,10 @@ using EFO.LD.Core.Dto;
 using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.Base;
+using EFO.LD.Core.Models.ContentHub;
 using EFO.LD.Core.Settings;
+using EFO.LD.Core.Utils;
 using Newtonsoft.Json;
 using Stripe.Forwarding;
 using System;
@@ -147,11 +150,25 @@ namespace EFO.LD.Service
                     FileName = x.FileName,
                     FormId = x.FormId,
                     Id = x.Id,
+                    Label = x.Label,
                     Status = (LeadFileEnum)x.Status
                 }).ToList(),
                 Username = leadFileRequest.Username
 
             };
+        }
+
+        public async Task<PaginatedResultModel<LeadFileDownloadDto>> GetLeadFileList(LeadFileRequestModel request)
+        {
+            try
+            {
+                return await _leadFileDownloadRepository.GetLeadFilesByUser(request);
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
         }
 
         public async Task UpdateStatus(string Id, LeadFileEnum status)
@@ -161,6 +178,36 @@ namespace EFO.LD.Service
                 Id = Id,
                 Status = (short)status,
             });
+        }
+
+        public async Task<FileInfoModel> UpdateLeadFile(LeadFileDownloadModel request)
+        {
+            FileInfoModel response = null;
+
+            var dtoMap = _mapper.Map<LeadFileDownloadDto>(request);
+
+            if (dtoMap != null)
+            {
+                var result = await _leadFileDownloadRepository.UpdateLeadFile(dtoMap);
+                
+                if (result.Data != null && !result.HasErrors)
+                {
+                    response = new FileInfoModel
+                    {
+                        Id = result.Data.Id,
+                        CampaignId = result.Data.CampaignId,
+                        FormId = result.Data.FormId,
+                        DateInitiated = result.Data.CreatedOn,
+                        ContentType = result.Data.ContentType,
+                        Extension = result.Data.Extension,
+                        FileName = result.Data.FileName,
+                        Status = (LeadFileEnum)result.Data.Status,
+                        Label = result.Data.Label
+                    };
+                }
+            }
+
+            return response;
         }
     }
 }

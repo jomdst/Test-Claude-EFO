@@ -1,12 +1,16 @@
 ﻿using Amazon;
 using Amazon.SQS;
 using Amazon.SQS.Model;
+using EFO.LD.Core.Dto;
 using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.ContentHub;
+using EFO.LD.Core.Models.LeadFile;
 using EFO.LD.Core.Settings;
 using EFO.LD.Service;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using Stripe.Forwarding;
@@ -50,6 +54,36 @@ namespace EFO.LD.API.Controller
             catch (Exception ex)
             {
                 Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+            }
+        }
+
+        [HttpPost("getLeadFileList")]
+        public async Task<IActionResult> GetLeadFileList([FromBody] LeadFileRequestModel request)
+        {
+            try
+            {
+                Console.WriteLine("Getting lead files list.");
+
+                if (request == null)
+                {
+                    Console.WriteLine("Request is null");
+                    throw new Exception("Request in null");
+                }
+
+                var result = await _leadFileService.GetLeadFileList(request);
+
+                var response = new LeadFileListResponseModel();
+                response.Data.Items = result.Items.ToList();
+                response.Data.Count = response.Data.Items.Count;
+                response.Data.TotalCount = result.TotalCount;
+                response.LastPaginationToken = result.LastPaginationToken;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
                 return BadRequest(ex);
             }
         }
@@ -107,5 +141,30 @@ namespace EFO.LD.API.Controller
             }
         }
 
+        [HttpPost("updateLeadFile")]
+        public async Task<IActionResult> UpdateLeadFile([FromBody] LeadFileDownloadModel request)
+        {
+            try
+            {
+
+                var response = await _leadFileService.UpdateLeadFile(request);
+
+                if (response != null)
+                {
+                    return Ok(response);
+                }
+                else
+                {
+                    return BadRequest(response);
+                }
+                
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
     }
 }

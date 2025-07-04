@@ -32,8 +32,11 @@ namespace EFO.LD.Core.Models
     public class EfoRecordsListRequestModel : BaseListRequestModel
     {
         public int? CampaignId { get; set; }
+        public int FormId { get; set; }
         public bool? IsUploadedToConvertr { get; set; }
         public string Remarks { get; set; }
+        public DateTime? DateFrom { get; set; }
+        public DateTime? DateTo { get; set; }
 
     }
 

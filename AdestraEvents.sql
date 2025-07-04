@@ -17,16 +17,16 @@ PRIMARY KEY (id)
 );
 
 CREATE INDEX idx_adestra_events_id
-ON adestra_leads_list_items(id);
+ON adestra_events(id);
 
 CREATE INDEX idx_adestra_events_contactid
-ON adestra_leads_list_items(contact_id);
+ON adestra_events(contact_id);
 
 CREATE INDEX idx_adestra_events_workspaceid
-ON adestra_leads_list_items(workspace_id);
+ON adestra_events(workspace_id);
 
 CREATE INDEX idx_adestra_events_launchid
-ON adestra_leads_list_items(launch_id);
+ON adestra_events(launch_id);
 
 CREATE INDEX idx_adestra_events_isdeleted
-ON adestra_leads_list_items(is_deleted);
+ON adestra_events(is_deleted);

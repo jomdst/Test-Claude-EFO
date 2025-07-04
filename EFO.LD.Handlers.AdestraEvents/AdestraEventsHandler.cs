@@ -1,7 +1,9 @@
-﻿using System.Diagnostics;
+﻿using System.Collections.Specialized;
+using System.Diagnostics;
 using System.Web;
 using Amazon;
 using Amazon.Lambda.Core;
+using Amazon.Runtime.Internal.Transform;
 using Amazon.SQS;
 using Amazon.SQS.Model;
 using EFO.LD.Core.Constants;
@@ -92,6 +94,16 @@ namespace EFO.LD.Handlers.AdestraEvents
                     MetricConstants.AdestraEvent.PROCESS_ADESTRA_EVENT_DURATION,
                     async () =>
                     {
+                        // save in the database
+                        var cqFilters = new List<string>()
+                        {
+                            "cq1",
+                            "cq2",
+                            "cq3"
+                        };
+
+                        var cQsList = new Dictionary<string, string>();
+
                         var adestraEvents = _adestraService.GetItemClickEventList(message.WorkspaceId, message.CampaignId, message.LaunchId, message.ContactId, message.LeadsListItemId);
 
                         if (adestraEvents.Any())
@@ -131,11 +143,25 @@ namespace EFO.LD.Handlers.AdestraEvents
                                     {
                                         LogUtils.LogInfo($"CQ2 not found {eventInfo}");
                                     }
+
+                                    var queryParams = HttpUtility.ParseQueryString(queryString);
+
+                                    var cQs = queryParams.AllKeys
+                                              .Where(key => key.StartsWith("cq", StringComparison.OrdinalIgnoreCase))
+                                              .ToDictionary(key => (key.StartsWith("cq") ? $"cq_response{key.Substring(2)}__c" : key), key => queryParams[key]);
+
+                                    if (cQs != null && cQs.Any())
+                                    {
+                                        foreach(var cq in cQs)
+                                        {
+                                            cQsList.Add(cq.Key, cq.Value);
+                                        }
+                                    }
                                 }
                             }
 
                             // get second touch
-                            var secondTouch = _adestraService.GetSecondTouch(message.CampaignId, message.ContactId);
+                            var secondTouch = _adestraService.GetSecondTouch(message.CampaignId, message.ContactId, message.WorkspaceId);
 
                             // publish event to process lead queue
                             var entry = new EntryResultModel
@@ -151,6 +177,7 @@ namespace EFO.LD.Handlers.AdestraEvents
                                 Cq2Response = cq2Response,
                                 SecondTouchAsset = secondTouch != null ? secondTouch.SecondTouchAsset : string.Empty,
                                 SecondTouchTimestamp = secondTouch != null ? secondTouch.SecondTouchTimestamp : null,
+                                CustomQuestionReponses = cQsList
                             };
 
                             entry.JsonResult = JsonConvert.SerializeObject(entry);
