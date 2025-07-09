@@ -94,13 +94,6 @@ namespace EFO.LD.Handlers.AdestraEvents
                     MetricConstants.AdestraEvent.PROCESS_ADESTRA_EVENT_DURATION,
                     async () =>
                     {
-                        // save in the database
-                        var cqFilters = new List<string>()
-                        {
-                            "cq1",
-                            "cq2",
-                            "cq3"
-                        };
 
                         var cQsList = new Dictionary<string, string>();
 
@@ -156,6 +149,10 @@ namespace EFO.LD.Handlers.AdestraEvents
                                         {
                                             cQsList.Add(cq.Key, cq.Value);
                                         }
+                                    }
+                                    else
+                                    {
+                                        LogUtils.LogInfo($"Custom Question not found {eventInfo}");
                                     }
                                 }
                             }
