@@ -1,4 +1,5 @@
 ﻿using Amazon.Lambda.SQSEvents;
+using Amazon.Runtime.Internal.Transform;
 using EFO.LD.Core.Models;
 using Newtonsoft.Json;
 using static Amazon.Lambda.SQSEvents.SQSEvent;
@@ -24,20 +25,27 @@ namespace EFO.LD.Handlers.SaveLead
 
                 evnt.Records = new List<SQSMessage>();
 
+                var cQs = new Dictionary<string, string>()
+                {
+                    { "cq_response1__c", "Yes" },
+                    { "cq_response3__c", "Dev Test" }
+                };
+
                 var payload = new EntryResultModel()
                 {
                     CampaignId = 72561,
-                    Cq1Response = "Time_consuming_manual_processes",
-                    Cq2Response = "HRIS_Software",
-                    Email = "cpinaroc@basaresources.com",
+                    Cq1Response = "Yes",
+                    Cq2Response = "",
+                    Email = "brian.sayre@jpmorgan.com",
                     PublisherCreatedDate = DateTime.Now,
-                    FormId = 14032,
-                    WorkspaceId = 26,
+                    FormId = 14718,
+                    WorkspaceId = 25,
                     LinkUrl = "https://theenterpriseguide.com/whitepaper/hris-buyers-guide-6/?ddg=3790ab8030de4788a79dbf9b65360487&frm=14032&utm_source=adestra&utm_medium=email&utm_id=72561&em=$AMF_FIELD_email$&cq2=HRIS_Software",
                     SecondTouchTimestamp = DateTime.Now,
-                    SecondTouchAsset = "hris buyers guide",
-                    JsonResult = "{\"WorkspaceId\":26,\"CampaignId\":72561,\"email\":\"cpinaroc@basaresources.com\",\"form_id\":14032,\"publisher_created_date__c\":\"2025-06-05T09:45:35.5888244+08:00\",\"asset_downloaded__c\":\"\",\"link_url\":\"https://theenterpriseguide.com/whitepaper/hris-buyers-guide-6/?ddg=3790ab8030de4788a79dbf9b65360487&frm=14032&utm_source=adestra&utm_medium=email&utm_id=72561&em=$AMF_FIELD_email$&cq2=HRIS_Software\",\"cq_response1__c\":\"Time_consuming_manual_processes\",\"cq_response2__c\":\"HRIS_Software\",\"second_touch_asset__c\":\"hris buyers guide\",\"second_touch_timestamp__c\":\"2025-05-31T16:11:51\",\"JsonResult\":null,\"IsReprocessedLead\":null}"
-
+                    SecondTouchAsset = "",
+                    JsonResult = "{\"WorkspaceId\":25,\"CampaignId\":72370,\"email\":\"brian.sayre@jpmorgan.com\",\"form_id\":14718,\"publisher_created_date__c\":\"2025-07-09T16:34:34.6251995+08:00\",\"asset_downloaded__c\":\"\",\"link_url\":\"https://softwaretrends.com/whitepaper/a-boom-model-for-cyber-resilience/?ddg=8a6b95e84c6347d7a25d1057ada378ba&frm=14718&utm_source=adestra&utm_medium=email&utm_id=72370&em=$AMF_FIELD_email$&cq1=Yes\",\"cq_response1__c\":\"Yes\",\"cq_response2__c\":\"\",\"second_touch_asset__c\":\"\",\"second_touch_timestamp__c\":null,\"CustomQuestionReponses\":{\"cq_response1__c\":\"Yes\",\"cq_response3__c\":\"Dev Test\"},\"JsonResult\":null,\"IsReprocessedLead\":null}",
+                    CustomQuestionReponses = cQs
+                    
                 };
 
                 evnt.Records.Add(new SQSMessage
