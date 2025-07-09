@@ -50,9 +50,7 @@ namespace EFO.LD.Handlers.SaveLead
                     
                 };
 
-                var json = JsonConvert.SerializeObject(payload);
-
-                JsonNode root = JsonNode.Parse(json);
+                JsonNode root = JsonNode.Parse(payload.JsonResult);
 
                 if (root is JsonObject obj && obj["CustomQuestionReponses"] is JsonObject customResponses)
                 {

@@ -128,7 +128,10 @@ namespace EFO.LD.Handlers.SaveLead
                                     if (formData?.Data != null)
                                     {
                                         LogUtils.LogInfo($"FormData: [{JsonConvert.SerializeObject(formData.Data)}] {eventInfo}");
-                                        
+
+                                        // overwrite jsonresult with the dynamic custom questions
+
+                                        message.JsonResult = string.Empty;
                                         message.AssetDownloaded = _efoService.GetWhitepaperTitle(formData.Data.CampaignId, formData.Data.WhitePaperId, formData.Data.SiteId);
 
                                         var json = JsonConvert.SerializeObject(message);
