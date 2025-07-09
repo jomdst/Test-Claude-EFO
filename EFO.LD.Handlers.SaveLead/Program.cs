@@ -2,6 +2,8 @@
 using Amazon.Runtime.Internal.Transform;
 using EFO.LD.Core.Models;
 using Newtonsoft.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json;
 using static Amazon.Lambda.SQSEvents.SQSEvent;
 
 namespace EFO.LD.Handlers.SaveLead
@@ -16,9 +18,9 @@ namespace EFO.LD.Handlers.SaveLead
                 Environment.SetEnvironmentVariable("EfoSettings__EfoSubmissionTable", "develop-efo-EfoSubmissionTable-89KUH4J0IUB2");
                 Environment.SetEnvironmentVariable("EfoSettings__ProcessLeadQueueUrl", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-ProcessLeadQueue-jf49qggUCG03");
                 Environment.SetEnvironmentVariable("EfoSettings__WPQueueUrl", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-WPSubmissionQueue-FWdPIFA756UY");
-                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "ASIAS7BTOPVM4U2SQWT4");
-                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "hIBY/TC7X0bxjBz8Iukz5J3UsAKSDkXgBjwausC3");
-                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "IQoJb3JpZ2luX2VjEGEaCXVzLWVhc3QtMiJGMEQCIBdrPWuKmHoNMqZMxSrz3i0p5cdi/gNpm/7KqvUNoqGNAiATc8o2CFE1ezi2vqmroAHcTTHB5SoZdvqRtbStRW/fYyqZAwg7EAAaDDIwNDExODg1MDkwNSIM+MyEdYCmo5yMatpuKvYC+oVMADYa7pdt/rzh+fXiDq2RefnrCKIfmT8Lmz1Qamr8MpjZFgBDOHQoCInDo2NESCjqxIUS9ZPUHObKuPBSJfcg98Y8s049uy6nwmbfqoLO5n3Y2VvXZArgtGTFz1yrw58X/hwkiGRx4F2JsXhmpR79LXtsrjHNuqfWhdqAq+Ljip0y80veupWHeNbsHy2QpeneVEPDA9fzQeWdevp25OGtl2orlvck/SHl0bh/y2O2XCEp2wMqVNjyDVJAMtDVu3w8gHS9uqPEJru8gq80J+7utHESlvul8jSUYHt2EfvsyzKOIJKJ4Jb5gVXRqruK1Fy+HCozu0LodrAdZjsoUECR+EEwuRxzNymRoEJnuyd262DdvfCHADH8y73QbgnUVnqE4et2xwptZnrVkpRb8le47EvLqx8qScWCqIjbmgv076DYbU+rPMCfqTbJyv9OR9juv65q9Y2Jdgc1bBQN3rRJ8R7H85lxiPEqyCS+obwZ6eB6NmowluWDwgY6pwFAQDzN1M51bBNfimAWvb+BVULj/e6LzpLb1B72zJqi+FUk6KOCWytunVoqx2SU+sGjQvxoO6v45n5XTCEd2E9hsk9zqgW0lb3dbFOx6IaY0By+h3B7ATnpb2I5WlnFpK7uLctX8KYAO96+agAeICEGNE/zyx3j27iyj3DawVXVgcLqYO2A+ss2qjmK7gz8wGBCTq4jTAqpXKi0HTBJodLkxSu7Gcs7dA==");
+                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "ASIAS7BTOPVM3NANNP62");
+                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "lg8u61CIaFXaOLK0wukE7xZdGN0HcJOmKpqqRkW3");
+                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "IQoJb3JpZ2luX2VjEJj//////////wEaCXVzLWVhc3QtMiJHMEUCIARDWts5xRNx5KwM4abQ/T5Eu3gMuZ4bIzM/R041PArKAiEA2/iSAtv5dXGpDAcHCq2HN6CPwdJqsRoPewDQFS/45RMqogMIov//////////ARAAGgwyMDQxMTg4NTA5MDUiDBHgsnsMVdf7R/sDCSr2AiO18SWr5nxLL2Baqw8ZiChGmjFgTrNNULa15vIEG4iV3qiiI7BtAV6PFvH6J5urT421UIKdwM+02WZwV/uwMUfPuJRcxqCrdyfiB/TcsO0XcTCGCj8JpPHI2jS68wpy2vwGZ4Y16zmUhSW6PoWW5x7HIhEqQ8Owey/cCBse0U0WDqzZD5Gjhz0WOghbiWKrbMadhKhqHRH9AKgav1B7hm1lwaHdFJRgxS6kg7qi18bfT20iBCU+szvx+VEGbdxiIvcvKnfSeojGpXVgKcRGhqpqyiwnac5S8tHMPq30cC3AHoFXpnBArKNmoS/cP6Sl6oB2JKFlzg/AG8hLl6hN0r++AjDY1l4u9laX+6wUqd2iXfBKWxZ0Y3KlI6Q8233Dw5Z/pgsBj/SPA1UyeadoVFXiXShSQH78hnbWGHTgib4UBDrnKYu2eXeI9xTF3Q0UyPqRkmyIrOlPmPWSmfUYTmZWSDDeGUkDygm8X96P9U9Kg6V5GPY+MMXOuMMGOqYBbearNWACc2ujenYf4hMCm/QXWyugOQ32bXX17g3nfTmSYWZdaHk2bGHwltjBUHZgq9T2VYesnevGUoBlslXS9jH8z1/JUqWsv21WwxDa7vIGGsMEE9TCMgdfSbo7yMacIgMpj8lWHTIQaxbpC3SpaQbOEHZTziVx9Fhp9JP1iEapkV0rA9nfXNLSHfGQbTXCVmU7Kws3/zzyV8YaA+QBSIpbkHg+qg==");
 
                 var func = new Function();
                 var evnt = new SQSEvent();
@@ -33,7 +35,7 @@ namespace EFO.LD.Handlers.SaveLead
 
                 var payload = new EntryResultModel()
                 {
-                    CampaignId = 72561,
+                    CampaignId = 72370,
                     Cq1Response = "Yes",
                     Cq2Response = "",
                     Email = "brian.sayre@jpmorgan.com",
@@ -47,6 +49,24 @@ namespace EFO.LD.Handlers.SaveLead
                     CustomQuestionReponses = cQs
                     
                 };
+
+                var json = JsonConvert.SerializeObject(payload);
+
+                JsonNode root = JsonNode.Parse(json);
+
+                if (root is JsonObject obj && obj["CustomQuestionReponses"] is JsonObject customResponses)
+                {
+                    foreach (var kvp in customResponses)
+                    {
+                        obj[kvp.Key] = kvp.Value?.DeepClone();
+                    }
+
+                    obj.Remove("CustomQuestionReponses");
+                }
+
+                string updatedJson = root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+
+                payload.JsonResult = updatedJson.Trim();
 
                 evnt.Records.Add(new SQSMessage
                 {
