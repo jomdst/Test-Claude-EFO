@@ -492,7 +492,16 @@ namespace EFO.LD.Service
 
                     foreach (var field in fields)
                     {
-                        row.Add(CSVHelper.SafelyEncodeToCsvField($"{leadData[field]}"));
+                        if (field == "publisher_created_date__c")
+                        {
+                            DateTime dt = DateTime.Parse(leadData[field]);
+
+                            row.Add(CSVHelper.SafelyEncodeToCsvField($"{dt.ToString("yyyy-MM-dd HH:mm:ss")}"));
+                        }
+                        else
+                        {
+                            row.Add(CSVHelper.SafelyEncodeToCsvField($"{leadData[field]}"));
+                        }   
                     }
 
                     exportedLeads.AppendLine(string.Join(",", row));
