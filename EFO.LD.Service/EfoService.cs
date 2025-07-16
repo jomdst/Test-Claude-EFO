@@ -491,6 +491,16 @@ namespace EFO.LD.Service
                     var row = new List<string>();
                     var leadData = new Dictionary<string, string>(JsonConvert.DeserializeObject<Dictionary<string, string>>(lead.MergedDetailsJson), StringComparer.OrdinalIgnoreCase);
 
+                    foreach (var key in leadData.Keys.ToList())
+                    {
+                        if (key.Contains("cq_response") && leadData[key] != null)
+                        {
+                            Console.WriteLine($"{leadData[key]}");
+                            leadData[key] = leadData[key].Replace("_", " ");
+                            Console.WriteLine($"Convert to: {leadData[key]}");
+                        }
+                    }
+
                     extractedRecords.Add(leadData);
                 }
             }
@@ -554,7 +564,7 @@ namespace EFO.LD.Service
                     workbookPart.Workbook.Save();
                 }
 
-                //File.WriteAllBytes("C:\\Users\\Ryan.Juanir\\Desktop\\test\\sample3.csv", memoryStream.ToArray());
+                //File.WriteAllBytes("C:\\Users\\Ryan.Juanir\\Desktop\\test\\sample4.csv", memoryStream.ToArray());
 
                 return memoryStream.ToArray();
             }

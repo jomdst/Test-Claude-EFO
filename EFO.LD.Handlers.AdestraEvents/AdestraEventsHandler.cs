@@ -147,7 +147,7 @@ namespace EFO.LD.Handlers.AdestraEvents
                                     {
                                         foreach(var cq in cQs)
                                         {
-                                            cQsList.Add(cq.Key, cq.Value);
+                                            cQsList.Add(cq.Key, cq.Value.Replace("_", " "));
                                         }
                                     }
                                     else
