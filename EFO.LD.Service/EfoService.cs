@@ -1,14 +1,20 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.Entity.Core.Common.CommandTrees.ExpressionBuilder;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Amazon;
 using Amazon.EventBridge;
 using Amazon.EventBridge.Model;
+using Amazon.Runtime.Internal.Transform;
 using Amazon.SQS;
 using Amazon.SQS.Model;
 using AutoMapper;
+using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Spreadsheet;
 using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Enums;
@@ -22,6 +28,7 @@ using EFO.LD.Gateways.Convertr;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Row = DocumentFormat.OpenXml.Spreadsheet.Row;
 
 namespace EFO.LD.Service
 {
@@ -418,20 +425,22 @@ namespace EFO.LD.Service
         #endregion
 
         #region lead export
-        public async Task<string> ExportLeads(int campaignId, int formId, DateTime dateFrom, DateTime dateTo)
+        public async Task<byte[]> ExportLeads(int campaignId, int formId, DateTime dateFrom, DateTime dateTo)
         {
             //var leadFileTemplate = await GetLeadFileTemplate(new GetLeadFileTemplateRequestModel { CampaignId = campaignId, FormId = formId });
             var leadFileTemplate = ProcessLeadFileTemplate(campaignId, formId);
 
+            var extractedRecords = new List<Dictionary<string, string>>();
+
             if (leadFileTemplate == null)
             {
                 LogUtils.LogERROR(new Exception("ProcessLeadFileTemplate return null"));
-                return string.Empty;
+                return null;
             }
             if (leadFileTemplate.FieldListString == null)
             {
                 LogUtils.LogERROR(new Exception("leadFileTemplate.FieldListString return null"));
-                return string.Empty;
+                return null;
             }
             var fields = leadFileTemplate.FieldListString.Split(',');
 
@@ -474,46 +483,96 @@ namespace EFO.LD.Service
             }
             while (!string.Equals(paginationToken, "{}", StringComparison.Ordinal));
 
-            var exportedLeads = new StringBuilder();
-            var headers = new List<string>();
-
-            foreach (var field in fields)
-            {
-                headers.Add(CSVHelper.SafelyEncodeToCsvField(field));
-            }
-            exportedLeads.AppendLine(string.Join(",", headers));
-
             foreach (var lead in leads)
             {
                 if (!string.IsNullOrWhiteSpace(lead.MergedDetailsJson))
                 {
+
                     var row = new List<string>();
                     var leadData = new Dictionary<string, string>(JsonConvert.DeserializeObject<Dictionary<string, string>>(lead.MergedDetailsJson), StringComparer.OrdinalIgnoreCase);
 
-                    foreach (var field in fields)
-                    {
-                        if (field == "publisher_created_date__c")
-                        {
-                            DateTime dt = DateTime.Parse(leadData[field]);
-
-                            row.Add(CSVHelper.SafelyEncodeToCsvField($"{dt.ToString("yyyy-MM-dd HH:mm:ss")}"));
-                        }
-                        else
-                        {
-                            row.Add(CSVHelper.SafelyEncodeToCsvField($"{leadData[field]}"));
-                        }   
-                    }
-
-                    exportedLeads.AppendLine(string.Join(",", row));
+                    extractedRecords.Add(leadData);
                 }
             }
 
-            return exportedLeads.ToString();
+            var exportedLeads = this.CreateExcelBytes(extractedRecords);
+
+            return exportedLeads;
         }
+
+        public byte[] CreateExcelBytes(List<Dictionary<string, string>> records)
+        {
+            var headers = records.SelectMany(d => d.Keys).Distinct().ToList();
+
+            using (var memoryStream = new MemoryStream())
+            {
+                using (SpreadsheetDocument document = SpreadsheetDocument.Create(memoryStream, SpreadsheetDocumentType.Workbook, true))
+                {
+                    WorkbookPart workbookPart = document.AddWorkbookPart();
+                    workbookPart.Workbook = new Workbook();
+
+                    WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
+                    SheetData sheetData = new SheetData();
+
+                    // Header row
+                    Row headerRow = new Row();
+                    foreach (var header in headers)
+                    {
+                        headerRow.AppendChild(new Cell
+                        {
+                            DataType = CellValues.String,
+                            CellValue = new CellValue(header)
+                        });
+                    }
+                    sheetData.AppendChild(headerRow);
+
+                    // Data rows
+                    foreach (var record in records)
+                    {
+                        Row row = new Row();
+                        foreach (var header in headers)
+                        {
+                            record.TryGetValue(header, out string value);
+                            row.AppendChild(new Cell
+                            {
+                                DataType = CellValues.String,
+                                CellValue = new CellValue(value ?? "")
+                            });
+                        }
+                        sheetData.AppendChild(row);
+                    }
+
+                    worksheetPart.Worksheet = new Worksheet(sheetData);
+                    workbookPart.Workbook.AppendChild(new Sheets());
+                    workbookPart.Workbook.GetFirstChild<Sheets>().AppendChild(new Sheet()
+                    {
+                        Id = workbookPart.GetIdOfPart(worksheetPart),
+                        SheetId = 1,
+                        Name = "Sheet1"
+                    });
+
+                    workbookPart.Workbook.Save();
+                }
+
+                //File.WriteAllBytes("C:\\Users\\Ryan.Juanir\\Desktop\\test\\sample3.csv", memoryStream.ToArray());
+
+                return memoryStream.ToArray();
+            }
+        }
+
+        private static Cell CreateCell(string text)
+        {
+            return new Cell()
+            {
+                DataType = CellValues.String,
+                CellValue = new CellValue(text)
+            };
+        }
+
         #endregion
 
         #region EventBridgeRule
-        
+
         public BoolResponseModel UpdateEventBridgeRule(EventBridgeScheduleRequestModel request)
         {
             var response = new BoolResponseModel();
