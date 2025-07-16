@@ -28,7 +28,7 @@ namespace EFO.LD.Core.Interfaces
 
         bool ProcessLead(int campaignId, int formId, string email);
         LeadFileTemplateModel ProcessLeadFileTemplate(int campaignId, int formId);
-        Task<string> ExportLeads(int campaignId, int formId, DateTime dateFrom, DateTime dateTo);
+        Task<byte[]> ExportLeads(int campaignId, int formId, DateTime dateFrom, DateTime dateTo);
 
         BoolResponseModel UpdateEventBridgeRule(EventBridgeScheduleRequestModel request);
 
