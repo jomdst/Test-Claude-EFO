@@ -115,11 +115,11 @@ namespace EFO.LD.Service
 
             Console.WriteLine($"constructing lead file CID[{leadFileRequest.CampaignId}] formId[{leadFileRequest.FormId}] fileid[{leadFileRequest.Id}]");
             var leadfiledownload = await _efoService.ExportLeads(leadFileRequest.CampaignId, leadFileRequest.FormId, leadFileRequest.DateStart, leadFileRequest.DateEnd);
-            Console.WriteLine($"from exportleads : [{leadfiledownload}]");
-            if (!String.IsNullOrEmpty(leadfiledownload))
+            Console.WriteLine($"from exportleads byte size: [{leadfiledownload}]");
+            if (leadfiledownload != null && leadfiledownload.Length > 0)
             {
                 Console.WriteLine("uploading lead file to s3");
-                await _fileRepository.UploadFile($"{_s3Settings.LeadFilesDirectory}/{leadFileRequest.Username}", leadFileRequest.Id, UTF8Encoding.UTF8.GetBytes(leadfiledownload));
+                await _fileRepository.UploadFile($"{_s3Settings.LeadFilesDirectory}/{leadFileRequest.Username}", leadFileRequest.Id, leadfiledownload);
                 Console.WriteLine($"done uploading file CID[{leadFileRequest.CampaignId}] formId[{leadFileRequest.FormId}] fileid[{leadFileRequest.Id}] to s3");
 
                 await _leadFileDownloadRepository.UpdateLeadFile(new LeadFileDownloadDto
