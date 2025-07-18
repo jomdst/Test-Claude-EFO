@@ -99,7 +99,7 @@ namespace EFO.LD.Handlers.AdestraEvents
 
                         var adestraEvents = _adestraService.GetItemClickEventList(message.WorkspaceId, message.CampaignId, message.LaunchId, message.ContactId, message.LeadsListItemId);
 
-                        if (adestraEvents.Any())
+                        if (adestraEvents != null && adestraEvents.Any())
                         {
                             int formId = 0;
                             string? cq1Response = string.Empty;
