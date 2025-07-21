@@ -129,28 +129,7 @@ namespace EFO.LD.Handlers.SaveLead
                                     {
                                         LogUtils.LogInfo($"FormData: [{JsonConvert.SerializeObject(formData.Data)}] {eventInfo}");
 
-                                        // overwrite jsonresult with the dynamic custom questions
-
-                                        message.JsonResult = string.Empty;
                                         message.AssetDownloaded = _efoService.GetWhitepaperTitle(formData.Data.CampaignId, formData.Data.WhitePaperId, formData.Data.SiteId);
-
-                                        var json = JsonConvert.SerializeObject(message);
-
-                                        JsonNode root = JsonNode.Parse(json);
-
-                                        if (root is JsonObject obj && obj["CustomQuestionReponses"] is JsonObject customResponses)
-                                        {
-                                            foreach (var kvp in customResponses)
-                                            {
-                                                obj[kvp.Key] = kvp.Value?.DeepClone();
-                                            }
-
-                                            obj.Remove("CustomQuestionReponses");
-                                        }
-
-                                        string updatedJson = root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
-
-                                        message.JsonResult = updatedJson.Trim();
 
                                         LogUtils.LogInfo($"AssetDownloaded: {message.AssetDownloaded} {eventInfo}");
                                     }
@@ -168,6 +147,30 @@ namespace EFO.LD.Handlers.SaveLead
                             {
                                 LogUtils.LogERROR($"LinkUrl does not contain 'ddg' information {eventInfo}");
                             }
+                        }
+
+                        if (!string.IsNullOrEmpty(message.JsonResult))
+                        {
+                            // overwrite jsonresult with the dynamic custom questions
+                            message.JsonResult = string.Empty;
+
+                            var json = JsonConvert.SerializeObject(message);
+
+                            JsonNode root = JsonNode.Parse(json);
+
+                            if (root is JsonObject obj && obj["CustomQuestionReponses"] is JsonObject customResponses)
+                            {
+                                foreach (var kvp in customResponses)
+                                {
+                                    obj[kvp.Key] = kvp.Value?.DeepClone();
+                                }
+
+                                obj.Remove("CustomQuestionReponses");
+                            }
+
+                            string updatedJson = root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+
+                            message.JsonResult = updatedJson.Trim();
                         }
 
                         ProcessSubmission(message);

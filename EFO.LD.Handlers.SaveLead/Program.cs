@@ -18,9 +18,9 @@ namespace EFO.LD.Handlers.SaveLead
                 Environment.SetEnvironmentVariable("EfoSettings__EfoSubmissionTable", "develop-efo-EfoSubmissionTable-89KUH4J0IUB2");
                 Environment.SetEnvironmentVariable("EfoSettings__ProcessLeadQueueUrl", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-ProcessLeadQueue-jf49qggUCG03");
                 Environment.SetEnvironmentVariable("EfoSettings__WPQueueUrl", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-WPSubmissionQueue-FWdPIFA756UY");
-                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "ASIAS7BTOPVM3NANNP62");
-                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "lg8u61CIaFXaOLK0wukE7xZdGN0HcJOmKpqqRkW3");
-                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "IQoJb3JpZ2luX2VjEJj//////////wEaCXVzLWVhc3QtMiJHMEUCIARDWts5xRNx5KwM4abQ/T5Eu3gMuZ4bIzM/R041PArKAiEA2/iSAtv5dXGpDAcHCq2HN6CPwdJqsRoPewDQFS/45RMqogMIov//////////ARAAGgwyMDQxMTg4NTA5MDUiDBHgsnsMVdf7R/sDCSr2AiO18SWr5nxLL2Baqw8ZiChGmjFgTrNNULa15vIEG4iV3qiiI7BtAV6PFvH6J5urT421UIKdwM+02WZwV/uwMUfPuJRcxqCrdyfiB/TcsO0XcTCGCj8JpPHI2jS68wpy2vwGZ4Y16zmUhSW6PoWW5x7HIhEqQ8Owey/cCBse0U0WDqzZD5Gjhz0WOghbiWKrbMadhKhqHRH9AKgav1B7hm1lwaHdFJRgxS6kg7qi18bfT20iBCU+szvx+VEGbdxiIvcvKnfSeojGpXVgKcRGhqpqyiwnac5S8tHMPq30cC3AHoFXpnBArKNmoS/cP6Sl6oB2JKFlzg/AG8hLl6hN0r++AjDY1l4u9laX+6wUqd2iXfBKWxZ0Y3KlI6Q8233Dw5Z/pgsBj/SPA1UyeadoVFXiXShSQH78hnbWGHTgib4UBDrnKYu2eXeI9xTF3Q0UyPqRkmyIrOlPmPWSmfUYTmZWSDDeGUkDygm8X96P9U9Kg6V5GPY+MMXOuMMGOqYBbearNWACc2ujenYf4hMCm/QXWyugOQ32bXX17g3nfTmSYWZdaHk2bGHwltjBUHZgq9T2VYesnevGUoBlslXS9jH8z1/JUqWsv21WwxDa7vIGGsMEE9TCMgdfSbo7yMacIgMpj8lWHTIQaxbpC3SpaQbOEHZTziVx9Fhp9JP1iEapkV0rA9nfXNLSHfGQbTXCVmU7Kws3/zzyV8YaA+QBSIpbkHg+qg==");
+                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "ASIAS7BTOPVM4G7TYGSL");
+                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "hXd9X+TyAXQeTzeokyS5gzqtU9Fe7TmInyvMUlQy");
+                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "IQoJb3JpZ2luX2VjEL3//////////wEaCXVzLWVhc3QtMiJIMEYCIQDLtSH8/hcjT7dvkY1Hm5v23MZ8Y1B+jjhYoqIUI6gv2AIhAPASDO01ENMQkk0j+v/fD44OSK0pxbSoDMGAWLSdVrKnKqIDCNb//////////wEQABoMMjA0MTE4ODUwOTA1IgzaAEuj3/laMwyFk7oq9gLHwruShM9J/Uwg5135H6fnm+Q9PGAp0qb5vjOs4VYndXDG0fBhxee/dMhgz5BKoJHgHdfmg6P9teJYMgpGvq2fRI6bEPPtN785O/FBBtHxPU9WtIA2He4Yr+haMb5QDNhE3zUA6gdfCGeFCZn4YV4U5Qfc0Y5974YmdmqTyyUHOOOU1HkiRUACIo04h1PMlvGDqlD0R9yoLnrRK7N3eLrFHr8oZ4crYV2OfoiOHU1KYLiTZbAMLYWZZ9LYJinrPBNPanV64W2NQjlKEJm5QoyPu2KC0gJ/SQrjWurXpMrB4z7w03TRzxJjF/UdmQOOBRyOyecJtm/oipxLb3RBaLx4y5dK1l7i6/CgnZALEllEPS6XNj7TRmkbrNMEgA3kSp2ePkBS+mtqXrR/5qzK0kZPVsrzrvdmEVkDKtqeno9odR74uYizYl6V5vOkyN9KYZPOXd513/+za5fW+CCovY72BfPKSeTkJygCxRu+Ps/EtH/a0uwgQzDw+/jDBjqlARYszqwLeivpHalFuB27dtBv8bvwN1LXHds0DgS4sGybBOCvby46r0bkhhz72kbFPzGAl4AQBHDfCzHP8/L2rta06+gPiloVAB+OP23kDlmx9028mlCjSx5vNSlkUmQF/ah0K7VRKnt5N1/oQNPQOpJu9okKU2YF+zeYdmRWfh8UC4coPdiNruZqG9hNGwNPMRdpTd6FGzy+trQguFRQukaD7WNkcQ==");
 
                 var func = new Function();
                 var evnt = new SQSEvent();
@@ -29,42 +29,42 @@ namespace EFO.LD.Handlers.SaveLead
 
                 var cQs = new Dictionary<string, string>()
                 {
-                    { "cq_response1__c", "Yes" },
-                    { "cq_response3__c", "Dev Test" }
+                    { "cq_response1__c", "yes existing design" },
+                    //{ "cq_response3__c", "Dev Test" }
                 };
 
                 var payload = new EntryResultModel()
                 {
-                    CampaignId = 72370,
-                    Cq1Response = "Yes",
+                    CampaignId = 73289,
+                    Cq1Response = "yes existing design",
                     Cq2Response = "",
-                    Email = "brian.sayre@jpmorgan.com",
+                    Email = "manoj.rajagopalan@martinrea.com",
                     PublisherCreatedDate = DateTime.Now,
-                    FormId = 14718,
+                    FormId = 15299,
                     WorkspaceId = 25,
-                    LinkUrl = "https://theenterpriseguide.com/whitepaper/hris-buyers-guide-6/?ddg=3790ab8030de4788a79dbf9b65360487&frm=14032&utm_source=adestra&utm_medium=email&utm_id=72561&em=$AMF_FIELD_email$&cq2=HRIS_Software",
+                    LinkUrl = "https://softwaretrends.com/whitepaper/revolutionize-your-factory-unlock-intelligent-robotics-with-adaptive-computing/?ddg=751304b8be9c47b98ac2c3f20b558447&frm=15299&utm_source=adestra&utm_medium=email&utm_id=73289&em=$AMF_FIELD_email$&cq1=yes_existing%20design",
                     SecondTouchTimestamp = DateTime.Now,
                     SecondTouchAsset = "",
-                    JsonResult = "{\"WorkspaceId\":25,\"CampaignId\":72370,\"email\":\"brian.sayre@jpmorgan.com\",\"form_id\":14718,\"publisher_created_date__c\":\"2025-07-09T16:34:34.6251995+08:00\",\"asset_downloaded__c\":\"\",\"link_url\":\"https://softwaretrends.com/whitepaper/a-boom-model-for-cyber-resilience/?ddg=8a6b95e84c6347d7a25d1057ada378ba&frm=14718&utm_source=adestra&utm_medium=email&utm_id=72370&em=$AMF_FIELD_email$&cq1=Yes\",\"cq_response1__c\":\"Yes\",\"cq_response2__c\":\"\",\"second_touch_asset__c\":\"\",\"second_touch_timestamp__c\":null,\"CustomQuestionReponses\":{\"cq_response1__c\":\"Yes\",\"cq_response3__c\":\"Dev Test\"},\"JsonResult\":null,\"IsReprocessedLead\":null}",
+                    JsonResult = "{\"WorkspaceId\":25,\"CampaignId\":73289,\"email\":\"manoj.rajagopalan@martinrea.com\",\"form_id\":15299,\"publisher_created_date__c\":\"2025-07-21T21:32:41.1893319+08:00\",\"asset_downloaded__c\":\"\",\"link_url\":\"https://softwaretrends.com/whitepaper/revolutionize-your-factory-unlock-intelligent-robotics-with-adaptive-computing/?ddg=751304b8be9c47b98ac2c3f20b558447&frm=15299&utm_source=adestra&utm_medium=email&utm_id=73289&em=$AMF_FIELD_email$&cq1=yes_existing%20design\",\"cq_response1__c\":\"yes_existing design\",\"cq_response2__c\":\"\",\"second_touch_asset__c\":\"\",\"second_touch_timestamp__c\":null,\"CustomQuestionReponses\":{\"cq_response1__c\":\"yes existing design\"},\"JsonResult\":null,\"IsReprocessedLead\":null}",
                     CustomQuestionReponses = cQs
                     
                 };
 
-                JsonNode root = JsonNode.Parse(payload.JsonResult);
+                //JsonNode root = JsonNode.Parse(payload.JsonResult);
 
-                if (root is JsonObject obj && obj["CustomQuestionReponses"] is JsonObject customResponses)
-                {
-                    foreach (var kvp in customResponses)
-                    {
-                        obj[kvp.Key] = kvp.Value?.DeepClone();
-                    }
+                //if (root is JsonObject obj && obj["CustomQuestionReponses"] is JsonObject customResponses)
+                //{
+                //    foreach (var kvp in customResponses)
+                //    {
+                //        obj[kvp.Key] = kvp.Value?.DeepClone();
+                //    }
 
-                    obj.Remove("CustomQuestionReponses");
-                }
+                //    obj.Remove("CustomQuestionReponses");
+                //}
 
-                string updatedJson = root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+                //string updatedJson = root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
 
-                payload.JsonResult = updatedJson.Trim();
+                //payload.JsonResult = updatedJson.Trim();
 
                 evnt.Records.Add(new SQSMessage
                 {
