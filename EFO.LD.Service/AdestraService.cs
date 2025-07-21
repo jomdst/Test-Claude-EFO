@@ -496,7 +496,9 @@ namespace EFO.LD.Service
             {
                 "cq1",
                 "cq2",
-                "cq3"
+                "cq3",
+                "cq4",
+                "cq5"
             };
 
             do
