@@ -2,6 +2,7 @@
 using EFO.LD.Core.Enums;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
+using EFO.LD.Core.Models.LeadFile;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,5 +20,6 @@ namespace EFO.LD.Core.Interfaces
         Task UpdateStatus(string Id, LeadFileEnum status);
         Task<LeadFileRequestModel> CreateFile(LeadFileRequestModel leadFileRequest);
         Task<FileInfoModel> UpdateLeadFile(LeadFileDownloadModel dto);
+        Task<FileInfoModel> UpdateExtractedLeadFile(UpdateExtractedLabelRequestModel request);
     }
 }
