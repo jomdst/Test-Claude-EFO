@@ -217,7 +217,7 @@ namespace EFO.LD.Handlers.SaveLead
 
             var submissionData = _efoService.GetEfoSubmission(request).GetAwaiter().GetResult();
 
-            if (submissionData == null || (submissionData != null && !(submissionData.IsNotInContactDB ?? false)))
+            if (submissionData == null || submissionData != null)
             {
                 if (submissionData == null)
                 {
