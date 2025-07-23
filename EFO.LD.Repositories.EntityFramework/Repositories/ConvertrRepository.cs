@@ -22,6 +22,9 @@ using System.Text;
 using System.Threading.Tasks;
 using EFO.LD.Core.Constants;
 using Microsoft.SqlServer.Server;
+using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.LeadFile;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace EFO.LD.Repositories.EntityFramework.Repositories
 {
@@ -490,6 +493,35 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             });
 
             return searchResult;
+        }
+
+        public UploadedConvertrFilesDto UpdateUploadedConvertrFileLabel(UpdateUploadedLabelRequestModel request)
+        {
+
+            UploadedConvertrFilesDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                var uploadedFile = ctx.UploadedConvertrFiles
+                                      .AsNoTracking()
+                                      .Where(w => w.Id == request.ID && !w.IsDeleted)
+                                      .FirstOrDefault();
+
+                if (uploadedFile != null)
+                {
+                    uploadedFile.Label = request.Label;
+                    uploadedFile.FillUpdated(uploadedFile.UpdatedBy);
+
+                    ctx.UploadedConvertrFiles.Update(uploadedFile);
+                    ctx.SaveChanges();
+
+                    response = _mapper.Map<UploadedConvertrFilesDto>(uploadedFile);
+                }
+
+
+            });
+
+            return response;
         }
 
         #endregion
