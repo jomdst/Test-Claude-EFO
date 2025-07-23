@@ -13,6 +13,7 @@ using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Models.ContentHub;
 using EFO.LD.Core.Models.Convertr;
 using EFO.LD.Core.Models.ConvertrPublisher;
+using EFO.LD.Core.Models.LeadFile;
 using EFO.LD.Core.Models.UploadedConvertr;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
@@ -463,6 +464,10 @@ namespace EFO.LD.Service
             return response;
         }
 
+        public UploadedConvertrFilesDto UpdateUploadedConvertrFileLabel(UpdateUploadedLabelRequestModel request)
+        {
+            return _convertrRepository.UpdateUploadedConvertrFileLabel(request);
+        }
         #endregion
     }
 }

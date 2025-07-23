@@ -1,5 +1,6 @@
 ﻿using EFO.LD.Core.Dto;
 using EFO.LD.Core.Dto.Base;
+using EFO.LD.Core.Models.LeadFile;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,5 +25,7 @@ namespace EFO.LD.Core.Interfaces
         PaginatedResultDto<UploadedConvertrFileRecordsDto> GetConvertrFileByCampaignIdAndFormIdAndRecordStatus(int campaignId, int formId, int recordStatus, PaginationDto pagination);
 
         PaginatedResultDto<UploadedConvertrFilesDto> GetUploadedConvertrFiles(PaginationDto paginationDto, IEnumerable<FilterCriteriaDto> criteriaDto, IEnumerable<SortColumnDto> sortColumnDto);
+
+        UploadedConvertrFilesDto UpdateUploadedConvertrFileLabel(UpdateUploadedLabelRequestModel request);
     }
 }

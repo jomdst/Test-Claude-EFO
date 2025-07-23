@@ -27,13 +27,15 @@ namespace EFO.LD.API.Controller
     public class LeadFileController : ContentHubControllerBase
     {
         private ILeadFile _leadFileService;
+        private IConvertrService _convertrService;
         private LeadFileSettings _leadFileSettings;
         private AmazonSQSClient _sqsClient;
 
-        public LeadFileController(ILeadFile leadFileService, IHttpContextAccessor httpContextAccessor, LeadFileSettings leadFileSettings) : base(httpContextAccessor)
+        public LeadFileController(ILeadFile leadFileService, IConvertrService convertrService, IHttpContextAccessor httpContextAccessor, LeadFileSettings leadFileSettings) : base(httpContextAccessor)
         {
             _leadFileService = leadFileService;
             _leadFileSettings = leadFileSettings;
+            _convertrService = convertrService;
 
             var region = RegionEndpoint.GetBySystemName(_leadFileSettings.AWSRegion);
 
@@ -174,6 +176,32 @@ namespace EFO.LD.API.Controller
             {
 
                 var response = await _leadFileService.UpdateExtractedLeadFile(request);
+
+                if (response != null)
+                {
+                    return Ok(response);
+                }
+                else
+                {
+                    return BadRequest(response);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
+
+        [HttpPost("updateUploadedConvertrFileLabel")]
+        public IActionResult UpdateUploadedConvertrFileLabel([FromBody] UpdateUploadedLabelRequestModel request)
+        {
+            try
+            {
+
+                var response = _convertrService.UpdateUploadedConvertrFileLabel(request);
 
                 if (response != null)
                 {
