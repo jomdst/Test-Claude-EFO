@@ -15,6 +15,7 @@ using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
+using EFO.LD.Core.Models.LeadFile;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Repositories.DynamoDB.Constants;
@@ -328,6 +329,26 @@ namespace EFO.LD.Repositories.DynamoDB
             }
 
             return queryFilter;
+        }
+
+        public async Task<BaseChangeTrackedResponseModel<LeadFileDownloadDto>> UpdateLeUpdateExtractedLeadFileadFile(UpdateExtractedLabelRequestModel request)
+        {
+
+            var currentEntity = _mapper.Map<LeadFileDownloadEntity>(await GetFormByPk(request.ID));
+
+            if (currentEntity != null)
+            {
+                currentEntity.Label = request.Label;
+                currentEntity.UpdatedOn = DateTime.UtcNow;
+
+                await _dynamoDBContext.SaveAsync(currentEntity, _dbConfig);
+            }
+
+            return new BaseChangeTrackedResponseModel<LeadFileDownloadDto>
+            {
+                Data = _mapper.Map<LeadFileDownloadDto>(await GetFormByPk(currentEntity.PK)),
+                HasChanges = true
+            };
         }
     }
 }

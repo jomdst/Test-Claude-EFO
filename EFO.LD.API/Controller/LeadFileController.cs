@@ -166,5 +166,31 @@ namespace EFO.LD.API.Controller
 
             }
         }
+
+        [HttpPost("updateExtractedLeadFile")]
+        public async Task<IActionResult> updateExtractedLeadFile([FromBody] UpdateExtractedLabelRequestModel request)
+        {
+            try
+            {
+
+                var response = await _leadFileService.UpdateExtractedLeadFile(request);
+
+                if (response != null)
+                {
+                    return Ok(response);
+                }
+                else
+                {
+                    return BadRequest(response);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
     }
 }

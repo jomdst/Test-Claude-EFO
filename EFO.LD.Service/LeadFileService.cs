@@ -11,6 +11,7 @@ using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Models.ContentHub;
+using EFO.LD.Core.Models.LeadFile;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using Newtonsoft.Json;
@@ -189,7 +190,35 @@ namespace EFO.LD.Service
             if (dtoMap != null)
             {
                 var result = await _leadFileDownloadRepository.UpdateLeadFile(dtoMap);
-                
+
+                if (result.Data != null && !result.HasErrors)
+                {
+                    response = new FileInfoModel
+                    {
+                        Id = result.Data.Id,
+                        CampaignId = result.Data.CampaignId,
+                        FormId = result.Data.FormId,
+                        DateInitiated = result.Data.CreatedOn,
+                        ContentType = result.Data.ContentType,
+                        Extension = result.Data.Extension,
+                        FileName = result.Data.FileName,
+                        Status = (LeadFileEnum)result.Data.Status,
+                        Label = result.Data.Label
+                    };
+                }
+            }
+
+            return response;
+        }
+
+        public async Task<FileInfoModel> UpdateExtractedLeadFile(UpdateExtractedLabelRequestModel request)
+        {
+            FileInfoModel response = null;
+
+            if (request != null)
+            {
+                var result = await _leadFileDownloadRepository.UpdateLeUpdateExtractedLeadFileadFile(request);
+
                 if (result.Data != null && !result.HasErrors)
                 {
                     response = new FileInfoModel
