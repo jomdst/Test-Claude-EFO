@@ -2,6 +2,7 @@
 using EFO.LD.Core.Dto.Base;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.ConvertrPublisher;
+using EFO.LD.Core.Models.LeadFile;
 using EFO.LD.Core.Models.UploadedConvertr;
 using System;
 using System.Collections.Generic;
@@ -34,5 +35,7 @@ namespace EFO.LD.Core.Interfaces
         Task<BoolResponseModel> UploadConvertFile(UploadFileRequestModel request);
 
         UploadedConvertrFileListResponseModel GetUploadedConvertrFiles(UploadedConvertrFileListRequestModel request);
+
+        UploadedConvertrFilesDto UpdateUploadedConvertrFileLabel(UpdateUploadedLabelRequestModel request);
     }
 }
