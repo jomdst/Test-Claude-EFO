@@ -129,7 +129,7 @@ namespace EFO.LD.API.Controller
 
                 var ipAddress = Request.Headers["X-Forwarded-For"].FirstOrDefault() ?? HttpContext.Connection.RemoteIpAddress?.ToString();
 
-                Console.WriteLine($"{ipAddress}");
+                Console.WriteLine($"IPA: {ipAddress}");
 
                 var response = await _leadFileService.DownloadFile(request);
 
