@@ -52,6 +52,7 @@ using System.Formats.Asn1;
 using System.Globalization;
 using CsvHelper.Configuration;
 using CsvHelper;
+using EFO.LD.Core.Models.ConvertrLeadUpload;
 
 namespace EFO.LD.Handlers.ConvertrPublisher
 {
@@ -110,6 +111,7 @@ namespace EFO.LD.Handlers.ConvertrPublisher
 
             int successfulLeadsCount = 0;
             int failedLeadsCount = 0;
+            int totalLeadCount = 0;
 
             try
             {
@@ -239,80 +241,37 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                                 continue;
                             }
 
-                            var leadsToUpload = ParseMergedDetailsJson(item);
-
-                            var newFileRecordDto = new UploadedConvertrFileRecordsDto()
+                            var sqsPayload = new ConvertrLeadUploadModel()
                             {
                                 UploadedConvertrFileId = newFile.Id,
-                                CampaignId = newFile.CampaignId,
-                                FormId = newFile.FormId,
                                 Email = item.Email,
-                                JsonResult = JsonConvert.SerializeObject(leadsToUpload),
-                                CreatedBy = message.CreatedByUserId,
-                                UpdatedBy = message.CreatedByUserId
+                                CampaignId = item.CampaignId,
+                                FormId = item.FormId,
+                                CreatedByUserId = message.CreatedByUserId,
+                                Tag = (int)TagEnum.Extracted,
+                                ExtractedLead = item
                             };
 
-                            if (leadsToUpload.Any())
-                            {
-                                Console.WriteLine($"Extracted File - Leads to upload for record {item.Id} - CID[{item.CampaignId}] FormId[{item.FormId}] Email[{item.Email}]");
+                            // send to convertr lead upload queue extracted file lead
 
-                                var result = _convertrGateway.UploadLead(leadsToUpload, item.CampaignId, item.FormId, item.Email);
+                            _efoService.PublishSQSMessage(_efoSettings.ConvertrLeadUploadQueue, JsonConvert.SerializeObject(sqsPayload), $"Convertr Publisher - Extracted File Upload");
 
-                                if (result != null && result.Code != 201)
-                                {
-                                    Console.WriteLine($"Extracted File - Failed to upload leads to convertr. campaignid[{item.CampaignId}], formId[{item.FormId}], email[{item.Email}]");
-                                    Console.WriteLine($"Extracted File - Message: {result.Message}. Data : {JsonConvert.SerializeObject(result.Data)}");
+                            Console.WriteLine($"Successfully published to Convertr lead upload -  CID[{message.CampaignId}] FormId[{message.FormId}] Email[{item.Email}]");
 
-                                    List<ConvertrErrorResponseModel> errors = JsonConvert.DeserializeObject<List<ConvertrErrorResponseModel>>(result.Data.ToString());
-
-                                    var errorRemarks = string.Join(", ", errors.Select(e => $"FieldName: {e.FieldName}, Message: {e.Message}" + (string.IsNullOrEmpty(e.AvailableValues) ? "" : $", AvailableValues: {e.AvailableValues}")));
-
-                                    // Save db for UploadedConvertrFileRecord for Failed Record
-                                    newFileRecordDto.RecordStatus = (int)RecordStatusEnum.Failed;
-                                    newFileRecordDto.Remarks = errorRemarks;
-
-                                    this.UpdateEFORecord(item.CampaignId, item.FormId, item.Email, $"{result.Message}.  Data : {JsonConvert.SerializeObject(result.Data)}", false);
-
-                                    failedLeadsCount++;
-                                    Console.WriteLine($"Extracted File - Failed count: {failedLeadsCount}");
-                                }
-                                else
-                                {
-                                    Console.WriteLine($"Extracted File - Success Uploaded leads to convertr. CID[{item.CampaignId}] FormId[{item.FormId}] Email[{item.Email}]");
-
-                                    // Save db for UploadedConvertrFileRecord for Success Record
-                                    newFileRecordDto.RecordStatus = (int)RecordStatusEnum.Success;
-                                    newFileRecordDto.Remarks = result.Message.ToString();
-
-                                    this.UpdateEFORecord(item.CampaignId, item.FormId, item.Email, "Success", true);
-
-                                    successfulLeadsCount++;
-                                    Console.WriteLine($"Extracted File - Successfully count: {failedLeadsCount}");
-                                }
-
-                                var newFileRecord = _convertrService.AddConvertrFileRecord(newFileRecordDto);
-
-                                if (newFileRecord == null)
-                                {
-                                    Console.WriteLine($"Extracted File - New file record. Failed to add - CID[{item.CampaignId}] FormId[{item.FormId}] Email[{item.Email}]");
-                                    continue;
-                                }
-                                else
-                                {
-                                    Console.WriteLine($"Extracted File - New file record. Successfully added - FileRecord[{newFileRecord.Id}] CID[{newFileRecord.CampaignId}] FormId[{newFileRecord.FormId}] Email[{newFileRecord.Email}]");
-                                }
-                            }
-                            else
-                            {
-                                Console.WriteLine($"Extracted File - No leads to upload for record {item.Id} - CID[{item.CampaignId}] FormId[{item.FormId}] Email[{item.Email}]");
-                                continue;
-                            }
                         }
                         catch (Exception ex)
                         {
                             Console.WriteLine($"Extracted File - Convertr Upload Lead Error CID[{message.CampaignId}] FormId[{message.FormId}] Email[{item.Email}]- {ex.Message.ToString()}");
+
+                            Console.WriteLine($"Send to DLQ - CID[{message.CampaignId}] FormId[{message.FormId}] Email[{item.Email}]");
+                            // Send to DLQ
+                            _efoService.PublishSQSMessage(_efoSettings.ConvertrPublisherDLQ, JsonConvert.SerializeObject(record.Body), "Convertr Publisher DLQ - Extracted File Lead Failed");
+
                             continue;
                         }
+
+                        totalLeadCount++;
+                        Console.WriteLine($"Extracted File - UploadedConvertrFileId[{item.Id}], CID[{item.CampaignId}], FormId[{item.FormId}], totalLeadCount:[{totalLeadCount}]");
                     }
                 }
                 else
@@ -325,82 +284,36 @@ namespace EFO.LD.Handlers.ConvertrPublisher
 
                         try
                         {
-                            if (kvpRecord == null)
-                            {
-                                Console.WriteLine($"Custom File - No merged details for record - CID[{message.CampaignId}], FormID[{message.FormId}] Email[{emailValue.ToString()}]");
-                                continue;
-                            }
-
-                            var leadsToUpload = ParseCustomFileJson(message.CampaignId, message.FormId, kvpRecord);
-
-                            var newFileRecordDto = new UploadedConvertrFileRecordsDto()
+                            var sqsPayload = new ConvertrLeadUploadModel()
                             {
                                 UploadedConvertrFileId = newFile.Id,
                                 CampaignId = newFile.CampaignId,
                                 FormId = newFile.FormId,
                                 Email = emailValue.ToString(),
-                                JsonResult = JsonConvert.SerializeObject(leadsToUpload),
-                                CreatedBy = message.CreatedByUserId,
-                                UpdatedBy = message.CreatedByUserId
+                                CreatedByUserId = message.CreatedByUserId,
+                                Tag = (int)TagEnum.CustomFile,
+                                CustomLead = item
                             };
 
-                            if (leadsToUpload.Any())
-                            {
-                                Console.WriteLine($"Custom File - Leads to upload for record - CID[{message.CampaignId}] FormId[{message.FormId}] Email[{emailValue.ToString()}]");
+                            // send to convertr lead upload queue custom file lead
 
-                                var result = _convertrGateway.UploadLead(leadsToUpload, message.CampaignId, message.FormId, emailValue.ToString());
+                            _efoService.PublishSQSMessage(_efoSettings.ConvertrLeadUploadQueue, JsonConvert.SerializeObject(sqsPayload), $"Convertr Publisher - Custom File Upload");
 
-                                if (result != null && result.Code != 201)
-                                {
-                                    Console.WriteLine($"Custom File - Failed to upload leads to convertr. campaignid[{message.CampaignId}], formId[{message.FormId}], email[{emailValue.ToString()}]");
-                                    Console.WriteLine($"Custom File - Message: {result.Message}. Data : {JsonConvert.SerializeObject(result.Data)}");
-
-                                    List<ConvertrErrorResponseModel> errors = JsonConvert.DeserializeObject<List<ConvertrErrorResponseModel>>(result.Data.ToString());
-
-                                    var errorRemarks = string.Join(", ", errors.Select(e => $"FieldName: {e.FieldName}, Message: {e.Message}" + (string.IsNullOrEmpty(e.AvailableValues) ? "" : $", AvailableValues: {e.AvailableValues}")));
-
-                                    // Save db for UploadedConvertrFileRecord for Failed Record
-                                    newFileRecordDto.RecordStatus = (int)RecordStatusEnum.Failed;
-                                    newFileRecordDto.Remarks = errorRemarks;
-
-                                    failedLeadsCount++;
-                                    Console.WriteLine($"Custom File - Failed count: {failedLeadsCount}");
-                                }
-                                else
-                                {
-                                    Console.WriteLine($"Custom File - Success Uploaded leads to convertr. CID[{message.CampaignId}] FormId[{message.FormId}] Email[{emailValue.ToString()}]");
-
-                                    // Save db for UploadedConvertrFileRecord for Success Record
-                                    newFileRecordDto.RecordStatus = (int)RecordStatusEnum.Success;
-                                    newFileRecordDto.Remarks = result.Message.ToString();
-
-                                    successfulLeadsCount++;
-                                    Console.WriteLine($"Custom File - Successfully count: {failedLeadsCount}");
-                                }
-
-                                var newFileRecord = _convertrService.AddConvertrFileRecord(newFileRecordDto);
-
-                                if (newFileRecord == null)
-                                {
-                                    Console.WriteLine($"Custom File - New file record. Failed to add - CID[{message.CampaignId}] FormId[{message.FormId}] Email[{emailValue.ToString()}]");
-                                    continue;
-                                }
-                                else
-                                {
-                                    Console.WriteLine($"Custom File - New file record. Successfully added - FileRecord[{newFileRecord.Id}] CID[{newFileRecord.CampaignId}] FormId[{newFileRecord.FormId}] Email[{newFileRecord.Email}]");
-                                }
-                            }
-                            else
-                            {
-                                Console.WriteLine($"No leads to upload for record - CID[{message.CampaignId}] FormId[{message.FormId}] Email[{emailValue.ToString()}]");
-                                continue;
-                            }
+                            Console.WriteLine($"Successfully published to Convertr lead upload -  CID[{newFile.CampaignId}] FormId[{newFile.FormId}] Email[{emailValue.ToString()}]");
                         }
                         catch (Exception ex)
                         {
-                            Console.WriteLine($"Convertr Upload Lead Error CID[{message.CampaignId}] FormId[{message.FormId}] Email[{emailValue.ToString()}]- {ex.Message.ToString()}");
+                            Console.WriteLine($"Extracted File - Convertr Upload Lead Error CID[{message.CampaignId}] FormId[{message.FormId}] Email[{emailValue.ToString()}]- {ex.Message.ToString()}");
+
+                            Console.WriteLine($"Send to DLQ - CID[{newFile.CampaignId}] FormId[{newFile.FormId}] Email[{emailValue.ToString()}]");
+                            // Send to DLQ
+                            _efoService.PublishSQSMessage(_efoSettings.ConvertrPublisherDLQ, JsonConvert.SerializeObject(record.Body), "Convertr Publisher DLQ - Custom File Lead Failed");
+                            
                             continue;
                         }
+
+                        totalLeadCount++;
+                        Console.WriteLine($"Custom File - UploadedConvertrFileId[{newFile.Id}], CID[{newFile.CampaignId}], FormId[{newFile.FormId}], totalLeadCount:[{totalLeadCount}]");
                     }
                 }
 
@@ -422,27 +335,27 @@ namespace EFO.LD.Handlers.ConvertrPublisher
 
                 // Send Queue for Process of Successful Leads and Failed Leads
 
-                if (newFile.SuccessfulLeadsCount > 0)
-                {
-                    var successGeneratedFile = new GenerateUploadedConvertrFileModel()
-                    {
-                        UploadedFileId = newFile.Id,
-                        RecordStatus = (int)RecordStatusEnum.Success
-                    };
+                //if (newFile.SuccessfulLeadsCount > 0)
+                //{
+                //    var successGeneratedFile = new GenerateUploadedConvertrFileModel()
+                //    {
+                //        UploadedFileId = newFile.Id,
+                //        RecordStatus = (int)RecordStatusEnum.Success
+                //    };
 
-                    _efoService.PublishSQSMessage(_leadFileSettings.UploadedConvertFileQueue, JsonConvert.SerializeObject(successGeneratedFile), $"Generated successful lead CID[{message.CampaignId}] FormId[{message.FormId}]");
-                }
+                //    _efoService.PublishSQSMessage(_leadFileSettings.UploadedConvertFileQueue, JsonConvert.SerializeObject(successGeneratedFile), $"Generated successful lead CID[{message.CampaignId}] FormId[{message.FormId}]");
+                //}
 
-                if (newFile.FailedLeadsCount > 0)
-                {
-                    var failedGeneratedFile = new GenerateUploadedConvertrFileModel()
-                    {
-                        UploadedFileId = newFile.Id,
-                        RecordStatus = (int)RecordStatusEnum.Failed
-                    };
+                //if (newFile.FailedLeadsCount > 0)
+                //{
+                //    var failedGeneratedFile = new GenerateUploadedConvertrFileModel()
+                //    {
+                //        UploadedFileId = newFile.Id,
+                //        RecordStatus = (int)RecordStatusEnum.Failed
+                //    };
 
-                    _efoService.PublishSQSMessage(_leadFileSettings.UploadedConvertFileQueue, JsonConvert.SerializeObject(failedGeneratedFile), $"Generated failed lead CID[{message.CampaignId}] FormId[{message.FormId}]");
-                }
+                //    _efoService.PublishSQSMessage(_leadFileSettings.UploadedConvertFileQueue, JsonConvert.SerializeObject(failedGeneratedFile), $"Generated failed lead CID[{message.CampaignId}] FormId[{message.FormId}]");
+                //}
 
                 DeleteMessage(record.ReceiptHandle, message);
 
