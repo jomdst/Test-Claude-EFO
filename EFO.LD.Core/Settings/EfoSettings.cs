@@ -47,5 +47,7 @@ namespace EFO.LD.Core.Settings
         public string ConvertrPublisherTokenSecretName { get; set; }
         public string ConvertrPublisherQueue { get; set; }
         public string ConvertrPublisherDLQ { get; set; }
+        public string ConvertrLeadUploadQueue { get; set; }
+        public string ConvertrLeadUploadDLQ { get; set; }
     }
 }
