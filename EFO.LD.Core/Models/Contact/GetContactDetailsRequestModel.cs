@@ -14,5 +14,6 @@ namespace EFO.LD.Core.Models.Contact
         public int CampaignId { get; set; }
         public int FormId { get; set; }
         public string AssetDownload { get; set; }
+        public string Url { get; set; }
     }
 }
