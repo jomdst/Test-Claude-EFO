@@ -2,6 +2,7 @@
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.Contact;
 using EFO.LD.Core.Models.ConvertrPublisher;
 using EFO.LD.Core.Models.SQS;
 using EFO.LD.Core.Models.UploadedConvertr;
@@ -414,6 +415,27 @@ namespace EFO.LD.API.Controller
             try
             {
                 var response = _convertrService.GetUploadedConvertrFiles(request);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
+
+        [HttpPost("getContactDetails")]
+        public IActionResult GetContactDetails([FromBody] GetContactDetailsRequestModel request)
+        {
+            try
+            {
+                request.IPAddress = Request.Headers["X-Forwarded-For"].FirstOrDefault() ?? HttpContext.Connection.RemoteIpAddress?.ToString();
+
+                Console.WriteLine($"IPA: {request.IPAddress}");
+
+                var response = _efoService.GetContactDetails(request);
 
                 return Ok(response);
             }

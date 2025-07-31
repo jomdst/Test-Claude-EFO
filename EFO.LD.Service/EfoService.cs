@@ -21,6 +21,7 @@ using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
+using EFO.LD.Core.Models.Contact;
 using EFO.LD.Core.Models.SQS;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
@@ -1013,6 +1014,22 @@ namespace EFO.LD.Service
             }
 
             return string.Empty;
+        }
+
+        public BoolResponseModel GetContactDetails(GetContactDetailsRequestModel request)
+        {
+            var response = new BoolResponseModel();
+
+            var errorList = new List<string>();
+
+
+            if (errorList.Any())
+            {
+                response.Errors = errorList;
+                response.Data.Success = false;
+            }
+
+            return response;
         }
     }
 }
