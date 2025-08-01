@@ -64,9 +64,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                 var foundDetails = ctx.LeadDownloadDetails
                                       .AsNoTracking()
                                       .Where(w => 
-                                             w.CampaignId == dto.CampaignId && 
-                                             w.FormId == dto.FormId && 
-                                             w.SiteId == dto.SiteId &&
+                                             w.Id == dto.Id &&
                                              !w.IsDeleted)
                                       .FirstOrDefault();
 
