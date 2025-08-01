@@ -5,6 +5,7 @@ using EFO.LD.Core.Dto;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Models.Contact;
+using EFO.LD.Core.Models.LeadDownloadedDetails;
 using EFO.LD.Core.Models.SQS;
 using Newtonsoft.Json.Linq;
 
@@ -49,6 +50,6 @@ namespace EFO.LD.Core.Interfaces
 
         string GetWhitepaperTitle(int campaignId, int whitepaperId, int siteId);
 
-        BoolResponseModel GetContactDetails(GetContactDetailsRequestModel request);
+        BoolResponseModel AddLeadDownloadedDetail(LeadDownloadedRequestModel request);
     }
 }

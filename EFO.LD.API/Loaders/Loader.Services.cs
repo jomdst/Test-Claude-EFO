@@ -75,6 +75,7 @@ namespace EFO.LD.API.Loaders
             services.AddScoped<ILeadReprocessingRepository, LeadReprocessingRepository>();
             services.AddScoped<IReprocessLeadsRepository, ReprocessLeadsRepository>();
             services.AddScoped<IConvertrRepository, ConvertrRepository>();
+            services.AddScoped<ILeadDownloadedDetailRepository, LeadDownloadedDetailRepository>();
 
             // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();

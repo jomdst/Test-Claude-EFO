@@ -4,6 +4,7 @@ using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Contact;
 using EFO.LD.Core.Models.ConvertrPublisher;
+using EFO.LD.Core.Models.LeadDownloadedDetails;
 using EFO.LD.Core.Models.SQS;
 using EFO.LD.Core.Models.UploadedConvertr;
 using EFO.LD.Service;
@@ -426,8 +427,8 @@ namespace EFO.LD.API.Controller
             }
         }
 
-        [HttpPost("getContactDetails")]
-        public IActionResult GetContactDetails([FromBody] GetContactDetailsRequestModel request)
+        [HttpPost("addLeadDownloadedDetail")]
+        public IActionResult AddLeadDownloadedDetail([FromBody] LeadDownloadedRequestModel request)
         {
             try
             {
@@ -435,7 +436,7 @@ namespace EFO.LD.API.Controller
 
                 Console.WriteLine($"IPA: {request.IPAddress}");
 
-                var response = _efoService.GetContactDetails(request);
+                var response = _efoService.AddLeadDownloadedDetail(request);
 
                 return Ok(response);
             }

@@ -55,6 +55,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scripts", "Scripts", "{D856
 		Database\Scripts\CH-485_UploadedConvertrFileRecords.sql = Database\Scripts\CH-485_UploadedConvertrFileRecords.sql
 		Database\Scripts\CH-485_UploadedConvertrFiles.sql = Database\Scripts\CH-485_UploadedConvertrFiles.sql
 		Database\Scripts\LeadsListCrawler.sql = Database\Scripts\LeadsListCrawler.sql
+		Database\Scripts\CH-678_LeadDownloadDetails.sql = Database\Scripts\CH-678_LeadDownloadDetails.sql
 		Database\Scripts\ReprocessLeads.sql = Database\Scripts\ReprocessLeads.sql
 	EndProjectSection
 EndProject
