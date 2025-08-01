@@ -1038,7 +1038,7 @@ namespace EFO.LD.Service
 
             if (!string.IsNullOrWhiteSpace(request.Url))
             {
-                var siteSettings = _siteListSettings.Sites.Where(x => x.SiteUrl.Contains(request.Url, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
+                var siteSettings = _siteListSettings.Sites.Where(x => request.Url.Contains(x.SiteUrl, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
 
                 var dtoMap = new LeadDownloadDetailsDto();
 
@@ -1049,7 +1049,6 @@ namespace EFO.LD.Service
                 else
                 {
                     Console.WriteLine($"No CampaignId in the url");
-                    errorList.Add($"No CampaignId in the url");
                 }
 
                 if (request.Url.ToLower().Contains("frm="))
@@ -1059,7 +1058,6 @@ namespace EFO.LD.Service
                 else
                 {
                     Console.WriteLine($"No FormId in the url");
-                    errorList.Add($"No FormId in the url");
                 }
 
                 if (request.Url.ToLower().Contains("em="))
@@ -1069,7 +1067,6 @@ namespace EFO.LD.Service
                 else
                 {
                     Console.WriteLine($"No Email in the url");
-                    errorList.Add($"No Email in the url");
                 }
 
                 // Get AssetDownloaded  (whitepaper title) from Jerome's module
@@ -1109,6 +1106,7 @@ namespace EFO.LD.Service
                 dtoMap.SiteName = siteSettings.SiteName;
                 dtoMap.IPAddress = request.IPAddress;
                 dtoMap.DateDownloaded = DateTime.UtcNow;
+                dtoMap.Url = request.Url;
 
                 var addDetail = _leadDownloadedDetailRepository.AddLeadDownloaded(dtoMap);
 
@@ -1120,7 +1118,6 @@ namespace EFO.LD.Service
                 {
                     errorList.Add($"Error adding lead downloaded details");
                 }
-
             }
             else
             {

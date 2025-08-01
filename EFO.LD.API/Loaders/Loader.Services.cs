@@ -53,6 +53,10 @@ namespace EFO.LD.API.Loaders
                 SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
             );
 
+            services.AddSingleton<ICmsSiteListSettings>((srv) =>
+                SecretManagerHelper.GetAwsSecret<CmsSiteListSettings>(efoSettings.SiteSettingsSecretName).GetAwaiter().GetResult()
+            );
+
             services.AddSingleton<LeadFileSettings>((srv) =>
               ConfigurationFactory.GetConfig<LeadFileSettings>("LeadFileSettings")
             );
