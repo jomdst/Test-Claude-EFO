@@ -14,9 +14,9 @@ namespace EFO.LD.API
         {
             /* Local Config
              */
-            string accessKey = "ASIAS7BTOPVM24BXNVVP";
-            string secretKey = "Paaya+3nBzz1QqJXopEa9qbVk/o7pODcCnxRFkY/";
-            string sessionKey = "IQoJb3JpZ2luX2VjEMj//////////wEaCXVzLWVhc3QtMiJHMEUCIQC4zDWXElb/onfF4LUq+DIvh6kHKzXoxwiCdXNiUwiB4QIgWHi5CGLjhI8S/xD3HrWhFg2Uh1KWEljgxTmYqnhymHoqogMIsf//////////ARAAGgwyMDQxMTg4NTA5MDUiDPXe+728CkAs865Oryr2ApUkcmNHe2rht0HMNVQhRk94ZNVYSlulGGta7ciH+/+EPgZh0KzoqiKOr9E3KYwcJg2qKtAbDe/godrhrkraxD2nsr1bEckgRJn6O3vRYvkU5/eCLJbrBBcptEl2unXV535j2ksiNkw9U+Z6DYoxJTPL27MlGRYaum/RIPRO6kDctnVzde0ENbzZJ0N0ryCodiTKqI3gKSH0Ua56rWs0lv6qB+v+4NuoXpHH9jJOqsAC7vUs8+UAfj2Q8nfBba++iZjW4EvfEHkQoBmaL/XhkeMoc9PkBKz8KhXq1+zxdjwGSNrijjQxCv1a84acruvF9yPgLY9GYOeeMaHhpPPthJ/qC9Qcx+x0l1a1YhrwC95dz2gFNsInwwabLvfIgkmNKxacpQoHvAVlduLO3iE5Kd0MoTTXKgq1Hsqofx+/ltOmTY/1Fk1shCEht3BZ7J9DNEJORCuYVyE5GQCWHCqZ0JpAK2cJ2eplJyTY5bdgHJ8Q1N0PHoKsMLfJ0sIGOqYBvzI6AUGGZkH8XnbVdg2b+S7aKm+FxBiDyEK8iyvraXniyuLMAMduUlMgSXJIYUdP5Odtq/swgdJ89yljviMPdA83O7DKzwmEGdKM9zJRzDoP/4huNszMDBawBR011KbeqIMubtcfs9UjPfcWf50ygh57bLZ5CkNgeTgTexy3e8PveqBIeAJsiD7aeigz1lJKLAl8ymLMlTXxJTUz76UMJy8tsqjRdg==";
+            string accessKey = "ASIAS7BTOPVM76557IPJ";
+            string secretKey = "q97Prik7mpfn8jMAfSp45tDgnY9IXESU/XGPyFn2";
+            string sessionKey = "IQoJb3JpZ2luX2VjEMH//////////wEaCXVzLWVhc3QtMiJGMEQCIAmJxlphF5+OOoISFW6WPoByXEyoq9a1aLkpsdg8KDBAAiAC8CdXpneW7kpOmnz1prhoHknXCbbba64AU1PjA/fVeSqiAwjq//////////8BEAAaDDIwNDExODg1MDkwNSIM3+UaSkuZbmrf9obiKvYCNe4ki4j2ALqGjYqm6bDJ0cRR27nGfmoO3SsmXKyEK0XzXJ0arAtv7TtByGwWX0FexM45NjyIiisIQH3i2EdizE3UtXEMG10nyp3V9OCbGxJL1QNZRI9BZR3cr9sqldXtFo3GG+KVG0Xirvz2ez4/CMW6WL2LX7iyx6vi3QNa1Ll30YccWSq+fhEh4MyIeBvPjQnoDvLseHFcHB1brZ+sdMxvA62Mif5/tbj9x8XSGNntfb6jg+JzAi7jR0IhThbNhLQCmAmHcjne6B/uECrKtEVuV41ta/oCBnNNSDMPhGtX48pXgBXZ/WKDflDCxHnW/dkAIJC5xyTu8CTCjV6OmU9i9aXZWCyg+r0fLUHss+slPCS+Lcf0q84XNEmrzP6/sbe5JqjURScO4gFfO2M6DW7wYwG+0H8RZaR6KhUEfvrh2ANw+5iBkvIvsBBRyu3iz3V9aSnxlLi3XFB5I83roPGxCnfMbeFqLOKfiAETRHonq7jMcTIwivmxxAY6pwG7ATV2E3HJUkJK25FamacdB5XMY7viLCyf39uxLLVFOQH0hCs1G/cjl3utIM2qJY/15aTD7PyCmFFOOCt8YW2HlTmMU43mbqpd+w+aTllPBII8tQxwYNwELOmVuP18f9C0omZc1LSZoiMSuKDA1Nzpvg3qavDOSQGAl5oobMxKwe8zQxOfI0fRHquRWA3F7omBsXSOjWjFn7WVRqDI++HdlUzrVEpE1g==";
 
             Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "DEVELOP");
             Environment.SetEnvironmentVariable("EfoSettings__EfoSubmissionTable", "develop-efo-EfoSubmissionTable-89KUH4J0IUB2");
@@ -33,6 +33,12 @@ namespace EFO.LD.API
             Environment.SetEnvironmentVariable("S3Settings__AWSAccessKey", accessKey);
             Environment.SetEnvironmentVariable("S3Settings__AWSSecretKey", secretKey);
             Environment.SetEnvironmentVariable("S3Settings__AWSSessionToken", sessionKey);
+
+            Environment.SetEnvironmentVariable("LeadFileSettings__UploadedConvertFileDLQ", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-UploadedConvertFileDLQ-uEb5MROuBbpd");
+            Environment.SetEnvironmentVariable("LeadFileSettings__UploadedConvertFileQueue", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-UploadedConvertFileQueue-rCJL8YwRwZSf");
+            Environment.SetEnvironmentVariable("EfoSettings__ConvertrPublisherDLQ", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-ConvertrPublisherDLQ-9perg80y40TI");
+            Environment.SetEnvironmentVariable("EfoSettings__ConvertrPublisherQueue", "https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-ConvertrPublisherQueue-yRZqBrgYH4Ap");
+
             //*/
 
             CreateHostBuilder(args).Build().Run();

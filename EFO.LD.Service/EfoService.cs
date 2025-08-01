@@ -3,8 +3,11 @@ using System.Collections.Generic;
 using System.Data.Entity.Core.Common.CommandTrees.ExpressionBuilder;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using System.Web;
 using Amazon;
 using Amazon.EventBridge;
 using Amazon.EventBridge.Model;
@@ -21,13 +24,19 @@ using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
+using EFO.LD.Core.Models.Contact;
+using EFO.LD.Core.Models.LeadDownloadedDetails;
 using EFO.LD.Core.Models.SQS;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
+using EFO.LD.Gateways.ContentHub;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
+using EFO.LD.Repositories.EntityFramework.Repositories;
+using Microsoft.AspNetCore.Http;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using PostmarkDotNet.Model;
 using Row = DocumentFormat.OpenXml.Spreadsheet.Row;
 
 namespace EFO.LD.Service
@@ -43,6 +52,8 @@ namespace EFO.LD.Service
         private readonly IEfoSubmissionRepository _efoSubmissionRepository;
         private readonly ISQSPublisher _sqsPublisher;
         private readonly IAdestraRepository _adestraRepository;
+        private readonly ILeadDownloadedDetailRepository _leadDownloadedDetailRepository;
+        private readonly IContentHubGateway _contentHubGateway;
 
         public EfoService(
             EfoSettings efoSettings,
@@ -52,7 +63,9 @@ namespace EFO.LD.Service
             IConvertrGateway convertrGateway,
             IEfoSubmissionRepository efoSubmissionRepository,
             ISQSPublisher sqsPublisher,
-            IAdestraRepository adestraRepository)
+            IAdestraRepository adestraRepository,
+            ILeadDownloadedDetailRepository leadDownloadedDetailRepository,
+            IContentHubGateway contentHubGateway)
         {
             _mapper = mapper;
             _efoSettings = efoSettings;
@@ -62,6 +75,8 @@ namespace EFO.LD.Service
             _efoSubmissionRepository = efoSubmissionRepository;
             _sqsPublisher = sqsPublisher;
             _adestraRepository = adestraRepository;
+            _leadDownloadedDetailRepository = leadDownloadedDetailRepository;
+            _contentHubGateway = contentHubGateway;
 
             var region = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);
 
@@ -1013,6 +1028,109 @@ namespace EFO.LD.Service
             }
 
             return string.Empty;
+        }
+
+        public BoolResponseModel AddLeadDownloadedDetail (LeadDownloadedRequestModel request)
+        {
+            var response = new BoolResponseModel();
+
+            var errorList = new List<string>();
+
+            if (!string.IsNullOrWhiteSpace(request.Url))
+            {
+                var siteSettings = _siteListSettings.Sites.Where(x => request.Url.Contains(x.SiteUrl, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
+
+                var dtoMap = new LeadDownloadDetailsDto();
+
+                if (request.Url.ToLower().Contains("utm_id"))
+                {
+                    dtoMap.CampaignId = Int32.Parse(HttpUtility.ParseQueryString(request.Url).Get("utm_id"));
+                }
+                else
+                {
+                    Console.WriteLine($"No CampaignId in the url");
+                }
+
+                if (request.Url.ToLower().Contains("frm="))
+                {
+                    dtoMap.FormId = Int32.Parse(HttpUtility.ParseQueryString(request.Url).Get("frm"));
+                }
+                else
+                {
+                    Console.WriteLine($"No FormId in the url");
+                }
+
+                if (request.Url.ToLower().Contains("em="))
+                {
+                    dtoMap.Email = HttpUtility.ParseQueryString(request.Url).Get("em");
+                }
+                else
+                {
+                    Console.WriteLine($"No Email in the url");
+                }
+
+                // Get AssetDownloaded  (whitepaper title) from Jerome's module
+                if (request.Url.Contains("ddg"))
+                {
+                    var ddgId = HttpUtility.ParseQueryString(new Uri(request.Url).Query).Get("ddg");
+                    LogUtils.LogInfo($"ddg: {ddgId}");
+
+                    if (!string.IsNullOrEmpty(ddgId))
+                    {
+                        var formData = _contentHubGateway.GetForm(ddgId);
+
+                        if (formData?.Data != null)
+                        {
+                            LogUtils.LogInfo($"FormData: [{JsonConvert.SerializeObject(formData.Data)}]");
+
+                            dtoMap.AssetDownloaded = this.GetWhitepaperTitle(formData.Data.CampaignId, formData.Data.WhitePaperId, formData.Data.SiteId);
+
+                            LogUtils.LogInfo($"AssetDownloaded: {dtoMap.AssetDownloaded}");
+                        }
+                        else
+                        {
+                            LogUtils.LogERROR($"Unable to retrieve FormId [{ddgId}]");
+                        }
+                    }
+                    else
+                    {
+                        LogUtils.LogERROR($"Url 'ddg' field is empty");
+                    }
+                }
+                else
+                {
+                    LogUtils.LogERROR($"Url does not contain 'ddg' information");
+                }
+
+                dtoMap.SiteId = siteSettings.Id;
+                dtoMap.SiteName = siteSettings.SiteName;
+                dtoMap.IPAddress = request.IPAddress;
+                dtoMap.DateDownloaded = DateTime.UtcNow;
+                dtoMap.Url = request.Url;
+
+                var addDetail = _leadDownloadedDetailRepository.AddLeadDownloaded(dtoMap);
+
+                if (addDetail != null)
+                {
+                    response.Data.Success = true;
+                }
+                else
+                {
+                    errorList.Add($"Error adding lead downloaded details");
+                }
+            }
+            else
+            {
+                errorList.Add($"Badrequest null request model.");
+            }
+
+            if (errorList.Any())
+            {
+                response.Errors = errorList;
+                response.Data.Success = false;
+            }
+
+            return response;
         }
     }
 }
