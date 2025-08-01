@@ -4,6 +4,7 @@ using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Adestra;
 using EFO.LD.Gateways.Contact;
+using EFO.LD.Gateways.ContentHub;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Repositories.DynamoDB;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
@@ -82,6 +83,7 @@ namespace EFO.LD.API.Loaders
             services.AddScoped<IConvertrGateway, ConvertrGateway>();
             services.AddScoped<IWordPressGateway, WordPressGateway>();
             services.AddScoped<IAdestraGateway, AdestraGateway>();
+            services.AddScoped<IContentHubGateway, ContentHubGateway>();
 
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
         }

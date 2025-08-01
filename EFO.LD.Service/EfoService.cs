@@ -29,12 +29,14 @@ using EFO.LD.Core.Models.LeadDownloadedDetails;
 using EFO.LD.Core.Models.SQS;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
+using EFO.LD.Gateways.ContentHub;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
 using EFO.LD.Repositories.EntityFramework.Repositories;
 using Microsoft.AspNetCore.Http;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using PostmarkDotNet.Model;
 using Row = DocumentFormat.OpenXml.Spreadsheet.Row;
 
 namespace EFO.LD.Service
@@ -51,6 +53,7 @@ namespace EFO.LD.Service
         private readonly ISQSPublisher _sqsPublisher;
         private readonly IAdestraRepository _adestraRepository;
         private readonly ILeadDownloadedDetailRepository _leadDownloadedDetailRepository;
+        private readonly IContentHubGateway _contentHubGateway;
 
         public EfoService(
             EfoSettings efoSettings,
@@ -61,7 +64,8 @@ namespace EFO.LD.Service
             IEfoSubmissionRepository efoSubmissionRepository,
             ISQSPublisher sqsPublisher,
             IAdestraRepository adestraRepository,
-            ILeadDownloadedDetailRepository leadDownloadedDetailRepository)
+            ILeadDownloadedDetailRepository leadDownloadedDetailRepository,
+            IContentHubGateway contentHubGateway)
         {
             _mapper = mapper;
             _efoSettings = efoSettings;
@@ -72,6 +76,7 @@ namespace EFO.LD.Service
             _sqsPublisher = sqsPublisher;
             _adestraRepository = adestraRepository;
             _leadDownloadedDetailRepository = leadDownloadedDetailRepository;
+            _contentHubGateway = contentHubGateway;
 
             var region = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);
 
@@ -1067,11 +1072,43 @@ namespace EFO.LD.Service
                     errorList.Add($"No Email in the url");
                 }
 
+                // Get AssetDownloaded  (whitepaper title) from Jerome's module
+                if (request.Url.Contains("ddg"))
+                {
+                    var ddgId = HttpUtility.ParseQueryString(new Uri(request.Url).Query).Get("ddg");
+                    LogUtils.LogInfo($"ddg: {ddgId}");
+
+                    if (!string.IsNullOrEmpty(ddgId))
+                    {
+                        var formData = _contentHubGateway.GetForm(ddgId);
+
+                        if (formData?.Data != null)
+                        {
+                            LogUtils.LogInfo($"FormData: [{JsonConvert.SerializeObject(formData.Data)}]");
+
+                            dtoMap.AssetDownloaded = this.GetWhitepaperTitle(formData.Data.CampaignId, formData.Data.WhitePaperId, formData.Data.SiteId);
+
+                            LogUtils.LogInfo($"AssetDownloaded: {dtoMap.AssetDownloaded}");
+                        }
+                        else
+                        {
+                            LogUtils.LogERROR($"Unable to retrieve FormId [{ddgId}]");
+                        }
+                    }
+                    else
+                    {
+                        LogUtils.LogERROR($"Url 'ddg' field is empty");
+                    }
+                }
+                else
+                {
+                    LogUtils.LogERROR($"Url does not contain 'ddg' information");
+                }
+
                 dtoMap.SiteId = siteSettings.Id;
                 dtoMap.SiteName = siteSettings.SiteName;
                 dtoMap.IPAddress = request.IPAddress;
                 dtoMap.DateDownloaded = DateTime.UtcNow;
-                dtoMap.AssetDownloaded = string.Empty;
 
                 var addDetail = _leadDownloadedDetailRepository.AddLeadDownloaded(dtoMap);
 
