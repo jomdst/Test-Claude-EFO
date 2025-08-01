@@ -395,7 +395,10 @@ namespace EFO.LD.Handlers.ConvertrLeadUpload
                     }
                 });
             }
-
+            else
+            {
+                Console.WriteLine($"No Convertr Campaign Fields CID[{campaignId}] FormID[{formId}]");
+            }
             return leadsToUploadDictionary;
         }
 

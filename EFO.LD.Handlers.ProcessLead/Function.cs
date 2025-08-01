@@ -7,6 +7,7 @@ using EFO.LD.Core.Settings;
 using EFO.LD.Core.Transformation;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Contact;
+using EFO.LD.Gateways.ContentHub;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.DynamoDB;
@@ -76,10 +77,12 @@ namespace EFO.LD.Handlers.ProcessLead
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
             services.AddScoped<IAdestraRepository, AdestraRepository>();
             services.AddScoped<ICampaignRepository, CampaignRepository>();
+            services.AddScoped<ILeadDownloadedDetailRepository, LeadDownloadedDetailRepository>();
 
             // Gateways
             services.AddScoped<IWordPressGateway, WordPressGateway>();
             services.AddScoped<IConvertrGateway, ConvertrGateway>();
+            services.AddScoped<IContentHubGateway, ContentHubGateway>();
         }
 
         public void FunctionHandler(SQSEvent evnt, ILambdaContext context)

@@ -14,9 +14,9 @@ namespace EFO.LD.API
         {
             /* Local Config
              */
-            string accessKey = "ASIAS7BTOPVMVXEIVHGZ";
-            string secretKey = "RPszW7B39DpqN165vZKqLaSkvKbNFH3yo3QZm+At";
-            string sessionKey = "IQoJb3JpZ2luX2VjEH0aCXVzLWVhc3QtMiJFMEMCIG2f38Gtjs3LqUpJ/09yRacLvdeEwPYFHfMGozNtxENXAh8/GC5IBjqPTaTNGu2p8fLg+2psybMwHS0CtwABjmD7KqIDCKb//////////wEQABoMMjA0MTE4ODUwOTA1IgzFdXVtnVDhLWuyIiAq9gJKVa0yjz3+klpEC/uMf+3zjS0t6bQ/L9JUggWuzqc03eSg0wTcj0W6Xla8zUXNIre2cVMzVk21fXZa36CwLMg+lTxoLs8w3qolBLjt5Zf/x9tLcxy5ERDTXKMjx90lGh9aWryViVvbDhHaV2X9bvUZTP0C7raA4ckBokThRr+r8JgNh/52luMa3Wq0g4V2yTeWeYpHN9SKDgnZXIv0/7Mr32pu+P9dlBiCFz148N/snDV34d5iR7yBvIMW9qS46YzYy9Td2RZkuRzfqXzXeBxdYL1J6yB8JFgq5LUXuaKOIgxAcf58UeqzOXbtbs1PWKCwR50DwKyNhRZUCZ6AYWD4Ykuk7vAnlC52j1k2Nkrpg3MNNYQWc3ArV/wS/paDb+qCAKbMYhhAnsiAHCPGfX5WoQ48Axmz50S8/gaLwn4qjZKCwoepPDFAHi+ke+tBPW3+nszPAJ95r2IuXor+LW2Y+sBuTwCVOWC6w+GosCzsawROlrOEhDCIgaPEBjqoAQDcS7U7XoLZhoP6NhpGVo+LYBNf8Z1dyi+NrB0M+sS42pK0K9fHG0HxJYBJIaq2OpvzTB2Q47OlSCZR/3iaIpvAWsfixepDCiI4ouTdKPA8Kae4MzH1GzvWmIk0J8vfdIU0sXBuvH9NEg28qwXyS/7TE7Dt8w344HvszwIqg9+GeBE0/j5zxftm9f8s9yOeq84a78GFCzq7V2jtDhTT7aZhgar1A/s1hg==";
+            string accessKey = "ASIAS7BTOPVM76557IPJ";
+            string secretKey = "q97Prik7mpfn8jMAfSp45tDgnY9IXESU/XGPyFn2";
+            string sessionKey = "IQoJb3JpZ2luX2VjEMH//////////wEaCXVzLWVhc3QtMiJGMEQCIAmJxlphF5+OOoISFW6WPoByXEyoq9a1aLkpsdg8KDBAAiAC8CdXpneW7kpOmnz1prhoHknXCbbba64AU1PjA/fVeSqiAwjq//////////8BEAAaDDIwNDExODg1MDkwNSIM3+UaSkuZbmrf9obiKvYCNe4ki4j2ALqGjYqm6bDJ0cRR27nGfmoO3SsmXKyEK0XzXJ0arAtv7TtByGwWX0FexM45NjyIiisIQH3i2EdizE3UtXEMG10nyp3V9OCbGxJL1QNZRI9BZR3cr9sqldXtFo3GG+KVG0Xirvz2ez4/CMW6WL2LX7iyx6vi3QNa1Ll30YccWSq+fhEh4MyIeBvPjQnoDvLseHFcHB1brZ+sdMxvA62Mif5/tbj9x8XSGNntfb6jg+JzAi7jR0IhThbNhLQCmAmHcjne6B/uECrKtEVuV41ta/oCBnNNSDMPhGtX48pXgBXZ/WKDflDCxHnW/dkAIJC5xyTu8CTCjV6OmU9i9aXZWCyg+r0fLUHss+slPCS+Lcf0q84XNEmrzP6/sbe5JqjURScO4gFfO2M6DW7wYwG+0H8RZaR6KhUEfvrh2ANw+5iBkvIvsBBRyu3iz3V9aSnxlLi3XFB5I83roPGxCnfMbeFqLOKfiAETRHonq7jMcTIwivmxxAY6pwG7ATV2E3HJUkJK25FamacdB5XMY7viLCyf39uxLLVFOQH0hCs1G/cjl3utIM2qJY/15aTD7PyCmFFOOCt8YW2HlTmMU43mbqpd+w+aTllPBII8tQxwYNwELOmVuP18f9C0omZc1LSZoiMSuKDA1Nzpvg3qavDOSQGAl5oobMxKwe8zQxOfI0fRHquRWA3F7omBsXSOjWjFn7WVRqDI++HdlUzrVEpE1g==";
 
             Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "DEVELOP");
             Environment.SetEnvironmentVariable("EfoSettings__EfoSubmissionTable", "develop-efo-EfoSubmissionTable-89KUH4J0IUB2");

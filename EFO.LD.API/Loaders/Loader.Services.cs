@@ -4,6 +4,7 @@ using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Adestra;
 using EFO.LD.Gateways.Contact;
+using EFO.LD.Gateways.ContentHub;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Repositories.DynamoDB;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
@@ -52,6 +53,10 @@ namespace EFO.LD.API.Loaders
                 SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
             );
 
+            services.AddSingleton<ICmsSiteListSettings>((srv) =>
+                SecretManagerHelper.GetAwsSecret<CmsSiteListSettings>(efoSettings.SiteSettingsSecretName).GetAwaiter().GetResult()
+            );
+
             services.AddSingleton<LeadFileSettings>((srv) =>
               ConfigurationFactory.GetConfig<LeadFileSettings>("LeadFileSettings")
             );
@@ -75,12 +80,14 @@ namespace EFO.LD.API.Loaders
             services.AddScoped<ILeadReprocessingRepository, LeadReprocessingRepository>();
             services.AddScoped<IReprocessLeadsRepository, ReprocessLeadsRepository>();
             services.AddScoped<IConvertrRepository, ConvertrRepository>();
+            services.AddScoped<ILeadDownloadedDetailRepository, LeadDownloadedDetailRepository>();
 
             // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();
             services.AddScoped<IConvertrGateway, ConvertrGateway>();
             services.AddScoped<IWordPressGateway, WordPressGateway>();
             services.AddScoped<IAdestraGateway, AdestraGateway>();
+            services.AddScoped<IContentHubGateway, ContentHubGateway>();
 
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
         }
