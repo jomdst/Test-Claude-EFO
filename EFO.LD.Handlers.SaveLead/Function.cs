@@ -82,6 +82,7 @@ namespace EFO.LD.Handlers.SaveLead
             services.AddScoped<IAdestraRepository, AdestraRepository>();
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
             services.AddScoped<ICampaignRepository, CampaignRepository>();
+            services.AddScoped<ILeadDownloadedDetailRepository, LeadDownloadedDetailRepository>();
 
             // Gateways
             services.AddScoped<IAdestraGateway, AdestraGateway>();

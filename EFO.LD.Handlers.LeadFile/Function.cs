@@ -7,6 +7,7 @@ using EFO.LD.Core.Settings;
 using EFO.LD.Core.Transformation;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Contact;
+using EFO.LD.Gateways.ContentHub;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.DynamoDB;
@@ -87,10 +88,12 @@ namespace EFO.LD.Handlers.LeadFile
             services.AddScoped<IFileRepository, S3Repository>();
             services.AddScoped<ILeadFileDownloadRepository, LeadFileDownloadRepository>();
             services.AddScoped<IAdestraRepository, AdestraRepository>();
+            services.AddScoped<ILeadDownloadedDetailRepository, LeadDownloadedDetailRepository>();
 
             // Gateways
             services.AddScoped<IConvertrGateway, ConvertrGateway>();
             services.AddScoped<IWordPressGateway, WordPressGateway>();
+            services.AddScoped<IContentHubGateway, ContentHubGateway>();
 
         }
 

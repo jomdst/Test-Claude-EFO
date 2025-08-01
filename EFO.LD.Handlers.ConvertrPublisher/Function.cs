@@ -8,6 +8,7 @@ using EFO.LD.Core.Settings;
 using EFO.LD.Core.Transformation;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Adestra;
+using EFO.LD.Gateways.ContentHub;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.DynamoDB;
@@ -88,11 +89,13 @@ namespace EFO.LD.Handlers.ConvertrPublisher
             services.AddScoped<IAdestraRepository, AdestraRepository>();
             services.AddScoped<IConvertrRepository, ConvertrRepository>();
             services.AddScoped<IFileRepository, S3Repository>();
+            services.AddScoped<ILeadDownloadedDetailRepository, LeadDownloadedDetailRepository>();
 
             // Gateways
             services.AddScoped<IAdestraGateway, AdestraGateway>();
             services.AddScoped<IWordPressGateway, WordPressGateway>();
             services.AddScoped<IConvertrGateway, ConvertrGateway>();
+            services.AddScoped<IContentHubGateway, ContentHubGateway>();
         }
 
         public void FunctionHandler(SQSEvent evnt, ILambdaContext context)
