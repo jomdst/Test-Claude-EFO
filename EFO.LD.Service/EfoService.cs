@@ -1038,11 +1038,19 @@ namespace EFO.LD.Service
 
             if (!string.IsNullOrWhiteSpace(request.Url))
             {
-                var siteSettings = _siteListSettings.Sites.Where(x => request.Url.Contains(x.SiteUrl, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
 
                 var dtoMap = new LeadDownloadDetailsDto();
 
-                if (request.Url.ToLower().Contains("utm_id"))
+                if (request.Url.ToLower().Contains("domain="))
+                {
+                    dtoMap.SiteName = HttpUtility.ParseQueryString(request.Url).Get("domain");
+                }
+                else
+                {
+                    Console.WriteLine($"No CampaignId in the url");
+                }
+
+                if (request.Url.ToLower().Contains("utm_id="))
                 {
                     dtoMap.CampaignId = Int32.Parse(HttpUtility.ParseQueryString(request.Url).Get("utm_id"));
                 }
@@ -1051,18 +1059,18 @@ namespace EFO.LD.Service
                     Console.WriteLine($"No CampaignId in the url");
                 }
 
-                if (request.Url.ToLower().Contains("frm="))
+                if (request.Url.ToLower().Contains("form-id="))
                 {
-                    dtoMap.FormId = Int32.Parse(HttpUtility.ParseQueryString(request.Url).Get("frm"));
+                    dtoMap.FormId = Int32.Parse(HttpUtility.ParseQueryString(request.Url).Get("form-id"));
                 }
                 else
                 {
                     Console.WriteLine($"No FormId in the url");
                 }
 
-                if (request.Url.ToLower().Contains("em="))
+                if (request.Url.ToLower().Contains("email="))
                 {
-                    dtoMap.Email = HttpUtility.ParseQueryString(request.Url).Get("em");
+                    dtoMap.Email = HttpUtility.ParseQueryString(request.Url).Get("email");
                 }
                 else
                 {
@@ -1070,7 +1078,7 @@ namespace EFO.LD.Service
                 }
 
                 // Get AssetDownloaded  (whitepaper title) from Jerome's module
-                if (request.Url.Contains("ddg"))
+                if (request.Url.Contains("ddg="))
                 {
                     var ddgId = HttpUtility.ParseQueryString(new Uri(request.Url).Query).Get("ddg");
                     LogUtils.LogInfo($"ddg: {ddgId}");
@@ -1102,8 +1110,19 @@ namespace EFO.LD.Service
                     LogUtils.LogERROR($"Url does not contain 'ddg' information");
                 }
 
-                dtoMap.SiteId = siteSettings.Id;
-                dtoMap.SiteName = siteSettings.SiteName;
+                if (dtoMap.SiteName.ToLower().Contains("st"))
+                {
+                    dtoMap.SiteId = 1;
+                }
+                else if (dtoMap.SiteName.ToLower().Contains("eg"))
+                {
+                    dtoMap.SiteId = 2;
+                }
+                else
+                {
+                    dtoMap.SiteId = 3;
+                }
+
                 dtoMap.IPAddress = request.IPAddress;
                 dtoMap.DateDownloaded = DateTime.UtcNow;
                 dtoMap.Url = request.Url;
