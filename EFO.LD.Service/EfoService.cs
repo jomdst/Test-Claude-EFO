@@ -11,6 +11,7 @@ using System.Web;
 using Amazon;
 using Amazon.EventBridge;
 using Amazon.EventBridge.Model;
+using Amazon.Runtime.Internal.Endpoints.StandardLibrary;
 using Amazon.Runtime.Internal.Transform;
 using Amazon.SQS;
 using Amazon.SQS.Model;
@@ -1039,103 +1040,112 @@ namespace EFO.LD.Service
             if (!string.IsNullOrWhiteSpace(request.Url))
             {
 
-                var dtoMap = new LeadDownloadDetailsDto();
+                var queryParams = HttpUtility.UrlDecode(request.Url);
 
-                if (request.Url.ToLower().Contains("domain="))
+                if (!string.IsNullOrWhiteSpace(queryParams))
                 {
-                    dtoMap.SiteName = HttpUtility.ParseQueryString(request.Url).Get("domain");
-                }
-                else
-                {
-                    Console.WriteLine($"No CampaignId in the url");
-                }
+                    var dtoMap = new LeadDownloadDetailsDto();
 
-                if (request.Url.ToLower().Contains("utm_id="))
-                {
-                    dtoMap.CampaignId = Int32.Parse(HttpUtility.ParseQueryString(request.Url).Get("utm_id"));
-                }
-                else
-                {
-                    Console.WriteLine($"No CampaignId in the url");
-                }
-
-                if (request.Url.ToLower().Contains("form-id="))
-                {
-                    dtoMap.FormId = Int32.Parse(HttpUtility.ParseQueryString(request.Url).Get("form-id"));
-                }
-                else
-                {
-                    Console.WriteLine($"No FormId in the url");
-                }
-
-                if (request.Url.ToLower().Contains("email="))
-                {
-                    dtoMap.Email = HttpUtility.ParseQueryString(request.Url).Get("email");
-                }
-                else
-                {
-                    Console.WriteLine($"No Email in the url");
-                }
-
-                // Get AssetDownloaded  (whitepaper title) from Jerome's module
-                if (request.Url.Contains("ddg="))
-                {
-                    var ddgId = HttpUtility.ParseQueryString(new Uri(request.Url).Query).Get("ddg");
-                    LogUtils.LogInfo($"ddg: {ddgId}");
-
-                    if (!string.IsNullOrEmpty(ddgId))
+                    if (queryParams.Contains("domain"))
                     {
-                        var formData = _contentHubGateway.GetForm(ddgId);
+                        dtoMap.SiteName = HttpUtility.ParseQueryString(queryParams).Get("domain");
 
-                        if (formData?.Data != null)
+                        if (dtoMap.SiteName.ToLower().Contains("st"))
                         {
-                            LogUtils.LogInfo($"FormData: [{JsonConvert.SerializeObject(formData.Data)}]");
-
-                            dtoMap.AssetDownloaded = this.GetWhitepaperTitle(formData.Data.CampaignId, formData.Data.WhitePaperId, formData.Data.SiteId);
-
-                            LogUtils.LogInfo($"AssetDownloaded: {dtoMap.AssetDownloaded}");
+                            dtoMap.SiteId = 1;
+                        }
+                        else if (dtoMap.SiteName.ToLower().Contains("eg"))
+                        {
+                            dtoMap.SiteId = 2;
                         }
                         else
                         {
-                            LogUtils.LogERROR($"Unable to retrieve FormId [{ddgId}]");
+                            dtoMap.SiteId = 3;
                         }
                     }
                     else
                     {
-                        LogUtils.LogERROR($"Url 'ddg' field is empty");
+                        Console.WriteLine($"No CampaignId in the url");
+                    }
+
+                    if (queryParams.ToLower().Contains("utm_id"))
+                    {
+                        dtoMap.CampaignId = Int32.Parse(HttpUtility.ParseQueryString(queryParams).Get("utm_id"));
+                    }
+                    else
+                    {
+                        Console.WriteLine($"No CampaignId in the url");
+                    }
+
+                    if (request.Url.ToLower().Contains("form-id"))
+                    {
+                        dtoMap.FormId = Int32.Parse(HttpUtility.ParseQueryString(queryParams).Get("form-id"));
+                    }
+                    else
+                    {
+                        Console.WriteLine($"No FormId in the url");
+                    }
+
+                    if (request.Url.ToLower().Contains("email"))
+                    {
+                        dtoMap.Email = HttpUtility.ParseQueryString(queryParams).Get("email");
+                    }
+                    else
+                    {
+                        Console.WriteLine($"No Email in the url");
+                    }
+
+                    // Get AssetDownloaded  (whitepaper title) from Jerome's module
+                    if (request.Url.Contains("ddg"))
+                    {
+                        var ddgId = HttpUtility.ParseQueryString(new Uri(queryParams).Query).Get("ddg");
+                        LogUtils.LogInfo($"ddg: {ddgId}");
+
+                        if (!string.IsNullOrEmpty(ddgId))
+                        {
+                            var formData = _contentHubGateway.GetForm(ddgId);
+
+                            if (formData?.Data != null)
+                            {
+                                LogUtils.LogInfo($"FormData: [{JsonConvert.SerializeObject(formData.Data)}]");
+
+                                dtoMap.AssetDownloaded = this.GetWhitepaperTitle(formData.Data.CampaignId, formData.Data.WhitePaperId, formData.Data.SiteId);
+
+                                LogUtils.LogInfo($"AssetDownloaded: {dtoMap.AssetDownloaded}");
+                            }
+                            else
+                            {
+                                LogUtils.LogERROR($"Unable to retrieve FormId [{ddgId}]");
+                            }
+                        }
+                        else
+                        {
+                            LogUtils.LogERROR($"Url 'ddg' field is empty");
+                        }
+                    }
+                    else
+                    {
+                        LogUtils.LogERROR($"Url does not contain 'ddg' information");
+                    }
+
+                    dtoMap.IPAddress = request.IPAddress;
+                    dtoMap.DateDownloaded = DateTime.UtcNow;
+                    dtoMap.Url = request.Url;
+
+                    var addDetail = _leadDownloadedDetailRepository.AddLeadDownloaded(dtoMap);
+
+                    if (addDetail != null)
+                    {
+                        response.Data.Success = true;
+                    }
+                    else
+                    {
+                        errorList.Add($"Error adding lead downloaded details");
                     }
                 }
                 else
                 {
-                    LogUtils.LogERROR($"Url does not contain 'ddg' information");
-                }
-
-                if (dtoMap.SiteName.ToLower().Contains("st"))
-                {
-                    dtoMap.SiteId = 1;
-                }
-                else if (dtoMap.SiteName.ToLower().Contains("eg"))
-                {
-                    dtoMap.SiteId = 2;
-                }
-                else
-                {
-                    dtoMap.SiteId = 3;
-                }
-
-                dtoMap.IPAddress = request.IPAddress;
-                dtoMap.DateDownloaded = DateTime.UtcNow;
-                dtoMap.Url = request.Url;
-
-                var addDetail = _leadDownloadedDetailRepository.AddLeadDownloaded(dtoMap);
-
-                if (addDetail != null)
-                {
-                    response.Data.Success = true;
-                }
-                else
-                {
-                    errorList.Add($"Error adding lead downloaded details");
+                    errorList.Add("Cant decode url");
                 }
             }
             else
