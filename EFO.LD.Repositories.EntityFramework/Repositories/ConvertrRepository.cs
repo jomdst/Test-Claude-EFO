@@ -326,6 +326,29 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
+        public UploadedFilesRecordCountDetailsDto GetConvertrTotalRecordDetailsCountById(long uploadedConvertrFileId)
+        {
+            var response = new UploadedFilesRecordCountDetailsDto();
+
+            UseReaderDataContext(ctx =>
+            {
+                var record = ctx.UploadedConvertrFileRecords
+                                .AsNoTracking()
+                                .Where(w => w.UploadedConvertrFileId == uploadedConvertrFileId && !w.IsDeleted)
+                                .ToList();
+
+                if (record.Any())
+                {
+                    response.TotalLeadCount = record.Count();
+                    response.SuccessfullLeadCount = record.Where(w => w.RecordStatus == (int)RecordStatusEnum.Success).Count();
+                    response.FailedLeadCount = record.Where(w => w.RecordStatus == (int)RecordStatusEnum.Failed).Count();
+                }
+
+            });
+
+            return response;
+        }
+
         #endregion
 
         #region SearchUploadedConvertrFiles
