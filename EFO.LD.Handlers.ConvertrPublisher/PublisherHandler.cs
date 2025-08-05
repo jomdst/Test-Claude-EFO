@@ -112,6 +112,7 @@ namespace EFO.LD.Handlers.ConvertrPublisher
             int successfulLeadsCount = 0;
             int failedLeadsCount = 0;
             int totalLeadCount = 0;
+            bool hasError = false;
 
             try
             {
@@ -267,6 +268,8 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                             // Send to DLQ
                             _efoService.PublishSQSMessage(_efoSettings.ConvertrPublisherDLQ, JsonConvert.SerializeObject(record.Body), "Convertr Publisher DLQ - Extracted File Lead Failed");
 
+                            hasError = true;
+
                             continue;
                         }
 
@@ -308,7 +311,9 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                             Console.WriteLine($"Send to DLQ - CID[{newFile.CampaignId}] FormId[{newFile.FormId}] Email[{emailValue.ToString()}]");
                             // Send to DLQ
                             _efoService.PublishSQSMessage(_efoSettings.ConvertrPublisherDLQ, JsonConvert.SerializeObject(record.Body), "Convertr Publisher DLQ - Custom File Lead Failed");
-                            
+
+                            hasError = true;
+
                             continue;
                         }
 
@@ -317,7 +322,11 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                     }
                 }
 
-                newFile.UploadedStatus = (int)UploadedStatusEnum.Uploaded;
+                if (hasError)
+                {
+                    newFile.UploadedStatus = (int)UploadedStatusEnum.Error;
+                }
+                
                 newFile.SuccessfulLeadsCount = successfulLeadsCount;
                 newFile.FailedLeadsCount = failedLeadsCount;
 

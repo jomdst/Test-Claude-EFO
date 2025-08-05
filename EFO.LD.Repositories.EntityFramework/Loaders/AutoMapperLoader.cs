@@ -30,6 +30,7 @@ namespace EFO.LD.Repositories.EntityFramework.Loaders
             config.CreateMap<UploadedConvertrFiles, UploadedConvertrFilesDto>(MemberList.None).ReverseMap();
             config.CreateMap<UploadedConvertrFileRecords, UploadedConvertrFileRecordsDto>(MemberList.None).ReverseMap();
             config.CreateMap<LeadDownloadDetails, LeadDownloadDetailsDto>(MemberList.None).ReverseMap();
+            config.CreateMap<User, UserDto>(MemberList.None).ReverseMap();
 
             var mapperConfig = new MapperConfiguration(config);
             mapperConfig.AssertConfigurationIsValid();

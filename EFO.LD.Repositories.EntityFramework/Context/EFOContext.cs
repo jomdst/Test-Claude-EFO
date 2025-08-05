@@ -64,6 +64,7 @@ namespace EFO.LD.Repositories.EntityFramework
         public DbSet<UploadedConvertrFiles> UploadedConvertrFiles { get; set; }
         public DbSet<UploadedConvertrFileRecords> UploadedConvertrFileRecords { get; set; }
         public DbSet<LeadDownloadDetails> LeadDownloadDetails { get; set; }
+        public DbSet<User> User { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfiguration(new CID70523Map());
@@ -82,6 +83,7 @@ namespace EFO.LD.Repositories.EntityFramework
             modelBuilder.ApplyConfiguration(new UploadedConvertrFilesMap());
             modelBuilder.ApplyConfiguration(new UploadedConvertrFileRecordsMap());
             modelBuilder.ApplyConfiguration(new LeadDownloadDetailsMap());
+            modelBuilder.ApplyConfiguration(new UserMap());
         }
     }
 }

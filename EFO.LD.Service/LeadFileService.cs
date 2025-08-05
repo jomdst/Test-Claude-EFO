@@ -67,7 +67,7 @@ namespace EFO.LD.Service
                 FormId = leadFileRequest.FormId,
                 DateRange = $"{leadFileRequest.DateStart.ToShortDateString()}-{leadFileRequest.DateEnd.ToShortDateString()}",
                 S3Filename = leadFileRequest.Id,
-                Status = (short)LeadFileEnum.Initiated,
+                Status = (short)LeadFileEnum.Processing,
                 FileName = $"{filename}.csv",
                 Extension = "csv",
                 ContentType = "text/csv",
@@ -102,6 +102,16 @@ namespace EFO.LD.Service
             var response = _fileRepository.GetPreSignedUrl(_s3Settings.LeadFilesDirectory, $"{request.Username}/{fileInfo.Id}",
                 fileInfo.ContentType, fileInfo.FileName, expiry);
 
+            if (!string.IsNullOrWhiteSpace(response))
+            {
+                await _leadFileDownloadRepository.UpdateLeadFile(new LeadFileDownloadDto
+                {
+                    Id = leadFile.Id,
+                    Status = (short)LeadFileEnum.Downloaded,
+                });
+                Console.WriteLine($"done updating file status CID[{leadFile.CampaignId}] formId[{leadFile.FormId}] fileid[{leadFile.Id}]");
+            }
+
             return response;
         }
 
@@ -126,7 +136,7 @@ namespace EFO.LD.Service
                 await _leadFileDownloadRepository.UpdateLeadFile(new LeadFileDownloadDto
                 {
                     Id = leadFileRequest.Id,
-                    Status = (short)LeadFileEnum.Done,
+                    Status = (short)LeadFileEnum.ReadyForDownload,
                 });
                 Console.WriteLine($"done updating file status CID[{leadFileRequest.CampaignId}] formId[{leadFileRequest.FormId}] fileid[{leadFileRequest.Id}]");
             }

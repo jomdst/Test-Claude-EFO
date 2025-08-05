@@ -8,8 +8,9 @@ namespace EFO.LD.Core.Enums
 {
     public enum LeadFileEnum
     {
-        Initiated = 0,
-        Processing = 1,
-        Done = 2,
+        Processing = 0,
+        ReadyForDownload = 1,
+        Downloaded = 2,
+        Error = 3
     }
 }

@@ -24,6 +24,7 @@ using Polly;
 using Stripe.Forwarding;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Formats.Asn1;
 using System.Globalization;
 using System.IO;
@@ -279,7 +280,10 @@ namespace EFO.LD.Service
 
                     if (exportedLeads != null && !string.IsNullOrWhiteSpace(exportedLeads.ToString()))
                     {
-                        fileName = $"{campaignId}_{formId}_{convertrFileId.ToString()}_{recStatus.ToString()}.csv";
+                        Guid guid = Guid.NewGuid();
+                        string guidString = guid.ToString();
+
+                        fileName = $"{campaignId}_{formId}_{convertrFileId.ToString()}_{recStatus.ToString()}_{guidString}.csv";
 
                         await _fileRepository.UploadFile($"{_s3Settings.LeadFilesDirectory}", fileName, UTF8Encoding.UTF8.GetBytes(exportedLeads.ToString()));
                     }
@@ -432,6 +436,27 @@ namespace EFO.LD.Service
 
         #region GetUploadedFileList
 
+        public void PublishSQSMessage(string queueUrl, string payload, string title)
+        {
+            try
+            {
+                var req = new SendMessageRequest()
+                {
+                    QueueUrl = queueUrl,
+                    MessageBody = payload
+                };
+
+                LogUtils.LogInfo($"Publishing {title}: {payload}");
+                _sqsPublisher.PublishMessage(req).GetAwaiter().GetResult();
+                LogUtils.LogInfo($"Successfully published {title}.");
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
         public UploadedConvertrFileListResponseModel GetUploadedConvertrFiles(UploadedConvertrFileListRequestModel request)
         {
             var response = new UploadedConvertrFileListResponseModel();
@@ -442,6 +467,58 @@ namespace EFO.LD.Service
             var sortColumnDto = request.Sort?.Select(s => _mapper.Map<SortColumnDto>(s));
 
             var result = _convertrRepository.GetUploadedConvertrFiles(paginationDto, criteriaDto, sortColumnDto);
+
+            if (result != null && result.Items.Any())
+            {
+                foreach (var item in result.Items)
+                {
+                    // get totalrecordcount, successfullrecordcount, failedrecordcount
+                    var recordCount = _convertrRepository.GetConvertrTotalRecordDetailsCountById(item.Id);
+
+                    if (item.TotalLeadsCount > 0 && recordCount != null && recordCount.TotalLeadCount == item.TotalLeadsCount)
+                    {
+                        // update status
+                        item.UploadedStatus = (int)UploadedStatusEnum.Done;
+                       
+                        if (recordCount.SuccessfullLeadCount > 0)
+                        {
+                            // send to sqs to generate lead file for successfull upload to convertr
+                            var successGeneratedFile = new GenerateUploadedConvertrFileModel()
+                            {
+                                UploadedFileId = item.Id,
+                                RecordStatus = (int)RecordStatusEnum.Success
+                            };
+
+                            this.PublishSQSMessage(_leadFileSettings.UploadedConvertFileQueue, JsonConvert.SerializeObject(successGeneratedFile), $"Generated successful lead CID[{item.CampaignId}] FormId[{item.FormId}]");
+                        }
+
+                        if (recordCount.FailedLeadCount > 0)
+                        {
+                            var failedGeneratedFile = new GenerateUploadedConvertrFileModel()
+                            {
+                                UploadedFileId = item.Id,
+                                RecordStatus = (int)RecordStatusEnum.Failed
+                            };
+
+                            this.PublishSQSMessage(_leadFileSettings.UploadedConvertFileQueue, JsonConvert.SerializeObject(failedGeneratedFile), $"Generated failed lead CID[{item.CampaignId}] FormId[{item.FormId}]");
+                        }
+
+                    }
+
+                    item.SuccessfulLeadsCount = recordCount.SuccessfullLeadCount;
+                    item.FailedLeadsCount = recordCount.FailedLeadCount;
+
+                    var updateStatus = _convertrRepository.UpdateConvertrFile(item);
+
+                    var user = _convertrRepository.GetUserById(item.CreatedBy);
+
+                    if (user != null)
+                    {
+                        item.UploadedByUser = $"{user.FirstName} {user.LastName}";
+                    }
+                }
+            }
+
             var items = result.Items.Select(s => _mapper.Map<UploadedConvertrFilesModel>(s)).ToList();
 
             if (items.Any())
