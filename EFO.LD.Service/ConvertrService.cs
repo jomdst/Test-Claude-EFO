@@ -280,7 +280,10 @@ namespace EFO.LD.Service
 
                     if (exportedLeads != null && !string.IsNullOrWhiteSpace(exportedLeads.ToString()))
                     {
-                        fileName = $"{campaignId}_{formId}_{convertrFileId.ToString()}_{recStatus.ToString()}.csv";
+                        Guid guid = Guid.NewGuid();
+                        string guidString = guid.ToString();
+
+                        fileName = $"{campaignId}_{formId}_{convertrFileId.ToString()}_{recStatus.ToString()}_{guidString}.csv";
 
                         await _fileRepository.UploadFile($"{_s3Settings.LeadFilesDirectory}", fileName, UTF8Encoding.UTF8.GetBytes(exportedLeads.ToString()));
                     }
