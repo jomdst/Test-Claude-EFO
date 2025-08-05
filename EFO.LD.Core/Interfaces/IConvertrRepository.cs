@@ -28,5 +28,7 @@ namespace EFO.LD.Core.Interfaces
         PaginatedResultDto<UploadedConvertrFilesDto> GetUploadedConvertrFiles(PaginationDto paginationDto, IEnumerable<FilterCriteriaDto> criteriaDto, IEnumerable<SortColumnDto> sortColumnDto);
 
         UploadedConvertrFilesDto UpdateUploadedConvertrFileLabel(UpdateUploadedLabelRequestModel request);
+
+        UserDto GetUserById(long userId);
     }
 }

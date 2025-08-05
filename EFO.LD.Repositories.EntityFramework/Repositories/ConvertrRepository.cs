@@ -548,5 +548,28 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
         }
 
         #endregion
+
+        #region User
+
+        public UserDto GetUserById(long userId)
+        {
+            UserDto user = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                var foundUser = ctx.User.AsNoTracking()
+                                   .Where(w => w.Id == userId && !w.IsDeleted)
+                                   .FirstOrDefault();
+
+                if (foundUser != null)
+                {
+                    user = _mapper.Map<UserDto>(foundUser);
+                }
+            });
+
+            return user;
+        }
+
+        #endregion
     }
 }
