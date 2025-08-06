@@ -125,49 +125,51 @@ namespace EFO.LD.Handlers.LeadsListCrawler
 
                         foreach (var item in crawler.Items)
                         {
-                            // Get latest updated list details in adestra
-                            var leadsList = _adestraGateway.GetLeadsListById(item.ListId);
-
-                            var dbListCount = _adestraService.GetLeadsListItemCount(item.ListId, item.WorkspaceId);
-
-                            // Check if adestra leads count > db leads count means new leads is added in the leads list
-                            if (leadsList.ListCount > item.ListCount || leadsList.ListCount > dbListCount)
+                            try
                             {
-                                Console.WriteLine($"Leads list crawler HeaderId: {item.Id} previous leads count: {item.ListCount} current leads count: {leadsList.ListCount} - ListId: {item.ListId} ListName: {item.ListName} WorkspaceId: {item.WorkspaceId} CampaignId: {item.CampaignId}");
+                                // Get latest updated list details in adestra
+                                var leadsList = _adestraGateway.GetLeadsListById(item.ListId);
 
-                                // update list count
-                                item.ListCount = leadsList.ListCount;
-                                var updatedLeadsList = _adestraService.UpdateLeadsListHeader(item);
+                                var dbListCount = _adestraService.GetLeadsListItemCount(item.ListId, item.WorkspaceId);
 
-                                if (updatedLeadsList == null)
+                                // Check if adestra leads count > db leads count means new leads is added in the leads list
+                                if (leadsList.ListCount > item.ListCount || leadsList.ListCount > dbListCount)
                                 {
-                                    Console.WriteLine($"Adestra leads list items error failed to update - HeaderId: {item.Id} ListId: {item.ListId} ListName: {item.ListName} WorkspaceId: {item.WorkspaceId} CampaignId: {item.CampaignId} ListCount: {item.ListCount}");
-                                }
+                                    Console.WriteLine($"Leads list crawler HeaderId: {item.Id} previous leads count: {item.ListCount} current leads count: {leadsList.ListCount} - ListId: {item.ListId} ListName: {item.ListName} WorkspaceId: {item.WorkspaceId} CampaignId: {item.CampaignId}");
 
-                                Console.WriteLine($"Leads list crawler new leads added in the list - HeaderId: {item.Id} ListId: {item.ListId} ListName: {item.ListName} WorkspaceId: {item.WorkspaceId} CampaignId: {item.CampaignId} ListCount: {leadsList.ListCount}");
+                                    // update list count
+                                    item.ListCount = leadsList.ListCount;
+                                    var updatedLeadsList = _adestraService.UpdateLeadsListHeader(item);
 
-                                var queueUrl = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == item.WorkspaceId).ProcessLeadsListQueueUrl;
+                                    if (updatedLeadsList == null)
+                                    {
+                                        Console.WriteLine($"Adestra leads list items error failed to update - HeaderId: {item.Id} ListId: {item.ListId} ListName: {item.ListName} WorkspaceId: {item.WorkspaceId} CampaignId: {item.CampaignId} ListCount: {item.ListCount}");
+                                    }
 
-                                var sqsPayload = new ProcessLeadsListModel()
-                                {
-                                    LeadsListHeaderId = item.Id,
-                                    TableId = item.TableId,
-                                    ListId = item.ListId,
-                                    WorkspaceId = item.WorkspaceId,
-                                    CampaignId = item.CampaignId,
-                                    ListName = item.ListName,
-                                    ListCount = item.ListCount,
-                                    IsReprocessed = false
-                                };
+                                    Console.WriteLine($"Leads list crawler new leads added in the list - HeaderId: {item.Id} ListId: {item.ListId} ListName: {item.ListName} WorkspaceId: {item.WorkspaceId} CampaignId: {item.CampaignId} ListCount: {leadsList.ListCount}");
 
-                                // send to sqs 
-                                _adestraService.SQSQueue(queueUrl, JsonConvert.SerializeObject(sqsPayload)).GetAwaiter().GetResult();
+                                    var queueUrl = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == item.WorkspaceId).ProcessLeadsListQueueUrl;
 
-                                Console.WriteLine($"SQS Payload - LeadsListHeaderId: {item.Id} TableId: {item.TableId} ListId: {item.ListId} ListName: {item.ListName} WorkspaceId: {item.WorkspaceId} CampaignId: {item.CampaignId} LeadsCount: {item.ListCount}");
+                                    var sqsPayload = new ProcessLeadsListModel()
+                                    {
+                                        LeadsListHeaderId = item.Id,
+                                        TableId = item.TableId,
+                                        ListId = item.ListId,
+                                        WorkspaceId = item.WorkspaceId,
+                                        CampaignId = item.CampaignId,
+                                        ListName = item.ListName,
+                                        ListCount = item.ListCount,
+                                        IsReprocessed = false
+                                    };
 
-                                MetricUtils.RecordCounter(
-                                MetricConstants.AdestraLeadsListCrawler.PROCESS_LEADS_LIST_CRAWLER_COUNT,
-                                    additionalInfo: new Dictionary<string, string> {
+                                    // send to sqs 
+                                    _adestraService.SQSQueue(queueUrl, JsonConvert.SerializeObject(sqsPayload)).GetAwaiter().GetResult();
+
+                                    Console.WriteLine($"SQS Payload - LeadsListHeaderId: {item.Id} TableId: {item.TableId} ListId: {item.ListId} ListName: {item.ListName} WorkspaceId: {item.WorkspaceId} CampaignId: {item.CampaignId} LeadsCount: {item.ListCount}");
+
+                                    MetricUtils.RecordCounter(
+                                    MetricConstants.AdestraLeadsListCrawler.PROCESS_LEADS_LIST_CRAWLER_COUNT,
+                                        additionalInfo: new Dictionary<string, string> {
                                             { "TableId",  item.TableId.ToString()},
                                             { "LeadsListHeaderId", item.Id.ToString()},
                                             { "ListId", item.ListId.ToString()},
@@ -175,11 +177,18 @@ namespace EFO.LD.Handlers.LeadsListCrawler
                                             { "WorkspaceId", item.WorkspaceId.ToString()},
                                             { "CampaignId", item.CampaignId.ToString()},
                                             { "LeadCount", item.ListCount.ToString()}
-                                    });
+                                        });
+                                }
+                                else
+                                {
+                                    Console.WriteLine($"Leads list crawler skipped no added leads in the list - HeaderId: {item.Id} ListId: {item.ListId} ListName: {item.ListName} WorkspaceId: {item.WorkspaceId} CampaignId: {item.CampaignId} ListCount: {leadsList.ListCount}");
+                                }
                             }
-                            else
+                            catch (Exception ex)
                             {
-                                Console.WriteLine($"Leads list crawler skipped no added leads in the list - HeaderId: {item.Id} ListId: {item.ListId} ListName: {item.ListName} WorkspaceId: {item.WorkspaceId} CampaignId: {item.CampaignId} ListCount: {leadsList.ListCount}");
+                                // Continue loop logging this error
+                                Console.WriteLine($"Leads list crawler - HeaderId: {item.Id} ListId: {item.ListId} ListName: {item.ListName} WorkspaceId: {item.WorkspaceId} CampaignId: {item.CampaignId} - Error: {ex.Message} StackTrace: {ex.StackTrace} Source: {ex.Source}");
+                                continue;
                             }
                         }
                     }
