@@ -480,7 +480,7 @@ namespace EFO.LD.Service
                         // update status
                         item.UploadedStatus = (int)UploadedStatusEnum.Done;
                        
-                        if (recordCount.SuccessfullLeadCount > 0)
+                        if (recordCount.SuccessfullLeadCount > 0 && string.IsNullOrWhiteSpace(item.SuccessfulLeadsFileName))
                         {
                             // send to sqs to generate lead file for successfull upload to convertr
                             var successGeneratedFile = new GenerateUploadedConvertrFileModel()
@@ -492,7 +492,7 @@ namespace EFO.LD.Service
                             this.PublishSQSMessage(_leadFileSettings.UploadedConvertFileQueue, JsonConvert.SerializeObject(successGeneratedFile), $"Generated successful lead CID[{item.CampaignId}] FormId[{item.FormId}]");
                         }
 
-                        if (recordCount.FailedLeadCount > 0)
+                        if (recordCount.FailedLeadCount > 0 && string.IsNullOrWhiteSpace(item.FailedLeadsFileName))
                         {
                             var failedGeneratedFile = new GenerateUploadedConvertrFileModel()
                             {
