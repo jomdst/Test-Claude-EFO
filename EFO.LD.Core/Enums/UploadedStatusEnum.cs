@@ -8,8 +8,8 @@ namespace EFO.LD.Core.Enums
 {
     public enum UploadedStatusEnum
     {
-        Initiated = 0,
-        Uploading = 1,
-        Uploaded = 2,
+        Uploading = 0,
+        Done = 1,
+        Error = 2,
     }
 }

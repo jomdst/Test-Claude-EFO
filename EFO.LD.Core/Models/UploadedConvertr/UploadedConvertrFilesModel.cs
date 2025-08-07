@@ -21,5 +21,6 @@ namespace EFO.LD.Core.Models.UploadedConvertr
         public string SuccessfulLeadsFileName { get; set; }
         public int FailedLeadsCount { get; set; }
         public string FailedLeadsFileName { get; set; }
+        public string UploadedByUser { get; set; }
     }
 }
