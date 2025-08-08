@@ -253,7 +253,8 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                                 FormId = item.FormId,
                                 CreatedByUserId = message.CreatedByUserId,
                                 Tag = (int)TagEnum.Extracted,
-                                ExtractedLead = item
+                                ExtractedLead = item, 
+                                UploadedByEmail = user != null ? user.Email : null
                             };
 
                             // send to convertr lead upload queue extracted file lead
@@ -298,7 +299,8 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                                 Email = emailValue.ToString(),
                                 CreatedByUserId = message.CreatedByUserId,
                                 Tag = (int)TagEnum.CustomFile,
-                                CustomLead = item
+                                CustomLead = item,
+                                UploadedByEmail = user != null ? user.Email : null
                             };
 
                             // send to convertr lead upload queue custom file lead
