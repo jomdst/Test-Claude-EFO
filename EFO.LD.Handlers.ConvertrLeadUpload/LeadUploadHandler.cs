@@ -166,9 +166,19 @@ namespace EFO.LD.Handlers.ConvertrLeadUpload
                                 Console.WriteLine($"Extracted File - Failed to upload leads to convertr. campaignid[{message.CampaignId}], formId[{message.FormId}], email[{message.Email}]");
                                 Console.WriteLine($"Extracted File - Message: {result.Message}. Data : {JsonConvert.SerializeObject(result.Data)}");
 
-                                List<ConvertrErrorResponseModel> errors = JsonConvert.DeserializeObject<List<ConvertrErrorResponseModel>>(result.Data.ToString());
+                                List<ConvertrErrorResponseModel> errors = new List<ConvertrErrorResponseModel>();
+                                string errorRemarks = string.Empty;
 
-                                var errorRemarks = string.Join(", ", errors.Select(e => $"FieldName: {e.FieldName}, Message: {e.Message}" + (string.IsNullOrEmpty(e.AvailableValues) ? "" : $", AvailableValues: {e.AvailableValues}")));
+                                if (result.Data != null)
+                                {
+                                    errors = JsonConvert.DeserializeObject<List<ConvertrErrorResponseModel>>(result.Data.ToString());
+
+                                    errorRemarks = string.Join(", ", errors.Select(e => $"FieldName: {e.FieldName}, Message: {e.Message}" + (string.IsNullOrEmpty(e.AvailableValues) ? "" : $", AvailableValues: {e.AvailableValues}")));
+                                }
+                                else if (result.Error != null)
+                                {
+                                    errorRemarks = result?.Error;
+                                }
 
                                 // Save db for UploadedConvertrFileRecord for Failed Record
                                 newFileRecordDto.RecordStatus = (int)RecordStatusEnum.Failed;
@@ -215,7 +225,7 @@ namespace EFO.LD.Handlers.ConvertrLeadUpload
                     {
                         Console.WriteLine($"Extracted File - Convertr Upload Lead Error CID[{message.CampaignId}] FormId[{message.FormId}] Email[{message.Email}]- {ex.Message.ToString()}");
                         // send to DLQ
-                        _efoService.PublishSQSMessage(_efoSettings.ConvertrLeadUploadDLQ, JsonConvert.SerializeObject(record.Body), $"Convertr Lead Upload DLQ - Error");
+                        _efoService.PublishSQSMessage(_efoSettings.ConvertrLeadUploadDLQ, JsonConvert.SerializeObject(record.Body), $"Convertr Lead Upload DLQ - Failed To Process Lead");
                     }
                 }
                 else
@@ -253,11 +263,21 @@ namespace EFO.LD.Handlers.ConvertrLeadUpload
                             if (result != null && result.Code != 201)
                             {
                                 Console.WriteLine($"Custom File - Failed to upload leads to convertr. campaignid[{message.CampaignId}], formId[{message.FormId}], email[{emailValue.ToString()}]");
-                                Console.WriteLine($"Custom File - Message: {result.Message}. Data : {JsonConvert.SerializeObject(result.Data)}");
+                                Console.WriteLine($"Custom File - Message: {result.Message ?? result.Error}. Data : {JsonConvert.SerializeObject(result?.Data)}");
 
-                                List<ConvertrErrorResponseModel> errors = JsonConvert.DeserializeObject<List<ConvertrErrorResponseModel>>(result.Data.ToString());
+                                List<ConvertrErrorResponseModel> errors = new List<ConvertrErrorResponseModel>();
+                                string errorRemarks = string.Empty;
 
-                                var errorRemarks = string.Join(", ", errors.Select(e => $"FieldName: {e.FieldName}, Message: {e.Message}" + (string.IsNullOrEmpty(e.AvailableValues) ? "" : $", AvailableValues: {e.AvailableValues}")));
+                                if (result.Data != null)
+                                {
+                                    errors = JsonConvert.DeserializeObject<List<ConvertrErrorResponseModel>>(result.Data.ToString());
+
+                                    errorRemarks = string.Join(", ", errors.Select(e => $"FieldName: {e.FieldName}, Message: {e.Message}" + (string.IsNullOrEmpty(e.AvailableValues) ? "" : $", AvailableValues: {e.AvailableValues}")));
+                                }
+                                else if (result.Error != null)
+                                {
+                                    errorRemarks = result?.Error;
+                                }
 
                                 // Save db for UploadedConvertrFileRecord for Failed Record
                                 newFileRecordDto.RecordStatus = (int)RecordStatusEnum.Failed;
@@ -300,7 +320,7 @@ namespace EFO.LD.Handlers.ConvertrLeadUpload
                     {
                         Console.WriteLine($"Convertr Upload Lead Error CID[{message.CampaignId}] FormId[{message.FormId}] Email[{emailValue.ToString()}]- {ex.Message.ToString()}");
                         // send to DLQ
-                        _efoService.PublishSQSMessage(_efoSettings.ConvertrLeadUploadDLQ, JsonConvert.SerializeObject(record.Body), $"Convertr Lead Upload DLQ - Failed Lead Upload");
+                        _efoService.PublishSQSMessage(_efoSettings.ConvertrLeadUploadDLQ, JsonConvert.SerializeObject(record.Body), $"Convertr Lead Upload DLQ - Failed To Process Lead");
                     }
                 }
 
