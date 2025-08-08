@@ -35,6 +35,7 @@ namespace EFO.LD.Core.Interfaces
         Task<BoolResponseModel> UploadConvertFile(UploadFileRequestModel request);
 
         void PublishSQSMessage(string queueUrl, string payload, string title);
+        UserDto GetUserById(long userId);
         UploadedConvertrFileListResponseModel GetUploadedConvertrFiles(UploadedConvertrFileListRequestModel request);
 
         UploadedConvertrFilesDto UpdateUploadedConvertrFileLabel(UpdateUploadedLabelRequestModel request);

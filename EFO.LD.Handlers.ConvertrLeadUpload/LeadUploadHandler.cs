@@ -152,7 +152,8 @@ namespace EFO.LD.Handlers.ConvertrLeadUpload
                             Email = message.Email,
                             JsonResult = JsonConvert.SerializeObject(leadsToUpload),
                             CreatedBy = message.CreatedByUserId,
-                            UpdatedBy = message.CreatedByUserId
+                            UpdatedBy = message.CreatedByUserId,
+                            UploadedByEmail = message.UploadedByEmail
                         };
 
                         if (leadsToUpload.Any())
@@ -251,7 +252,8 @@ namespace EFO.LD.Handlers.ConvertrLeadUpload
                             Email = emailValue.ToString(),
                             JsonResult = JsonConvert.SerializeObject(leadsToUpload),
                             CreatedBy = message.CreatedByUserId,
-                            UpdatedBy = message.CreatedByUserId
+                            UpdatedBy = message.CreatedByUserId,
+                            UploadedByEmail = message.UploadedByEmail
                         };
 
                         if (leadsToUpload.Any())

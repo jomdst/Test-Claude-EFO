@@ -16,6 +16,7 @@ namespace EFO.LD.Core.Models.ConvertrLeadUpload
         public int FormId { get; set; }
         public EFOSubmissionModel ExtractedLead { get; set; }
         public string CustomLead { get; set; }
+        public string UploadedByEmail { get; set; }
 
     }
 }
