@@ -189,6 +189,8 @@ namespace EFO.LD.Handlers.ConvertrPublisher
 
                 // Create new file in UploadedConvertrFile
 
+                var user = _convertrService.GetUserById(message.CreatedByUserId);
+
                 var newFileDto = new UploadedConvertrFilesDto()
                 {
                     FileName = message.FileName,
@@ -202,6 +204,7 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                     SuccessfulLeadsFileName = null,
                     FailedLeadsCount = failedLeadsCount,
                     FailedLeadsFileName = null,
+                    Email = user != null ? user.Email : null,
                     CreatedBy = message.CreatedByUserId,
                     UpdatedBy = message.CreatedByUserId
                 };

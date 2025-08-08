@@ -22,9 +22,9 @@ namespace EFO.LD.Handlers.ConvertrLeadUpload
         {
             try
             {
-                string accessKey = "ASIAS7BTOPVMVHJCMU3L";
-                string secretKey = "TMU7FPEkCpG54ej5qiRPO1nwH/+sCTq1T/V+5RVH";
-                string sessionKey = "IQoJb3JpZ2luX2VjEJD//////////wEaCXVzLWVhc3QtMiJHMEUCIQDXuK+cS7VPq8BSKXTxK97/5nCe3iVZ8804Q+m54jMPTwIgXY+RCCaB4rEKrDqQZSxk5oHKhF5s9rw/3RR56T2b+zQqogMIuf//////////ARAAGgwyMDQxMTg4NTA5MDUiDE2mRd3R5+u1vO3TvCr2AkduerbyaRYZ5zZPnsnKWKeWWKsc78uUGOEKg1HFcgam6RSghU1iOBPKmutOxHdWc9yj7ZbY74j1ehbjOMJp5RqaLQ7V7kvemTK8NnFhx2ECLnDn0Q5EK1FnwK8/G/FqRDqucdg2TNJEKtGtKCiJlE0MqK0jgn7bHXKnLbitlwuHqws1Qj0mDPzWrDZEBMBjROoVKknOus/hUtofcgRlSwFGM9rml209OoBhZ9+UlgkGWh0hhEUb0sfvQmPI1t1B6cNCbuo3//6UOVKmrjTKveRisC+33p9Za0IxYVhB8ZfQ+TTW+9slgAMDu/3c0aRnuGirG0LXy99eUmktNIAE/GUGmih+Uh6l9V4N3AYgSi0ZWYg7zcIwrYjcYfxypbSJTd8ranPIWO/twVDyMYMs6PSM50jF/HFIqLGjFFgg9E2Xk5FrrgoG490ORgqYgGIdRSu6DoP+hTJ1SDW8DFF3YidlpJqdgHTn1BfZHp0COstQt5riWZTBMLKqp8QGOqYB8UQdlJdllzb1sLJT/sUEKz6KLj0NXTpsdezXf/iW8EASkHHYtgelXQ5taiuckADwFtdbYaE9cRrljipFbW64ZEb7pYSwjNLtwN7yw9PqQBAqYrceQAcXARHZcHQS6EoLxKHA0Krm3YBD5sSKcDWZKXzWiRttVzt3eaEM8xL18Y4gX+5RZCJsquoY8vpONMfjLLc0BdG4bp3c+C65myZ4vkeMow5Y9g==";
+                string accessKey = "ASIAS7BTOPVMS335XYAF";
+                string secretKey = "SYfcqV37JQ/cqRWvWMOT/12iusF1KxA9lb7p1dwh";
+                string sessionKey = "IQoJb3JpZ2luX2VjEGEaCXVzLWVhc3QtMiJHMEUCIB2sjxIz+dcaBVYcjoeZXJVK/fmmgbIVtMXT5r4c3pXNAiEA4BJGDQTPwJjlku/50D66RuhQYfF8Dwu6KVzqPWPVdCoqogMImv//////////ARAAGgwyMDQxMTg4NTA5MDUiDP1L9CalWOUE8bO0XCr2AqKVH2OXQpk3QSzeBfiVP79e3r41NGun4cvgAYMI0ubXXEbiSuzS9mkoJD3y3Mb5BzrnsDO9YQ9rDIDAN3LAVHbU+gduMMTezyeoEJiQ0EewtXDFrk3T3H2H5+GcEy+idIwVIFLg7/gNtWLiL3JeWEsq4enjrzqjSG660t8JGebOLlCfEpL4CihpXMQ5ndwhMgRl+JrEUytmtGMfVHDhM9Q6sJijxvZD9lASOXyPDJ/URxPZ7goqm5TMJrC2Cb2y3wr/w2enOn/Gt+8Oc6OSNqYEzqmV66bDVBgrQkyKOPgxwHQCTmoveXK6ze6wIfZL5STVp05Jq/mfkU/ZibNVt6UuTfUkYOtknV2AKelY7rfbyxmnx9RLUIH+ofWcVWrddtxCbKyW/EYdLnfWzPZgWQ13VHVtqJO1OsLtI7TD/rGgDmQ6vOxkw8j4gsQ/dDz684E4h4XMkf91R0nsX/G4ZL6u4JteO2R2zOjghUJXc3P6wTKCL2lvMKCM1cQGOqYBstaeSFdCPl6jQVf65n6f7roNz5Q7ZcOOhWlW2FMjaiKxTHgASbpF2+D6AsTZB16Ls51dKGupMFhmi9kzBiSsUzQYZI+HCsfzulvvr1YVPcawAOMMXgYsmtMz7JD5UsOukOZpGSC9A+gxdD2C99hgBxosG1m3A6hViXIrg0oFyuokwgVVAZWzQr2xp2DsMdLJabFFwClVjdTPxWFEuHrl7rV+o6dsEQ==";
 
 
                 Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "DEVELOP");
@@ -47,7 +47,8 @@ namespace EFO.LD.Handlers.ConvertrLeadUpload
                     Username = "develop-jerome.corpuz@demandscience.com",
                     Password = "Jac-84cvtr",
                     PublisherUsername = "publisher@demandscience.com",
-                    PublisherPassword = "2#aiE8sA,)39Afs@"
+                    PublisherPassword = "2#aiE8sA,)39Afs@",
+                    PublisherId = 11074
                 };
 
                 var secret = JsonConvert.SerializeObject(convertrSettings);
@@ -77,7 +78,8 @@ namespace EFO.LD.Handlers.ConvertrLeadUpload
                 evnt.Records.Add(new SQSMessage
                 {
                     MessageId = "aa619a2b-c091-4caa-90ff-ec43129b9d6a",
-                    Body = JsonConvert.SerializeObject(payload)
+                    //Body = JsonConvert.SerializeObject(payload)
+                    Body = "{\"Email\":\"ryan.juanir@gmail.com\",\"Tag\":1,\"CreatedByUserId\":80,\"UploadedConvertrFileId\":6,\"CampaignId\":71203,\"FormId\":14182,\"ExtractedLead\":null,\"CustomLead\":\"{\\\"email\\\":\\\"ryan.juanir@gmail.com\\\",\\\"firstName\\\":\\\"Christina\\\",\\\"lastName\\\":\\\"Ingle\\\",\\\"address\\\":\\\"789 Orchard Ln\\\",\\\"city\\\":\\\"\\\",\\\"country\\\":\\\"AU\\\",\\\"state\\\":\\\"RBZ\\\",\\\"province\\\":\\\"\\\",\\\"postcode\\\":\\\"44101\\\",\\\"telephone\\\":\\\"13172723600\\\",\\\"companyname\\\":\\\"Beavercreek Police Dept\\\",\\\"companysize\\\":\\\"51-200\\\",\\\"companyrevenue\\\":\\\"50M\\\",\\\"industry\\\":\\\"Legal Solutions\\\",\\\"jobtitle\\\":\\\"Human Resources Director\\\",\\\"job_level__c\\\":\\\"Director Level\\\",\\\"asset_downloaded__c\\\":\\\"HRIS Buyer’s Guide\\\",\\\"publisher_created_date__c\\\":\\\"12/05/2025 8:40\\\",\\\"second_touch_asset__c\\\":\\\"\\\",\\\"second_touch_timestamp__c\\\":\\\"\\\",\\\"cq_response1__c\\\":\\\"Lets Go\\\",\\\"cq_response2__c\\\":\\\"None\\\",\\\"cq_response3__c\\\":\\\"\\\",\\\"whitepaper\\\":\\\"test\\\",\\\"linkedinurl__c\\\":\\\"linkedin.com/in/christinaingle\\\",\\\"promotion_type__c\\\":\\\"\\\",\\\"title_validation__c\\\":\\\"HUMAN RESOURCES DIRECTOR\\\",\\\"job_function__c\\\":\\\"Human Resources\\\",\\\"gdpr1__c\\\":\\\"test\\\"}\"}"
                 });
 
                 func.FunctionHandler(evnt, null);

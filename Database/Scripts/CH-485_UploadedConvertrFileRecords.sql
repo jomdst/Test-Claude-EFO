@@ -7,6 +7,7 @@ email varchar(1000) NULL,
 json_result MEDIUMTEXT NULL,
 record_status int NULL,
 remarks TEXT NULL,
+uploaded_by_email varchar(1000) NULL,
 is_deleted bit(1) NULL,
 created_on datetime NULL,
 created_by bigint NULL,
@@ -32,6 +33,9 @@ ON uploaded_convertr_file_records(email);
 
 CREATE INDEX idx_uploaded_convertr_file_records_recordstatus
 ON uploaded_convertr_file_records(record_status);
+
+CREATE INDEX idx_uploaded_convertr_file_records_uploadedbyemail
+ON uploaded_convertr_file_records(uploaded_by_email);
 
 CREATE INDEX idx_uploaded_convertr_file_records_isdeleted
 ON uploaded_convertr_file_records(is_deleted);

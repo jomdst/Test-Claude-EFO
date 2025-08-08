@@ -328,14 +328,14 @@ namespace EFO.LD.Gateways.Convertr
             Console.WriteLine($"field count:[{leadsToUpload.Count}]");
             Console.WriteLine(JsonConvert.SerializeObject(leadsToUpload));
 
-            Console.WriteLine($"Uploading leads to convertr[{_convertrSettings.BaseApiUrl}/api/v2.4/publisher/{_efoSettings.PublisherId}/forms/{formId}/campaign/{campaignId}/leads]. campaignid[{campaignId}], formId[{formId}], email[{email}]");
+            Console.WriteLine($"Uploading leads to convertr[{_convertrSettings.BaseApiUrl}/api/v2.4/publisher/{_convertrSettings.PublisherId}/forms/{formId}/campaign/{campaignId}/leads]. campaignid[{campaignId}], formId[{formId}], email[{email}]");
 
             var result = Policy.Handle<RestTimeoutException>()
                                      .WithRetryPolicy()
                                      .InvokeResiliently<PublisherResponse>(() =>
                                      {
                                          return WebApiHelper.PostRestUrlEncoded<PublisherResponse>(_convertrSettings.BaseApiUrl,
-                                             $"/api/v2.4/publisher/{_efoSettings.PublisherId}/forms/{formId}/campaign/{campaignId}/leads", leadsToUpload, headers);
+                                             $"/api/v2.4/publisher/{_convertrSettings.PublisherId}/forms/{formId}/campaign/{campaignId}/leads", leadsToUpload, headers);
                                      });
 
 
