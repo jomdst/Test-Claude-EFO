@@ -383,72 +383,72 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
                 if (criteriaItem.FieldCode == UploadedConvertrFileFields.Id)
                 {
-                    whereClause = whereClause.Or(w => w.Id.ToString().ToLower().Contains(criteriaItem.Value));
+                    whereClause = whereClause.Or(w => w.Id != null && w.Id.ToString().ToLower().Contains(criteriaItem.Value));
                 }
 
                 if (criteriaItem.FieldCode == UploadedConvertrFileFields.Filename)
                 {
-                    whereClause = whereClause.Or(w => w.FileName.ToLower().ToLower().Contains(criteriaItem.Value));
+                    whereClause = whereClause.Or(w => w.FileName != null && w.FileName.ToLower().ToLower().Contains(criteriaItem.Value));
                 }
 
                 if (criteriaItem.FieldCode == UploadedConvertrFileFields.Label)
                 {
-                    whereClause = whereClause.Or(w => w.Label.ToLower().ToLower().Contains(criteriaItem.Value));
+                    whereClause = whereClause.Or(w => w.Label != null && w.Label.ToLower().ToLower().Contains(criteriaItem.Value));
                 }
 
                 if (criteriaItem.FieldCode == UploadedConvertrFileFields.Tag)
                 {
-                    whereClause = whereClause.Or(w => w.Tag.ToString().ToLower().Contains(criteriaItem.Value));
+                    whereClause = whereClause.Or(w => w.Tag != null && w.Tag.ToString().ToLower().Contains(criteriaItem.Value));
                 }
 
                 if (criteriaItem.FieldCode == UploadedConvertrFileFields.CampaignId)
                 {
-                    whereClause = whereClause.Or(w => w.CampaignId.ToString().ToLower().Contains(criteriaItem.Value));
+                    whereClause = whereClause.Or(w => w.CampaignId != null && w.CampaignId.ToString().ToLower().Contains(criteriaItem.Value));
                 }
 
                 if (criteriaItem.FieldCode == UploadedConvertrFileFields.FormId)
                 {
-                    whereClause = whereClause.Or(w => w.FormId.ToString().ToLower().Contains(criteriaItem.Value));
+                    whereClause = whereClause.Or(w => w.FormId != null && w.FormId.ToString().ToLower().Contains(criteriaItem.Value));
                 }
 
                 if (criteriaItem.FieldCode == UploadedConvertrFileFields.Email)
                 {
-                    whereClause = whereClause.Or(w => w.Email.ToLower().Contains(criteriaItem.Value));
+                    whereClause = whereClause.Or(w => w.Email != null && w.Email.ToLower().Contains(criteriaItem.Value));
                 }
 
                 if (criteriaItem.FieldCode == UploadedConvertrFileFields.UploadedStatus)
                 {
-                    whereClause = whereClause.Or(w => w.UploadedStatus.ToString().ToLower().Contains(criteriaItem.Value));
+                    whereClause = whereClause.Or(w => w.UploadedStatus != null && w.UploadedStatus.ToString().ToLower().Contains(criteriaItem.Value));
                 }
 
                 if (criteriaItem.FieldCode == UploadedConvertrFileFields.TotalLeadsCount)
                 {
-                    whereClause = whereClause.Or(w => w.TotalLeadsCount.ToString().ToLower().Contains(criteriaItem.Value));
+                    whereClause = whereClause.Or(w => w.TotalLeadsCount != null && w.TotalLeadsCount.ToString().ToLower().Contains(criteriaItem.Value));
                 }
 
                 if (criteriaItem.FieldCode == UploadedConvertrFileFields.SuccessfulLeadsCount)
                 {
-                    whereClause = whereClause.Or(w => w.SuccessfulLeadsCount.ToString().ToLower().Contains(criteriaItem.Value));
+                    whereClause = whereClause.Or(w => w.SuccessfulLeadsCount != null && w.SuccessfulLeadsCount.ToString().ToLower().Contains(criteriaItem.Value));
                 }
 
                 if (criteriaItem.FieldCode == UploadedConvertrFileFields.SuccessfulLeadsFilename)
                 {
-                    whereClause = whereClause.Or(w => w.SuccessfulLeadsFileName.ToLower().Contains(criteriaItem.Value));
+                    whereClause = whereClause.Or(w => w.SuccessfulLeadsFileName != null && w.SuccessfulLeadsFileName.ToLower().Contains(criteriaItem.Value));
                 }
 
                 if (criteriaItem.FieldCode == UploadedConvertrFileFields.FailedLeadsCount)
                 {
-                    whereClause = whereClause.Or(w => w.FailedLeadsCount.ToString().ToLower().Contains(criteriaItem.Value));
+                    whereClause = whereClause.Or(w => w.FailedLeadsCount != null && w.FailedLeadsCount.ToString().ToLower().Contains(criteriaItem.Value));
                 }
 
                 if (criteriaItem.FieldCode == UploadedConvertrFileFields.FailedLeadsFilename)
                 {
-                    whereClause = whereClause.Or(w => w.FailedLeadsFileName.ToLower().Contains(criteriaItem.Value));
+                    whereClause = whereClause.Or(w => w.FailedLeadsFileName != null && w.FailedLeadsFileName.ToLower().Contains(criteriaItem.Value));
                 }
 
                 if (criteriaItem.FieldCode == UploadedConvertrFileFields.CreatedBy)
                 {
-                    whereClause = whereClause.Or(w => w.CreatedBy.ToString().ToLower().Contains(criteriaItem.Value));
+                    whereClause = whereClause.Or(w => w.CreatedBy != null && w.CreatedBy.ToString().ToLower().Contains(criteriaItem.Value));
                 }
             }
 

@@ -189,6 +189,8 @@ namespace EFO.LD.Handlers.ConvertrPublisher
 
                 // Create new file in UploadedConvertrFile
 
+                var user = _convertrService.GetUserById(message.CreatedByUserId);
+
                 var newFileDto = new UploadedConvertrFilesDto()
                 {
                     FileName = message.FileName,
@@ -202,6 +204,7 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                     SuccessfulLeadsFileName = null,
                     FailedLeadsCount = failedLeadsCount,
                     FailedLeadsFileName = null,
+                    Email = user != null ? user.Email : null,
                     CreatedBy = message.CreatedByUserId,
                     UpdatedBy = message.CreatedByUserId
                 };
@@ -250,7 +253,8 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                                 FormId = item.FormId,
                                 CreatedByUserId = message.CreatedByUserId,
                                 Tag = (int)TagEnum.Extracted,
-                                ExtractedLead = item
+                                ExtractedLead = item, 
+                                UploadedByEmail = user != null ? user.Email : null
                             };
 
                             // send to convertr lead upload queue extracted file lead
@@ -295,7 +299,8 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                                 Email = emailValue.ToString(),
                                 CreatedByUserId = message.CreatedByUserId,
                                 Tag = (int)TagEnum.CustomFile,
-                                CustomLead = item
+                                CustomLead = item,
+                                UploadedByEmail = user != null ? user.Email : null
                             };
 
                             // send to convertr lead upload queue custom file lead

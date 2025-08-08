@@ -24,6 +24,7 @@ namespace EFO.LD.Repositories.EntityFramework.Mappings
             builder.Property(t => t.JsonResult).HasColumnName("json_result");
             builder.Property(t => t.RecordStatus).HasColumnName("record_status");
             builder.Property(t => t.Remarks).HasColumnName("remarks");
+            builder.Property(t => t.UploadedByEmail).HasColumnName("uploaded_by_email");
 
             base.Configure(builder);
         }

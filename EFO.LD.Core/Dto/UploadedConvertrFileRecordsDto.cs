@@ -16,5 +16,6 @@ namespace EFO.LD.Core.Dto
         public string JsonResult { get; set; }
         public int RecordStatus { get; set; }
         public string Remarks { get; set; }
+        public string UploadedByEmail { get; set; }
     }
 }

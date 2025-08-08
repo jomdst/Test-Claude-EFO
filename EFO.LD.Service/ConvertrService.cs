@@ -457,6 +457,15 @@ namespace EFO.LD.Service
             }
         }
 
+        public UserDto GetUserById(long userId)
+        {
+            UserDto user = null;
+
+            user = _convertrRepository.GetUserById(userId);
+
+            return user;
+        }
+
         public UploadedConvertrFileListResponseModel GetUploadedConvertrFiles(UploadedConvertrFileListRequestModel request)
         {
             var response = new UploadedConvertrFileListResponseModel();
@@ -509,13 +518,6 @@ namespace EFO.LD.Service
                     item.FailedLeadsCount = recordCount.FailedLeadCount;
 
                     var updateStatus = _convertrRepository.UpdateConvertrFile(item);
-
-                    var user = _convertrRepository.GetUserById(item.CreatedBy);
-
-                    if (user != null)
-                    {
-                        item.UploadedByUser = $"{user.FirstName} {user.LastName}";
-                    }
                 }
             }
 

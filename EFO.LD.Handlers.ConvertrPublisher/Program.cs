@@ -43,10 +43,11 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                 var convertrSettings = new ConvertrSettings()
                 { 
                     BaseApiUrl = "https://dev.cvtr.io",
-                    Username = "develop-jerome.corpuz@demandscience.com",
+                    Username = "jerome.corpuz@demandscience.com",
                     Password = "Jac-84cvtr",
                     PublisherUsername = "publisher@demandscience.com",
-                    PublisherPassword = "2#aiE8sA,)39Afs@"
+                    PublisherPassword = "2#aiE8sA,)39Afs@",
+                    PublisherId = 11074
                 };
 
                 var secret = JsonConvert.SerializeObject(convertrSettings);
