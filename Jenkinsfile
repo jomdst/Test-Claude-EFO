@@ -39,7 +39,8 @@ pipeline {
     SONAR_HOST_URL          = 'https://sonarcloud.io'
     GIT_REPO                = "content-hub"
     PATH                    = "/home/ubuntu/.dotnet/tools:${PATH}"
-    
+
+    CONTENTHUB_APPROVERS    = "/Jenkins/Teams/ContentHub/ApproversList"
   }
 
   stages {
@@ -221,7 +222,9 @@ pipeline {
       }
       steps {
         script {
-          samDotnetStage.UserApproval()
+          samDotnetStage.UserApproval(
+            ADDTL_APPROVERS: CONTENTHUB_APPROVERS
+          )
         }
       }
     }
