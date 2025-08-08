@@ -518,13 +518,6 @@ namespace EFO.LD.Service
                     item.FailedLeadsCount = recordCount.FailedLeadCount;
 
                     var updateStatus = _convertrRepository.UpdateConvertrFile(item);
-
-                    //var user = _convertrRepository.GetUserById(item.CreatedBy);
-
-                    //if (user != null)
-                    //{
-                    //    item.UploadedByUser = $"{user.FirstName} {user.LastName}";
-                    //}
                 }
             }
 
