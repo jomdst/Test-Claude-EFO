@@ -499,7 +499,8 @@ namespace EFO.LD.Service
                 "cq3",
                 "cq4",
                 "cq5",
-                "cq6"
+                "cq6",
+                "cq7"
             };
 
             do
@@ -749,6 +750,11 @@ namespace EFO.LD.Service
         public AdestraLeadsListHeaderDto GetLeadsListHeaderByWorkspaceIdAndCampaignId(int workspaceId, int campaignId)
         {
             return _adestraRepository.GetLeadsListHeaderByWorkspaceIdAndCampaignId(workspaceId, campaignId);
+        }
+
+        public AdestraLeadsListHeaderDto GetLeadsListHeaderForReprocessLeads(int listId, int workspaceId, int campaignId, string listName)
+        {
+            return _adestraRepository.GetLeadsListHeaderForReprocessLeads(listId, workspaceId, campaignId, listName);
         }
 
         public AdestraLeadsListHeaderDto GetLeadsListHeaderById(long id)

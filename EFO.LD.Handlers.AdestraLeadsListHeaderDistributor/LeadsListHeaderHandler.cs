@@ -128,44 +128,45 @@ namespace EFO.LD.Handlers.AdestraLeadsListHeaderDistributor
 
                             foreach (var list in lists.LeadsList)
                             {
-
-                                var leadslistHeader = _mapper.Map<AdestraLeadsListHeaderModel>(list);
-
-                                // split the campaign_id in the list name "71049 Leads List" get 71049 only
-                                leadslistHeader.CampaignId = int.Parse(list.ListName.Split(' ')[0]);
-
-                                // check if leads list already exist
-                                var leadsListExist = _adestraService.GetLeadsListHeaderByWorkspaceIdAndCampaignIdAndListId(list.WorkspaceId, leadslistHeader.CampaignId, list.ListId);
-
-                                if (leadsListExist == null)
+                                try 
                                 {
-                                    // save to mysql
-                                    var leadsList = _adestraService.AddLeadsListHeader(_mapper.Map<AdestraLeadsListHeaderDto>(leadslistHeader));
+                                    var leadslistHeader = _mapper.Map<AdestraLeadsListHeaderModel>(list);
 
-                                    if (leadsList != null)
+                                    // split the campaign_id in the list name "71049 Leads List" get 71049 only
+                                    leadslistHeader.CampaignId = int.Parse(list.ListName.Split(' ')[0]);
+
+                                    // check if leads list already exist
+                                    var leadsListExist = _adestraService.GetLeadsListHeaderByWorkspaceIdAndCampaignIdAndListId(list.WorkspaceId, leadslistHeader.CampaignId, list.ListId);
+
+                                    if (leadsListExist == null)
                                     {
-                                        var queueUrl = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == leadsList.WorkspaceId).ProcessLeadsListQueueUrl;
+                                        // save to mysql
+                                        var leadsList = _adestraService.AddLeadsListHeader(_mapper.Map<AdestraLeadsListHeaderDto>(leadslistHeader));
 
-                                        var sqsPayload = new ProcessLeadsListModel()
+                                        if (leadsList != null)
                                         {
-                                            LeadsListHeaderId = leadsList.Id,
-                                            TableId = leadsList.TableId,
-                                            ListId = leadsList.ListId,
-                                            WorkspaceId = leadsList.WorkspaceId,
-                                            CampaignId = leadsList.CampaignId,
-                                            ListName = leadsList.ListName,
-                                            ListCount = leadsList.ListCount,
-                                            IsReprocessed = false
-                                        };
+                                            var queueUrl = _siteListSettings.Sites.FirstOrDefault(s => s.WorkspaceId == leadsList.WorkspaceId).ProcessLeadsListQueueUrl;
 
-                                        // send to sqs 
-                                        _adestraService.SQSQueue(queueUrl, JsonConvert.SerializeObject(sqsPayload)).GetAwaiter().GetResult();
+                                            var sqsPayload = new ProcessLeadsListModel()
+                                            {
+                                                LeadsListHeaderId = leadsList.Id,
+                                                TableId = leadsList.TableId,
+                                                ListId = leadsList.ListId,
+                                                WorkspaceId = leadsList.WorkspaceId,
+                                                CampaignId = leadsList.CampaignId,
+                                                ListName = leadsList.ListName,
+                                                ListCount = leadsList.ListCount,
+                                                IsReprocessed = false
+                                            };
 
-                                        Console.WriteLine($"SQS Payload - LeadsListHeaderId: {leadsList.Id} TableId: {leadsList.TableId} ListId: {leadsList.ListId} ListName: {leadsList.ListName} WorkspaceId: {leadsList.WorkspaceId} CampaignId: {leadsList.CampaignId} LeadsCount: {leadsList.ListCount}");
+                                            // send to sqs 
+                                            _adestraService.SQSQueue(queueUrl, JsonConvert.SerializeObject(sqsPayload)).GetAwaiter().GetResult();
 
-                                        MetricUtils.RecordCounter(
-                                        MetricConstants.AdestraLeadsListHeader.PROCESS_LEADS_LIST_HEADER_COUNT,
-                                            additionalInfo: new Dictionary<string, string> {
+                                            Console.WriteLine($"SQS Payload - LeadsListHeaderId: {leadsList.Id} TableId: {leadsList.TableId} ListId: {leadsList.ListId} ListName: {leadsList.ListName} WorkspaceId: {leadsList.WorkspaceId} CampaignId: {leadsList.CampaignId} LeadsCount: {leadsList.ListCount}");
+
+                                            MetricUtils.RecordCounter(
+                                            MetricConstants.AdestraLeadsListHeader.PROCESS_LEADS_LIST_HEADER_COUNT,
+                                                additionalInfo: new Dictionary<string, string> {
                                             { "TableId",  leadsList.TableId.ToString()},
                                             { "LeadsListHeaderId", leadsList.Id.ToString()},
                                             { "ListId", leadsList.ListId.ToString()},
@@ -173,16 +174,23 @@ namespace EFO.LD.Handlers.AdestraLeadsListHeaderDistributor
                                             { "WorkspaceId", leadsList.WorkspaceId.ToString()},
                                             { "CampaignId", leadsList.CampaignId.ToString()},
                                             { "LeadCount", leadsList.ListCount.ToString()}
-                                            });
+                                                });
+                                        }
+                                        else
+                                        {
+                                            Console.WriteLine($"Leads list header error adding header - ListId: {leadslistHeader.ListId} TableId: {leadslistHeader.TableId} ListName: {leadslistHeader.ListName} WorkspaceId: {leadslistHeader.WorkspaceId} CampaignId: {leadslistHeader.CampaignId} LeadsCount: {leadslistHeader.ListCount}");
+                                        }
                                     }
                                     else
                                     {
-                                        Console.WriteLine($"Leads list header error adding header - ListId: {leadslistHeader.ListId} TableId: {leadslistHeader.TableId} ListName: {leadslistHeader.ListName} WorkspaceId: {leadslistHeader.WorkspaceId} CampaignId: {leadslistHeader.CampaignId} LeadsCount: {leadslistHeader.ListCount}");
+                                        Console.WriteLine($"Leads list header list already exist - ListId: {leadslistHeader.ListId} TableId: {leadslistHeader.TableId} ListName: {leadslistHeader.ListName} WorkspaceId: {leadslistHeader.WorkspaceId} CampaignId: {leadslistHeader.CampaignId} LeadsCount: {leadslistHeader.ListCount}");
                                     }
                                 }
-                                else
+                                catch(Exception ex)
                                 {
-                                    Console.WriteLine($"Leads list header list already exist - ListId: {leadslistHeader.ListId} TableId: {leadslistHeader.TableId} ListName: {leadslistHeader.ListName} WorkspaceId: {leadslistHeader.WorkspaceId} CampaignId: {leadslistHeader.CampaignId} LeadsCount: {leadslistHeader.ListCount}");
+                                    // Continue loop logging this error
+                                    Console.WriteLine($"Leads list header Error - ListId: {list.ListId} TableId: {list.TableId} ListName: {list.ListName} WorkspaceId: {list.WorkspaceId} - {ex.Message}");
+                                    continue;
                                 }
                             }
                         }
