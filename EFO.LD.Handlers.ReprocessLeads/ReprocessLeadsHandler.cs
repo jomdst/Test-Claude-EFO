@@ -104,7 +104,7 @@ namespace EFO.LD.Handlers.ReprocessLeads
                 async () =>
                 {
                     // get list in the leads list header
-                    var list = _adestraService.GetLeadsListHeaderByWorkspaceIdAndCampaignId(model.WorkspaceId, model.CampaignId);
+                    var list = _adestraService.GetLeadsListHeaderForReprocessLeads(model.ListId, model.WorkspaceId, model.CampaignId, model.ListName);
 
                     if (list != null)
                     {
