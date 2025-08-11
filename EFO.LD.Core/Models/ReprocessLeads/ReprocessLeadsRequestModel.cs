@@ -8,7 +8,9 @@ namespace EFO.LD.Core.Models.ReprocessLeads
 {
     public class ReprocessLeadsRequestModel
     {
+        public int ListId { get; set; }
         public int WorkspaceId { get; set; }
         public int CampaignId { get; set; }
+        public string ListName { get; set; }
     }
 }

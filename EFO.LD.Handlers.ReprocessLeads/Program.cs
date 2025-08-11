@@ -21,17 +21,20 @@ namespace EFO.LD.Handlers.ReprocessLeads
             try
             {
                 Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "DEVELOP");
-                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "ASIAS7BTOPVMTGCETMK4");
-                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "mO/joEGwHw634ld7ncoKV+Pynya0I8VroxJn6T+o");
-                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "IQoJb3JpZ2luX2VjEB8aCXVzLWVhc3QtMiJHMEUCIQCoobnA3zE4Xw7SbHkMYZENel66GTLxZtpCVZHysmO3rQIgN/xinmBpyDwETBUNOOaARhCEDU64XgBsDyTSyrmNEXAqogMI2P//////////ARAAGgwyMDQxMTg4NTA5MDUiDDLAGMyuUxK/STzUoir2AtXyx5A74zFrI5B7w8l2fbboBA9L6Vom0beKJ6aWRJrjuIYq5wiaXW1cyr3EsKbTzivUNwKtqNrl7WK6pdmZsu6MQ4FwcYBNG3h6SL2zTbyf8PgUN34pydKh+gGZDBwSPZsV0ncd2CCgSMcERtIPkcgIkgBGcMu1UolHyT8dwMvkQn0mnRqdAEVKdWv4kIo4OHmffzPpNK/9bLmYalEHJHGcM5Lb/CXEDgF3/UrJG6APJBbdDIWvhTS/AzBGQ8T3gAjPjNbEwkQMsFN/Ky9fc8amoOtdqumlcWMbahjXeIXb33BCaayIXmpiULcbnjA3NydnTw26znt2sf3d+dTFRxChdv47EJMghHUrPsdsiYJFzgZbNXGjJkGo5V6K2wS9OMCYGCXy5y4tv685BzrbYJHtLr0EtHtfsfjctL5OLUskV++kAakpItdeNwDz4LFSa2X9gVvNhtZ7jv88yMnp53MeO9zVdkXrPt2sZ/B+Ws2I/XPavLBuMNTvvMEGOqYBtIUKOUAfCX2OQB9ZrFSBf7CLGXyQLje3w99KvWqlJaDIj3dDOo6KS0n18YbEgjOo+9ASA+30OmuRFxZoLJZMuYpXUGQTFaEUBZeaIYKa3riebiR6y7E3KJ82yJO9MLc8epxQE/u1Pvdw0d9EAefnx7QFk3KX1cAnnFx5YI9M5LpLN2Iwh2udDe/6+AOmHd4DSsZbvrLYcuOCP6YDJOXFNf+dSGhZHw==");
+                Environment.SetEnvironmentVariable("EfoSettings__AccessKey", "ASIAS7BTOPVMWF6ZUV5R");
+                Environment.SetEnvironmentVariable("EfoSettings__SecretKey", "gB9ACM498A2iieG/nZeFRXOEjLafrJbkPW6emOv0");
+                Environment.SetEnvironmentVariable("EfoSettings__SessionToken", "IQoJb3JpZ2luX2VjELP//////////wEaCXVzLWVhc3QtMiJIMEYCIQDyWZ0FgQ4vdy0inH1u+whD04J1V5OapxSyxI6unR6JvgIhAPV7fdU4wZGFizvXZPjVuaXPtOA7vyKWgr0oFvG3UXgUKqIDCOz//////////wEQABoMMjA0MTE4ODUwOTA1Igy0BXIcpsVrEDBWviUq9gK0ZGrv9sfLF7XzSYZvyVO62/xuMUdYVnKVHAJl0bYiqgtc+k3S3Zn6/g1JnpUtAFQ764N+YUWGnNO7tv3VBS8P2aKMzmeLt5EHo9/3dt7Bxbif27aDieg8z3eHPyMm6jUsR0OjmsZ2fnm6TIxZilE5doUUDNMSgrYJOOL0qMXfwsaVKhExMz1OmOS9+vvMcJBetE/pDD3kvklGmhY8PaH5EwKFpGiY5+TZ51tLDIMp3jE+mSFWYSXpG7pTDtjHSqyxlpsp0+KGWNexs4t7US9juVSrb5DZ7mC5TL12u/7BI12qPgrKc5xkxTVEa3i8hFgE9XLLdEkra4HzYeG8mQ6zNpcMC36Iglcbh7xpJek2JWmTt+FEh2Dqr+AbpzSmyh8xWkY2orvIRx3rGT9caWsNuo441H92ZgH/wHK1D3ugP/zthJstyCe2nw4XFCzTDgZryKVL5aUSjCeTHVH+A3gwabzNOV+yHWsfiOuWvNH+y/iEQW4Y8zDujefEBjqlAf0lnPv60Jfn/mgt3neh77kv8tgnFjjuo7X3091OfhVw/c33hciL7hT+HYW0VRQ1LukgHgmD1skjOk86BdtTeJ7N6MBuRrXxj5jRKqUdLSaPv4l/abNOAFjEZX33GZ4/zE5T0ph564JGbxJzLzb7AjTkXV4XGEN7ltyL/51Wj4s3cDm1njOx7VWEO5iyadJwpfU4OiNUEIBC++5B1bZjzdyjMR4oqw==");
 
                 var func = new Function();
                 var req = new APIGatewayProxyRequest();
 
                 var payload = new ReprocessLeadsRequestModel
                 {
-                    WorkspaceId = 26,
-                    CampaignId = 70491
+                    ListId = 54303,
+                    WorkspaceId = 25,
+                    CampaignId = 72804,
+                    ListName = "72804 Leads List NP"
+
                 };
 
                 req.RequestContext = new APIGatewayProxyRequest.ProxyRequestContext()

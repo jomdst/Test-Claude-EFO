@@ -359,6 +359,28 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
+        public AdestraLeadsListHeaderDto GetLeadsListHeaderForReprocessLeads(int ListId, int workspaceId, int campaignId, string ListName)
+        {
+            AdestraLeadsListHeaderDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.AdestraLeadsListHeader
+                              .AsNoTracking()
+                              .Where(w => 
+                                    !w.IsDeleted &&
+                                     w.ListId == ListId &&
+                                     w.WorkspaceId == workspaceId && 
+                                     w.CampaignId == campaignId &&
+                                     w.ListName.ToLower() == ListName.ToLower())
+                              .Select(s => _mapper.Map<AdestraLeadsListHeaderDto>(s))
+                              .FirstOrDefault();
+
+            });
+
+            return response;
+        }
+
         public AdestraLeadsListHeaderDto GetLeadsListHeaderById(long id)
         {
             AdestraLeadsListHeaderDto response = null;
