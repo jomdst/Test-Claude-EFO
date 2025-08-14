@@ -23,7 +23,7 @@ namespace EFO.LD.Core.Constants
         public const int FailedLeadsCount = 12;
         public const int FailedLeadsFilename = 13;
         public const int CreatedBy = 14;
-
+        public const int CreatedOn = 15;
 
         public int[] All()
         {
@@ -42,7 +42,8 @@ namespace EFO.LD.Core.Constants
                 SuccessfulLeadsFilename,
                 FailedLeadsCount,
                 FailedLeadsFilename,
-                CreatedBy
+                CreatedBy,
+                CreatedOn
             };
 
         }
@@ -81,6 +82,7 @@ namespace EFO.LD.Core.Constants
                 case FailedLeadsCount: return "FailedLeadsCount";
                 case FailedLeadsFilename: return "FailedLeadsFilename";
                 case CreatedBy: return "CreatedBy";
+                case CreatedOn: return "CreatedOn";
 
                 default: return "Unknown";
             }

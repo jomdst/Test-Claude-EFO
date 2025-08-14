@@ -93,6 +93,11 @@ namespace EFO.LD.Service
             return _convertrRepository.AddPublisherField(dto);
         }
 
+        public ConvertrPublisherFieldDto UpdatePublisherField(ConvertrPublisherFieldDto dto)
+        {
+            return _convertrRepository.UpdatePublisherField(dto);
+        }
+
         public ConvertrPublisherFieldDto GetPublisherFields(int campaignId, int formId)
         {
             return _convertrRepository.GetPublisherFields(campaignId, formId);
@@ -146,6 +151,53 @@ namespace EFO.LD.Service
             }
 
             return convertrCampaignFields;
+        }
+
+        private bool UpdateConvertrFields(int campaignId, int formId)
+        {
+            var response = false;
+
+            ConvertrPublisherFieldDto convertrCampaignFields = null;
+
+            var convertrFields = this.GetConvertrFields(campaignId, formId);
+
+            // get wp settings and check if convertr is enabled
+            var wpSettings = _adestraRepository.GetLatestWPSetting();
+
+            if (convertrFields != null && wpSettings != null && wpSettings.IsConvertrEnabled.HasValue && wpSettings.IsConvertrEnabled.Value)
+            {
+                Console.WriteLine($"update fields save in the db. CID[{campaignId}] FormId[{formId}]");
+
+                // get form fields in convertr api
+                var convertrFormFields = _convertrGateway.GetFields(campaignId, formId);
+
+                if (convertrFormFields == null)
+                {
+                    Console.WriteLine($"No form fields found for CID[{campaignId}] formId[{formId}] in convertr");
+                }
+                else
+                {
+                    Console.WriteLine($"Save new form fields in the database. CID[{campaignId}] formId[{formId}]");
+
+                    convertrFields.FormName = convertrFormFields.FirstOrDefault().FormName;
+                    convertrFields.FormFields = JsonConvert.SerializeObject(convertrFormFields.FirstOrDefault().Fields);
+
+                    convertrCampaignFields = this.UpdatePublisherField(convertrFields);
+
+                    if (convertrCampaignFields == null)
+                    {
+                        Console.WriteLine($"Failed to update fields found for CID[{campaignId}] formId[{formId}] in convertr");
+                    }
+                    else
+                    {
+                        Console.WriteLine($"Successfully updated fields to db found for CID[{campaignId}] formId[{formId}] in convertr");
+
+                        response = true;
+                    }
+                }
+            }
+
+            return response;
         }
 
         #endregion
@@ -364,6 +416,11 @@ namespace EFO.LD.Service
                 fileName = convertrFile.FailedLeadsFileName;
             }
 
+            if (request.RecordStatus == (int)RecordStatusEnum.All && !string.IsNullOrWhiteSpace(convertrFile.FileName))
+            {
+                fileName = convertrFile.FileName;
+            }
+
             DateTime expiry = DateTime.UtcNow.AddMinutes(30);
             var response = _fileRepository.GetPreSignedUrl(_s3Settings.LeadFilesDirectory, fileName, "csv", fileName, expiry);
 
@@ -413,6 +470,20 @@ namespace EFO.LD.Service
             {
                 publisherModel.Tag = (int)TagEnum.Extracted;
                 publisherModel.FileName = request.FileName;
+            }
+
+            // Get the fields in db
+            var convertrFields = this.GetConvertrFields(request.CampaignId, request.FormId);
+
+            if (convertrFields != null)
+            {
+                // update if existing
+                this.UpdateConvertrFields(request.CampaignId, request.FormId);
+            }
+            else
+            {
+                // add if not existing
+                this.GetConvertrFields(request.CampaignId, request.FormId);
             }
 
             if (publisherModel != null)
