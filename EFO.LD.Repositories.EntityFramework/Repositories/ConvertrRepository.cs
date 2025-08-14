@@ -532,7 +532,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                     else
                     {
                         var uploadedFile = foundFile.Select(s => _mapper.Map<UploadedConvertrFilesDto>(s)).ToList();
-                        sortedFile = searchFile.MultipleSort<UploadedConvertrFilesDto>(SortFieldEnum.UploadedConvertrFile, sortColumnDto.ToList()).ToList();
+                        sortedFile = uploadedFile.MultipleSort<UploadedConvertrFilesDto>(SortFieldEnum.UploadedConvertrFile, sortColumnDto.ToList()).ToList();
                     }
 
                     searchResult = sortedFile.AsQueryable().PageQuery(paginationDto);
