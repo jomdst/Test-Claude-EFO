@@ -94,6 +94,37 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
+        public ConvertrPublisherFieldDto UpdatePublisherField(ConvertrPublisherFieldDto dto)
+        {
+            long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
+
+            ConvertrPublisherFieldDto response = null;
+
+            UseWriterDataContext(ctx =>
+            {
+                var foundField = ctx.ConvertrPublisherField
+                                    .AsNoTracking()
+                                    .Where(w => w.CampaignId == dto.CampaignId && w.FormId == dto.FormId && !w.IsDeleted)
+                                    .FirstOrDefault();
+
+                if (foundField != null)
+                {
+                    foundField.FormName = dto.FormName;
+                    foundField.FormFields = dto.FormFields;
+
+                    foundField.FillUpdated(createdBy);
+
+                    ctx.ConvertrPublisherField.Update(foundField);
+
+                    ctx.SaveChanges();
+
+                    response = _mapper.Map<ConvertrPublisherFieldDto>(foundField);
+                }
+            });
+
+            return response;
+        }
+
         public ConvertrPublisherFieldDto GetPublisherFields(int campaignId, int formId)
         {
             ConvertrPublisherFieldDto response = null;
@@ -449,6 +480,11 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                 if (criteriaItem.FieldCode == UploadedConvertrFileFields.CreatedBy)
                 {
                     whereClause = whereClause.Or(w => w.CreatedBy != null && w.CreatedBy.ToString().ToLower().Contains(criteriaItem.Value));
+                }
+
+                if (criteriaItem.FieldCode == UploadedConvertrFileFields.CreatedOn)
+                {
+                    whereClause = whereClause.Or(w => w.CreatedOn != null && w.CreatedOn.ToString().ToLower().Contains(criteriaItem.Value));
                 }
             }
 

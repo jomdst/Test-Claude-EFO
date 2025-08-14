@@ -72,6 +72,7 @@ namespace EFO.LD.Handlers.ConvertrLeadUpload
         IEfoService _efoService;
         IConvertrService _convertrService;
         IFileRepository _s3Repository;
+        IConvertrRepository _convertrRepository;
 
         public LeadUploadHandler(
             EfoSettings efoSettings,
@@ -80,7 +81,8 @@ namespace EFO.LD.Handlers.ConvertrLeadUpload
             IConvertrGateway convertrGateway,
             IEfoService efoService,
             IConvertrService convertrService,
-            IFileRepository s3Repository)
+            IFileRepository s3Repository,
+            IConvertrRepository convertrRepository)
         {
             _efoSettings = efoSettings;
             _leadFileSettings = leadFileSettings;
@@ -89,6 +91,7 @@ namespace EFO.LD.Handlers.ConvertrLeadUpload
             _efoService = efoService;
             _convertrService = convertrService;
             _s3Repository = s3Repository;
+            _convertrRepository = convertrRepository;
 
             var region = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);
 
@@ -366,7 +369,7 @@ namespace EFO.LD.Handlers.ConvertrLeadUpload
             }
 
             // Get the fields in db
-            convertrCampaignFields = _convertrService.GetConvertrFields(item.CampaignId, item.FormId);
+            convertrCampaignFields = _convertrRepository.GetPublisherFields(item.CampaignId, item.FormId);
 
             if (convertrCampaignFields != null)
             {
@@ -400,7 +403,7 @@ namespace EFO.LD.Handlers.ConvertrLeadUpload
             }
 
             // Get the fields in db
-            convertrCampaignFields = _convertrService.GetConvertrFields(campaignId, formId);
+            convertrCampaignFields = _convertrRepository.GetPublisherFields(campaignId, formId);
 
             if (convertrCampaignFields != null)
             {
@@ -421,6 +424,7 @@ namespace EFO.LD.Handlers.ConvertrLeadUpload
             {
                 Console.WriteLine($"No Convertr Campaign Fields CID[{campaignId}] FormID[{formId}]");
             }
+
             return leadsToUploadDictionary;
         }
 
