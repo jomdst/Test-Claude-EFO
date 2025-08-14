@@ -159,7 +159,7 @@ namespace EFO.LD.Service
 
             ConvertrPublisherFieldDto convertrCampaignFields = null;
 
-            var convertrFields = this.GetConvertrFields(campaignId, formId);
+            var convertrFields = this.GetPublisherFields(campaignId, formId);
 
             // get wp settings and check if convertr is enabled
             var wpSettings = _adestraRepository.GetLatestWPSetting();
@@ -441,6 +441,30 @@ namespace EFO.LD.Service
                 FormId = request.FormId
             };
 
+            // Get the fields in db
+            var convertrFields = this.GetPublisherFields(request.CampaignId, request.FormId);
+
+            if (convertrFields != null)
+            {
+                // update if existing
+                var updateFields = UpdateConvertrFields(request.CampaignId, request.FormId);
+
+                if (!updateFields)
+                {
+                    errorList.Add("Error updated convertr fields.");
+                }
+            }
+            else
+            {
+                // add if not existing
+                var addFields = GetConvertrFields(request.CampaignId, request.FormId);
+
+                if (addFields == null)
+                {
+                    errorList.Add("Error adding convertr fields.");
+                }
+            }
+
             if (request.Tag == (int)TagEnum.CustomFile)
             {
                 if (request.File != null)
@@ -470,20 +494,6 @@ namespace EFO.LD.Service
             {
                 publisherModel.Tag = (int)TagEnum.Extracted;
                 publisherModel.FileName = request.FileName;
-            }
-
-            // Get the fields in db
-            var convertrFields = this.GetConvertrFields(request.CampaignId, request.FormId);
-
-            if (convertrFields != null)
-            {
-                // update if existing
-                this.UpdateConvertrFields(request.CampaignId, request.FormId);
-            }
-            else
-            {
-                // add if not existing
-                this.GetConvertrFields(request.CampaignId, request.FormId);
             }
 
             if (publisherModel != null)
