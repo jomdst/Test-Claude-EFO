@@ -15,6 +15,7 @@ namespace EFO.LD.Core.Interfaces
     public interface IConvertrService
     {
         ConvertrPublisherFieldDto AddPublisherField(ConvertrPublisherFieldDto dto);
+        ConvertrPublisherFieldDto UpdatePublisherField(ConvertrPublisherFieldDto dto);
         ConvertrPublisherFieldDto GetPublisherFields(int campaignId, int formId);
         ConvertrPublisherFieldDto GetConvertrFields(int campaignId, int formId);
 

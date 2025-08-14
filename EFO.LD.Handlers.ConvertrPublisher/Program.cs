@@ -21,9 +21,9 @@ namespace EFO.LD.Handlers.ConvertrPublisher
         {
             try
             {
-                string accessKey = "ASIAS7BTOPVMR4QEEFFR";
-                string secretKey = "PmeLebU9OYxOIb1pkLKmi1/ULFZbhwLjYqrwU7yg";
-                string sessionKey = "IQoJb3JpZ2luX2VjEBcaCXVzLWVhc3QtMiJHMEUCIQDLx6htakq0p8VjdCUAi3cjauW4udJDRvPeRtxqU3TbfwIgSYmKS0MiYQgJ/tHUqzpdSpiv3dB4Cu2B3uiT1kGgQTgqmQMIEBAAGgwyMDQxMTg4NTA5MDUiDJMzQedpI01j2JaQRir2AhdDGVOC7wSoQENyUaivnhuf9LJb2+YFkeuKIqN3LMeCDIGWmPQiAPVg4oE+SONhX7UB/zCUJLuouzaCzQ+hSWvJM5JEIcBYcbyJ3MKe1iHeypSDZySOxSbPlRMyEN7ZhqhnG/E/ZVFn0SEpyPtB7Hru/D01jR+BLTdHbnJ6DZhUDG7aod18oUv+rOYtYHHdfWm2s8yqL8uT2slEg1uIecRabTVB2k+0O8T44nuPupii+8W1sx11nYqbELTiZAqHCNxHw3dxJ2NChZaW1o2BtLTC3WraYrjPfxmNEr2jrYEGj7hjwkGIrkJ6pTNYAVIxb9FNjBGLbq4+ZkfPtTzZLAR6HZvCLBGiMMHvAkn4nAznqjh37NCJo/M5RvRpvjAAs7pG9tW+xdJga3r6hSfE9avEcBOoogvy5Sxkxp1xvVpxSv99eySRCKUyvivmqz8337wISzuclikJVxxkx3YQfWdF4hHyu1BiQSJePlwedLVroY9VlqfwMMH348IGOqYB3fFlBog+VPxYNYkJtQVdkKwFMgLwClVgIfAeo0Wl/nYMXNucWQl2peQySVWzI/CiGHQkdzbk+nyx5om8UKZKU/Eq/kng6cQfxZr0piglR31qTKRlpsZVNxUwPtVfTheB6ehN0nyi1NsROuf1qWnh0SJeYRatdH+tpHdU2oLFY/nJoYcrkzUZ8cUaCxY6w1t3w0kRzFAldpwWNysjA623jlsobY2O7A==";
+                string accessKey = "ASIAS7BTOPVMYKRB7MKF";
+                string secretKey = "zYvtN4N5FqqZ6MwPawF0NKeX6V1uBWJ+844A2TIl";
+                string sessionKey = "IQoJb3JpZ2luX2VjEOz//////////wEaCXVzLWVhc3QtMiJIMEYCIQD1PKkgCgE1lJllOTONu+CetWhxRYAl9+PArJjxmR1TrAIhAM0cNRue7683PRaPe1tPunbazsfmlF73DQ9Ce92dv+bRKpkDCDUQABoMMjA0MTE4ODUwOTA1IgyOF3SfFBCicbIF34oq9gJxH2YWxsqHty9eoj0hxkzkjgt5cmCHt/5Xj09HrGb8ptT/wAWHuIDA6rOE838uMMDrzHHKwHS9G2sX4s9oKKDTJ6+xzvHdP6Vb1432Ghu+szhDvAxeP612ULAJJw99z1tCfltr3SFlzKxS9EkScswkVnBkphbGIyL5DMHE01f7y1Y7dvQlqlNoFhYxMnhajNMDcqU3d7J02kVz1MgbUNm7OBj0yKR8FdHPrXLLpUw44o6WpmufladUGdsRi7ck3z4qCn9WqMHH3PyMMaDol4KytPkSv4vMTxTasPTzIgYye9egPoMEvUfstPojZK5lTF8vFDJPxEdGTRfAWNCicnAB6pd/r2w/qBzZ182oFIW1LH2DKh7Up4+VzowkimqkB0V/TNSkztLrVQTkRMpNEYzbebUARlh3W41zNB0TG89NRt2ntQzh7HGPiSPeYQJwfApdJjpWDN0c+z55rkwgm/hLIHM8hIQHUfd1lD9GvAfCMop8xKxlwTCZ2vPEBjqlAXvh1nyhN1yZRiFwWi/YvRbVD9ikuf8JIMuyo+z+22q2HrMCUI+YOgBzvJmv3InDmvM1yO1LnbWGDlKjwzl7NQWEqMAgxf7ASOK6e2J2CLn6/Fp8NqRuY8dL8UauosSi2L87lsJW1JUseCblQ9IDNE92kk0VuK/HYAGfbBRnMSgXcOCJxgeuElwkYNWLfCKphUe9dvgl6LITQYUaQogSEpHedSexIA==";
 
 
                 Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "DEVELOP");
@@ -59,7 +59,7 @@ namespace EFO.LD.Handlers.ConvertrPublisher
                 evnt.Records.Add(new SQSMessage
                 {
                     MessageId = "aa619a2b-c091-4caa-90ff-ec43129b9d6a",
-                    Body = "{\"CampaignId\":71203,\"FormId\":14182,\"UploadedToConvertr\":\"false\",\"FileName\":\"Test.csv\",\"Tag\":1}"
+                    Body = "{\"CampaignId\":71203,\"FormId\":14182,\"UploadedToConvertr\":\"false\",\"FileName\":\"71203-Valid lead from 73775.csv\",\"Tag\":1}"
                 });
 
                 func.FunctionHandler(evnt, null);
