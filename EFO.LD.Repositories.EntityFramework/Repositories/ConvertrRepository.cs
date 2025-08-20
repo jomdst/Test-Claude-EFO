@@ -319,7 +319,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
-        public PaginatedResultDto<UploadedConvertrFileRecordsDto> GetConvertrFileByCampaignIdAndFormIdAndRecordStatus(int campaignId, int formId, int recordStatus, PaginationDto pagination)
+        public PaginatedResultDto<UploadedConvertrFileRecordsDto> GetConvertrFileByCampaignIdAndFormIdAndRecordStatus(long convertrFileId, int campaignId, int formId, int recordStatus, PaginationDto pagination)
         {
             var response = new PaginatedResultDto<UploadedConvertrFileRecordsDto>();
 
@@ -333,7 +333,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
                         response = ctx.UploadedConvertrFileRecords
                                       .AsNoTracking()
-                                      .Where(w => w.CampaignId == campaignId && w.FormId == formId && !w.IsDeleted)
+                                      .Where(w => w.UploadedConvertrFileId == convertrFileId && w.CampaignId == campaignId && w.FormId == formId && !w.IsDeleted)
                                       .PageQuery(pagination)
                                       .Select(s => _mapper.Map<UploadedConvertrFileRecordsDto>(s));
 
@@ -345,7 +345,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
                         response = ctx.UploadedConvertrFileRecords
                                       .AsNoTracking()
-                                      .Where(w => w.CampaignId == campaignId && w.FormId == formId && w.RecordStatus == recordStatus && !w.IsDeleted)
+                                      .Where(w => w.UploadedConvertrFileId == convertrFileId && w.CampaignId == campaignId && w.FormId == formId && w.RecordStatus == recordStatus && !w.IsDeleted)
                                       .PageQuery(pagination)
                                       .Select(s => _mapper.Map<UploadedConvertrFileRecordsDto>(s));
 
