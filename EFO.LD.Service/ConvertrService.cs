@@ -277,7 +277,7 @@ namespace EFO.LD.Service
                 {
                     pagination.Skip = pagesize * currentPage;
 
-                    leads = _convertrRepository.GetConvertrFileByCampaignIdAndFormIdAndRecordStatus(campaignId, formId, recordStatus, pagination);
+                    leads = _convertrRepository.GetConvertrFileByCampaignIdAndFormIdAndRecordStatus(convertrFile.Id, campaignId, formId, recordStatus, pagination);
 
                     if (!leads.Items.Any())
                     {
