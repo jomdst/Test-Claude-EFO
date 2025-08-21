@@ -680,6 +680,7 @@ Resources:
           EfoSettings__ConvertrPublisherDLQ: !Ref ConvertrPublisherDLQ
           LeadFileSettings__UploadedConvertFileQueue: !Ref UploadedConvertFileQueue
           LeadFileSettings__UploadedConvertFileDLQ: !Ref UploadedConvertFileDLQ
+          EfoSettings__ConvertrLeadUploadQueue: !Ref ConvertrLeadUploadQueue
       Handler: "EFO.LD.API::EFO.LD.API.LambdaEntryPoint::FunctionHandlerAsync"
       VpcConfig:
         SecurityGroupIds: !Ref VPCSecurityGroupIds

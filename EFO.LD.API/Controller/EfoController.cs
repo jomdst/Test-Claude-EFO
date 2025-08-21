@@ -3,6 +3,7 @@ using EFO.LD.Core.Dto;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Contact;
+using EFO.LD.Core.Models.ConvertrLeadUpload;
 using EFO.LD.Core.Models.ConvertrPublisher;
 using EFO.LD.Core.Models.LeadDownloadedDetails;
 using EFO.LD.Core.Models.SQS;
@@ -437,6 +438,60 @@ namespace EFO.LD.API.Controller
                 Console.WriteLine($"IPA: {request.IPAddress}");
 
                 var response = _efoService.AddLeadDownloadedDetail(request);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
+
+        [HttpPost("publishUploadedConvertrFile")]
+        public IActionResult PublishUploadedConvertrFile([FromBody] GenerateUploadedConvertrFileModel request)
+        {
+            try
+            {
+
+                var response = _efoService.PublishUploadedConvertrFile(request);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
+
+        [HttpPost("publishConvertrLeadUpload")]
+        public IActionResult PublishConvertrLeadUpload([FromBody] ConvertrLeadUploadModel request)
+        {
+            try
+            {
+
+                var response = _efoService.PublishConvertrLeadUpload(request);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
+
+        [HttpPost("publishConvertrPublisher")]
+        public IActionResult PublishConvertrPublisher([FromBody] PublisherModel request)
+        {
+            try
+            {
+
+                var response = _efoService.PublishConvertrPublisher(request);
 
                 return Ok(response);
             }
