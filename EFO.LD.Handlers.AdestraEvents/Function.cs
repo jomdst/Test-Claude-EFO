@@ -53,6 +53,10 @@ namespace EFO.LD.Handlers.AdestraEvents
                ConfigurationFactory.GetConfig<CmsSiteListSettings>("CmsSiteListSettings")
             );
 
+            services.AddSingleton<LeadFileSettings>((srv) =>
+              ConfigurationFactory.GetConfig<LeadFileSettings>("LeadFileSettings")
+            );
+
             services.AddSingleton<ICmsSiteListSettings>((srv) =>
                 SecretManagerHelper.GetAwsSecret<CmsSiteListSettings>(efoSettings.SiteSettingsSecretName).GetAwaiter().GetResult()
             );
