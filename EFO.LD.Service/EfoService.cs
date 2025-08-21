@@ -62,6 +62,7 @@ namespace EFO.LD.Service
 
         public EfoService(
             EfoSettings efoSettings,
+            LeadFileSettings leadFileSettings,
             ICmsSiteListSettings siteListSettings,
             IMapper mapper,
             IWordPressGateway wordPressGateway,
@@ -74,6 +75,7 @@ namespace EFO.LD.Service
         {
             _mapper = mapper;
             _efoSettings = efoSettings;
+            _leadFileSettings = leadFileSettings;
             _siteListSettings = siteListSettings;
             _wordPressGateway = wordPressGateway;
             _convertrGateway = convertrGateway;
