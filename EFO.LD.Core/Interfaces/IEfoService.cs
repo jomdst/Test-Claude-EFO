@@ -5,8 +5,11 @@ using EFO.LD.Core.Dto;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Models.Contact;
+using EFO.LD.Core.Models.ConvertrLeadUpload;
+using EFO.LD.Core.Models.ConvertrPublisher;
 using EFO.LD.Core.Models.LeadDownloadedDetails;
 using EFO.LD.Core.Models.SQS;
+using EFO.LD.Core.Models.UploadedConvertr;
 using Newtonsoft.Json.Linq;
 
 namespace EFO.LD.Core.Interfaces
@@ -51,5 +54,9 @@ namespace EFO.LD.Core.Interfaces
         string GetWhitepaperTitle(int campaignId, int whitepaperId, int siteId);
 
         BoolResponseModel AddLeadDownloadedDetail(LeadDownloadedRequestModel request);
+
+        BoolResponseModel PublishUploadedConvertrFile(GenerateUploadedConvertrFileModel request);
+        BoolResponseModel PublishConvertrLeadUpload(ConvertrLeadUploadModel request);
+        BoolResponseModel PublishConvertrPublisher(PublisherModel request);
     }
 }

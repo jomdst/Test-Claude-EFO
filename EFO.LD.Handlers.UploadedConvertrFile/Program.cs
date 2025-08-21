@@ -15,9 +15,9 @@ namespace EFO.LD.Handlers.UploadedConvertrFile
         {
             try
             {
-                string accessKey = "ASIAS7BTOPVMZHL4NWXC";
-                string secretKey = "J8ZkJk8UgIMP8F2e6hkAcf8caGLDdXGQ7/AtiHkA";
-                string sessionKey = "IQoJb3JpZ2luX2VjEKb//////////wEaCXVzLWVhc3QtMiJGMEQCIFf7hdoMDOuX7oZm4XusJwl+K6k7zMiIHIS+C9eia//EAiAkaVVMDgz6HCWDLrI2aXJrvAA/T2iFQpiTx1SVIfnrDCqiAwiP//////////8BEAAaDDIwNDExODg1MDkwNSIMx4lLsH/9Js1Zxs/fKvYC0HiaW2bDVMV9PrhB6AFIMofJNcTLkSXpcq62B2H+1Y+SjoRvoZgiuV/Q+dAEwQ1SqYlxGoqgIZijM3TC5ggION7OZCdmrlrfjBE1qoCG+DtiOR7ZYdS50iPLC+rYaHOA8pxTZZYFYsxz5EFtS8CYwJLQrI0fG9MGoykrCV/7T1+SX5Mys1kr3K/GOX3g1LoEl94Wcn9bn3NtmCIElDOxIaKI2msGZNyEIeNQC0tXXHPnI1VXgh6ZP9BROgYiNZtfj+2o/nOJprpDoDnFJOXXirI3Bj/DP+dSGROlWUvOZXwg63w6AgC6cILA7Z0N5a67bUgl+p2RJUpyXs1cBPxPHBhGr7yXoWJJMUHu0UQjEEA60+mCSKF0SfgPKK7Qwx30gb3EGAslFISRXjgkAY2uN16J7QJMI0F5p0PBQ7S15y1r7f5j2AicIUOTh+bfDtbu8ovjGzyy+BDe0ds7Zjk4/ZqiVJ0VB7pm3PWFz4q8vgjlQz8ZfE4w5pDLwgY6pwHOeo9DSJsyKsP52mRiQhRABCKeKpyAC2OhyP5BZCaClYFoJk9y8bF2zexWsQSIFTJTIzRZglj7HZRfhYMhyQco6JPYwghLB4QACu4TIWQa2ipe+s4+HnPK895fLv9ruym//j1bTPfeIgrR98vbdbYumXuW6jh+m6DJyBIq+vZVUfZTuBrPxuv7xeFe03DB9ucDaZslPiKhbwFx3FFDRBcQsqfea0OVtw==";
+                string accessKey = "ASIAS7BTOPVMWWJGOZDM";
+                string secretKey = "CMrxfe8jKxursxbzPLxy10xCOuDAdmNSP1skqElF";
+                string sessionKey = "IQoJb3JpZ2luX2VjEKT//////////wEaCXVzLWVhc3QtMiJHMEUCIQCm7J8yaJXxq6QlZmpAWGYCoAwmi/AUzmXF6nr0csUL1AIgD3VPY9X2dKXr0JgZxAjcaO9pokLMNBUqvVylO+FBm14qogMI7f//////////ARAAGgwyMDQxMTg4NTA5MDUiDJjDMha8V95S6RglUCr2An0aYxSBj5gFdgH7qTcXY+so1/CgCEVl9Jb9gR8sMc/tPpe2wZ8LQC/hooBa1yAuqu+s+mQlhS0P6wHnGcryGiknAB3DnN9yxM2k+R7txEc6DDbT2X+apOF+7ZSjZrpnSu/OKo12j3/lGyHPigFjJ6oOsJqa4mZfYTc1vxCCFCaWh8ZO8K1pX/TdgMF42NOcGLMXwc2GYwzkY+rmwBXlhsdTGMVnx85rZ/vLMKz9I4xU66SQh6EXvU6qcOg650TKxGwiGXyyirzgqoMy6dhaeHlmPCf8UXKrbYIlo735iTkrHYYBxDtv9r2W0FM7NswzANIKnYqjr+0dxxK5HftkdIBBIqheyYvtIw1MeFI+5H6PWamJo9JEkDETEIPpF02uO0ZpN7isG73nOYEhzknTdWPFfTZ7zL8+yx/FBy84Rg8K6/6F43IsYQIicuRgYeLctw2qHfDysGhHNWAzJ9yqFKbHtRc6KgV/MMudbSNZGEOr6RfSyZRbMLybnMUGOqYBlqYWLVBZ0WuW95i71iXWn35Uk8dgZv5hQBYJ2AfU7QElx+/DlzOZtRCYFzVsFnfkyUlzOCnR1BLkOLwzmeLvCOUD78Nw6zTKCx5iGy2056KY/l4a2ThLiG3liwYzIkUQhJlFltN5Hi932efCtHDm9xQs5KoL/OewqFhw/PcHS6fA1ewFVXv0R14LGFgGh5VFymYlxT0oB7w7kryiIkamtJPgmCrM+w==";
 
                 Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "DEVELOP");
                 Environment.SetEnvironmentVariable("EfoSettings__EfoSubmissionTable", "develop-efo-EfoSubmissionTable-89KUH4J0IUB2");
@@ -43,7 +43,7 @@ namespace EFO.LD.Handlers.UploadedConvertrFile
                 evnt.Records.Add(new SQSMessage
                 {
                     MessageId = "976fad69-3c2a-4733-8f31-173fa23cd35b",
-                    Body = "{\"UploadedFileId\":8,\"RecordStatus\":1}"
+                    Body = "{\"UploadedFileId\":28,\"RecordStatus\":2}"
                 });
 
                 func.FunctionHandler(evnt, null);
