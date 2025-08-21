@@ -26,8 +26,11 @@ using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Models.Contact;
+using EFO.LD.Core.Models.ConvertrLeadUpload;
+using EFO.LD.Core.Models.ConvertrPublisher;
 using EFO.LD.Core.Models.LeadDownloadedDetails;
 using EFO.LD.Core.Models.SQS;
+using EFO.LD.Core.Models.UploadedConvertr;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.ContentHub;
@@ -47,6 +50,7 @@ namespace EFO.LD.Service
         IMapper _mapper;
         AmazonSQSClient _client;
         private readonly EfoSettings _efoSettings;
+        private readonly LeadFileSettings _leadFileSettings;
         private readonly ICmsSiteListSettings _siteListSettings;
         private readonly IWordPressGateway _wordPressGateway;
         private readonly IConvertrGateway _convertrGateway;
@@ -1160,6 +1164,80 @@ namespace EFO.LD.Service
             }
 
             return response;
+        }
+
+        public BoolResponseModel PublishUploadedConvertrFile(GenerateUploadedConvertrFileModel request)
+        {
+            var response = new BoolResponseModel();
+            var errorList = new List<string>();
+
+            if (request != null)
+            {
+                var payload = JsonConvert.SerializeObject(request);
+                PublishSQSMessage(_leadFileSettings.UploadedConvertFileQueue, payload, "Uploaded Convertr File Via API");
+            }
+            else
+            {
+                errorList.Add("Bad request");
+            }
+            
+            if (errorList.Any())
+            {
+                response.Data.Success = false;
+                response.Errors = errorList;
+            }
+
+            return response;
+        }
+
+        public BoolResponseModel PublishConvertrLeadUpload(ConvertrLeadUploadModel request)
+        {
+            var response = new BoolResponseModel();
+            var errorList = new List<string>();
+
+            if (request != null)
+            {
+                var payload = JsonConvert.SerializeObject(request);
+                PublishSQSMessage(_efoSettings.ConvertrLeadUploadQueue, payload, "Convertr Lead Upload Via API");
+            }
+            else
+            {
+                errorList.Add("Bad request");
+            }
+
+            if (errorList.Any())
+            {
+                response.Data.Success = false;
+                response.Errors = errorList;
+            }
+
+            return response;
+
+        }
+
+        public BoolResponseModel PublishConvertrPublisher(PublisherModel request)
+        {
+            var response = new BoolResponseModel();
+            var errorList = new List<string>();
+
+            if (request != null)
+            {
+                var payload = JsonConvert.SerializeObject(request);
+                PublishSQSMessage(_efoSettings.ConvertrPublisherQueue, payload, "Convertr Publisher Via API");
+            }
+            else
+            {
+                errorList.Add("Bad request");
+            }
+
+            if (errorList.Any())
+            {
+                response.Data.Success = false;
+                response.Errors = errorList;
+            }
+
+            return response;
+
         }
     }
 }
