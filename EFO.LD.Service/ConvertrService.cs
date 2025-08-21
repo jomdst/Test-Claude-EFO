@@ -297,6 +297,8 @@ namespace EFO.LD.Service
                 if (leadItems.Any())
                 {
 
+                    int count = 1;
+
                     foreach (var lead in leadItems)
                     {
                         var jsonKeyValue = JsonConvert.DeserializeObject<Dictionary<string, string>>(lead.JsonResult);
@@ -306,16 +308,19 @@ namespace EFO.LD.Service
                             jsonKeyValue.Add("form[remarks]", lead.Remarks);
                         }
 
-                        foreach (var field in jsonKeyValue)
+                        if (count == 1)
                         {
-                            string originalKey = field.Key;
-                            string cleanedKey = originalKey.Substring(5, originalKey.Length - 6); // Removes "form[" and "]"
-                            Console.WriteLine($"Key: {cleanedKey}, Value: {field.Value}");
+                            foreach (var field in jsonKeyValue)
+                            {
+                                string originalKey = field.Key;
+                                string cleanedKey = originalKey.Substring(5, originalKey.Length - 6); // Removes "form[" and "]"
+                                Console.WriteLine($"Headers: {cleanedKey}");
 
-                            headers.Add(CSVHelper.SafelyEncodeToCsvField(cleanedKey));
+                                headers.Add(CSVHelper.SafelyEncodeToCsvField(cleanedKey));
+                            }
+
+                            exportedLeads.AppendLine(string.Join(",", headers));
                         }
-
-                        exportedLeads.AppendLine(string.Join(",", headers));
 
                         if (!string.IsNullOrWhiteSpace(lead.JsonResult))
                         {
@@ -328,6 +333,8 @@ namespace EFO.LD.Service
 
                             exportedLeads.AppendLine(string.Join(",", row));
                         }
+
+                        count++;
                     }
 
                     if (exportedLeads != null && !string.IsNullOrWhiteSpace(exportedLeads.ToString()))
