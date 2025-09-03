@@ -740,7 +740,7 @@ Resources:
           LeadFileSettings__UploadedConvertFileQueue: !Ref UploadedConvertFileQueue
           LeadFileSettings__UploadedConvertFileDLQ: !Ref UploadedConvertFileDLQ
           EfoSettings__ConvertrLeadUploadQueue: !Ref ConvertrLeadUploadQueue
-          EfoSettings__LeadAutoPublishQueue: !Ref LeadAutoPublishQueue
+          EfoSettings__LeadAutoPublishQueue: !Ref LeadAutoUploadQueue
           EfoSettings__LeadAutoPublishDLQ: !Ref LeadAutoUploadDLQ
       Handler: "EFO.LD.API::EFO.LD.API.LambdaEntryPoint::FunctionHandlerAsync"
       VpcConfig:
