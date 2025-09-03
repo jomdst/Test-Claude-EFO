@@ -105,8 +105,8 @@ namespace EFO.LD.Service
                     lead.PublishedBy = leadAutoUploadConfigs.PublishedBy;
                     lead.TotalOrder = leadAutoUploadConfigs.TotalOrder;
                     lead.CampaignDomainLimit = leadAutoUploadConfigs.CampaignDomainLimit;
-                    lead.PublisheEnd = leadAutoUploadConfigs.CampaignEndDate.Value;
-                    lead.PublisheStart = leadAutoUploadConfigs.CampaignStartDate.Value;
+                    lead.PublisheEnd = leadAutoUploadConfigs.PublisheEnd;
+                    lead.PublisheStart = leadAutoUploadConfigs.PublisheStart;
                 }
             }
 
