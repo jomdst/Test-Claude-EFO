@@ -78,7 +78,6 @@ namespace EFO.LD.Service
                     TotalCount = 1
                 }
             });
-
         }
 
         public Task<LeadAutoUploadResponseModel> GetAutoUploads(LeadAutoUploadRequestModel leadAutoUploadRequest)
@@ -107,7 +106,11 @@ namespace EFO.LD.Service
                     lead.CampaignDomainLimit = leadAutoUploadConfigs.CampaignDomainLimit;
                     lead.PublisheEnd = leadAutoUploadConfigs.PublisheEnd;
                     lead.PublisheStart = leadAutoUploadConfigs.PublisheStart;
+                    lead.Failed = leadAutoUploadConfigs.Failed;
+                  
                 }
+
+               
             }
 
             return Task.FromResult(new LeadAutoUploadResponseModel

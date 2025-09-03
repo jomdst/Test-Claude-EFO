@@ -20,6 +20,7 @@ namespace EFO.LD.Core.Dto
         public int LeadsInQueue { get; set; }
         public int Valid { get; set; }
         public int InValid { get; set; }
+        public int Failed { get; set; }
         public int CampaignDomainLimit { get; set; }
         public string PublishedBy { get; set; }
         public DateTime? PublisheStart { get; set; }
