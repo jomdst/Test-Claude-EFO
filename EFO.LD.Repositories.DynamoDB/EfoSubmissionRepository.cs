@@ -47,7 +47,7 @@ namespace EFO.LD.Repositories.DynamoDB
             if (!string.IsNullOrWhiteSpace(_efoSettings.AccessKey) && !string.IsNullOrWhiteSpace(_efoSettings.SecretKey))
             {
 
-                _amazonDynamoDBClient = new AmazonDynamoDBClient(_efoSettings.AccessKey, _efoSettings.SecretKey, _efoSettings.SessionToken, region);
+                _amazonDynamoDBClient = new AmazonDynamoDBClient(_efoSettings.AccessKey, _efoSettings.SecretKey, region);
             }
             else
             {
@@ -681,6 +681,33 @@ namespace EFO.LD.Repositories.DynamoDB
                 indexName = EFODBIndexes.GSI1;
 
                 filter.AddCondition(EFODBKeys.FormId, QueryOperator.Equal, request.FormId);
+                filter.AddCondition(EFODBKeys.SK, QueryOperator.Equal, $"V#0");
+
+
+                return _mapper.Map<PaginatedResultModel<EFOSubmissionDto>>(await GetPaginatedResult<EFOSubmissionEntity>(request.Pagination.LastPaginationToken, request.Pagination.Take, filter, indexName));
+            }
+            catch (Exception ex)
+            {
+                LogUtils.LogERROR(ex);
+                throw;
+            }
+        }
+
+        public async Task<PaginatedResultModel<EFOSubmissionDto>> GetLeadsInQueue(EfoRecordsByCampaignAndFormIdRequestModel request)
+        {
+            try
+            {
+                var filter = new QueryFilter();
+                string indexName = null;
+
+                var pk = $"TENANTID#{_tenantID}#CAMPAIGN#{request.CampaignId}";
+                filter.AddCondition(EFODBKeys.GSI1PK, QueryOperator.Equal, pk);
+                indexName = EFODBIndexes.GSI1;
+
+                var gSI3PK = $"TENANTID#{_tenantID}#ISUPLOADEDTOCONVERTR#False";
+                filter.AddCondition(EFODBKeys.GSI3PK, QueryOperator.Equal, gSI3PK);
+
+
                 filter.AddCondition(EFODBKeys.SK, QueryOperator.Equal, $"V#0");
 
 
