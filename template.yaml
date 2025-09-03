@@ -666,6 +666,65 @@ Resources:
           Value: CONTENT-HUB
       VisibilityTimeout: 900
 
+  LeadAutoUploadDLQ:
+    Type: AWS::SQS::Queue
+    
+  LeadAutoUploadQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: 0
+      # FifoQueue: true
+      # QueueName: myname.fifo
+      # ContentBasedDeduplication: true
+      # KmsDataKeyReusePeriodSeconds: 5
+      # KmsMasterKeyId: /aws/kms/sqs
+      MaximumMessageSize: 262144 #256 kib
+      MessageRetentionPeriod: 345600 #4 days
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn : !GetAtt LeadAutoUploadDLQ.Arn
+        maxReceiveCount : 11
+      Tags: 
+        - Key: ENVIRONMENT
+          Value: !Ref AppEnvironment
+        - Key: COST_CENTER
+          Value: CONTENT-HUB
+        - Key: APPLICATION
+          Value: CONTENT-HUB
+      VisibilityTimeout: 900 
+
+  LeadAutoUploadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./EFO.LD.Handlers.LeadAutoUploadScheduler
+      Role: !GetAtt LambdaRole.Arn
+      Environment: 
+        Variables:           
+          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
+          LAMBDA_NET_SERIALIZER_DEBUG: true
+          EfoSettings__LeadAutoPublishQueue: !Ref LeadAutoPublishQueue
+          EfoSettings__LeadAutoPublishDLQ: !Ref LeadAutoUploadDLQ
+      Handler: "EFO.LD.Handlers.LeadAutoUploadScheduler::EFO.LD.Handlers.LeadAutoUploadScheduler.Function::FunctionHandler"      
+      VpcConfig:
+        SecurityGroupIds: !Ref VPCSecurityGroupIds
+        SubnetIds: !Ref VPCSubnetIds  
+
+  LeadAutoUploadFunctionLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${LeadAutoUploadFunction}'
+      RetentionInDays: 90
+
+  LeadAutoUploadFunctionMapping:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: !Ref LeadAutoUploadFunction
+      EventSourceArn: !GetAtt LeadAutoUploadQueue.Arn
+      BatchSize: 1
+      Enabled: True
+      ScalingConfig:
+        MaximumConcurrency: 5
+
   EFOApiFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -681,6 +740,8 @@ Resources:
           LeadFileSettings__UploadedConvertFileQueue: !Ref UploadedConvertFileQueue
           LeadFileSettings__UploadedConvertFileDLQ: !Ref UploadedConvertFileDLQ
           EfoSettings__ConvertrLeadUploadQueue: !Ref ConvertrLeadUploadQueue
+          EfoSettings__LeadAutoPublishQueue: !Ref LeadAutoPublishQueue
+          EfoSettings__LeadAutoPublishDLQ: !Ref LeadAutoUploadDLQ
       Handler: "EFO.LD.API::EFO.LD.API.LambdaEntryPoint::FunctionHandlerAsync"
       VpcConfig:
         SecurityGroupIds: !Ref VPCSecurityGroupIds
@@ -1221,66 +1282,7 @@ Resources:
     Properties:
       Description: 'EFO Convertr publisher access token'
       Name: 'efo-convertr-publisher-access-token'
-      SecretString: '{}'
-
-  LeadAutoUploadDLQ:
-    Type: AWS::SQS::Queue
-    
-  LeadAutoUploadQueue:
-    Type: AWS::SQS::Queue
-    Properties:
-      DelaySeconds: 0
-      # FifoQueue: true
-      # QueueName: myname.fifo
-      # ContentBasedDeduplication: true
-      # KmsDataKeyReusePeriodSeconds: 5
-      # KmsMasterKeyId: /aws/kms/sqs
-      MaximumMessageSize: 262144 #256 kib
-      MessageRetentionPeriod: 345600 #4 days
-      ReceiveMessageWaitTimeSeconds: 20
-      RedrivePolicy:
-        deadLetterTargetArn : !GetAtt LeadAutoUploadDLQ.Arn
-        maxReceiveCount : 11
-      Tags: 
-        - Key: ENVIRONMENT
-          Value: !Ref AppEnvironment
-        - Key: COST_CENTER
-          Value: CONTENT-HUB
-        - Key: APPLICATION
-          Value: CONTENT-HUB
-      VisibilityTimeout: 900 
-
-  LeadAutoUploadFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: ./EFO.LD.Handlers.LeadAutoUploadScheduler
-      Role: !GetAtt LambdaRole.Arn
-      Environment: 
-        Variables:           
-          ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
-          LAMBDA_NET_SERIALIZER_DEBUG: true
-          EfoSettings__EfoSubmissionTable: !Ref LeadAutoPublishQueue
-          EfoSettings__EfoSubmissionTable: !Ref LeadAutoUploadDLQ
-      Handler: "EFO.LD.Handlers.LeadAutoUploadScheduler::EFO.LD.Handlers.LeadAutoUploadScheduler.Function::FunctionHandler"      
-      VpcConfig:
-        SecurityGroupIds: !Ref VPCSecurityGroupIds
-        SubnetIds: !Ref VPCSubnetIds  
-
-  LeadAutoUploadFunctionLog:
-    Type: AWS::Logs::LogGroup
-    Properties:
-      LogGroupName: !Sub '/aws/lambda/${LeadAutoUploadFunction}'
-      RetentionInDays: 90
-
-  LeadAutoUploadFunctionMapping:
-    Type: AWS::Lambda::EventSourceMapping
-    Properties:
-      FunctionName: !Ref LeadAutoUploadFunction
-      EventSourceArn: !GetAtt LeadAutoUploadQueue.Arn
-      BatchSize: 1
-      Enabled: True
-      ScalingConfig:
-        MaximumConcurrency: 5
+      SecretString: '{}' 
 
   HttpApi:
     Type: AWS::Serverless::HttpApi
