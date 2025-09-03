@@ -108,14 +108,15 @@ namespace EFO.LD.Handlers.LeadAutoUploadScheduler
                     ConvertrLeadUpload = new ConvertrLeadUploadModel
                     {
                         Email = message.Email,
-                        CampaignId = message.CampaignId
+                        CampaignId = message.CampaignId,
+                        FormId = message.FormId
                     },
                     LeadAutoUploadInfo = new LeadAutoUploadDto
                     {
                         PublishedBy = message.PublishedBy
                     }
                 };
-                _leadAutoUploadService.PublishLead(leadAutoUploadRequest).GetAwaiter().GetResult();
+                _leadAutoUploadService.PublishAutoLeadUpload(leadAutoUploadRequest).GetAwaiter().GetResult();
 
 
                 //TODO : Add to covnertr publisher queue
