@@ -1,17 +1,15 @@
 ﻿using Amazon.SQS.Model;
-using DocumentFormat.OpenXml.Spreadsheet;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
-using EFO.LD.Core.Models.Convertr;
+using EFO.LD.Core.Models.LeadAutoUpload;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
 using Newtonsoft.Json;
-using Stripe.Forwarding;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -122,7 +120,7 @@ namespace EFO.LD.Service
             });
         }
 
-        public Task PublishLead(LeadAutoUploadRequestModel leadAutoUploadRequest)
+        public Task PublishAutoLeadUpload(LeadAutoUploadRequestModel leadAutoUploadRequest)
         {
             var campaignConfig = _leadAutoUploadRepository.GetUploadHeaderRecords(x => x.CampaignId == leadAutoUploadRequest.ConvertrLeadUpload.CampaignId &&
                  x.Active == true &&
@@ -224,6 +222,21 @@ namespace EFO.LD.Service
         }
 
 
+        public Task PublishCreateAutoLeadUpload(LeadAutoUploadPublishingModel leadAutoUploadRequest)
+        {
+            var payload = JsonConvert.SerializeObject(leadAutoUploadRequest);
+            PublishSQSMessage(_efoSettings.LeadAutoPublishQueue, payload,"from api");
+
+            return Task.CompletedTask;
+        }
+
+        public Task SendQueueAutoLeadUpload(LeadAutoUploadPublishingModel leadAutoUploadRequest)
+        {
+            var payload = JsonConvert.SerializeObject(leadAutoUploadRequest);
+            PublishSQSMessage(_efoSettings.LeadAutoPublishQueue, payload, "from api");
+
+            return Task.CompletedTask;
+        }
 
         #region Private Methods
         private void ValidatePublishDates(LeadAutoUploadRequestModel leadAutoUploadRequest)
@@ -300,6 +313,7 @@ namespace EFO.LD.Service
                 throw;
             }
         }
+
         #endregion
     }
 }
