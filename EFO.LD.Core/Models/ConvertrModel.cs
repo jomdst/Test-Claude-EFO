@@ -95,4 +95,29 @@ namespace EFO.LD.Core.Models.Convertr
         [JsonProperty(PropertyName = "Url")]
         public string Url { get; set; }
     }
+
+    public class Campaign
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        [JsonProperty(PropertyName = "startTs")]
+        public DateTime StartDate { get; set; }
+        [JsonProperty(PropertyName = "endTs")]
+        public DateTime EndDate { get; set; }
+        public Statistics Statistics { get; set; }
+    }
+    public class Statistics
+    {
+        public int TotalLeads { get; set; }
+        public int ValidLeads { get; set; }
+        public int InvalidLeads { get; set; }       
+    }
+
+    public class HydraResponse<T>
+    {       
+        [JsonProperty(PropertyName = "hydra:totalItems")]
+        public int TotalItems { get; set; }
+        [JsonProperty(PropertyName = "hydra:member")]
+        public List<T> Member { get; set; }
+    }
 }

@@ -1,16 +1,20 @@
-﻿using System.Diagnostics;
-using System.Reflection;
-using Amazon;
+﻿using Amazon;
 using Amazon.Lambda.Core;
 using Amazon.SQS;
 using Amazon.SQS.Model;
 using EFO.LD.Core.Constants;
+using EFO.LD.Core.Dto;
+using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.ConvertrLeadUpload;
+using EFO.LD.Core.Models.LeadAutoUpload;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Lambda.Base;
 using Newtonsoft.Json;
+using System.Diagnostics;
+using System.Reflection;
 using static Amazon.Lambda.SQSEvents.SQSEvent;
 
 namespace EFO.LD.Handlers.ProcessLead
@@ -96,6 +100,21 @@ namespace EFO.LD.Handlers.ProcessLead
                         var result = _efoService.ProcessLead(message.CampaignId, message.FormId, message.Email);
 
                         Console.WriteLine($"Done Processing {eventInfo}. Errors[{!result}].");
+
+                        if (result)
+                        {
+                            var leadAutoPublish = new LeadAutoUploadPublishingModel
+                            {
+                                Actions = LeadAutoUploadActions.Publish,
+                                CampaignId = message.CampaignId,
+                                PublishedBy = "ProcessLeadHandler",
+                                Email = message.Email,
+                                FormId = message.FormId
+                            };
+                            var leadAutoPublishPayload = JsonConvert.SerializeObject(leadAutoPublish);
+                            //Auto Publishing Trigger
+                            _efoService.PublishSQSMessage(_efoSettings.LeadAutoPublishQueue, leadAutoPublishPayload, "Lead Auto Publish Queue");
+                        }
 
                         MetricUtils.RecordCounter(MetricConstants.ProcessLead.PROCESS_LEAD_COUNT, metaData);
                     });

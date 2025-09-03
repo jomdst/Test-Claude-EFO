@@ -175,6 +175,8 @@ namespace EFO.LD.Handlers.SaveLead
 
                         ProcessSubmission(message);
 
+                        //TODO: LeadAutoUpload publishing
+
                         MetricUtils.RecordCounter(MetricConstants.SaveLead.SAVE_LEAD_PROCESSED, metaData);
                     });
             }

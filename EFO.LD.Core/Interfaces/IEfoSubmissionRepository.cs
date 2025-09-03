@@ -19,5 +19,7 @@ namespace EFO.LD.Core.Interfaces
         Task DeleteAll();
 
         Task<PaginatedResultModel<EFOSubmissionDto>> GetRecordsByCampaignAndForm(EfoRecordsByCampaignAndFormIdRequestModel request);
+
+        Task<PaginatedResultModel<EFOSubmissionDto>> GetLeadsInQueue(EfoRecordsByCampaignAndFormIdRequestModel campaignId);
     }
 }
