@@ -702,7 +702,7 @@ Resources:
         Variables:           
           ASPNETCORE_ENVIRONMENT: !Sub ${AppEnvironment}
           LAMBDA_NET_SERIALIZER_DEBUG: true
-          EfoSettings__LeadAutoPublishQueue: !Ref LeadAutoPublishQueue
+          EfoSettings__LeadAutoPublishQueue: !Ref LeadAutoUploadQueue
           EfoSettings__LeadAutoPublishDLQ: !Ref LeadAutoUploadDLQ
       Handler: "EFO.LD.Handlers.LeadAutoUploadScheduler::EFO.LD.Handlers.LeadAutoUploadScheduler.Function::FunctionHandler"      
       VpcConfig:
