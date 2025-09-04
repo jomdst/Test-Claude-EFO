@@ -164,9 +164,11 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                 listResult = [.. ctx.LeadAutoUpload.Where(exppression).Include(l => l.LeadAutoUploadRecords).ToList().Select(l =>
                 {
                     var failed = l.LeadAutoUploadRecords.Where(lr => lr.Action == 4 && lr.Result == false ).Count();
-                    
+                    var totalPublished = l.LeadAutoUploadRecords.Where(lr => lr.Action == 4 && lr.Result == true).Count();
+                   
                     var leadUploadDto = _mapper.Map<LeadAutoUploadDto>(l);
                     leadUploadDto.Failed = failed;
+                    leadUploadDto.TotalPublished = totalPublished;
 
                     return leadUploadDto;
                 })];

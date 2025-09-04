@@ -107,7 +107,9 @@ namespace EFO.LD.Service
                     lead.PublisheEnd = leadAutoUploadConfigs.PublisheEnd;
                     lead.PublisheStart = leadAutoUploadConfigs.PublisheStart;
                     lead.Failed = leadAutoUploadConfigs.Failed;
-                  
+                    lead.CreatedOn = leadAutoUploadConfigs.CreatedOn;
+                    lead.UpdatedOn = leadAutoUploadConfigs.UpdatedOn;
+                    lead.TotalPublished = leadAutoUploadConfigs.TotalPublished;
                 }
 
                
@@ -123,7 +125,7 @@ namespace EFO.LD.Service
             });
         }
 
-        public Task PublishAutoLeadUpload(LeadAutoUploadRequestModel leadAutoUploadRequest)
+        public Task<bool> PublishAutoLeadUpload(LeadAutoUploadRequestModel leadAutoUploadRequest)
         {
             var campaignConfig = _leadAutoUploadRepository.GetUploadHeaderRecords(x => x.CampaignId == leadAutoUploadRequest.ConvertrLeadUpload.CampaignId &&
                  x.Active == true &&
@@ -132,8 +134,8 @@ namespace EFO.LD.Service
 
             if (campaignConfig == null)
             {
-                LogUtils.LogERROR($"Campaign[{leadAutoUploadRequest.ConvertrLeadUpload.CampaignId}]. No active auto upload configuration found.");
-                return Task.CompletedTask;
+                LogUtils.LogERROR($"No active auto upload configuration found or publish period elapsed. Campaign[{leadAutoUploadRequest.ConvertrLeadUpload.CampaignId}].");
+                return Task.FromResult(false);
             }
 
             if (leadAutoUploadRequest.ConvertrLeadUpload == null)
@@ -141,7 +143,7 @@ namespace EFO.LD.Service
                 LogUtils.LogERROR($"ConvertrLeadUpload is null. campaignId[{leadAutoUploadRequest.ConvertrLeadUpload.CampaignId}]");
                 LogRecord(campaignConfig.Id, false, $"ConvertrLeadUpload is null. campaignId[{leadAutoUploadRequest.ConvertrLeadUpload.CampaignId}]",
                     leadAutoUploadRequest.LeadAutoUploadInfo.PublishedBy, LeadAutoUploadActions.Publish);
-                return Task.CompletedTask;
+                return Task.FromResult(false);
             }
 
             if (string.IsNullOrEmpty(leadAutoUploadRequest.ConvertrLeadUpload.Email))
@@ -149,7 +151,7 @@ namespace EFO.LD.Service
                 LogUtils.LogERROR($"Email is null or empty. campaignId[{leadAutoUploadRequest.ConvertrLeadUpload.CampaignId}]");
                 LogRecord(campaignConfig.Id, false, $"Email is null or empty. campaignId[{leadAutoUploadRequest.ConvertrLeadUpload.CampaignId}]",
                   leadAutoUploadRequest.LeadAutoUploadInfo.PublishedBy, LeadAutoUploadActions.Publish);
-                return Task.CompletedTask;
+                return Task.FromResult(false);
             }
 
             var domainCheck = CheckDomain(leadAutoUploadRequest.ConvertrLeadUpload.Email, campaignConfig.CampaignDomainLimit, campaignConfig.CampaignId);
@@ -159,8 +161,35 @@ namespace EFO.LD.Service
                 LogRecord(campaignConfig.Id, false,
                     $"Domain [{leadAutoUploadRequest.ConvertrLeadUpload.Email.Split('@').LastOrDefault()}] limit [{campaignConfig.CampaignDomainLimit}] exceeded for this campaign[{leadAutoUploadRequest.ConvertrLeadUpload.CampaignId}]",
                     leadAutoUploadRequest.LeadAutoUploadInfo.PublishedBy, LeadAutoUploadActions.Publish);
-                return Task.CompletedTask;
+                return Task.FromResult(false);
             }
+
+            if (leadAutoUploadRequest.ConvertrLeadUpload.FormId == 0)
+            {
+                LogUtils.LogERROR($"FormId is required. campaignId[{leadAutoUploadRequest.ConvertrLeadUpload.CampaignId}]");
+                LogRecord(campaignConfig.Id, false, $"FormId is required. campaignId[{leadAutoUploadRequest.ConvertrLeadUpload.CampaignId}]",
+                  leadAutoUploadRequest.LeadAutoUploadInfo.PublishedBy, LeadAutoUploadActions.Publish);
+                return Task.FromResult(false);
+            }
+
+            //Assuming TotalPublish plus 1 if we consider the current lead to be published
+            if (campaignConfig.TotalPublished >= campaignConfig.TotalOrder)
+            {
+                var errorMsg = $"Exceeded total order[{campaignConfig.TotalOrder}]. totalpublished[{campaignConfig.TotalPublished}]. campaignId[{leadAutoUploadRequest.ConvertrLeadUpload.CampaignId}]";
+                LogUtils.LogERROR(errorMsg);
+                LogRecord(campaignConfig.Id, false, errorMsg, leadAutoUploadRequest.LeadAutoUploadInfo.PublishedBy, LeadAutoUploadActions.Publish);
+
+                //Deactivate the auto upload config
+                _leadAutoUploadRepository.UpsertUploadHeader(new LeadAutoUploadDto
+                {
+                    Id = campaignConfig.Id,
+                    Active = false,
+                    PublishedBy = leadAutoUploadRequest.LeadAutoUploadInfo.PublishedBy
+                });
+
+                return Task.FromResult(false);
+            }
+
 
             var payload = JsonConvert.SerializeObject(leadAutoUploadRequest.ConvertrLeadUpload);
 
@@ -169,7 +198,7 @@ namespace EFO.LD.Service
 
             LogRecord(campaignConfig.Id, true, "Success", leadAutoUploadRequest.LeadAutoUploadInfo.PublishedBy, LeadAutoUploadActions.Publish);
 
-            return Task.CompletedTask;
+            return Task.FromResult(true);
         }
 
         public Task<LeadAutoUploadResponseModel> UpdateAutoLeadUpload(LeadAutoUploadRequestModel leadAutoUploadRequest)
@@ -241,6 +270,20 @@ namespace EFO.LD.Service
             return Task.CompletedTask;
         }
 
+        public void LogRecord(long id, bool success, string remarks, string updatedBy, LeadAutoUploadActions action)
+        {
+            _leadAutoUploadRepository.AddUploadRecord(new LeadAutoUploadRecordsDto
+            {
+                LeadAutoUploadId = id,
+                Action = (ushort)action,
+                Result = success, //failed
+                Remarks = remarks,
+                UpdatedByUser = updatedBy,
+                CreatedOn = DateTime.UtcNow
+            });
+        }
+
+
         #region Private Methods
         private void ValidatePublishDates(LeadAutoUploadRequestModel leadAutoUploadRequest)
         {
@@ -266,19 +309,7 @@ namespace EFO.LD.Service
             }
         }
 
-        private void LogRecord(long id, bool success, string remarks, string updatedBy, LeadAutoUploadActions action)
-        {
-            _leadAutoUploadRepository.AddUploadRecord(new LeadAutoUploadRecordsDto
-            {
-                LeadAutoUploadId = id,
-                Action = (ushort)action,
-                Result = success, //failed
-                Remarks = remarks,
-                UpdatedByUser = updatedBy,
-                CreatedOn = DateTime.UtcNow
-            });
-        }
-
+     
         private bool CheckDomain(string email, int limit, int campaignId)
         {
 
