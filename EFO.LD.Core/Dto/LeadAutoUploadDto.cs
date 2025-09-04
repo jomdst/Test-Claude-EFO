@@ -17,6 +17,7 @@ namespace EFO.LD.Core.Dto
         public DateTime? CampaignStartDate { get; set; }
         public DateTime? CampaignEndDate { get; set; }
         public int TotalOrder { get; set; }
+        public int TotalPublished { get; set; }
         public int LeadsInQueue { get; set; }
         public int Valid { get; set; }
         public int InValid { get; set; }
