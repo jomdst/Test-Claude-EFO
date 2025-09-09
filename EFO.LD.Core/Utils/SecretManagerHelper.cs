@@ -16,28 +16,29 @@ namespace EFO.LD.Core.Utils
     public static class SecretManagerHelper
     {
         static string region = "us-east-2";
+        static string accesskey = "";
+        static string secretkey = "";
+        static string sessiontoken = "";
 
-        public static async Task<T> GetAwsSecret<T>(string secretName, EfoSettings efoSettings = null)
+        public static async Task<T> GetAwsSecret<T>(string secretName)
         {
             //string secretName = secretName;
             var awsRegion = RegionEndpoint.GetBySystemName(region);
 
             IAmazonSecretsManager client;
 
-#if DEBUG
-            if (!string.IsNullOrWhiteSpace(efoSettings.AccessKey) && !string.IsNullOrWhiteSpace(efoSettings.SecretKey))
+#if DEBUGX
+            // 
+#else
+            if (!string.IsNullOrWhiteSpace(accesskey) && !string.IsNullOrWhiteSpace(secretkey))
             {
 
-                client = new AmazonSecretsManagerClient(efoSettings.AccessKey, efoSettings.SecretKey, RegionEndpoint.USEast2);
+                client = new AmazonSecretsManagerClient(accesskey, secretkey, sessiontoken, awsRegion);
             }
             else
             {
                 client = new AmazonSecretsManagerClient(awsRegion);
             }
-#else
-          
-            client = new AmazonSecretsManagerClient(awsRegion);
-            
 #endif
 
             GetSecretValueRequest request = new GetSecretValueRequest
@@ -55,26 +56,25 @@ namespace EFO.LD.Core.Utils
             return message;
         }
 
-        public static async Task UpdateSecret(string secretName, string secretValue, EfoSettings efoSettings = null)
+        public static async Task UpdateSecret(string secretName, string secretValue)
         {
             //string secretName = secretName;
             var awsRegion = RegionEndpoint.GetBySystemName(region);
 
             IAmazonSecretsManager client;
 
-#if DEBUG
-            if (!string.IsNullOrWhiteSpace(efoSettings.AccessKey) && !string.IsNullOrWhiteSpace(efoSettings.SecretKey))
+#if DEBUGX
+            // 
+#else
+            if (!string.IsNullOrWhiteSpace(accesskey) && !string.IsNullOrWhiteSpace(secretkey))
             {
-                client = new AmazonSecretsManagerClient(efoSettings.AccessKey, efoSettings.SecretKey, RegionEndpoint.USEast2);
+
+                client = new AmazonSecretsManagerClient(accesskey, secretkey, sessiontoken, awsRegion);
             }
             else
             {
                 client = new AmazonSecretsManagerClient(awsRegion);
             }
-#else
-          
-            client = new AmazonSecretsManagerClient(awsRegion);
-            
 #endif
 
             var secretVersionRequest = new ListSecretVersionIdsRequest
@@ -85,13 +85,13 @@ namespace EFO.LD.Core.Utils
 
             var versionList = await client.ListSecretVersionIdsAsync(secretVersionRequest);
 
-            if (versionList != null && versionList.Versions.Any())
+            if(versionList != null && versionList.Versions.Any())
             {
                 Console.WriteLine($"Get Secret[{secretName}] versions total : [{versionList.Versions.Count()}] ");
 
                 var previousVersion = versionList.Versions.Where(w => w.VersionStages.FirstOrDefault() == "AWSPREVIOUS").FirstOrDefault();
 
-                if (previousVersion != null)
+                if(previousVersion != null)
                 {
                     Console.WriteLine($"Get Secret[{secretName}] versions label: [{previousVersion.VersionStages.FirstOrDefault()}] ");
 
@@ -104,7 +104,7 @@ namespace EFO.LD.Core.Utils
 
                     var removeVersion = await client.UpdateSecretVersionStageAsync(removeVersionRequest);
 
-                    if (removeVersion.HttpStatusCode == System.Net.HttpStatusCode.OK)
+                    if(removeVersion.HttpStatusCode == System.Net.HttpStatusCode.OK)
                     {
                         Console.WriteLine($"Successfully Remove Secret[{secretName}] versions label: [{previousVersion.VersionStages.FirstOrDefault()}] ");
                     }

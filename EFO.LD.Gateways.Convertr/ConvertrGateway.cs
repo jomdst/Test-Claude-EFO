@@ -4,7 +4,6 @@ using System.Linq;
 using System.Runtime;
 using System.Text;
 using System.Threading.Tasks;
-using EFO.LD.Core.Dto;
 using EFO.LD.Core.Extensions;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
@@ -21,7 +20,7 @@ namespace EFO.LD.Gateways.Convertr
     public class ConvertrGateway : IConvertrGateway
     {
         private readonly ConvertrSettings _convertrSettings;
-        private readonly EfoSettings _efoSettings;
+        private readonly EfoSettings _efoSettings;        
 
         private AuthModel _authModel = new AuthModel();
         private Dictionary<string, string> _authHeaders = new Dictionary<string, string>();
@@ -61,7 +60,7 @@ namespace EFO.LD.Gateways.Convertr
                 throw new Exception("ConvertrTokenSecretName setting is missing");
 
             Console.WriteLine($"Updating Convertr Token Secret. Name[{_efoSettings.ConvertrTokenSecretName}]");
-            SecretManagerHelper.UpdateSecret(_efoSettings.ConvertrTokenSecretName, JsonConvert.SerializeObject(authTokenLite),_efoSettings).GetAwaiter().GetResult();
+            SecretManagerHelper.UpdateSecret(_efoSettings.ConvertrTokenSecretName, JsonConvert.SerializeObject(authTokenLite)).GetAwaiter().GetResult();
 
             return result;
         }
@@ -90,7 +89,7 @@ namespace EFO.LD.Gateways.Convertr
                 throw new Exception("ConvertrPublisherTokenSecretName setting is missing");
 
             Console.WriteLine($"Updating Convertr Publisher Token Secret. Name[{_efoSettings.ConvertrPublisherTokenSecretName}]");
-            SecretManagerHelper.UpdateSecret(_efoSettings.ConvertrPublisherTokenSecretName, JsonConvert.SerializeObject(authTokenLite), _efoSettings).GetAwaiter().GetResult();
+            SecretManagerHelper.UpdateSecret(_efoSettings.ConvertrPublisherTokenSecretName, JsonConvert.SerializeObject(authTokenLite)).GetAwaiter().GetResult();
 
             return result;
         }
@@ -181,14 +180,7 @@ namespace EFO.LD.Gateways.Convertr
         {
             var headers = new Dictionary<string, string>();
 
-            var authModelLite = GetCurrentSecretAccessToken();
-
-            if (authModelLite != null)
-                headers = GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
-            else
-                headers = GenerateAuthHeaders();
-
-            //headers = GenerateAuthHeaders(AuthenticationModel.ExpiresIn, AuthenticationModel.AccessToken);
+            headers = GenerateAuthHeaders(AuthenticationModel.ExpiresIn, AuthenticationModel.AccessToken);
             //headers.Add("Authorization", $"Bearer {_authModel.AccessToken}");
 
             var response = Policy
@@ -197,38 +189,6 @@ namespace EFO.LD.Gateways.Convertr
                           .InvokeResiliently<RestResponse>(() =>
                           {
                               return WebApiHelper.GetRestData(_convertrSettings.BaseApiUrl, route, headers);
-                          });
-
-            return response;
-        }
-
-        private T GetRestData<T>(string route, Dictionary<string, string> additionalHeaders = null)
-        {
-            var headers = new Dictionary<string, string>();
-
-            var authModelLite = GetCurrentSecretAccessToken();
-
-            if (authModelLite != null)
-                headers = GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
-            else
-                headers = GenerateAuthHeaders();
-
-
-            if (additionalHeaders != null && additionalHeaders.Count > 0)
-            {
-                foreach (var header in additionalHeaders)
-                {
-                    if (!headers.ContainsKey(header.Key))
-                        headers.Add(header.Key, header.Value);
-                }
-            }
-
-            var response = Policy
-                          .Handle<RestTimeoutException>()
-                          .WithRetryPolicy()
-                          .InvokeResiliently<T>(() =>
-                          {
-                              return WebApiHelper.GetRestDataContent<T>(_convertrSettings.BaseApiUrl, route, headers);
                           });
 
             return response;
@@ -252,7 +212,7 @@ namespace EFO.LD.Gateways.Convertr
             try
             {
                 var response = GetRestData($"/api/v4/forms/{id}");
-
+                
                 if (response?.Content != null)
                 {
                     return JsonConvert.DeserializeObject<Form>(response.Content);
@@ -286,7 +246,7 @@ namespace EFO.LD.Gateways.Convertr
         {
             try
             {
-                return SecretManagerHelper.GetAwsSecret<AuthModelLite>(_efoSettings.ConvertrTokenSecretName, _efoSettings).GetAwaiter().GetResult();
+                return SecretManagerHelper.GetAwsSecret<AuthModelLite>(_efoSettings.ConvertrTokenSecretName).GetAwaiter().GetResult();
             }
             catch (Exception)
             {
@@ -298,7 +258,7 @@ namespace EFO.LD.Gateways.Convertr
         {
             try
             {
-                return SecretManagerHelper.GetAwsSecret<AuthModelLite>(_efoSettings.ConvertrPublisherTokenSecretName, _efoSettings).GetAwaiter().GetResult();
+                return SecretManagerHelper.GetAwsSecret<AuthModelLite>(_efoSettings.ConvertrPublisherTokenSecretName).GetAwaiter().GetResult();
             }
             catch (Exception)
             {
@@ -380,40 +340,6 @@ namespace EFO.LD.Gateways.Convertr
 
 
             return result;
-        }
-
-        public List<LeadAutoUploadDto> GetLeadsAutoUpload(int campaignId)
-        {
-            var leads = new List<LeadAutoUploadDto>();
-            var route = string.Empty;
-
-            var additionalHeaders = new Dictionary<string, string>
-            {
-                { "Accept", "*/*" }
-            };
-
-            if(campaignId == 0)
-                route = $"api/v4/campaigns?campaignPublishers.publisher.id[]={_convertrSettings.PublisherId}&status[]=active";
-            else
-                route = $"api/v4/campaigns?id[]={campaignId}&campaignPublishers.publisher.id[]={_convertrSettings.PublisherId}&status[]=active";           
-            
-            var result = GetRestData<HydraResponse<Campaign>>(route, additionalHeaders);
-
-            leads = [.. result.Member
-                //.Where(c => c.Id == campaignId)
-                .Select(c => new LeadAutoUploadDto
-                {
-                    CampaignId = c.Id,
-                    CampaignName = c.Name,
-                    //TotalLeads = c.Statistics != null ? c.Statistics.TotalLeads : 0,
-                    Valid = c.Statistics != null ? c.Statistics.ValidLeads : 0,
-                    InValid = c.Statistics != null ? c.Statistics.InvalidLeads : 0,
-                    CampaignStartDate = c.StartDate.ConvertToEasternTime(),
-                    CampaignEndDate = c.EndDate.ConvertToEasternTime()
-
-                })];
-
-            return leads;
         }
     }
 }
