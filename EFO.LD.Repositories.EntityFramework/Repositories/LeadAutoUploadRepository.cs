@@ -157,18 +157,15 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
         public List<LeadAutoUploadDto> GetUploadHeaderRecords(Expression<Func<LeadAutoUpload, bool>> exppression)
         {
+
             var listResult = new List<LeadAutoUploadDto>();
+
 
             UseWriterDataContext(ctx =>
             {
                 listResult = [.. ctx.LeadAutoUpload.Where(exppression).Include(l => l.LeadAutoUploadRecords).ToList().Select(l =>
                 {
-                    var failed = l.LeadAutoUploadRecords.Where(lr => lr.Action == 4 && lr.Result == false ).Count();
-                    
-                    var leadUploadDto = _mapper.Map<LeadAutoUploadDto>(l);
-                    leadUploadDto.Failed = failed;
-
-                    return leadUploadDto;
+                    return _mapper.Map<LeadAutoUploadDto>(l);
                 })];
 
             });

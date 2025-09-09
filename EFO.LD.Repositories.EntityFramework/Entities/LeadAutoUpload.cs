@@ -15,7 +15,7 @@ namespace EFO.LD.Repositories.EntityFramework.Entities
         public bool Active { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
-        
+       
         public int? TotalOrder { get; set; }
         public string PublishedBy { get; set; }
         public int? CampaignDomainLimit { get; set; }
