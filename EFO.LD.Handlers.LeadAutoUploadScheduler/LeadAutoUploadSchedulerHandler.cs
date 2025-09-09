@@ -11,7 +11,6 @@ using EFO.LD.Core.Models.LeadAutoUpload;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Lambda.Base;
-using EFO.LD.Lambda.Base.Settings;
 using Newtonsoft.Json;
 using static Amazon.Lambda.SQSEvents.SQSEvent;
 
@@ -26,21 +25,24 @@ namespace EFO.LD.Handlers.LeadAutoUploadScheduler
     {
 
         private readonly ILeadAutoUploadService _leadAutoUploadService;
+        private readonly IEfoService _efoService;
         private readonly EfoSettings _efoSettings;
         private readonly Dictionary<short, Action<LeadAutoUploadPublishingModel>> _actions = new Dictionary<short, Action<LeadAutoUploadPublishingModel>>();
 
-        AmazonSQSClient _client;      
+        AmazonSQSClient _client;
 
-        public LeadAutoUploadSchedulerHandler(ILeadAutoUploadService leadAutoUploadService, EfoSettings efoSettings)
+        public LeadAutoUploadSchedulerHandler(ILeadAutoUploadService leadAutoUploadService, EfoSettings efoSettings, IEfoService efoService)
         {
             _leadAutoUploadService = leadAutoUploadService;
+            _efoService = efoService;
             _efoSettings = efoSettings;
             var region = RegionEndpoint.GetBySystemName(_efoSettings.AWSRegion);
             _client = new AmazonSQSClient(region);
 
 
-            _actions.Add(1, CreateInitLeadAutoUploadRecord());
-            _actions.Add(4, Publish());
+            _actions.Add((short)LeadAutoUploadActions.Init, CreateInitLeadAutoUploadRecord());
+            _actions.Add((short)LeadAutoUploadActions.Publish, Publish());
+            _actions.Add((short)LeadAutoUploadActions.LogRecord, LogRecord());
         }
 
         public Task Handle(SQSMessage record, ILambdaContext context)
@@ -96,12 +98,34 @@ namespace EFO.LD.Handlers.LeadAutoUploadScheduler
             };
         }
 
+        private Action<LeadAutoUploadPublishingModel> LogRecord()
+        {
+            return message =>
+            {
+                Console.WriteLine("Entered LogRecord");              
+                _leadAutoUploadService.LogRecord(message.CampaignId, message.Success, message.Remarks, message.PublishedBy, LeadAutoUploadActions.Publish);
+            };
+        }
+
         private Action<LeadAutoUploadPublishingModel> Publish()
         {
             return message =>
             {
                 Console.WriteLine("Entered Publish");
 
+                var submissionData = _efoService.GetEfoSubmission(new GetEfoSubmissionRequestModel
+                {
+                    FormId = message.FormId,
+                    CampaignId = message.CampaignId,
+                    Email = message.Email
+                }).GetAwaiter().GetResult();
+
+                if (submissionData == null)
+                {
+                    Console.WriteLine($"No submission data found for CampaignId: {message.CampaignId}, FormId: {message.FormId}, Email: {message.Email}");
+                    return;
+                }
+               
                 var leadAutoUploadRequest = new LeadAutoUploadRequestModel
                 {
                     Action = LeadAutoUploadActions.Publish,
@@ -117,18 +141,35 @@ namespace EFO.LD.Handlers.LeadAutoUploadScheduler
                     }
                 };
 
+                Console.WriteLine("Started Checking data");
                 if (!_leadAutoUploadService.PublishAutoLeadUpload(leadAutoUploadRequest).GetAwaiter().GetResult())
                 {
-                    Console.WriteLine("Completed Publish but with errors.");
+                    Console.WriteLine("Completed Auto Publish checking but with errors. will not proceed to convertr publisher");
                     return;
                 }
-                
 
-                Console.WriteLine("Completed Publish. Now sending to convertr publisher queue");
+                Console.WriteLine("Auto Publish Checks Done. will now procceed to convertr publisher");
 
+                var request = new ConvertrLeadUploadModel
+                {
+                    Tag = 0,                  
+                    ExtractedLead = new EFOSubmissionModel
+                    {
+                        Id = submissionData.Id,
+                        Email = message.Email,
+                        CampaignId = message.CampaignId,
+                        FormId = message.FormId,
+                        MergedDetailsJson = submissionData.MergedDetailsJson
+                    },
+                    CreatedByUserId = (int)submissionData.CreatedBy,
+                    UploadedByEmail = submissionData.Email,
+                    CampaignId = message.CampaignId,
+                    FormId = message.FormId,
+                    Email = message.Email
+                };
 
-                //TODO : Add to covnertr publisher queue
-
+                var payload = JsonConvert.SerializeObject(request);
+               _efoService.PublishSQSMessage(_efoSettings.ConvertrLeadUploadQueue, payload, "Convertr Lead Upload Via LeadAutoUpload worker.");
             };
         }
 

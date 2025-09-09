@@ -1,4 +1,5 @@
 ﻿using Amazon.SQS.Model;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
@@ -37,32 +38,12 @@ namespace EFO.LD.Service
 
         public Task<LeadAutoUploadResponseModel> CreateAutoLeadUpload(LeadAutoUploadRequestModel leadAutoUploadRequest)
         {
-
-            //var leadAutoUpload = new LeadAutoUploadDto
-            //{
-            //    Id = leadAutoUploadRequest.LeadAutoUploadInfo.Id,
-            //    CampaignId = leadAutoUploadRequest.LeadAutoUploadInfo.CampaignId
-            //};
-
-            //var leadAutoUploadType = leadAutoUploadRequest.LeadAutoUploadInfo.GetType();
-
-            //foreach (var item in leadAutoUploadType.GetProperties())
-            //{
-            //    if (item.Name != "Id" && item.Name != "CampaignId" && item.GetValue(leadAutoUploadRequest.LeadAutoUploadInfo) != null)
-            //    {
-            //       item.GetType().IsValueType
-            //        var val = item.GetValue(leadAutoUploadRequest.LeadAutoUploadInfo);
-
-            //        leadAutoUpload.SetProperty(item.Name, item.GetValue(leadAutoUploadRequest.LeadAutoUploadInfo));                   
-            //    }               
-            //}
-           
             var existingRecord = _leadAutoUploadRepository.GetUploadHeaderRecords(x => x.CampaignId == leadAutoUploadRequest.LeadAutoUploadInfo.CampaignId).FirstOrDefault();
 
             if (existingRecord != null)
             {
                 LogUtils.LogERROR($"Auto lead upload configuration already exists for campaignId [{leadAutoUploadRequest.LeadAutoUploadInfo.CampaignId}]");
-                return Task.FromResult(new LeadAutoUploadResponseModel());    
+                return Task.FromResult(new LeadAutoUploadResponseModel());
             }
 
             var result = _leadAutoUploadRepository.UpsertUploadHeader(leadAutoUploadRequest.LeadAutoUploadInfo);
@@ -80,7 +61,7 @@ namespace EFO.LD.Service
             });
         }
 
-        public Task<LeadAutoUploadResponseModel> GetAutoUploads(LeadAutoUploadRequestModel leadAutoUploadRequest)
+        public async Task<LeadAutoUploadResponseModel> GetAutoUploads(LeadAutoUploadRequestModel leadAutoUploadRequest)
         {
             //Gets the list of auto uploads from Convertr base on campaign id
             var convertrLeads = _convertrGateway.GetLeadsAutoUpload(leadAutoUploadRequest.LeadAutoUploadInfo.CampaignId);
@@ -88,12 +69,12 @@ namespace EFO.LD.Service
             foreach (var lead in convertrLeads)
             {
                 //now get the leads in queue from EFO dynamo
-                var totalLeadsInQueue = _efoSubmissionRepository.GetLeadsInQueue(new EfoRecordsByCampaignAndFormIdRequestModel
+                var totalLeadsInQueue = await _efoSubmissionRepository.GetLeadsInQueue(new EfoRecordsByCampaignAndFormIdRequestModel
                 {
                     CampaignId = lead.CampaignId
-                }).GetAwaiter().GetResult().TotalCount;
+                });
 
-                lead.LeadsInQueue = totalLeadsInQueue;
+                lead.LeadsInQueue = totalLeadsInQueue.TotalCount;
 
                 var leadAutoUploadConfigs = _leadAutoUploadRepository.GetUploadHeaderRecords(x => x.CampaignId == lead.CampaignId).FirstOrDefault();
 
@@ -112,17 +93,26 @@ namespace EFO.LD.Service
                     lead.TotalPublished = leadAutoUploadConfigs.TotalPublished;
                 }
 
-               
+
             }
 
-            return Task.FromResult(new LeadAutoUploadResponseModel
+            return new LeadAutoUploadResponseModel
             {
                 Data = new Core.Models.Base.ListResponseData<LeadAutoUploadDto>
                 {
                     Items = [.. convertrLeads],
                     TotalCount = convertrLeads.Count
                 }
-            });
+            };
+
+            //return Task.FromResult(new LeadAutoUploadResponseModel
+            //{
+            //    Data = new Core.Models.Base.ListResponseData<LeadAutoUploadDto>
+            //    {
+            //        Items = [.. convertrLeads],
+            //        TotalCount = convertrLeads.Count
+            //    }
+            //});
         }
 
         public Task<bool> PublishAutoLeadUpload(LeadAutoUploadRequestModel leadAutoUploadRequest)
@@ -205,7 +195,7 @@ namespace EFO.LD.Service
         {
             var response = new LeadAutoUploadResponseModel();
 
-            if (leadAutoUploadRequest.LeadAutoUploadInfo == null || leadAutoUploadRequest.LeadAutoUploadInfo.Id <= 0 || leadAutoUploadRequest.LeadAutoUploadInfo.CampaignId <=0)
+            if (leadAutoUploadRequest.LeadAutoUploadInfo == null || leadAutoUploadRequest.LeadAutoUploadInfo.Id <= 0 || leadAutoUploadRequest.LeadAutoUploadInfo.CampaignId <= 0)
                 throw new ArgumentNullException("LeadAutoUploadInfo, campaignId or Id is null");
 
             if (leadAutoUploadRequest.Action == 0)
@@ -257,7 +247,7 @@ namespace EFO.LD.Service
         public Task PublishCreateAutoLeadUpload(LeadAutoUploadPublishingModel leadAutoUploadRequest)
         {
             var payload = JsonConvert.SerializeObject(leadAutoUploadRequest);
-            PublishSQSMessage(_efoSettings.LeadAutoPublishQueue, payload,"from api");
+            PublishSQSMessage(_efoSettings.LeadAutoPublishQueue, payload, "from api");
 
             return Task.CompletedTask;
         }
@@ -270,7 +260,23 @@ namespace EFO.LD.Service
             return Task.CompletedTask;
         }
 
-        public void LogRecord(long id, bool success, string remarks, string updatedBy, LeadAutoUploadActions action)
+
+        public void LogRecord(int campaignId, bool success, string remarks, string updatedBy, LeadAutoUploadActions action)
+        {
+            var header = _leadAutoUploadRepository.GetUploadHeaderRecords(x => x.CampaignId == campaignId && x.Active == true).FirstOrDefault();
+
+            if (header == null)
+            {
+                LogUtils.LogERROR($"campaignId[{campaignId}] was not found or not active.");
+                return;
+            }
+
+            LogRecord(header.Id, success, remarks, updatedBy, action);
+        }
+
+        #region Private Methods
+
+        private void LogRecord(long id, bool success, string remarks, string updatedBy, LeadAutoUploadActions action)
         {
             _leadAutoUploadRepository.AddUploadRecord(new LeadAutoUploadRecordsDto
             {
@@ -284,7 +290,6 @@ namespace EFO.LD.Service
         }
 
 
-        #region Private Methods
         private void ValidatePublishDates(LeadAutoUploadRequestModel leadAutoUploadRequest)
         {
             if (leadAutoUploadRequest.Action == LeadAutoUploadActions.Update)
@@ -309,7 +314,7 @@ namespace EFO.LD.Service
             }
         }
 
-     
+
         private bool CheckDomain(string email, int limit, int campaignId)
         {
 

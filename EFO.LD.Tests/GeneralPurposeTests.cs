@@ -55,8 +55,15 @@ namespace EFO.LD.Tests
 
             _settings = new EfoSettings
             {
-                AdestraConnectionStringReader = "t6/wskLY0ucUtmwxDAp3vg/ivJ0+rJxpVucBK1Igb6C3E0dzX0ROyxYkjO0Tal5tIv5naJsTVkXserH3NJuJNx96UQNgu3m2gXRArkuWOjNFMurcof8Ocegq+cVNJVPcIca+AiaMl5m/6nt1WxJPJnLJn4RpDKZgkhr/wsfsalwLXjil0FEVOb0RiuQAyyC+f+nhXZEowz1KKOIGa+yuUIbbdL5Q+suUTLUSz2ZKOEwVBv3fpY7SPEqNRe3sZBIHhhk2YQV+05jCeRv+At/fjWVeBaOg6jsJ9aau00xkRNj0wmY+Pa1e46/1ssg15Jp86L1wKisjyPkB40YOa8NkrrAZY8uVUY2+S6OHfQxx05o=",
-                AdestraConnectionStringWriter = "t6/wskLY0ucUtmwxDAp3vg/ivJ0+rJxpVucBK1Igb6C3E0dzX0ROyxYkjO0Tal5tIv5naJsTVkXserH3NJuJNx96UQNgu3m2gXRArkuWOjNFMurcof8Ocegq+cVNJVPcIca+AiaMl5m/6nt1WxJPJnLJn4RpDKZgkhr/wsfsalwLXjil0FEVOb0RiuQAyyC+f+nhXZEowz1KKOIGa+yuUIbbdL5Q+suUTLUSz2ZKOEwVBv3fpY7SPEqNRe3sZBIHhhk2YQV+05jCeRv+At/fjWVeBaOg6jsJ9aau00xkRNj0wmY+Pa1e46/1ssg15Jp86L1wKisjyPkB40YOa8NkrrAZY8uVUY2+S6OHfQxx05o=",
+                //staging
+                AdestraConnectionStringWriter = "PWXrJXeC8XZ9KxZJCtl1x2MRuyNKnGtZasqTQGwQKaJkcVN/Dpu9iS7SLdiMzBMa8XbUVri73QG2Wc78PaK5Tgv1NH2DE77dSeMyz9uAY2u4iLM4zldoCIbx3DZTIkpBCZY8Ypqg8kWCFAuPg+Gjd5AqRyoQbKcYNxja6arAANqgFy8ccjTWosci6hdtV2wKsIZXGP2bV4bymY1K4U9koqeB/RVDqaqy/QvdeATFaS7I62PYrBUBGIE3lNrdRzH9JpeRCA7xKLRikqojzMYwheqj4GUwnaFrbcPqbkR2QtOA7tgLeV7vEfzkoS2ir9d8kHPoq25mRH0nO+67fnGuxEOvYfA6A78ZHLa2jsWy13E=",
+                AdestraConnectionStringReader = "PWXrJXeC8XZ9KxZJCtl1x2MRuyNKnGtZasqTQGwQKaJkcVN/Dpu9iS7SLdiMzBMa8XbUVri73QG2Wc78PaK5Tgv1NH2DE77dSeMyz9uAY2u4iLM4zldoCIbx3DZTIkpBCZY8Ypqg8kWCFAuPg+Gjd5AqRyoQbKcYNxja6arAANqgFy8ccjTWosci6hdtV2wKsIZXGP2bV4bymY1K4U9koqeB/RVDqaqy/QvdeATFaS7I62PYrBUBGIE3lNrdRzH9JpeRCA7xKLRikqojzMYwheqj4GUwnaFrbcPqbkR2QtOA7tgLeV7vEfzkoS2ir9d8kHPoq25mRH0nO+67fnGuxEOvYfA6A78ZHLa2jsWy13E=",
+
+                //dev
+                //AdestraConnectionStringReader = "t6/wskLY0ucUtmwxDAp3vg/ivJ0+rJxpVucBK1Igb6C3E0dzX0ROyxYkjO0Tal5tIv5naJsTVkXserH3NJuJNx96UQNgu3m2gXRArkuWOjNFMurcof8Ocegq+cVNJVPcIca+AiaMl5m/6nt1WxJPJnLJn4RpDKZgkhr/wsfsalwLXjil0FEVOb0RiuQAyyC+f+nhXZEowz1KKOIGa+yuUIbbdL5Q+suUTLUSz2ZKOEwVBv3fpY7SPEqNRe3sZBIHhhk2YQV+05jCeRv+At/fjWVeBaOg6jsJ9aau00xkRNj0wmY+Pa1e46/1ssg15Jp86L1wKisjyPkB40YOa8NkrrAZY8uVUY2+S6OHfQxx05o=",
+                //AdestraConnectionStringWriter = "t6/wskLY0ucUtmwxDAp3vg/ivJ0+rJxpVucBK1Igb6C3E0dzX0ROyxYkjO0Tal5tIv5naJsTVkXserH3NJuJNx96UQNgu3m2gXRArkuWOjNFMurcof8Ocegq+cVNJVPcIca+AiaMl5m/6nt1WxJPJnLJn4RpDKZgkhr/wsfsalwLXjil0FEVOb0RiuQAyyC+f+nhXZEowz1KKOIGa+yuUIbbdL5Q+suUTLUSz2ZKOEwVBv3fpY7SPEqNRe3sZBIHhhk2YQV+05jCeRv+At/fjWVeBaOg6jsJ9aau00xkRNj0wmY+Pa1e46/1ssg15Jp86L1wKisjyPkB40YOa8NkrrAZY8uVUY2+S6OHfQxx05o=",
+
+
                 DatabaseMajorVersion = 8,
                 DatabaseMinorVersion = 0,
                 DatabaseBuild = 39,
@@ -126,7 +133,7 @@ namespace EFO.LD.Tests
         }
 
         [Test]
-        public void getUploads()
+        public void getUploadsRepo()
         {
             ILeadAutoUploadRepository repo = new LeadAutoUploadRepository(_settings);
 
@@ -139,7 +146,7 @@ namespace EFO.LD.Tests
         }
 
         [Test]
-        public void getLeads()
+        public void getConvertrLeads()
         {
             var baseapiUrl = "https://demandsciencegroup.cvtr.io";
             var route = "api/v4/leads?campaign.id[]=71203&leadStatus.id[]=1";
@@ -176,14 +183,14 @@ namespace EFO.LD.Tests
         }
 
         [Test]
-        public void GetLeadsAutoUpload()
+        public void GetLeadsAutoUploadGateway()
         {
             var result = _convertrGateway.GetLeadsAutoUpload(12345);
             var a = 1;
         }
 
         [Test]
-        public void GetLeadSubmission()
+        public void GetLeadSubmissionRepo()
         {
 
 
@@ -261,8 +268,8 @@ namespace EFO.LD.Tests
                 Action = Core.Enums.LeadAutoUploadActions.Update,
                 LeadAutoUploadInfo = new LeadAutoUploadDto
                 {
-                    Id = 1,                   
-                   CampaignDomainLimit = 5,
+                    Id = 1,
+                    CampaignDomainLimit = 5,
                     CampaignStartDate = DateTime.Parse("08/20/2025"),
                     CampaignEndDate = DateTime.Parse("08/30/2025"),
                     PublisheStart = DateTime.Parse("08/20/2025"),

@@ -1,58 +1,21 @@
 ﻿using Amazon;
-using Amazon.Lambda.APIGatewayEvents;
 using Amazon.Lambda.Core;
-using Amazon.S3;
 using Amazon.SQS;
 using Amazon.SQS.Model;
-using AutoMapper;
-using DSG.Analaytics.Gateways.WordPress;
-using EFO.LD.Core.Constants;
 using EFO.LD.Core.Dto;
-using EFO.LD.Core.Dto.Base;
+using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
-using EFO.LD.Core.Models.Adestra;
-using EFO.LD.Core.Settings;
-using EFO.LD.Core.Utils;
-using EFO.LD.Gateways.Adestra;
-using EFO.LD.Lambda.Base;
-using EFO.LD.Repositories.EntityFramework.Interfaces;
-using EFO.LD.Repositories.EntityFramework.Repositories;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
-using Newtonsoft.Json.Converters;
-using PostmarkDotNet.Model;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static Amazon.Lambda.SQSEvents.SQSEvent;
-using EFO.LD.Core.Models.ReprocessLeads;
-using EFO.LD.Gateways.Convertr;
-using Newtonsoft.Json.Linq;
-using EFO.LD.Core.Models.Convertr;
-using EFO.LD.Core.Models.ConvertrPublisher;
-using Polly;
-using EFO.LD.Core.Extensions;
-using EFO.LD.Service;
 using EFO.LD.Core.Models.Base;
-using static System.Runtime.InteropServices.JavaScript.JSType;
-using Microsoft.AspNetCore.Http;
-using EFO.LD.Repositories.DynamoDB;
-using EFO.LD.Core.Enums;
-using EFO.LD.Core.Models.UploadedConvertr;
-using EFO.LD.Repositories.S3;
-using Amazon.Runtime.Internal;
-using System.Formats.Asn1;
-using System.Globalization;
-using CsvHelper.Configuration;
-using CsvHelper;
 using EFO.LD.Core.Models.ConvertrLeadUpload;
+using EFO.LD.Core.Models.ConvertrPublisher;
+using EFO.LD.Core.Models.LeadAutoUpload;
+using EFO.LD.Core.Settings;
+using EFO.LD.Gateways.Convertr;
+using EFO.LD.Lambda.Base;
+using Newtonsoft.Json;
+using System.Diagnostics;
+using static Amazon.Lambda.SQSEvents.SQSEvent;
 
 namespace EFO.LD.Handlers.ConvertrLeadUpload
 {
@@ -189,6 +152,19 @@ namespace EFO.LD.Handlers.ConvertrLeadUpload
                                 newFileRecordDto.Remarks = errorRemarks;
 
                                 this.UpdateEFORecord(message.CampaignId, message.FormId, message.Email, $"{result.Message}.  Data : {JsonConvert.SerializeObject(result.Data)}", false);
+
+                                //send to lead auto upload for logging
+                                var leadAutoUploadPublishingModel = new LeadAutoUploadPublishingModel()
+                                {
+                                    Actions = LeadAutoUploadActions.LogRecord,
+                                    CampaignId = message.CampaignId,
+                                    PublishedBy = "LeadUploadHandler",
+                                    Remarks = errorRemarks,
+                                    Success = false
+                                };
+
+                                _efoService.PublishSQSMessage(_efoSettings.LeadAutoPublishQueue, JsonConvert.SerializeObject(leadAutoUploadPublishingModel), $"LeadAutoUpload - Failed Lead Upload");
+
 
                                 failedLeadsCount++;
                                 Console.WriteLine($"Extracted File - Failed count: {failedLeadsCount}");
