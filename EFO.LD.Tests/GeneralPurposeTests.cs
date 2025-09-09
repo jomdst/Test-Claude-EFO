@@ -279,7 +279,7 @@ namespace EFO.LD.Tests
         public void PublishTest()
         {
 
-            _leadAutoUploadService.PublishAutoLeadUpload(new LeadAutoUploadRequestModel
+            _leadAutoUploadService.PublishLead(new LeadAutoUploadRequestModel
             {
                 Action = LeadAutoUploadActions.Publish,
                 ConvertrLeadUpload = new ConvertrLeadUploadModel

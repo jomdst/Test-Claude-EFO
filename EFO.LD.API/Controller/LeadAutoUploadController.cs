@@ -1,6 +1,5 @@
 ﻿using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
-using EFO.LD.Core.Models.LeadAutoUpload;
 using EFO.LD.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -51,38 +50,6 @@ namespace EFO.LD.API.Controller
             try
             {
                 var response = await _leadAutoUploadService.UpdateAutoLeadUpload(request);
-
-                return Ok();
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message.ToString());
-                return BadRequest(ex);
-            }
-        }
-
-        [HttpPost("initRecord")]
-        public async Task<IActionResult> InitRecord([FromBody] LeadAutoUploadPublishingModel request)
-        {
-            try
-            {
-                await _leadAutoUploadService.PublishCreateAutoLeadUpload(request);
-
-                return Ok();
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message.ToString());
-                return BadRequest(ex);
-            }
-        }
-
-        [HttpPost("publishLead")]
-        public async Task<IActionResult> publishLead([FromBody] LeadAutoUploadPublishingModel request)
-        {
-            try
-            {
-                await _leadAutoUploadService.SendQueueAutoLeadUpload(request);
 
                 return Ok();
             }
