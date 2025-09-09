@@ -12,6 +12,7 @@ namespace EFO.LD.Core.Enums
         Activate = 2,
         Deactivate = 3,
         Publish = 4,
-        Update = 5
+        Update = 5,
+        LogRecord = 6
     }
 }

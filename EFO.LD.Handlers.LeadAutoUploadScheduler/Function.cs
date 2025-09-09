@@ -1,10 +1,12 @@
 using Amazon.Lambda.Core;
 using Amazon.Lambda.SQSEvents;
 using AutoMapper;
+using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Transformation;
 using EFO.LD.Core.Utils;
+using EFO.LD.Gateways.ContentHub;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Lambda.Base;
 using EFO.LD.Repositories.DynamoDB;
@@ -48,7 +50,15 @@ public class Function : BaseLambdaEntryPoint<ILeadAutoUploadSchedulerHandler>
         // Configuration
         var efoSettings = ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings");
         services.AddSingleton<EfoSettings>(efoSettings);
-     
+        
+        services.AddSingleton<LeadFileSettings>((srv) =>
+               ConfigurationFactory.GetConfig<LeadFileSettings>("LeadFileSettings")
+          );
+
+        services.AddSingleton<ICmsSiteListSettings>((srv) =>
+           ConfigurationFactory.GetConfig<CmsSiteListSettings>("CmsSiteListSettings")
+        );
+
         services.AddSingleton<ConvertrSettings>((srv) =>
                SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
         );
@@ -56,7 +66,8 @@ public class Function : BaseLambdaEntryPoint<ILeadAutoUploadSchedulerHandler>
         // Repositories       
         services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
         services.AddScoped<ILeadAutoUploadRepository, LeadAutoUploadRepository>();
-
+        services.AddScoped<IAdestraRepository, AdestraRepository>();
+        services.AddScoped<ILeadDownloadedDetailRepository, LeadDownloadedDetailRepository>();
 
         // Services      
         services.AddScoped<ISQSPublisher, SQSPublisher>();
@@ -65,6 +76,8 @@ public class Function : BaseLambdaEntryPoint<ILeadAutoUploadSchedulerHandler>
 
         //Geteways
         services.AddScoped<IConvertrGateway, ConvertrGateway>();
+        services.AddScoped<IWordPressGateway, WordPressGateway>();
+        services.AddScoped<IContentHubGateway, ContentHubGateway>();
 
     }
 

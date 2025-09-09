@@ -13,6 +13,8 @@ namespace EFO.LD.Core.Models.LeadAutoUpload
         public int CampaignId { get; set; }
         public string  Email { get; set; }
         public int FormId { get; set; } 
-        public string PublishedBy { get; set; } 
+        public string PublishedBy { get; set; }
+        public bool Success { get; set; }
+        public string Remarks { get; set; }
     }
 }

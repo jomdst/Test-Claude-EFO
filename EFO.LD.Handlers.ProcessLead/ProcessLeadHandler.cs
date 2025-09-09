@@ -112,7 +112,7 @@ namespace EFO.LD.Handlers.ProcessLead
                                 FormId = message.FormId
                             };
                             var leadAutoPublishPayload = JsonConvert.SerializeObject(leadAutoPublish);
-                            //Auto Publishing Trigger
+                            //Auto Publishing Trigger , this is ready for publishing
                             _efoService.PublishSQSMessage(_efoSettings.LeadAutoPublishQueue, leadAutoPublishPayload, "Lead Auto Publish Queue");
                         }
 
