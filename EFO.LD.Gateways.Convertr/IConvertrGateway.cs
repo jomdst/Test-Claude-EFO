@@ -1,12 +1,11 @@
-﻿using EFO.LD.Core.Dto;
-using EFO.LD.Core.Models;
-using EFO.LD.Core.Models.Convertr;
-using EFO.LD.Core.Models.ConvertrPublisher;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.Convertr;
+using EFO.LD.Core.Models.ConvertrPublisher;
 
 namespace EFO.LD.Gateways.Convertr
 {
@@ -21,6 +20,5 @@ namespace EFO.LD.Gateways.Convertr
         List<Form> GetFormByCid(int cid);
         List<PublisherFieldsModel> GetFields(int campaignId, int formId);
         PublisherResponse UploadLead(Dictionary<string, string> leadsToUpload, int campaignId, int formId, string email);
-        List<LeadAutoUploadDto> GetLeadsAutoUpload(int campaignId);
     }
 }

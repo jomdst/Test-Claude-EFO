@@ -397,7 +397,7 @@ namespace EFO.LD.Core.Utils
             var response = client.Execute(request);
             try
             {
-               // response.ProcessResponseTraced();
+                response.ProcessResponseTraced();
                 ProcessResponse(response);
 
                 if (response.StatusCode != HttpStatusCode.OK)
@@ -414,12 +414,12 @@ namespace EFO.LD.Core.Utils
             }
             catch (Exception ex)
             {
-                //client.TraceRecordException(ex);
+                client.TraceRecordException(ex);
                 throw;
             }
             finally
             {
-                //client.EndTrace();
+                client.EndTrace();
             }
 
             return data;
@@ -506,7 +506,7 @@ namespace EFO.LD.Core.Utils
             var response = client.Execute(request);
             try
             {
-                //response.ProcessResponseTraced();
+                response.ProcessResponseTraced();
 
                 ProcessResponse(response);
 

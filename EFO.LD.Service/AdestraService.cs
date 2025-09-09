@@ -1,16 +1,21 @@
-﻿using Amazon.Runtime.Internal.Endpoints.StandardLibrary;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.AccessControl;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Web;
+using Amazon.Runtime.Internal.Endpoints.StandardLibrary;
 using Amazon.SQS.Model;
 using AutoMapper;
 using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Constants;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Dto.Base;
-using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Adestra;
 using EFO.LD.Core.Models.Formidable;
-using EFO.LD.Core.Models.LeadAutoUpload;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Adestra;
@@ -19,14 +24,6 @@ using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using PostmarkDotNet.Model;
-using System;
-using System.Collections.Generic;
-using System.Data.Entity.Infrastructure;
-using System.Linq;
-using System.Security.AccessControl;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using System.Web;
 
 namespace EFO.LD.Service
 {
@@ -806,19 +803,7 @@ namespace EFO.LD.Service
 
         public AdestraLeadsListItemDto AddLeadsListItem(AdestraLeadsListItemDto dto)
         {
-            //TODO: add AutoUpload Heder entry
-            var result = _adestraRepository.AddLeadsListItem(dto);
-
-            var serializedPayload = JsonConvert.SerializeObject(new LeadAutoUploadPublishingModel
-            { 
-                Actions = LeadAutoUploadActions.Init,
-                CampaignId = dto.CampaignId,
-                PublishedBy = "AdestraService"
-            });
-
-            SQSQueue(_efoSettings.LeadAutoPublishQueue, serializedPayload).GetAwaiter().GetResult();
-
-            return result;
+            return _adestraRepository.AddLeadsListItem(dto);
         }
 
         public PaginatedResultDto<AdestraLeadsListItemDto> GetAllLeadsListItems(PaginationDto dto)

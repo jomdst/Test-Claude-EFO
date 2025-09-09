@@ -24,7 +24,7 @@ namespace EFO.LD.Service
 
             if (!string.IsNullOrWhiteSpace(_efoSettings.AccessKey) && !string.IsNullOrWhiteSpace(_efoSettings.SecretKey))
             {
-                _client = new AmazonSQSClient(_efoSettings.AccessKey, _efoSettings.SecretKey, region);
+                _client = new AmazonSQSClient(_efoSettings.AccessKey, _efoSettings.SecretKey, _efoSettings.SessionToken, region);
             }
             else
             {
