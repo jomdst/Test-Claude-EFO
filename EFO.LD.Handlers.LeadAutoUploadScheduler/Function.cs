@@ -41,17 +41,10 @@ public class Function : BaseLambdaEntryPoint<ILeadAutoUploadSchedulerHandler>
 
         services.AddSingleton(autoMapperProviderFactory);
 
-      
-        // Handlers
-        services.AddScoped<ILeadAutoUploadSchedulerHandler, LeadAutoUploadSchedulerHandler>();
-
         // Configuration
         var efoSettings = ConfigurationFactory.GetConfig<EfoSettings>("EfoSettings");
         services.AddSingleton<EfoSettings>(efoSettings);
-     
-        services.AddSingleton<ConvertrSettings>((srv) =>
-               SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
-        );
+
 
         // Repositories       
         services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();

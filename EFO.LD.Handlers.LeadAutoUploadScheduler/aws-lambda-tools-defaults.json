@@ -1,27 +1,16 @@
-
 {
-    "Information" : [
-        "This file provides default values for the deployment wizard inside Visual Studio and the AWS Lambda commands added to the .NET Core CLI.",
-        "To learn more about the Lambda commands with the .NET Core CLI execute the following command at the command line in the project root directory.",
-        "dotnet lambda help",
-        "All the command line options for the Lambda command can be specified in this file."
-    ],
-    "profile"     : "content-hub-dev-iam",
-    "region"      : "us-east-2",
-    "configuration" : "Release",
-    "function-architecture" : "x86_64",
-    "function-runtime"      : "dotnet8",
-    "function-memory-size"  : 1024,
-    "function-timeout"      : 900,
-    "function-handler"      : "EFO.LD.Handlers.LeadAutoUploadScheduler::EFO.LD.Handlers.LeadAutoUploadScheduler.Function::FunctionHandler",
-    "framework"             : "net8.0",
-    "function-name"         : "develop-efo-LeadAutoUploadFunction-CgvJArZfQmrl",
-    "function-description"  : "",
-    "package-type"          : "Zip",
-    "function-role"         : "arn:aws:iam::204118850905:role/develop-efo-LambdaRole-EVyHzlTdLs7B",
-    "function-subnets"      : "subnet-0d89e8524c0a6a3e0,subnet-074954da220bddfc6,subnet-0bf595ed234164c59",
-    "function-security-groups" : "sg-03f8cb5abe1d9d0cc",
-    "tracing-mode"             : "Active",
-    "environment-variables"    : "\"EfoSettings__LeadAutoPublishDLQ\"=\"https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-LeadAutoUploadDLQ-B7IpLwvQButZ\";\"ASPNETCORE_ENVIRONMENT\"=\"DEVELOP\";\"LAMBDA_NET_SERIALIZER_DEBUG\"=\"true\";\"EfoSettings__LeadAutoPublishQueue\"=\"https://sqs.us-east-2.amazonaws.com/204118850905/develop-efo-LeadAutoUploadQueue-ggelvRjE9Jw3\"",
-    "image-tag"                : ""
+  "Information": [
+    "This file provides default values for the deployment wizard inside Visual Studio and the AWS Lambda commands added to the .NET Core CLI.",
+    "To learn more about the Lambda commands with the .NET Core CLI execute the following command at the command line in the project root directory.",
+    "dotnet lambda help",
+    "All the command line options for the Lambda command can be specified in this file."
+  ],
+  "profile": "content-hub-dev-iam",
+  "region": "us-east-2",
+  "configuration": "Release",
+  "function-architecture": "x86_64",
+  "function-runtime": "dotnet8",
+  "function-memory-size": 512,
+  "function-timeout": 30,
+  "function-handler": "EFO.LD.Handlers.LeadAutoUploadScheduler::EFO.LD.Handlers.LeadAutoUploadScheduler.Function::FunctionHandler"
 }

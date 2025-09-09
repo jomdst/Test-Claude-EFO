@@ -17,14 +17,14 @@ namespace EFO.LD.Core.Interfaces
         Task<LeadAutoUploadResponseModel> CreateAutoLeadUpload(LeadAutoUploadRequestModel leadAutoUploadRequest);
         Task PublishCreateAutoLeadUpload(LeadAutoUploadPublishingModel leadAutoUploadRequest);       
 
-        Task<bool> PublishAutoLeadUpload(LeadAutoUploadRequestModel leadAutoUploadRequest);
+        Task PublishAutoLeadUpload(LeadAutoUploadRequestModel leadAutoUploadRequest);
         Task SendQueueAutoLeadUpload(LeadAutoUploadPublishingModel leadAutoUploadRequest);
 
         Task<LeadAutoUploadResponseModel> UpdateAutoLeadUpload(LeadAutoUploadRequestModel leadAutoUploadRequest);
 
         Task<LeadAutoUploadResponseModel> GetAutoUploads(LeadAutoUploadRequestModel leadAutoUploadRequest);
 
-        void LogRecord(long id, bool success, string remarks, string updatedBy, LeadAutoUploadActions action);
+       
 
     }
 }

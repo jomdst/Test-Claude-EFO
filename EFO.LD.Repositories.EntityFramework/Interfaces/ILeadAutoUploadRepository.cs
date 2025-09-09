@@ -1,5 +1,4 @@
 ﻿using EFO.LD.Core.Dto;
-using EFO.LD.Core.Enums;
 using EFO.LD.Repositories.EntityFramework.Entities;
 using System;
 using System.Collections.Generic;
@@ -17,6 +16,7 @@ namespace EFO.LD.Repositories.EntityFramework.Interfaces
         List<LeadAutoUploadRecordsDto> GetUploadRecords(Expression<Func<LeadAutoUploadRecords, bool>> exppression);
         List<LeadAutoUploadDto> GetUploadHeaderRecords(Expression<Func<LeadAutoUpload, bool>> exppression);
         
-        List<UploadedConvertrFileRecordsDto> GetConvertrFileRecords(Expression<Func<UploadedConvertrFileRecords, bool>> exppression);      
+        List<UploadedConvertrFileRecordsDto> GetConvertrFileRecords(Expression<Func<UploadedConvertrFileRecords, bool>> exppression);
+
     }
 }

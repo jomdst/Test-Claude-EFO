@@ -116,15 +116,7 @@ namespace EFO.LD.Handlers.LeadAutoUploadScheduler
                         PublishedBy = message.PublishedBy
                     }
                 };
-
-                if (!_leadAutoUploadService.PublishAutoLeadUpload(leadAutoUploadRequest).GetAwaiter().GetResult())
-                {
-                    Console.WriteLine("Completed Publish but with errors.");
-                    return;
-                }
-                
-
-                Console.WriteLine("Completed Publish. Now sending to convertr publisher queue");
+                _leadAutoUploadService.PublishAutoLeadUpload(leadAutoUploadRequest).GetAwaiter().GetResult();
 
 
                 //TODO : Add to covnertr publisher queue
