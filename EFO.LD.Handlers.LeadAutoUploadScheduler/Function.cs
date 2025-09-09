@@ -53,10 +53,10 @@ public class Function : BaseLambdaEntryPoint<ILeadAutoUploadSchedulerHandler>
         
         services.AddSingleton<LeadFileSettings>((srv) =>
                ConfigurationFactory.GetConfig<LeadFileSettings>("LeadFileSettings")
-          );
+        );
 
         services.AddSingleton<ICmsSiteListSettings>((srv) =>
-           ConfigurationFactory.GetConfig<CmsSiteListSettings>("CmsSiteListSettings")
+            SecretManagerHelper.GetAwsSecret<CmsSiteListSettings>(efoSettings.SiteSettingsSecretName).GetAwaiter().GetResult()
         );
 
         services.AddSingleton<ConvertrSettings>((srv) =>
