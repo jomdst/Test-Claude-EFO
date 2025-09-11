@@ -51,6 +51,9 @@ namespace EFO.LD.API
                 options.AllowSynchronousIO = true;
             });
 
+            services.AddEndpointsApiExplorer();
+            services.AddSwaggerGen();
+
             Loader.Load(services);
             services.AddJWTAuthentication();
 
@@ -70,6 +73,9 @@ namespace EFO.LD.API
 
             app.UseAuthentication();
             app.UseAuthorization();
+
+            app.UseSwagger();
+            app.UseSwaggerUI();
 
             app.UseEndpoints(endpoints =>
             {
