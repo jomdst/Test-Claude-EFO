@@ -74,7 +74,8 @@ namespace EFO.LD.Tests
                 SecretKey = "r+HMhwWQLQNKOXzvlhEI6VUj3j4rG24/vh1mGWwx",
                 ConvertrTokenSecretName = "efo-convertr-accesstoken",
                 ConvertrPublisherTokenSecretName = "efo-convertr-publisher-access-token",
-                EfoSubmissionTable = "develop-efo-EfoSubmissionTable-89KUH4J0IUB2"
+                EfoSubmissionTable = "develop-efo-EfoSubmissionTable-89KUH4J0IUB2",
+                
             };
 
             _sqsPublisher = new SQSPublisher(_settings);

@@ -709,6 +709,8 @@ namespace EFO.LD.Repositories.DynamoDB
 
 
                 filter.AddCondition(EFODBKeys.SK, QueryOperator.Equal, $"V#0");
+                filter.AddCondition(EFODBKeys.IsProcessed, QueryOperator.Equal, true);
+
 
 
                 return _mapper.Map<PaginatedResultModel<EFOSubmissionDto>>(await GetPaginatedResult<EFOSubmissionEntity>(request.Pagination.LastPaginationToken, request.Pagination.Take, filter, indexName));
