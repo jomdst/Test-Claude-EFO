@@ -1,5 +1,4 @@
-﻿using Amazon.Lambda;
-using Amazon.Lambda.Model;
+﻿
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,55 +18,55 @@ namespace EFO.LD.Tests
         public void Test1()
         {
          
-            var client = new AmazonLambdaClient("AKIAS7BTOPVM4UXOY5WN", "r+HMhwWQLQNKOXzvlhEI6VUj3j4rG24/vh1mGWwx", Amazon.RegionEndpoint.USEast2);
+            //var client = new AmazonLambdaClient("AKIAS7BTOPVM4UXOY5WN", "r+HMhwWQLQNKOXzvlhEI6VUj3j4rG24/vh1mGWwx", Amazon.RegionEndpoint.USEast2);
 
-            var functions = client.ListFunctionsAsync(new Amazon.Lambda.Model.ListFunctionsRequest
-            {
-                MaxItems = 50
+            //var functions = client.ListFunctionsAsync(new Amazon.Lambda.Model.ListFunctionsRequest
+            //{
+            //    MaxItems = 50
                  
-            }).GetAwaiter().GetResult();   
+            //}).GetAwaiter().GetResult();   
             
-            var mainFunctions = functions.Functions.Where(f => f.FunctionName.StartsWith("develop-contenthub-")).ToList();
+            //var mainFunctions = functions.Functions.Where(f => f.FunctionName.StartsWith("develop-contenthub-")).ToList();
 
-            mainFunctions.AddRange(functions.Functions.Where(f => f.FunctionName.StartsWith("develop-efo-")));
+            //mainFunctions.AddRange(functions.Functions.Where(f => f.FunctionName.StartsWith("develop-efo-")));
 
 
-            var functionNames = mainFunctions.Select(f => f.FunctionName).ToList();
+            //var functionNames = mainFunctions.Select(f => f.FunctionName).ToList();
 
-            var lambdaFunc = client.ListVersionsByFunctionAsync(new ListVersionsByFunctionRequest
-            {
-                FunctionName = "develop-contenthub-CHScriptWhitePaperDistributorWo-8DMEdTd7Hux6"
-            }).GetAwaiter().GetResult();
+            //var lambdaFunc = client.ListVersionsByFunctionAsync(new ListVersionsByFunctionRequest
+            //{
+            //    FunctionName = "develop-contenthub-CHScriptWhitePaperDistributorWo-8DMEdTd7Hux6"
+            //}).GetAwaiter().GetResult();
 
-            // lambdaFunc.Versions.
+            //// lambdaFunc.Versions.
 
-            var deletedVersionCount = 0;
+            //var deletedVersionCount = 0;
 
-            foreach (var version in lambdaFunc.Versions)
-            {
-                try
-                {
-                    if (version.Version != "$LATEST")
-                    {
-                        Console.WriteLine($"Deleting version {version.Version}");
-                        var response = client.DeleteFunctionAsync(new DeleteFunctionRequest
-                        {
-                            FunctionName = "develop-contenthub-CHScriptWhitePaperDistributorWo-8DMEdTd7Hux6",
-                            Qualifier = version.Version
-                        }).GetAwaiter().GetResult();
-                        deletedVersionCount++;
-                    }
-                }
-                catch (Amazon.Lambda.Model.ResourceConflictException ex)
-                {
-                    continue;
-                }
+            //foreach (var version in lambdaFunc.Versions)
+            //{
+            //    try
+            //    {
+            //        if (version.Version != "$LATEST")
+            //        {
+            //            Console.WriteLine($"Deleting version {version.Version}");
+            //            var response = client.DeleteFunctionAsync(new DeleteFunctionRequest
+            //            {
+            //                FunctionName = "develop-contenthub-CHScriptWhitePaperDistributorWo-8DMEdTd7Hux6",
+            //                Qualifier = version.Version
+            //            }).GetAwaiter().GetResult();
+            //            deletedVersionCount++;
+            //        }
+            //    }
+            //    catch (Amazon.Lambda.Model.ResourceConflictException ex)
+            //    {
+            //        continue;
+            //    }
                
-            }
+            //}
 
 
 
-            var a = 1;
+            //var a = 1;
 
             //    (new AddLayerVersionPermissionRequest
             //{

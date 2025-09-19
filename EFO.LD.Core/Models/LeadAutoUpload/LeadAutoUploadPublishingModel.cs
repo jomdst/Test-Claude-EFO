@@ -11,10 +11,15 @@ namespace EFO.LD.Core.Models.LeadAutoUpload
     {
         public LeadAutoUploadActions Actions { get; set; }
         public int CampaignId { get; set; }
-        public string  Email { get; set; }
-        public int FormId { get; set; } 
+        public string Email { get; set; }
+        public int FormId { get; set; }
         public string PublishedBy { get; set; }
         public bool Success { get; set; }
         public string Remarks { get; set; }
+    }
+
+    public class LeadAutoUploadCheckerModel
+    {
+        public bool Check { get; set; }
     }
 }

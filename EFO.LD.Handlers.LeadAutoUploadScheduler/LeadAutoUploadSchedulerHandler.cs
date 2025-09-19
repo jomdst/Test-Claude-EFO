@@ -94,6 +94,23 @@ namespace EFO.LD.Handlers.LeadAutoUploadScheduler
                         PublishedBy = message.PublishedBy
                     }
                 };
+
+                var existingRecord = _leadAutoUploadService.GetRepoAutoUploads(new LeadAutoUploadRequestModel
+                {
+                    LeadAutoUploadInfo = new LeadAutoUploadDto
+                    {
+                        CampaignId = message.CampaignId
+                    }
+                });
+                
+                //_leadAutoUploadRepository.GetUploadHeaderRecords(x => x.CampaignId == leadAutoUploadRequest.LeadAutoUploadInfo.CampaignId).FirstOrDefault();
+
+                if (existingRecord != null)
+                {
+                    LogUtils.LogERROR($"Auto lead upload configuration already exists for campaignId [{leadAutoUploadRequest.LeadAutoUploadInfo.CampaignId}]");
+                    return;
+                }
+
                 var result = _leadAutoUploadService.CreateAutoLeadUpload(leadAutoUploadRequest).GetAwaiter().GetResult();
             };
         }

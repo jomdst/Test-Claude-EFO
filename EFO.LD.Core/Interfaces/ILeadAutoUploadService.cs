@@ -23,7 +23,9 @@ namespace EFO.LD.Core.Interfaces
         Task<LeadAutoUploadResponseModel> UpdateAutoLeadUpload(LeadAutoUploadRequestModel leadAutoUploadRequest);
 
         Task<LeadAutoUploadResponseModel> GetAutoUploads(LeadAutoUploadRequestModel leadAutoUploadRequest);
-      
+
+        Task<LeadAutoUploadResponseModel> GetRepoAutoUploads(LeadAutoUploadRequestModel leadAutoUploadRequest);
+
         void LogRecord(int campaignId, bool success, string remarks, string updatedBy, LeadAutoUploadActions action);
 
     }

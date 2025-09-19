@@ -51,5 +51,7 @@ namespace EFO.LD.Core.Settings
         public string ConvertrLeadUploadDLQ { get; set; }
         public string LeadAutoPublishQueue { get; set; }
         public string LeadAutoPublishDLQ{ get; set; }
+        public string LeadAutoPublishCheckerQueue { get; set; }
+        public string LeadAutoPublishCheckerDLQ { get; set; }
     }
 }
