@@ -100,7 +100,8 @@ namespace EFO.LD.Handlers.LeadsListCrawler
                         }
                         else
                         {
-                            skip = latestRecord.Take + latestRecord.Skip;
+                            //skip = latestRecord.Take + latestRecord.Skip;
+                            skip = Convert.ToInt32(latestRecord.LastId);
                         }
                     }
 
