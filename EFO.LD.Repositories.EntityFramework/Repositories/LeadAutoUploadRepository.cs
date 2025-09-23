@@ -118,15 +118,8 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             var newLeadAutoUploadRecord = _mapper.Map<LeadAutoUploadRecords>(dto);
 
             UseWriterDataContext(ctx =>
-            {
-                newLeadAutoUploadRecord.Action = dto.Action;
-                newLeadAutoUploadRecord.CreatedOn = DateTime.UtcNow;
-                newLeadAutoUploadRecord.UpdatedByUser = dto.UpdatedByUser;
-                newLeadAutoUploadRecord.TotalPublished = dto.TotalPublished;
-                newLeadAutoUploadRecord.TotalOrder = dto.TotalOrder;
-                newLeadAutoUploadRecord.Result = dto.Result;
-                newLeadAutoUploadRecord.Remarks = dto.Remarks;
-
+            {              
+                newLeadAutoUploadRecord.CreatedOn = DateTime.UtcNow;       
                 ctx.LeadAutoUploadRecords.Add(newLeadAutoUploadRecord);
                 ctx.SaveChanges();
             });
@@ -165,10 +158,11 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                 {
                     var failed = l.LeadAutoUploadRecords.Where(lr => lr.Action == 4 && lr.Result == false ).Count();
                     var totalPublished = l.LeadAutoUploadRecords.Where(lr => lr.Action == 4 && lr.Result == true).Count();
-                   
+
                     var leadUploadDto = _mapper.Map<LeadAutoUploadDto>(l);
                     leadUploadDto.Failed = failed;
                     leadUploadDto.TotalPublished = totalPublished;
+                    leadUploadDto.LeadAutoUploadRecords = [.. l.LeadAutoUploadRecords.Select(r => _mapper.Map<LeadAutoUploadRecordsDto>(r))];
 
                     return leadUploadDto;
                 })];
@@ -182,16 +176,11 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
         {
             var listResult = new List<UploadedConvertrFileRecordsDto>();
 
-
             UseWriterDataContext(ctx =>
             {
                 listResult = [.. ctx.UploadedConvertrFileRecords
                     .Where(exppression).ToList()
-                    .Select(l =>
-                        {
-                            return _mapper.Map<UploadedConvertrFileRecordsDto>(l);
-                        })];
-
+                    .Select(l => _mapper.Map<UploadedConvertrFileRecordsDto>(l))];
             });
 
             return listResult;

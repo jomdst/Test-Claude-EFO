@@ -65,6 +65,7 @@ namespace EFO.LD.Service
         {
             //Gets the list of auto uploads from Convertr base on campaign id
             var convertrLeads = _convertrGateway.GetLeadsAutoUpload(leadAutoUploadRequest.LeadAutoUploadInfo.CampaignId);
+            var leadAutoUploadDto = new List<LeadAutoUploadDto>();
 
             foreach (var lead in convertrLeads)
             {
@@ -78,30 +79,32 @@ namespace EFO.LD.Service
 
                 var leadAutoUploadConfigs = _leadAutoUploadRepository.GetUploadHeaderRecords(x => x.CampaignId == lead.CampaignId).FirstOrDefault();
 
-                if (leadAutoUploadConfigs != null)
-                {
-                    lead.Active = leadAutoUploadConfigs.Active;
-                    lead.CronSchedule = leadAutoUploadConfigs.CronSchedule;
-                    lead.PublishedBy = leadAutoUploadConfigs.PublishedBy;
-                    lead.TotalOrder = leadAutoUploadConfigs.TotalOrder;
-                    lead.CampaignDomainLimit = leadAutoUploadConfigs.CampaignDomainLimit;
-                    lead.PublisheEnd = leadAutoUploadConfigs.PublisheEnd;
-                    lead.PublisheStart = leadAutoUploadConfigs.PublisheStart;
-                    lead.Failed = leadAutoUploadConfigs.Failed;
-                    lead.CreatedOn = leadAutoUploadConfigs.CreatedOn;
-                    lead.UpdatedOn = leadAutoUploadConfigs.UpdatedOn;
-                    lead.TotalPublished = leadAutoUploadConfigs.TotalPublished;
-                }
+                if (leadAutoUploadConfigs == null)
+                    continue;
 
+                lead.Active = leadAutoUploadConfigs.Active;
+                lead.CronSchedule = leadAutoUploadConfigs.CronSchedule;
+                lead.PublishedBy = leadAutoUploadConfigs.PublishedBy;
+                lead.TotalOrder = leadAutoUploadConfigs.TotalOrder;
+                lead.CampaignDomainLimit = leadAutoUploadConfigs.CampaignDomainLimit;
+                lead.PublisheEnd = leadAutoUploadConfigs.PublisheEnd;
+                lead.PublisheStart = leadAutoUploadConfigs.PublisheStart;
+                lead.Failed = leadAutoUploadConfigs.Failed;
+                lead.CreatedOn = leadAutoUploadConfigs.CreatedOn;
+                lead.UpdatedOn = leadAutoUploadConfigs.UpdatedOn;
+                lead.TotalPublished = leadAutoUploadConfigs.TotalPublished;
+                lead.Id = leadAutoUploadConfigs.Id;
+                lead.LeadAutoUploadRecords = leadAutoUploadConfigs.LeadAutoUploadRecords;
 
+                leadAutoUploadDto.Add(lead);
             }
 
             return new LeadAutoUploadResponseModel
             {
                 Data = new Core.Models.Base.ListResponseData<LeadAutoUploadDto>
                 {
-                    Items = [.. convertrLeads],
-                    TotalCount = convertrLeads.Count
+                    Items = [.. leadAutoUploadDto],
+                    TotalCount = leadAutoUploadDto.Count
                 }
             };
 
