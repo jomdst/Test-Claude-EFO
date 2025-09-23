@@ -1,18 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Runtime;
-using System.Text;
-using System.Threading.Tasks;
-using EFO.LD.Core.Dto;
+﻿using EFO.LD.Core.Dto;
 using EFO.LD.Core.Extensions;
-using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Models.Convertr;
 using EFO.LD.Core.Models.ConvertrPublisher;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Polly;
 using RestSharp;
 
@@ -25,8 +20,6 @@ namespace EFO.LD.Gateways.Convertr
 
         private AuthModel _authModel = new AuthModel();
         private Dictionary<string, string> _authHeaders = new Dictionary<string, string>();
-
-        private const string ENABLEDWPROUTE = "&enabled=true";
 
         public ConvertrGateway(EfoSettings efoSettings, ConvertrSettings convertrSettings)
         {
@@ -414,6 +407,153 @@ namespace EFO.LD.Gateways.Convertr
                 })];
 
             return leads;
+        }
+
+        public PaginatedResultModel<InvalidProcessorJobLeadModel> GetInvalidLeads(int campaignId, int page, int itemsPerPage)
+        {
+            string baseUrl = _convertrSettings.BaseApiUrl;
+
+            // get from convertr
+            var authModelLite = GetCurrentSecretAccessToken();
+            var headers = new Dictionary<string, string>();
+
+            if (authModelLite != null)
+                headers = this.GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
+            else
+                headers = this.GenerateAuthHeaders();
+
+            headers.Add("Accept", "*/*");
+
+            string route = $"api/v4/leads?campaign.id={campaignId}&leadStatus.id[]=2&page={page}&itemsPerPage={itemsPerPage}";
+
+
+            Console.WriteLine($"Started Getting leads. route[{route}]");
+
+            var leadList = new PaginatedResultModel<InvalidProcessorJobLeadModel>();
+
+            var leadsRaw = Policy
+                          .Handle<RestTimeoutException>()
+                          .WithRetryPolicy()
+                          .InvokeResiliently<RestResponse>(() =>
+                          {
+                              return WebApiHelper.GetRestData(baseUrl, route, headers);
+                          });
+
+            var leadsObject = JObject.Parse(leadsRaw.Content);
+
+            if (leadsObject["hydra:member"] != null)
+            {
+                var leadsArray = JArray.Parse(leadsObject["hydra:member"].ToString());
+
+                if (!leadsArray.HasValues)
+                    return new PaginatedResultModel<InvalidProcessorJobLeadModel>();
+
+                var leads = leadsArray.Select((x) =>
+                {
+                    var createdAt = DateTime.Parse(x["createdTs"].ToString());
+                    var createdAtConverted = createdAt.ConvertToEasternTime();
+
+                    var publisher = JObject.Parse(x["publisher"].ToString());
+                    var campaign = JObject.Parse(x["campaign"].ToString());
+                    var advertiser = publisher.HasValues ? JObject.Parse(campaign["advertiser"].ToString()) : null;
+
+                    return new InvalidProcessorJobLeadModel
+                    {
+                        LeadId = long.Parse(x["id"].ToString()),
+                        CreatedAt = createdAt,
+                        Publisher = publisher.HasValues ? publisher["name"].ToString().Trim() : "",
+                        PublisherId = publisher.HasValues ? int.Parse(publisher["id"].ToString()) : 0,
+                        FirstName = x["firstName"].ToString(),
+                        LastName = x["lastName"].ToString(),
+                        Email = x["id"].ToString(),
+                        PostCode = x["postcode"].ToString(),
+                        Advertiser = advertiser.HasValues ? advertiser["name"].ToString().Trim() : "",
+                        AdvertiserId = advertiser.HasValues ? int.Parse(advertiser["id"].ToString()) : 0,
+                        CampaignId = campaign.HasValues ? int.Parse(campaign["id"].ToString()) : 0,
+                        CampaignName = campaign.HasValues ? campaign["name"].ToString().Trim() : "",
+                        QAFlags = "",
+                        InvalidReasons = ""
+                    };
+                });
+
+                leadList.Items = leads;
+            }
+
+            leadList.TotalCount = int.Parse(leadsObject["hydra:totalItems"].ToString());
+
+            return leadList;
+        }
+
+        public PaginatedResultModel<ProcessorJobLeadMessageModel> GetProcessorJobLeads(string queryString)
+        {
+            string route = $"api/v4/processr-job-leads?{queryString}";
+            Console.WriteLine($"Started Getting leads. route[{route}]");
+
+            string baseUrl = _convertrSettings.BaseApiUrl;
+
+            // get from convertr
+            var authModelLite = GetCurrentSecretAccessToken();
+            var headers = new Dictionary<string, string>();
+
+            if (authModelLite != null)
+                headers = this.GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
+            else
+                headers = this.GenerateAuthHeaders();
+
+            headers.Add("Accept", "*/*");
+
+            var leadList = new PaginatedResultModel<ProcessorJobLeadMessageModel>();
+
+            var leadsRaw = Policy
+                          .Handle<RestTimeoutException>()
+                          .WithRetryPolicy()
+                          .InvokeResiliently<RestResponse>(() =>
+                          {
+                              return WebApiHelper.GetRestData(baseUrl, route, headers);
+                          });
+
+            var leadsObject = JObject.Parse(leadsRaw.Content);
+
+            if (leadsObject["hydra:member"] != null)
+            {
+                var leadsArray = JArray.Parse(leadsObject["hydra:member"].ToString());
+
+                if (!leadsArray.HasValues)
+                    return new PaginatedResultModel<ProcessorJobLeadMessageModel>();
+
+                var leads = leadsArray.Select((x) =>
+                {
+                    var campaignJob = JObject.Parse(x["campaignJob"].ToString());
+                    var processrJob = campaignJob.HasValues ? JObject.Parse(campaignJob["processrJob"].ToString()) : null;
+
+                    return new ProcessorJobLeadMessageModel
+                    {
+                        Message = x["message"].ToString(),
+                        ProcessorJobId = processrJob.HasValues ? int.Parse(processrJob["id"].ToString()) : 0,
+                        CampaignJobLabel = campaignJob.HasValues ? campaignJob["label"].ToString().Trim() : ""
+                    };
+                });
+
+                leadList.Items = leads;
+            }
+
+            leadList.TotalCount = int.Parse(leadsObject["hydra:totalItems"].ToString());
+
+            return leadList;
+        }
+
+        public PaginatedResultModel<ProcessorJobLeadMessageModel> GetProcessorJobLeadsByDate(DateTime createdAt, int page, int itemsPerPage)
+        {
+            string queryString = $"createdTs[after]={createdAt}&page={page}&itemsPerPage={itemsPerPage}&passed=0";
+
+            return GetProcessorJobLeads(queryString);
+        }
+
+        public PaginatedResultModel<ProcessorJobLeadMessageModel> GetProcessorJobLeadsByLeadId(long leadId, int page, int itemsPerPage)
+        {
+            string queryString = $"lead.id={leadId}&page={page}&itemsPerPage={itemsPerPage}&passed=0";
+
+            return GetProcessorJobLeads(queryString);
         }
     }
 }

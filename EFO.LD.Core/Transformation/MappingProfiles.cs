@@ -55,6 +55,11 @@ namespace EFO.LD.Core.Transformation
             CreateMap<LeadFileDownloadDto, LeadFileDownloadModel>(MemberList.None).ReverseMap();
             CreateMap<UploadedConvertrFilesDto, UploadedConvertrFilesModel>(MemberList.None).ReverseMap();
             CreateMap<UploadedConvertrFileRecordsDto, UploadedConvertrFileRecordsModel>(MemberList.None).ReverseMap();
+
+            CreateMap<InvalidLeadsBatchJobLogDto, InvalidLeadsBatchJobLogModel>(MemberList.None).ReverseMap();
+            CreateMap<InvalidLeadDto, InvalidLeadModel>(MemberList.None).ReverseMap();
+            CreateMap<PaginatedResultDto<InvalidLeadsBatchJobLogDto>, PaginatedResultModel<InvalidLeadsBatchJobLogDto>>(MemberList.None).ReverseMap();
+            CreateMap<PaginatedResultDto<InvalidLeadDto>, PaginatedResultModel<InvalidLeadDto>>(MemberList.None).ReverseMap();
         }
     }
 }

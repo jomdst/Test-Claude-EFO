@@ -67,7 +67,10 @@ namespace EFO.LD.Repositories.EntityFramework
         public DbSet<User> User { get; set; } 
 		public DbSet<LeadAutoUploadRecords> LeadAutoUploadRecords { get; set; }
         public DbSet<LeadAutoUpload> LeadAutoUpload { get; set; }
-		
+        
+        public DbSet<InvalidLeadsBatchJobLog> InvalidLeadsBatchJobLogs { get; set; }
+        public DbSet<InvalidLead> InvalidLeads { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfiguration(new CID70523Map());
@@ -89,6 +92,8 @@ namespace EFO.LD.Repositories.EntityFramework
             modelBuilder.ApplyConfiguration(new UserMap());
 			modelBuilder.ApplyConfiguration(new LeadAutoUploadMap());
             modelBuilder.ApplyConfiguration(new LeadAutoUploadRecordsMap());
+            modelBuilder.ApplyConfiguration(new InvalidLeadsBatchJobLogMap());
+            modelBuilder.ApplyConfiguration(new InvalidLeadMap());
         }
     }
 }
