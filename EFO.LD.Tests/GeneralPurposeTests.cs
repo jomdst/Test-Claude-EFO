@@ -141,7 +141,7 @@ namespace EFO.LD.Tests
 
             //var result = repo.GetUploadRecords(x => x.LeadAutoUploadId == 1);
 
-            var result = repo.GetUploadHeaderRecords(x => x.CampaignId == 71551);
+            var result = repo.GetUploadHeaderRecords(x => x.CampaignId == 71203);
 
             var a = 1;
         }
@@ -269,13 +269,11 @@ namespace EFO.LD.Tests
                 Action = Core.Enums.LeadAutoUploadActions.Update,
                 LeadAutoUploadInfo = new LeadAutoUploadDto
                 {
-                    Id = 1,
-                    CampaignDomainLimit = 5,
+                    Id = 8,
+                    CampaignId = 77777,
+                    TotalOrder = 100,
                     CampaignStartDate = DateTime.Parse("08/20/2025"),
-                    CampaignEndDate = DateTime.Parse("08/30/2025"),
-                    PublisheStart = DateTime.Parse("08/20/2025"),
-                    PublisheEnd = DateTime.Parse("08/22/2025"),
-
+                    CampaignEndDate = DateTime.Parse("10/30/2025"),
                     PublishedBy = "unit-test-update",
                 }
             }).GetAwaiter().GetResult();

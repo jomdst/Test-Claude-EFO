@@ -26,7 +26,7 @@ namespace EFO.LD.Core.Dto
         public string PublishedBy { get; set; }
         public DateTime? PublisheStart { get; set; }
         public DateTime? PublisheEnd { get; set; }
-
+        public List<LeadAutoUploadRecordsDto> LeadAutoUploadRecords { get; set; }
 
 
         public HashSet<string> ModifiedProperties { get; } = new();
