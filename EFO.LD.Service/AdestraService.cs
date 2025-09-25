@@ -1,6 +1,8 @@
 ﻿using Amazon.Runtime.Internal.Endpoints.StandardLibrary;
 using Amazon.SQS.Model;
 using AutoMapper;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
+using DocumentFormat.OpenXml.Spreadsheet;
 using DSG.Analaytics.Gateways.WordPress;
 using EFO.LD.Core.Constants;
 using EFO.LD.Core.Dto;
@@ -21,7 +23,6 @@ using Newtonsoft.Json.Linq;
 using PostmarkDotNet.Model;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity.Infrastructure;
 using System.Linq;
 using System.Security.AccessControl;
 using System.Text.RegularExpressions;
@@ -533,15 +534,26 @@ namespace EFO.LD.Service
                             var queryParams = HttpUtility.ParseQueryString(clickEvent.LinkUrl);
 
                             var allKeys = queryParams.AllKeys.Where(key => key.StartsWith("cq", StringComparison.OrdinalIgnoreCase)).ToList();
-                            
-                            // check if cq1, cq2, cq3, cq4, etc. already exist if not add new event
-                            bool keysExist = allKeys.Any(key => cqParams.Any(a => a == key));
 
-                            if (!keysExist)
+                            // check if cq1, cq2, cq3, cq4, etc. already exist if not add new event
+                            var keysExist = allKeys.Any(key => cqParams.Any(a => a == key));
+
+                            foreach (var item in allKeys)
                             {
-                                cqParams.AddRange(allKeys);
-                                adestraEventSearchModel.Add(clickEvent);
+                                var keyExisted = cqParams.Any(key => cqParams.Any(a => a == item));
+
+                                if (!keyExisted)
+                                {
+                                    cqParams.AddRange(allKeys);
+                                    adestraEventSearchModel.Add(clickEvent);
+                                }
                             }
+
+                            //if (!keysExist)
+                            //{
+                            //    cqParams.AddRange(allKeys);
+                            //    adestraEventSearchModel.Add(clickEvent);
+                            //}
                         }
                     }
 

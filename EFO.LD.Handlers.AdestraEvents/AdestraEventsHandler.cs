@@ -1,7 +1,4 @@
-﻿using System.Collections.Specialized;
-using System.Diagnostics;
-using System.Web;
-using Amazon;
+﻿using Amazon;
 using Amazon.Lambda.Core;
 using Amazon.Runtime.Internal.Transform;
 using Amazon.SQS;
@@ -14,6 +11,10 @@ using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using EFO.LD.Lambda.Base;
 using Newtonsoft.Json;
+using System.Collections.Specialized;
+using System.Diagnostics;
+using System.Linq;
+using System.Web;
 using static Amazon.Lambda.SQSEvents.SQSEvent;
 
 namespace EFO.LD.Handlers.AdestraEvents
@@ -147,7 +148,10 @@ namespace EFO.LD.Handlers.AdestraEvents
                                     {
                                         foreach(var cq in cQs)
                                         {
-                                            cQsList.Add(cq.Key, cq.Value.Replace("_", " "));
+                                            if (!cQsList.Any(a => a.Key == cq.Key))
+                                            {
+                                                cQsList.Add(cq.Key, cq.Value.Replace("_", " "));
+                                            }
                                         }
                                     }
                                     else

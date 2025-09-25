@@ -47,7 +47,7 @@ namespace EFO.LD.Repositories.DynamoDB
             if (!string.IsNullOrWhiteSpace(_efoSettings.AccessKey) && !string.IsNullOrWhiteSpace(_efoSettings.SecretKey))
             {
 
-                _amazonDynamoDBClient = new AmazonDynamoDBClient(_efoSettings.AccessKey, _efoSettings.SecretKey, _efoSettings.SessionToken, region);
+                _amazonDynamoDBClient = new AmazonDynamoDBClient(_efoSettings.AccessKey, _efoSettings.SecretKey, region);
             }
             else
             {
@@ -709,6 +709,8 @@ namespace EFO.LD.Repositories.DynamoDB
 
 
                 filter.AddCondition(EFODBKeys.SK, QueryOperator.Equal, $"V#0");
+                filter.AddCondition(EFODBKeys.IsProcessed, QueryOperator.Equal, true);
+
 
 
                 return _mapper.Map<PaginatedResultModel<EFOSubmissionDto>>(await GetPaginatedResult<EFOSubmissionEntity>(request.Pagination.LastPaginationToken, request.Pagination.Take, filter, indexName));
