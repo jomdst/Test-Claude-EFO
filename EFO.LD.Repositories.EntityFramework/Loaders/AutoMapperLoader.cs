@@ -33,6 +33,7 @@ namespace EFO.LD.Repositories.EntityFramework.Loaders
             config.CreateMap<LeadAutoUploadRecords, LeadAutoUploadRecordsDto>(MemberList.None).ReverseMap();
             config.CreateMap<InvalidLeadsBatchJobLog, InvalidLeadsBatchJobLogDto>(MemberList.None).ReverseMap();
             config.CreateMap<InvalidLead, InvalidLeadDto>(MemberList.None).ReverseMap();
+            config.CreateMap<InvalidProcessorJobLead, InvalidProcessorJobLeadDto>(MemberList.None).ReverseMap();
 
             var mapperConfig = new MapperConfiguration(config);
             mapperConfig.AssertConfigurationIsValid();

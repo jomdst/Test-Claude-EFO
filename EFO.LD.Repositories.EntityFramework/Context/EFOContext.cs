@@ -1,11 +1,8 @@
-﻿using EFO.LD.Core.Utils;
-using EFO.LD.Repositories.EntityFramework.Base;
+﻿using EFO.LD.Repositories.EntityFramework.Base;
 using EFO.LD.Repositories.EntityFramework.Entities;
 using EFO.LD.Repositories.EntityFramework.Mappings;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 using System;
-using System.Data;
 
 namespace EFO.LD.Repositories.EntityFramework
 {
@@ -70,6 +67,7 @@ namespace EFO.LD.Repositories.EntityFramework
         
         public DbSet<InvalidLeadsBatchJobLog> InvalidLeadsBatchJobLogs { get; set; }
         public DbSet<InvalidLead> InvalidLeads { get; set; }
+        public DbSet<InvalidProcessorJobLead> InvalidProcessorJobLeads { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

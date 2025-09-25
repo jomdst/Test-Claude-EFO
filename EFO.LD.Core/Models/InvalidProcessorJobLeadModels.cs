@@ -1,13 +1,9 @@
 ﻿using EFO.LD.Core.Models.Base;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EFO.LD.Core.Models.Convertr
 {
-    public class InvalidProcessorJobLeadModel
+    public class LeadModel
     {
         public long LeadId { get; set; }
         public DateTime CreatedAt { get; set; }
@@ -25,20 +21,24 @@ namespace EFO.LD.Core.Models.Convertr
         public string InvalidReasons { get; set; }
     }
 
-    public class ProcessorJobLeadMessageModel
+    public class ProcessorJobLeadModel
     {
+        public long ProcessorJobLeadId { get; set; }
+        public string CreatedTs { get; set; }
+        public long LeadId { get; set; }
+        public long CampaignId { get; set; }
         public string Message { get; set; }
         public int ProcessorJobId { get; set; }
         public string CampaignJobLabel { get; set; }
     }
 
-    public class InvalidLeadsListRequestModel : BaseListRequestModel
+    public class LeadsListRequestModel : BaseListRequestModel
     {
         public int CampaignId { get; set; }
         public int LeadStatusId { get; set; }
     }
 
-    public class InvalidLeadsListResponseModel : BaseResponseModel<ListResponseData<InvalidProcessorJobLeadModel>>
+    public class LeadsListResponseModel : BaseResponseModel<ListResponseData<LeadModel>>
     {
     }
 }

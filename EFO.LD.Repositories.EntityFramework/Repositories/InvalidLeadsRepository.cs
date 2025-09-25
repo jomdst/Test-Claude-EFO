@@ -1,8 +1,14 @@
-﻿using Amazon.DynamoDBv2.DocumentModel;
+﻿using AutoMapper;
+using EFO.LD.Core.Contants;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Dto.Base;
 using EFO.LD.Core.Extensions;
+using EFO.LD.Core.Settings;
+using EFO.LD.Core.Utils;
+using EFO.LD.Repositories.EntityFramework.Base;
 using EFO.LD.Repositories.EntityFramework.Entities;
+using EFO.LD.Repositories.EntityFramework.Interfaces;
+using EFO.LD.Repositories.EntityFramework.Loaders;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Linq;
@@ -10,9 +16,40 @@ using System.Linq.Expressions;
 
 namespace EFO.LD.Repositories.EntityFramework.Repositories
 {
-    public partial class AdestraRepository
+    public class InvalidLeadsRepository : BaseRepository<EFOContext>, IInvalidLeadsRepository
     {
-        public PaginatedResultDto<InvalidLeadsBatchJobLogDto> GetInvalidLeadsBatchJobLogs(PaginationDto dto)
+        IMapper _mapper;
+        private readonly EfoSettings _settings;
+        private string _connectionStringReader;
+        private string _connectionStringWriter;
+
+        public InvalidLeadsRepository(EfoSettings settings)
+        {
+            this._settings = settings;
+            this._connectionStringReader = CryptographyHelper.Decrypt(settings.AdestraConnectionStringReader, DatabaseConstants.ConnectionStringKey);
+            this._connectionStringWriter = CryptographyHelper.Decrypt(settings.AdestraConnectionStringWriter, DatabaseConstants.ConnectionStringKey);
+            _mapper = AutoMapperLoader.Load();
+        }
+
+        public override EFOContext CreateNewReadDataContext()
+        {
+            return new EFOContext(this._connectionStringReader, _settings.DatabaseMajorVersion,
+                            _settings.DatabaseMinorVersion,
+                            _settings.DatabaseBuild,
+                            _settings.DatabaseMaxRetryCount,
+                            _settings.DatabaseMaxRetryDelayInSeconds);
+        }
+
+        public override EFOContext CreateNewWriteDataContext()
+        {
+            return new EFOContext(this._connectionStringWriter, _settings.DatabaseMajorVersion,
+                            _settings.DatabaseMinorVersion,
+                            _settings.DatabaseBuild,
+                            _settings.DatabaseMaxRetryCount,
+                            _settings.DatabaseMaxRetryDelayInSeconds);
+        }
+
+        public PaginatedResultDto<InvalidLeadsBatchJobLogDto> GetInvalidLeadsBatchJobLogs(PaginationDto pagination)
         {
             var response = new PaginatedResultDto<InvalidLeadsBatchJobLogDto>();
 
@@ -22,7 +59,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                               .AsNoTracking()
                               .Where(w => !w.IsDeleted)
                               .OrderBy(ord => ord.Id)
-                              .PageQuery(dto)
+                              .PageQuery(pagination)
                               .Select(s => _mapper.Map<InvalidLeadsBatchJobLogDto>(s));
 
             });
@@ -30,7 +67,25 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return response;
         }
 
-        public InvalidLeadsBatchJobLogDto GetInvalidLeadsBatchJobLogDto(long id)
+        public InvalidLeadsBatchJobLogDto GetLatestInvalidLeadsBatchJobLog()
+        {
+            InvalidLeadsBatchJobLogDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.InvalidLeadsBatchJobLogs
+                              .AsNoTracking()
+                              .Where(w => !w.IsDeleted)
+                              .OrderByDescending(ord => ord.Id)
+                              .Select(s => _mapper.Map<InvalidLeadsBatchJobLogDto>(s))
+                              .FirstOrDefault();
+
+            });
+
+            return response;
+        }
+
+        public InvalidLeadsBatchJobLogDto GetInvalidLeadsBatchJobLog(long id)
         {
             InvalidLeadsBatchJobLogDto response = null;
 
@@ -50,9 +105,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
         public InvalidLeadsBatchJobLogDto CreateOrUpdateInvalidLeadsBatchJobLog(InvalidLeadsBatchJobLogDto dto)
         {
             long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
-
             InvalidLeadsBatchJobLogDto response = null;
-
             var newEntity = _mapper.Map<InvalidLeadsBatchJobLog>(dto);
             newEntity.IsDeleted = false;
 
@@ -77,6 +130,8 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                 {
                     foundEntity.StartedAt = dto.StartedAt;
                     foundEntity.CompletedAt = dto.CompletedAt;
+                    foundEntity.CreatedTsStart = dto.CreatedTsStart;
+                    foundEntity.CreatedTsEnd = dto.CreatedTsEnd;
                     foundEntity.LeadCount = dto.LeadCount;
                     foundEntity.Status = dto.Status;
                     foundEntity.IsDeleted = dto.IsDeleted;
@@ -143,9 +198,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
         public InvalidLeadDto CreateOrUpdateInvalidLead(InvalidLeadDto dto)
         {
             long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
-
             InvalidLeadDto response = null;
-
             var newEntity = _mapper.Map<InvalidLead>(dto);
             newEntity.IsDeleted = false;
 
@@ -217,6 +270,91 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                     response = _mapper.Map<InvalidLeadDto>(foundEntity);
                 }
 
+            });
+
+            return response;
+        }
+
+        public PaginatedResultDto<InvalidProcessorJobLeadDto> GetInvalidProcessorJobLeads(int campaignId, PaginationDto pagination)
+        {
+            return GetInvalidProcessorJobLeads(x => x.CampaignId == campaignId && !x.IsDeleted, pagination);
+        }
+
+        public PaginatedResultDto<InvalidProcessorJobLeadDto> GetInvalidProcessorJobLeads(int campaignId, long leadId, PaginationDto pagination)
+        {
+            return GetInvalidProcessorJobLeads(x => x.CampaignId == campaignId && x.LeadId == leadId && !x.IsDeleted, pagination);
+        }
+
+        public PaginatedResultDto<InvalidProcessorJobLeadDto> GetInvalidProcessorJobLeads(Expression<Func<InvalidProcessorJobLead, bool>> search, PaginationDto dto)
+        {
+            var response = new PaginatedResultDto<InvalidProcessorJobLeadDto>();
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.InvalidProcessorJobLeads
+                              .AsNoTracking()
+                              .Where(search)
+                              .OrderBy(ord => ord.Id)
+                              .PageQuery(dto)
+                              .Select(s => _mapper.Map<InvalidProcessorJobLeadDto>(s));
+            });
+
+            return response;
+        }
+
+        public InvalidProcessorJobLeadDto GetInvalidProcessorJobLead(long id)
+        {
+            InvalidProcessorJobLeadDto response = null;
+
+            UseReaderDataContext(ctx =>
+            {
+                response = ctx.InvalidProcessorJobLeads
+                              .AsNoTracking()
+                              .Where(w => w.Id == id)
+                              .Select(s => _mapper.Map<InvalidProcessorJobLeadDto>(s))
+                              .FirstOrDefault();
+            });
+
+            return response;
+        }
+
+        public InvalidProcessorJobLeadDto CreateOrUpdateInvalidProcessorJobLead(InvalidProcessorJobLeadDto dto)
+        {
+            long createdBy = dto.CreatedBy == 0 ? 1 : dto.CreatedBy;
+            InvalidProcessorJobLeadDto response = null;
+            var newEntity = _mapper.Map<InvalidProcessorJobLead>(dto);
+            newEntity.IsDeleted = false;
+
+            UseWriterDataContext(ctx =>
+            {
+                var foundEntity = ctx.InvalidProcessorJobLeads
+                                   .AsNoTracking()
+                                   .Where(w => w.Id == dto.Id && !w.IsDeleted)
+                                   .FirstOrDefault();
+
+                if (foundEntity == null)
+                {
+                    ctx.InvalidProcessorJobLeads.Add(newEntity);
+                    newEntity.FillCreated(createdBy);
+                    newEntity.FillUpdated(createdBy);
+                    ctx.SaveChanges();
+                    response = _mapper.Map<InvalidProcessorJobLeadDto>(newEntity);
+                }
+                else
+                {
+                    foundEntity.ProcessorJobLeadId = dto.ProcessorJobLeadId;
+                    foundEntity.CreatedTs = dto.CreatedTs;
+                    foundEntity.LeadId = dto.LeadId;
+                    foundEntity.CampaignId = dto.CampaignId;
+                    foundEntity.Message = dto.Message;
+                    foundEntity.ProcessorJobId = dto.ProcessorJobId;
+                    foundEntity.CampaignJobLabel = dto.CampaignJobLabel;
+                    foundEntity.IsDeleted = dto.IsDeleted;
+                    foundEntity.FillUpdated(createdBy);
+                    ctx.InvalidProcessorJobLeads.Update(foundEntity);
+                    ctx.SaveChanges();
+                    response = _mapper.Map<InvalidProcessorJobLeadDto>(foundEntity);
+                }
             });
 
             return response;

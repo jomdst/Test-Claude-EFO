@@ -10,6 +10,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Polly;
 using RestSharp;
+using System.Text.RegularExpressions;
 
 namespace EFO.LD.Gateways.Convertr
 {
@@ -409,7 +410,7 @@ namespace EFO.LD.Gateways.Convertr
             return leads;
         }
 
-        public PaginatedResultModel<InvalidProcessorJobLeadModel> GetInvalidLeads(int campaignId, int page, int itemsPerPage)
+        public PaginatedResultModel<LeadModel> GetInvalidLeads(int campaignId, int page, int itemsPerPage)
         {
             string baseUrl = _convertrSettings.BaseApiUrl;
 
@@ -429,7 +430,7 @@ namespace EFO.LD.Gateways.Convertr
 
             Console.WriteLine($"Started Getting leads. route[{route}]");
 
-            var leadList = new PaginatedResultModel<InvalidProcessorJobLeadModel>();
+            var leadList = new PaginatedResultModel<LeadModel>();
 
             var leadsRaw = Policy
                           .Handle<RestTimeoutException>()
@@ -446,7 +447,7 @@ namespace EFO.LD.Gateways.Convertr
                 var leadsArray = JArray.Parse(leadsObject["hydra:member"].ToString());
 
                 if (!leadsArray.HasValues)
-                    return new PaginatedResultModel<InvalidProcessorJobLeadModel>();
+                    return new PaginatedResultModel<LeadModel>();
 
                 var leads = leadsArray.Select((x) =>
                 {
@@ -457,7 +458,7 @@ namespace EFO.LD.Gateways.Convertr
                     var campaign = JObject.Parse(x["campaign"].ToString());
                     var advertiser = publisher.HasValues ? JObject.Parse(campaign["advertiser"].ToString()) : null;
 
-                    return new InvalidProcessorJobLeadModel
+                    return new LeadModel
                     {
                         LeadId = long.Parse(x["id"].ToString()),
                         CreatedAt = createdAt,
@@ -484,7 +485,7 @@ namespace EFO.LD.Gateways.Convertr
             return leadList;
         }
 
-        public PaginatedResultModel<ProcessorJobLeadMessageModel> GetProcessorJobLeads(string queryString)
+        public PaginatedResultModel<ProcessorJobLeadModel> GetProcessorJobLeads(string queryString)
         {
             string route = $"api/v4/processr-job-leads?{queryString}";
             Console.WriteLine($"Started Getting leads. route[{route}]");
@@ -502,7 +503,7 @@ namespace EFO.LD.Gateways.Convertr
 
             headers.Add("Accept", "*/*");
 
-            var leadList = new PaginatedResultModel<ProcessorJobLeadMessageModel>();
+            var leadList = new PaginatedResultModel<ProcessorJobLeadModel>();
 
             var leadsRaw = Policy
                           .Handle<RestTimeoutException>()
@@ -519,16 +520,20 @@ namespace EFO.LD.Gateways.Convertr
                 var leadsArray = JArray.Parse(leadsObject["hydra:member"].ToString());
 
                 if (!leadsArray.HasValues)
-                    return new PaginatedResultModel<ProcessorJobLeadMessageModel>();
+                    return new PaginatedResultModel<ProcessorJobLeadModel>();
 
                 var leads = leadsArray.Select((x) =>
                 {
                     var campaignJob = JObject.Parse(x["campaignJob"].ToString());
                     var processrJob = campaignJob.HasValues ? JObject.Parse(campaignJob["processrJob"].ToString()) : null;
 
-                    return new ProcessorJobLeadMessageModel
+                    return new ProcessorJobLeadModel
                     {
-                        Message = x["message"].ToString(),
+                        ProcessorJobLeadId = long.Parse(x["id"].ToString()),
+                        CreatedTs = x["createdTs"].ToString(),
+                        LeadId = ExtractIdFromNavigationLong(x["lead"].ToString()),
+                        Message = x["message"].ToString(), 
+                        CampaignId = campaignJob.HasValues ? ExtractIdFromNavigationLong(campaignJob["campaign"].ToString()) : 0,
                         ProcessorJobId = processrJob.HasValues ? int.Parse(processrJob["id"].ToString()) : 0,
                         CampaignJobLabel = campaignJob.HasValues ? campaignJob["label"].ToString().Trim() : ""
                     };
@@ -539,21 +544,76 @@ namespace EFO.LD.Gateways.Convertr
 
             leadList.TotalCount = int.Parse(leadsObject["hydra:totalItems"].ToString());
 
+            //get last page
+            leadList.LastPaginationToken = string.Empty;
+            if (leadsObject["hydra:view"] != null && leadsObject["hydra:view"]["hydra:last"] != null)
+            {
+                var lastPageLink = leadsObject["hydra:view"]["hydra:last"].ToString();
+                var lastPage = ExtractPageFromNavigation(lastPageLink);
+                if (!string.IsNullOrWhiteSpace(lastPage))
+                    leadList.LastPaginationToken = lastPage;
+            }            
+
             return leadList;
         }
 
-        public PaginatedResultModel<ProcessorJobLeadMessageModel> GetProcessorJobLeadsByDate(DateTime createdAt, int page, int itemsPerPage)
+        public PaginatedResultModel<ProcessorJobLeadModel> GetProcessorJobLeadsByDate(string createdTs, int page, int itemsPerPage)
         {
-            string queryString = $"createdTs[after]={createdAt}&page={page}&itemsPerPage={itemsPerPage}&passed=0";
+            string queryString = $"createdTs[after]={createdTs}&page={page}&itemsPerPage={itemsPerPage}&passed=0";
 
             return GetProcessorJobLeads(queryString);
         }
 
-        public PaginatedResultModel<ProcessorJobLeadMessageModel> GetProcessorJobLeadsByLeadId(long leadId, int page, int itemsPerPage)
+        public PaginatedResultModel<ProcessorJobLeadModel> GetProcessorJobLeadsByDate(string createdTsStart, string createdTsEnd, int page, int itemsPerPage)
+        {
+            string queryString = $"createdTs[after]={createdTsStart}&createdTs[before]={createdTsEnd}&page={page}&itemsPerPage={itemsPerPage}&passed=0";
+
+            return GetProcessorJobLeads(queryString);
+        }
+
+        public PaginatedResultModel<ProcessorJobLeadModel> GetProcessorJobLeadsByLeadId(long leadId, int page, int itemsPerPage)
         {
             string queryString = $"lead.id={leadId}&page={page}&itemsPerPage={itemsPerPage}&passed=0";
 
             return GetProcessorJobLeads(queryString);
+        }
+
+        private int ExtractIdFromNavigationInt(string navigationLink)
+        {
+            int id;
+
+            var last = navigationLink.Split('/').Last();
+
+            if (int.TryParse(last, out id))
+            {
+                return id;
+            }
+
+            return 0;
+        }
+
+        private long ExtractIdFromNavigationLong(string navigationLink)
+        {
+            long id;
+
+            var last = navigationLink.Split('/').Last();
+
+            if (long.TryParse(last, out id))
+            {
+                return id;
+            }
+            return 0;
+        }
+
+        private string ExtractPageFromNavigation(string navigationLink)
+        {
+            var match = Regex.Match(navigationLink, @"[?&]page=(\d+)", RegexOptions.IgnoreCase);
+            if (match.Success)
+            {
+                return match.Groups[1].Value;                
+            }
+
+            return string.Empty;
         }
     }
 }

@@ -19,9 +19,10 @@ namespace EFO.LD.Gateways.Convertr
         PublisherResponse UploadLead(Dictionary<string, string> leadsToUpload, int campaignId, int formId, string email);
         List<LeadAutoUploadDto> GetLeadsAutoUpload(int campaignId);
 
-        PaginatedResultModel<InvalidProcessorJobLeadModel> GetInvalidLeads(int campaignId, int page, int itemsPerPage);
-        PaginatedResultModel<ProcessorJobLeadMessageModel> GetProcessorJobLeads(string queryString);
-        PaginatedResultModel<ProcessorJobLeadMessageModel> GetProcessorJobLeadsByDate(DateTime createdAt, int page, int itemsPerPage);
-        PaginatedResultModel<ProcessorJobLeadMessageModel> GetProcessorJobLeadsByLeadId(long leadId, int page, int itemsPerPage);
+        PaginatedResultModel<LeadModel> GetInvalidLeads(int campaignId, int page, int itemsPerPage);
+        PaginatedResultModel<ProcessorJobLeadModel> GetProcessorJobLeads(string queryString);
+        PaginatedResultModel<ProcessorJobLeadModel> GetProcessorJobLeadsByDate(string createdTs, int page, int itemsPerPage);
+        PaginatedResultModel<ProcessorJobLeadModel> GetProcessorJobLeadsByDate(string createdTsStart, string createdTsEnd, int page, int itemsPerPage);
+        PaginatedResultModel<ProcessorJobLeadModel> GetProcessorJobLeadsByLeadId(long leadId, int page, int itemsPerPage);
     }
 }

@@ -1,17 +1,11 @@
 ﻿
 using AutoMapper;
-using EFO.LD.Core.ContentHub;
-using EFO.LD.Core.Dto.Base;
 using EFO.LD.Core.Dto;
+using EFO.LD.Core.Dto.Base;
 using EFO.LD.Core.Models;
-using EFO.LD.Core.Models.Base;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models.Adestra;
+using EFO.LD.Core.Models.Base;
+using EFO.LD.Core.Models.Convertr;
 using EFO.LD.Core.Models.ConvertrPublisher;
 using EFO.LD.Core.Models.UploadedConvertr;
 
@@ -57,9 +51,13 @@ namespace EFO.LD.Core.Transformation
             CreateMap<UploadedConvertrFileRecordsDto, UploadedConvertrFileRecordsModel>(MemberList.None).ReverseMap();
 
             CreateMap<InvalidLeadsBatchJobLogDto, InvalidLeadsBatchJobLogModel>(MemberList.None).ReverseMap();
+            CreateMap<PaginatedResultDto<InvalidLeadsBatchJobLogDto>, PaginatedResultModel<InvalidLeadsBatchJobLogModel>>(MemberList.None).ReverseMap();
             CreateMap<InvalidLeadDto, InvalidLeadModel>(MemberList.None).ReverseMap();
-            CreateMap<PaginatedResultDto<InvalidLeadsBatchJobLogDto>, PaginatedResultModel<InvalidLeadsBatchJobLogDto>>(MemberList.None).ReverseMap();
-            CreateMap<PaginatedResultDto<InvalidLeadDto>, PaginatedResultModel<InvalidLeadDto>>(MemberList.None).ReverseMap();
+            CreateMap<PaginatedResultDto<InvalidLeadDto>, PaginatedResultModel<InvalidLeadModel>>(MemberList.None).ReverseMap();
+            CreateMap<InvalidProcessorJobLeadDto, InvalidProcessorJobLeadModel>(MemberList.None).ReverseMap();
+            CreateMap<PaginatedResultDto<InvalidProcessorJobLeadDto>, PaginatedResultModel<InvalidProcessorJobLeadModel>>(MemberList.None).ReverseMap();
+            CreateMap<InvalidProcessorJobLeadDto, ProcessorJobLeadModel>(MemberList.None).ReverseMap();            
+            CreateMap<PaginatedResultDto<InvalidProcessorJobLeadDto>, PaginatedResultModel<ProcessorJobLeadModel>>(MemberList.None).ReverseMap();
         }
     }
 }

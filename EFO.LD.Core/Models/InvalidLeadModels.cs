@@ -7,6 +7,8 @@ namespace EFO.LD.Core.Models
     {
         public DateTime StartedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
+        public String CreatedTsStart { get; set; }
+        public String CreatedTsEnd { get; set; }
         public int LeadCount { get; set; }
         public string Status { get; set; }
     }
@@ -30,5 +32,16 @@ namespace EFO.LD.Core.Models
         public long InvalidLeadsBatchJobLogId { get; set; }
         public int Version { get; set; }
         public int CurrentVersion { get; set; }
+    }
+
+    public class InvalidProcessorJobLeadModel : BaseTrackedModel
+    {
+        public long ProcessorJobLeadId { get; set; }
+        public string CreatedTs { get; set; }
+        public long LeadId { get; set; }
+        public long CampaignId { get; set; }
+        public string Message { get; set; }
+        public int ProcessorJobId { get; set; }
+        public string CampaignJobLabel { get; set; }
     }
 }

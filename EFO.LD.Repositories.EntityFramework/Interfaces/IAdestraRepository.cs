@@ -53,14 +53,5 @@ namespace EFO.LD.Repositories.EntityFramework.Interfaces
         List<WhitepaperDto> SearchWhitepaper(int campaignId, int whitepaperId);
         List<WhitepaperDto> SearchWhitepaper(int campaignId, int whitepaperId, int siteId);
         List<WhitepaperDto> SearchWhitepaper(Expression<Func<Whitepaper, bool>> exppression);
-
-        PaginatedResultDto<InvalidLeadsBatchJobLogDto> GetInvalidLeadsBatchJobLogs(PaginationDto dto);
-        InvalidLeadsBatchJobLogDto GetInvalidLeadsBatchJobLogDto(long id);
-        InvalidLeadsBatchJobLogDto CreateOrUpdateInvalidLeadsBatchJobLog(InvalidLeadsBatchJobLogDto dto);
-        PaginatedResultDto<InvalidLeadDto> GetInvalidLeads(int campaignId, PaginationDto pagination);
-        PaginatedResultDto<InvalidLeadDto> GetInvalidLeads(int campaignId, long leadId, PaginationDto pagination);
-        PaginatedResultDto<InvalidLeadDto> GetInvalidLeads(Expression<Func<InvalidLead, bool>> search, PaginationDto dto);
-        InvalidLeadDto GetInvalidLead(long id);
-        InvalidLeadDto CreateOrUpdateInvalidLead(InvalidLeadDto dto);
     }
 }
