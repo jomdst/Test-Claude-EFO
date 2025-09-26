@@ -11,6 +11,7 @@ using EFO.LD.Repositories.EntityFramework.Interfaces;
 using EFO.LD.Repositories.EntityFramework.Loaders;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 
@@ -25,15 +26,15 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
         public InvalidLeadsRepository(EfoSettings settings)
         {
-            this._settings = settings;
-            this._connectionStringReader = CryptographyHelper.Decrypt(settings.AdestraConnectionStringReader, DatabaseConstants.ConnectionStringKey);
-            this._connectionStringWriter = CryptographyHelper.Decrypt(settings.AdestraConnectionStringWriter, DatabaseConstants.ConnectionStringKey);
+            _settings = settings;
+            _connectionStringReader = CryptographyHelper.Decrypt(settings.AdestraConnectionStringReader, DatabaseConstants.ConnectionStringKey);
+            _connectionStringWriter = CryptographyHelper.Decrypt(settings.AdestraConnectionStringWriter, DatabaseConstants.ConnectionStringKey);
             _mapper = AutoMapperLoader.Load();
         }
 
         public override EFOContext CreateNewReadDataContext()
         {
-            return new EFOContext(this._connectionStringReader, _settings.DatabaseMajorVersion,
+            return new EFOContext(_connectionStringReader, _settings.DatabaseMajorVersion,
                             _settings.DatabaseMinorVersion,
                             _settings.DatabaseBuild,
                             _settings.DatabaseMaxRetryCount,
@@ -42,7 +43,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
         public override EFOContext CreateNewWriteDataContext()
         {
-            return new EFOContext(this._connectionStringWriter, _settings.DatabaseMajorVersion,
+            return new EFOContext(_connectionStringWriter, _settings.DatabaseMajorVersion,
                             _settings.DatabaseMinorVersion,
                             _settings.DatabaseBuild,
                             _settings.DatabaseMaxRetryCount,
@@ -327,10 +328,15 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
 
             UseWriterDataContext(ctx =>
             {
-                var foundEntity = ctx.InvalidProcessorJobLeads
+                InvalidProcessorJobLead foundEntity = null;
+
+                if (dto.Id > 0)
+                {
+                    foundEntity = ctx.InvalidProcessorJobLeads
                                    .AsNoTracking()
                                    .Where(w => w.Id == dto.Id && !w.IsDeleted)
                                    .FirstOrDefault();
+                }
 
                 if (foundEntity == null)
                 {
@@ -349,6 +355,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                     foundEntity.Message = dto.Message;
                     foundEntity.ProcessorJobId = dto.ProcessorJobId;
                     foundEntity.CampaignJobLabel = dto.CampaignJobLabel;
+                    foundEntity.InvalidLeadsBatchJobLogId = dto.InvalidLeadsBatchJobLogId;
                     foundEntity.IsDeleted = dto.IsDeleted;
                     foundEntity.FillUpdated(createdBy);
                     ctx.InvalidProcessorJobLeads.Update(foundEntity);
@@ -358,6 +365,29 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             });
 
             return response;
+        }
+
+        public int CreateInvalidProcessorJobLead(List<InvalidProcessorJobLeadDto> dto)
+        {
+            int afftectedRecords = 0;
+
+            UseWriterDataContext(ctx =>
+            {
+                foreach (var item in dto)
+                {
+                    long createdBy = item.CreatedBy == 0 ? 1 : item.CreatedBy;
+                    var newEntity = _mapper.Map<InvalidProcessorJobLead>(item);
+                    newEntity.IsDeleted = false;
+                    ctx.InvalidProcessorJobLeads.Add(newEntity);
+                    newEntity.FillCreated(createdBy);
+                    newEntity.FillUpdated(createdBy);
+                    //_mapper.Map<InvalidProcessorJobLeadDto>(newEntity);
+                }
+
+                afftectedRecords = ctx.SaveChanges();
+            });
+
+            return afftectedRecords;
         }
     }
 }

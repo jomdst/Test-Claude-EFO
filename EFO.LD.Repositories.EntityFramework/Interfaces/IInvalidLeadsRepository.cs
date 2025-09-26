@@ -24,5 +24,6 @@ namespace EFO.LD.Repositories.EntityFramework.Interfaces
         PaginatedResultDto<InvalidProcessorJobLeadDto> GetInvalidProcessorJobLeads(Expression<Func<InvalidProcessorJobLead, bool>> search, PaginationDto dto);
         InvalidProcessorJobLeadDto GetInvalidProcessorJobLead(long id);
         InvalidProcessorJobLeadDto CreateOrUpdateInvalidProcessorJobLead(InvalidProcessorJobLeadDto dto);
+        int CreateInvalidProcessorJobLead(List<InvalidProcessorJobLeadDto> dto);
     }
 }

@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Dto.Base;
+using EFO.LD.Core.Extensions;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
@@ -19,9 +20,11 @@ namespace EFO.LD.Service
         private readonly IConvertrGateway _convertrGateway;
         private readonly IInvalidLeadsRepository _invalidLeadsRepository;
 
-        public InvalidLeadsService(IConvertrGateway convertrGateway,
+        public InvalidLeadsService(IMapper mapper,
+            IConvertrGateway convertrGateway,
             IInvalidLeadsRepository invalidLeadsRepository)
         {
+            _mapper = mapper;
             _convertrGateway = convertrGateway;
             _invalidLeadsRepository = invalidLeadsRepository;
         }
@@ -84,53 +87,61 @@ namespace EFO.LD.Service
             }
             else
             {
-                DateTime dt = DateTime.UtcNow.Date;
-                DateTimeOffset dto = new DateTimeOffset(dt);
-
-                batchLog.CreatedTsStart = dto.ToString("yyyy-MM-ddTHH:mm:sszzz");
+                //DateTime dt = DateTime.Now.Date;
+                batchLog.CreatedTsStart = DateTime.Now.Date.ConvertToEasternTime();
             }
 
             // get first log
-            var firstResult = _convertrGateway.GetProcessorJobLeadsByDate(batchLog.CreatedTsStart, 1, 1);
-            int leadCount = firstResult.TotalCount;
+            var firstResult = _convertrGateway.GetProcessorJobLeads(1, 1);
+            int leadCount = 0;
 
-            if (leadCount < 1)
+            if (firstResult.Items.Count() < 1)
             {
+                batchLog.CreatedTsEnd = batchLog.CreatedTsStart;
                 batchLog.LeadCount = 0;
                 batchLog.CompletedAt = DateTime.UtcNow.Date;
                 batchLog.Status = "No Data";
                 return UpdateBatchJobLog(batchLog);
             }
 
-            batchLog.CreatedTsStart = firstResult.Items.First().CreatedTs;
-
-            // get last log
-            if (leadCount > 1)
-            {
-                var lastResult = _convertrGateway.GetProcessorJobLeadsByDate(batchLog.CreatedTsStart, int.Parse(firstResult.LastPaginationToken), 1);
-                batchLog.CreatedTsEnd = lastResult.Items.Last().CreatedTs;
-            }
-            else
-            {
-                batchLog.CreatedTsEnd = firstResult.Items.First().CreatedTs;
-            }
-
+            batchLog.CreatedTsEnd = firstResult.Items.First().CreatedTs;
+            
             batchLog = UpdateBatchJobLog(batchLog);
 
-            int itemsPerPage = 500;
+            int itemsPerPage = 100;
             int page = 1;
             bool getNextPage = true;
+            DateTime createdTsStart = batchLog.CreatedTsStart;
 
             do
             {
-                var result = _convertrGateway.GetProcessorJobLeadsByDate(batchLog.CreatedTsStart, batchLog.CreatedTsEnd, page, itemsPerPage);
+                var result = _convertrGateway.GetProcessorJobLeads(page, itemsPerPage);
 
                 if (result.Items.Count() > 0)
                 {
+                    var dtos =new List<InvalidProcessorJobLeadDto>();
+
                     foreach (var item in result.Items)
                     {
-                        _invalidLeadsRepository.CreateOrUpdateInvalidProcessorJobLead(_mapper.Map<InvalidProcessorJobLeadDto>(item));
+                        if (createdTsStart.CompareTo(item.CreatedTs) > 0)
+                        {
+                           getNextPage = false;
+                            break;
+                        }
+
+                        var dto = _mapper.Map<InvalidProcessorJobLeadDto>(item);
+                        dto.InvalidLeadsBatchJobLogId = batchLog.Id;
+                        //_invalidLeadsRepository.CreateOrUpdateInvalidProcessorJobLead(dto);
+                        dtos.Add(dto);
+
+                        leadCount++;
                     }
+
+                    if (dtos.Count > 0)
+                    {
+                        _invalidLeadsRepository.CreateInvalidProcessorJobLead(dtos);                        
+                    }
+                    
 
                     page += 1;
                 }
@@ -150,7 +161,7 @@ namespace EFO.LD.Service
         public PaginatedResultModel<LeadModel> GetLeads(int campaignId)
         {
             var leads = new List<LeadModel>();
-            int itemsPerPage = 500;
+            int itemsPerPage = 100;
             int page = 1;
             bool getNextPage = true;
 
@@ -173,32 +184,12 @@ namespace EFO.LD.Service
             //get reasons
             foreach (var lead in leads)
             {
-                page = 0;
-                getNextPage = true;
-                var pagination = new PaginationDto { Skip = 0, IncludeTotal = true, Take = 500 };
+                GetInvalidReasonsFromDb(lead);
 
-                List<InvalidProcessorJobLeadDto> processorJobLeads = new List<InvalidProcessorJobLeadDto>();
-
-                do
+                if (string.IsNullOrEmpty(lead.InvalidReasons) || string.IsNullOrEmpty(lead.QAFlags))
                 {
-                    var processorJobLeadsResult = _invalidLeadsRepository.GetInvalidProcessorJobLeads(campaignId, lead.LeadId, pagination);
-
-                    if (processorJobLeadsResult != null && processorJobLeadsResult.Items.Count() > 0)
-                    {
-                        processorJobLeads.AddRange(processorJobLeadsResult.Items);
-                    }
-                    else
-                    {
-                        getNextPage = false;
-                    }
-
-                    pagination.Skip = (page) * pagination.Take;
-                    page += 1;
-
-                } while (getNextPage);
-
-                lead.QAFlags = string.Join(" | ", processorJobLeads.Select(x => $"[{x.ProcessorJobId}] {x.Message}"));
-                lead.InvalidReasons = string.Join(" | ", processorJobLeads.Select(x => x.CampaignJobLabel));
+                    GetInvalidReasonsFromConvertr(lead);
+                }
             }
 
             return new PaginatedResultModel<LeadModel>()
@@ -207,6 +198,76 @@ namespace EFO.LD.Service
                 TotalCount = leads.Count,
                 LastPaginationToken = string.Empty
             };
+        }
+
+        private LeadModel GetInvalidReasonsFromDb(LeadModel lead)
+        {
+            int page = 0;
+            bool getNextPage = true;
+            var pagination = new PaginationDto { Skip = 0, IncludeTotal = true, Take = 500 };
+
+            List<InvalidProcessorJobLeadDto> processorJobLeads = new List<InvalidProcessorJobLeadDto>();
+
+            do
+            {
+                var processorJobLeadsResult = _invalidLeadsRepository.GetInvalidProcessorJobLeads(lead.CampaignId, lead.LeadId, pagination);
+
+                if (processorJobLeadsResult != null && processorJobLeadsResult.Items.Count() > 0)
+                {
+                    processorJobLeads.AddRange(processorJobLeadsResult.Items);
+                }
+                else
+                {
+                    getNextPage = false;
+                }
+
+                pagination.Skip = (page) * pagination.Take;
+                page += 1;
+
+            } while (getNextPage);
+            
+
+            lead.QAFlags = string.Join(" | ", processorJobLeads.Select(x => $"[{x.ProcessorJobId}] {x.Message}"));
+            lead.InvalidReasons = string.Join(" | ", processorJobLeads.Select(x => x.CampaignJobLabel));
+
+            return lead;
+        }
+
+        private LeadModel GetInvalidReasonsFromConvertr(LeadModel lead)
+        {
+            int processorJobsPage = 1;
+            bool hasNextPage = true;
+            int resultCount = 0;
+            List<ProcessorJobLeadModel> processorJobLeads = new List<ProcessorJobLeadModel>();
+
+            do
+            {
+                var processorJobLeadsResult = _convertrGateway.GetProcessorJobLeadsByLeadId(lead.LeadId, processorJobsPage, 100);
+
+                if (processorJobLeadsResult != null && processorJobLeadsResult.Items.Count() > 0)
+                {
+                    processorJobLeads.AddRange(processorJobLeadsResult.Items);
+
+                    resultCount += processorJobLeadsResult.Items.Count();
+
+                    if (processorJobLeadsResult.TotalCount < 1 || resultCount >= processorJobLeadsResult.TotalCount)
+                    {
+                        hasNextPage = false;
+                    }
+                }
+                else
+                {
+                    hasNextPage = false;
+                }
+
+                processorJobsPage += 1;
+
+            } while (hasNextPage);
+
+            lead.QAFlags = string.Join(" | ", processorJobLeads.Select(x => $"[{x.ProcessorJobId}] {x.Message}"));
+            lead.InvalidReasons = string.Join(" | ", processorJobLeads.Select(x => x.CampaignJobLabel));
+
+            return lead;
         }
     }
 }

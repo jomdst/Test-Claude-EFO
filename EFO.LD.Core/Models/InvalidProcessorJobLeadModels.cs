@@ -24,7 +24,7 @@ namespace EFO.LD.Core.Models.Convertr
     public class ProcessorJobLeadModel
     {
         public long ProcessorJobLeadId { get; set; }
-        public string CreatedTs { get; set; }
+        public DateTime CreatedTs { get; set; }
         public long LeadId { get; set; }
         public long CampaignId { get; set; }
         public string Message { get; set; }

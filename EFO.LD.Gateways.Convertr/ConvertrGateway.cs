@@ -335,9 +335,9 @@ namespace EFO.LD.Gateways.Convertr
             var headers = new Dictionary<string, string>();
 
             if (authModelLite != null)
-                headers = this.GenerateAuthHeadersPublisher(authModelLite.ExpiresIn, authModelLite.AccessToken);
+                headers = GenerateAuthHeadersPublisher(authModelLite.ExpiresIn, authModelLite.AccessToken);
             else
-                headers = this.GenerateAuthHeadersPublisher();
+                headers = GenerateAuthHeadersPublisher();
 
             return Policy.Handle<RestTimeoutException>()
                                      .WithRetryPolicy()
@@ -355,9 +355,9 @@ namespace EFO.LD.Gateways.Convertr
             var headers = new Dictionary<string, string>();
 
             if (authModelLite != null)
-                headers = this.GenerateAuthHeadersPublisher(authModelLite.ExpiresIn, authModelLite.AccessToken);
+                headers = GenerateAuthHeadersPublisher(authModelLite.ExpiresIn, authModelLite.AccessToken);
             else
-                headers = this.GenerateAuthHeadersPublisher();
+                headers = GenerateAuthHeadersPublisher();
 
             Console.WriteLine($"field count:[{leadsToUpload.Count}]");
             Console.WriteLine(JsonConvert.SerializeObject(leadsToUpload));
@@ -419,9 +419,9 @@ namespace EFO.LD.Gateways.Convertr
             var headers = new Dictionary<string, string>();
 
             if (authModelLite != null)
-                headers = this.GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
+                headers = GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
             else
-                headers = this.GenerateAuthHeaders();
+                headers = GenerateAuthHeaders();
 
             headers.Add("Accept", "*/*");
 
@@ -454,14 +454,14 @@ namespace EFO.LD.Gateways.Convertr
                     var createdAt = DateTime.Parse(x["createdTs"].ToString());
                     var createdAtConverted = createdAt.ConvertToEasternTime();
 
-                    var publisher = JObject.Parse(x["publisher"].ToString());
-                    var campaign = JObject.Parse(x["campaign"].ToString());
-                    var advertiser = publisher.HasValues ? JObject.Parse(campaign["advertiser"].ToString()) : null;
+                    var publisher = string.IsNullOrEmpty(x["publisher"]?.ToString()) ? new JObject() : JObject.Parse(x["publisher"].ToString());
+                    var campaign = string.IsNullOrEmpty(x["campaign"]?.ToString()) ? new JObject() : JObject.Parse(x["campaign"].ToString());
+                    var advertiser = publisher.HasValues ? (string.IsNullOrEmpty(campaign["advertiser"]?.ToString()) ? new JObject() : JObject.Parse(campaign["advertiser"].ToString())) : new JObject();
 
                     return new LeadModel
                     {
                         LeadId = long.Parse(x["id"].ToString()),
-                        CreatedAt = createdAt,
+                        CreatedAt = createdAtConverted,
                         Publisher = publisher.HasValues ? publisher["name"].ToString().Trim() : "",
                         PublisherId = publisher.HasValues ? int.Parse(publisher["id"].ToString()) : 0,
                         FirstName = x["firstName"].ToString(),
@@ -497,9 +497,9 @@ namespace EFO.LD.Gateways.Convertr
             var headers = new Dictionary<string, string>();
 
             if (authModelLite != null)
-                headers = this.GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
+                headers = GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
             else
-                headers = this.GenerateAuthHeaders();
+                headers = GenerateAuthHeaders();
 
             headers.Add("Accept", "*/*");
 
@@ -524,13 +524,16 @@ namespace EFO.LD.Gateways.Convertr
 
                 var leads = leadsArray.Select((x) =>
                 {
+                    var createdAt = DateTime.Parse(x["createdTs"].ToString());
+                    var createdAtConverted = createdAt.ConvertToEasternTime();
+
                     var campaignJob = JObject.Parse(x["campaignJob"].ToString());
                     var processrJob = campaignJob.HasValues ? JObject.Parse(campaignJob["processrJob"].ToString()) : null;
 
                     return new ProcessorJobLeadModel
                     {
                         ProcessorJobLeadId = long.Parse(x["id"].ToString()),
-                        CreatedTs = x["createdTs"].ToString(),
+                        CreatedTs = createdAtConverted,
                         LeadId = ExtractIdFromNavigationLong(x["lead"].ToString()),
                         Message = x["message"].ToString(), 
                         CampaignId = campaignJob.HasValues ? ExtractIdFromNavigationLong(campaignJob["campaign"].ToString()) : 0,
@@ -557,16 +560,9 @@ namespace EFO.LD.Gateways.Convertr
             return leadList;
         }
 
-        public PaginatedResultModel<ProcessorJobLeadModel> GetProcessorJobLeadsByDate(string createdTs, int page, int itemsPerPage)
+        public PaginatedResultModel<ProcessorJobLeadModel> GetProcessorJobLeads(int page, int itemsPerPage)
         {
-            string queryString = $"createdTs[after]={createdTs}&page={page}&itemsPerPage={itemsPerPage}&passed=0";
-
-            return GetProcessorJobLeads(queryString);
-        }
-
-        public PaginatedResultModel<ProcessorJobLeadModel> GetProcessorJobLeadsByDate(string createdTsStart, string createdTsEnd, int page, int itemsPerPage)
-        {
-            string queryString = $"createdTs[after]={createdTsStart}&createdTs[before]={createdTsEnd}&page={page}&itemsPerPage={itemsPerPage}&passed=0";
+            string queryString = $"page={page}&itemsPerPage={itemsPerPage}&passed=0";
 
             return GetProcessorJobLeads(queryString);
         }
@@ -576,7 +572,7 @@ namespace EFO.LD.Gateways.Convertr
             string queryString = $"lead.id={leadId}&page={page}&itemsPerPage={itemsPerPage}&passed=0";
 
             return GetProcessorJobLeads(queryString);
-        }
+        }        
 
         private int ExtractIdFromNavigationInt(string navigationLink)
         {
