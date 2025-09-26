@@ -44,18 +44,14 @@ public class Function : BaseLambdaEntryPoint<IInvalidLeadReasonsHandler>
         services.AddSingleton<EfoSettings>(efoSettings);
 
         services.AddSingleton<ConvertrSettings>((srv) =>
-               SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
+               SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName, efoSettings).GetAwaiter().GetResult()
         );
 
         // Handlers
         services.AddScoped<IInvalidLeadReasonsHandler, InvalidLeadReasonsHandler>();
 
-        services.AddSingleton<ConvertrSettings>((srv) =>
-               SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
-        );
-
         // Repositories                       
-        services.AddScoped<IAdestraRepository, AdestraRepository>();
+        services.AddScoped<IInvalidLeadsRepository, InvalidLeadsRepository>();
 
         // Services      
         services.AddScoped<ISQSPublisher, SQSPublisher>();

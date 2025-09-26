@@ -66,6 +66,7 @@ namespace EFO.LD.Repositories.EntityFramework.Mappings
             builder.Property(t => t.Message).HasColumnName("message");
             builder.Property(t => t.ProcessorJobId).HasColumnName("processor_job_id");
             builder.Property(t => t.CampaignJobLabel).HasColumnName("campaign_job_label");
+            builder.Property(t => t.InvalidLeadsBatchJobLogId).HasColumnName("invalid_leads_batch_job_log_id");
 
             base.Configure(builder);
         }

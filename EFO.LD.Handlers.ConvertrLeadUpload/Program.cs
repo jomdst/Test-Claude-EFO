@@ -41,18 +41,7 @@ namespace EFO.LD.Handlers.ConvertrLeadUpload
                 Environment.SetEnvironmentVariable("S3Settings__AWSAccessKey", accessKey);
                 Environment.SetEnvironmentVariable("S3Settings__AWSSecretKey", secretKey);
                 Environment.SetEnvironmentVariable("S3Settings__AWSSessionToken", sessionKey);
-                var convertrSettings = new ConvertrSettings()
-                { 
-                    BaseApiUrl = "https://dev.cvtr.io",
-                    Username = "jerome.corpuz@demandscience.com",
-                    Password = "Jac-84cvtr",
-                    PublisherUsername = "publisher@demandscience.com",
-                    PublisherPassword = "2#aiE8sA,)39Afs@",
-                    PublisherId = 11074
-                };
-
-                var secret = JsonConvert.SerializeObject(convertrSettings);
-
+                
                 var payload = new ConvertrLeadUploadModel()
                 {
                     Tag = 1,

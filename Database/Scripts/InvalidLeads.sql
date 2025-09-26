@@ -1,9 +1,9 @@
 CREATE TABLE invalid_leads_batch_job_logs(
-id bigint NOT NULL,
+id bigint NOT NULL AUTO_INCREMENT,
 started_at datetime NULL,
 completed_at datetime NULL,
-created_ts_start varchar(50) NULL,
-created_ts_end varchar(50) NULL,
+created_ts_start datetime NULL,
+created_ts_end datetime NULL,
 lead_count int NULL,
 job_status varchar(50) NULL,
 is_deleted bit(1) NULL,
@@ -21,7 +21,7 @@ CREATE INDEX idx_invalid_leads_batch_job_logs_isdeleted
 ON invalid_leads_batch_job_logs(is_deleted);
 
 CREATE TABLE invalid_leads(
-id bigint NOT NULL,
+id bigint NOT NULL AUTO_INCREMENT,
 lead_id bigint NULL,
 lead_created_at datetime NULL,
 publisher varchar(1000) NULL,
@@ -57,14 +57,15 @@ CREATE INDEX idx_invalid_leads_isdeleted
 ON invalid_leads(is_deleted);
 
 CREATE TABLE invalid_processor_job_leads(
-id bigint NOT NULL,
+id bigint NOT NULL AUTO_INCREMENT,
 processor_job_lead_id bigint NULL,
-created_ts varchar(50) NULL,
+created_ts datetime NULL,
 lead_id bigint NULL,
 campaign_id bigint NULL,
 message text NULL,
 processor_job_id int NULL,
 campaign_job_label text NULL,
+invalid_leads_batch_job_log_id bigint NULL,
 is_deleted bit(1) NULL,
 created_on datetime NULL,
 created_by bigint NULL,

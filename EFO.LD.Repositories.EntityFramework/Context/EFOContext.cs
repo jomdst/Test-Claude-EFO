@@ -92,6 +92,7 @@ namespace EFO.LD.Repositories.EntityFramework
             modelBuilder.ApplyConfiguration(new LeadAutoUploadRecordsMap());
             modelBuilder.ApplyConfiguration(new InvalidLeadsBatchJobLogMap());
             modelBuilder.ApplyConfiguration(new InvalidLeadMap());
+            modelBuilder.ApplyConfiguration(new InvalidProcessorJobLeadMap());
         }
     }
 }

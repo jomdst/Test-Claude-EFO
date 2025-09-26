@@ -22,7 +22,13 @@ namespace EFO.LD.API.Controller
             _invalidLeadsService = invalidLeadsService;
         }
 
-        [HttpPost("getinvalidleads")]
+        [HttpGet("monitor")]
+        public IActionResult Monitor()
+        {
+            return new ContentResult() { ContentType = "application/json", Content = "Monitor " + System.DateTime.Now.ToLongTimeString(), StatusCode = 200 };
+        }
+
+        [HttpGet("getinvalidleads")]
         public IActionResult GetInvalidLeads(int campaignId)
         {
             try
