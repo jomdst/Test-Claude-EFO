@@ -1,6 +1,4 @@
 ﻿using Amazon;
-using Amazon.EventBridge.Model.Internal.MarshallTransformations;
-using Amazon.Runtime.Internal;
 using Amazon.SQS;
 using Amazon.SQS.Model;
 using AutoMapper;
@@ -10,8 +8,6 @@ using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
-using EFO.LD.Core.Models.ContentHub;
-using EFO.LD.Core.Models.Convertr;
 using EFO.LD.Core.Models.ConvertrPublisher;
 using EFO.LD.Core.Models.LeadFile;
 using EFO.LD.Core.Models.UploadedConvertr;
@@ -20,20 +16,12 @@ using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
 using Newtonsoft.Json;
-using Polly;
-using Stripe.Forwarding;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Formats.Asn1;
-using System.Globalization;
-using System.IO;
 using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace EFO.LD.Service
 {

@@ -40,8 +40,8 @@ namespace EFO.LD.Tests
             {
                 BaseApiUrl = "https://demandsciencegroup.cvtr.io",
                 PublisherId = 11074,
-                Username = "jerome.corpuz@demandscience.com",
-                Password = "Jac-84cvtr",
+                Username = "",
+                Password = "",
             };
             var route = "api/login";
 

@@ -62,5 +62,12 @@ namespace EFO.LD.Core.Constants
             public static string REPROCESS_LEADS_COUNT_DURATION = "REPROCESS_LEADS_COUNT_DURATION";
             public static string REPROCESS_LEADS_COUNT_ERROR_COUNT = "REPROCESS_LEADS_COUNT_ERROR_COUNT";
         }
+
+        public sealed class InvalidLeads {
+            public static string INVALID_LEADS_TRIGGERED = "INVALID_LEADS_TRIGGERED";
+            public static string INVALID_LEADS_METADATA = "INVALID_LEADS_METADATA";
+            public static string INVALID_LEADS_DURATION = "INVALID_LEADS_DURATION";
+            public static string INVALID_LEADS_ERROR_COUNT = "INVALID_LEADS_ERROR_COUNT";
+        }
     }
 }

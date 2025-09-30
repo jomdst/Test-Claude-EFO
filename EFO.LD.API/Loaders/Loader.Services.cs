@@ -46,15 +46,15 @@ namespace EFO.LD.API.Loaders
             );
 
             services.AddSingleton<ContactSettings>((srv) =>
-                SecretManagerHelper.GetAwsSecret<ContactSettings>(efoSettings.ContactCredentialsSecretName).GetAwaiter().GetResult()
+                SecretManagerHelper.GetAwsSecret<ContactSettings>(efoSettings.ContactCredentialsSecretName, efoSettings).GetAwaiter().GetResult()
             );
 
             services.AddSingleton<ConvertrSettings>((srv) =>
-                SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName).GetAwaiter().GetResult()
+                SecretManagerHelper.GetAwsSecret<ConvertrSettings>(efoSettings.ConvertrCredentialsSecretName, efoSettings).GetAwaiter().GetResult()
             );
 
             services.AddSingleton<ICmsSiteListSettings>((srv) =>
-                SecretManagerHelper.GetAwsSecret<CmsSiteListSettings>(efoSettings.SiteSettingsSecretName).GetAwaiter().GetResult()
+                SecretManagerHelper.GetAwsSecret<CmsSiteListSettings>(efoSettings.SiteSettingsSecretName, efoSettings).GetAwaiter().GetResult()
             );
 
             services.AddSingleton<LeadFileSettings>((srv) =>
@@ -71,6 +71,7 @@ namespace EFO.LD.API.Loaders
             services.AddScoped<IReprocessLeadsService, ReprocessLeadsService>();
             services.AddScoped<IConvertrService, ConvertrService>();
             services.AddScoped<ILeadAutoUploadService, LeadAutoUploadService>();
+            services.AddScoped<IInvalidLeadsService, InvalidLeadsService>();
 
             // Repositories
             services.AddScoped<IEfoSubmissionRepository, EfoSubmissionRepository>();
@@ -83,6 +84,7 @@ namespace EFO.LD.API.Loaders
             services.AddScoped<IConvertrRepository, ConvertrRepository>();
             services.AddScoped<ILeadDownloadedDetailRepository, LeadDownloadedDetailRepository>();
             services.AddScoped<ILeadAutoUploadRepository, LeadAutoUploadRepository>();
+            services.AddScoped<IInvalidLeadsRepository, InvalidLeadsRepository>();
 
             // Gateways
             services.AddScoped<IContactGateway, ContactGateway>();

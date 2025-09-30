@@ -1,7 +1,5 @@
 ﻿using AutoMapper;
-using AutoMapper.Configuration;
 using EFO.LD.Core.Dto;
-using EFO.LD.Core.Models;
 using EFO.LD.Repositories.EntityFramework.Entities;
 
 namespace EFO.LD.Repositories.EntityFramework.Loaders
@@ -33,6 +31,9 @@ namespace EFO.LD.Repositories.EntityFramework.Loaders
             config.CreateMap<User, UserDto>(MemberList.None).ReverseMap();
 			config.CreateMap<LeadAutoUpload, LeadAutoUploadDto>(MemberList.None).ReverseMap();
             config.CreateMap<LeadAutoUploadRecords, LeadAutoUploadRecordsDto>(MemberList.None).ReverseMap();
+            config.CreateMap<InvalidLeadsBatchJobLog, InvalidLeadsBatchJobLogDto>(MemberList.None).ReverseMap();
+            config.CreateMap<InvalidLead, InvalidLeadDto>(MemberList.None).ReverseMap();
+            config.CreateMap<InvalidProcessorJobLead, InvalidProcessorJobLeadDto>(MemberList.None).ReverseMap();
 
             var mapperConfig = new MapperConfiguration(config);
             mapperConfig.AssertConfigurationIsValid();
