@@ -34,7 +34,7 @@ namespace EFO.LD.Core.Utils
             if (!string.IsNullOrWhiteSpace(efoSettings.AccessKey) && !string.IsNullOrWhiteSpace(efoSettings.SecretKey))
             {
 
-                client = new AmazonSecretsManagerClient(efoSettings.AccessKey, efoSettings.SecretKey,  RegionEndpoint.USEast2);
+                client = new AmazonSecretsManagerClient(efoSettings.AccessKey, efoSettings.SecretKey, efoSettings.SessionToken, RegionEndpoint.USEast2);
             }
             else
             {
@@ -78,7 +78,7 @@ namespace EFO.LD.Core.Utils
 #if DEBUG
             if (!string.IsNullOrWhiteSpace(efoSettings.AccessKey) && !string.IsNullOrWhiteSpace(efoSettings.SecretKey))
             {
-                client = new AmazonSecretsManagerClient(efoSettings.AccessKey, efoSettings.SecretKey, RegionEndpoint.USEast2);
+                client = new AmazonSecretsManagerClient(efoSettings.AccessKey, efoSettings.SecretKey, efoSettings.SessionToken, RegionEndpoint.USEast2);
             }
             else
             {
