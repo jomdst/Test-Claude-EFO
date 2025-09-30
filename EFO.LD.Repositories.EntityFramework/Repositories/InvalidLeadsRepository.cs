@@ -62,7 +62,6 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                               .OrderBy(ord => ord.Id)
                               .PageQuery(pagination)
                               .Select(s => _mapper.Map<InvalidLeadsBatchJobLogDto>(s));
-
             });
 
             return response;
@@ -161,7 +160,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return GetInvalidLeads(x => x.Version == 0 && !x.IsDeleted && x.CampaignId == campaignId && x.LeadId == leadId, pagination);
         }
 
-        public PaginatedResultDto<InvalidLeadDto> GetInvalidLeads(Expression<Func<InvalidLead, bool>> search, PaginationDto dto)
+        public PaginatedResultDto<InvalidLeadDto> GetInvalidLeads(Expression<Func<InvalidLead, bool>> search, PaginationDto pagination)
         {
             var response = new PaginatedResultDto<InvalidLeadDto>();
 
@@ -171,7 +170,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                               .AsNoTracking()
                               .Where(search)
                               .OrderBy(ord => ord.Id)
-                              .PageQuery(dto)
+                              .PageQuery(pagination)
                               .Select(s => _mapper.Map<InvalidLeadDto>(s));
 
             });
@@ -286,7 +285,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
             return GetInvalidProcessorJobLeads(x => x.CampaignId == campaignId && x.LeadId == leadId && !x.IsDeleted, pagination);
         }
 
-        public PaginatedResultDto<InvalidProcessorJobLeadDto> GetInvalidProcessorJobLeads(Expression<Func<InvalidProcessorJobLead, bool>> search, PaginationDto dto)
+        public PaginatedResultDto<InvalidProcessorJobLeadDto> GetInvalidProcessorJobLeads(Expression<Func<InvalidProcessorJobLead, bool>> search, PaginationDto pagination)
         {
             var response = new PaginatedResultDto<InvalidProcessorJobLeadDto>();
 
@@ -296,7 +295,7 @@ namespace EFO.LD.Repositories.EntityFramework.Repositories
                               .AsNoTracking()
                               .Where(search)
                               .OrderBy(ord => ord.Id)
-                              .PageQuery(dto)
+                              .PageQuery(pagination)
                               .Select(s => _mapper.Map<InvalidProcessorJobLeadDto>(s));
             });
 

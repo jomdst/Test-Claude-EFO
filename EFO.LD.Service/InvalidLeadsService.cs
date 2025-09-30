@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using DocumentFormat.OpenXml.Drawing.Charts;
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Dto.Base;
 using EFO.LD.Core.Extensions;
@@ -131,7 +132,6 @@ namespace EFO.LD.Service
 
                         var dto = _mapper.Map<InvalidProcessorJobLeadDto>(item);
                         dto.InvalidLeadsBatchJobLogId = batchLog.Id;
-                        //_invalidLeadsRepository.CreateOrUpdateInvalidProcessorJobLead(dto);
                         dtos.Add(dto);
 
                         leadCount++;
@@ -139,9 +139,8 @@ namespace EFO.LD.Service
 
                     if (dtos.Count > 0)
                     {
-                        _invalidLeadsRepository.CreateInvalidProcessorJobLead(dtos);                        
+                        _invalidLeadsRepository.CreateInvalidProcessorJobLead(dtos);
                     }
-                    
 
                     page += 1;
                 }
@@ -181,15 +180,22 @@ namespace EFO.LD.Service
                 }
             } while (getNextPage);
 
-            //get reasons
+            // get invalid reasons from db first
+            var invalidReasonsFromDb = GetInvalidReasonsFromDb(campaignId);
             foreach (var lead in leads)
             {
-                GetInvalidReasonsFromDb(lead);
-
-                if (string.IsNullOrEmpty(lead.InvalidReasons) || string.IsNullOrEmpty(lead.QAFlags))
+                var invalidsForLead = invalidReasonsFromDb.Where(x => x.LeadId == lead.LeadId).ToList();
+                if (invalidsForLead.Count > 0)
                 {
-                    GetInvalidReasonsFromConvertr(lead);
+                    lead.QAFlags = string.Join(" | ", invalidsForLead.Select(x => $"[{x.ProcessorJobId}] {x.Message}"));
+                    lead.InvalidReasons = string.Join(" | ", invalidsForLead.Select(x => x.CampaignJobLabel));
                 }
+            }
+
+            // for each lead, if not found, get from convertr
+            foreach (var lead in leads.Where(x => string.IsNullOrEmpty(x.InvalidReasons) || string.IsNullOrEmpty(x.QAFlags)))
+            {
+                GetInvalidReasonsFromConvertr(lead);
             }
 
             return new PaginatedResultModel<LeadModel>()
@@ -221,9 +227,8 @@ namespace EFO.LD.Service
                     getNextPage = false;
                 }
 
-                pagination.Skip = (page) * pagination.Take;
                 page += 1;
-
+                pagination.Skip = (page) * pagination.Take;
             } while (getNextPage);
             
 
@@ -231,6 +236,35 @@ namespace EFO.LD.Service
             lead.InvalidReasons = string.Join(" | ", processorJobLeads.Select(x => x.CampaignJobLabel));
 
             return lead;
+        }
+
+        private List<InvalidProcessorJobLeadDto> GetInvalidReasonsFromDb(int campaignId)
+        {
+            int page = 0;
+            bool getNextPage = true;
+            var pagination = new PaginationDto { Skip = 0, IncludeTotal = true, Take = 500 };
+
+            List<InvalidProcessorJobLeadDto> processorJobLeads = new List<InvalidProcessorJobLeadDto>();
+
+            do
+            {
+                var processorJobLeadsResult = _invalidLeadsRepository.GetInvalidProcessorJobLeads(campaignId, pagination);
+
+                if (processorJobLeadsResult != null && processorJobLeadsResult.Items.Count() > 0)
+                {
+                    processorJobLeads.AddRange(processorJobLeadsResult.Items);
+                }
+                else
+                {
+                    getNextPage = false;
+                }
+
+                page += 1;
+                pagination.Skip = (page) * pagination.Take;
+
+            } while (getNextPage);
+
+            return processorJobLeads;
         }
 
         private LeadModel GetInvalidReasonsFromConvertr(LeadModel lead)
@@ -264,8 +298,14 @@ namespace EFO.LD.Service
 
             } while (hasNextPage);
 
-            lead.QAFlags = string.Join(" | ", processorJobLeads.Select(x => $"[{x.ProcessorJobId}] {x.Message}"));
-            lead.InvalidReasons = string.Join(" | ", processorJobLeads.Select(x => x.CampaignJobLabel));
+            if (processorJobLeads.Count > 0)
+            {
+                //save to database
+                _invalidLeadsRepository.CreateInvalidProcessorJobLead(_mapper.Map<List<InvalidProcessorJobLeadDto>>(processorJobLeads));
+
+                lead.QAFlags = string.Join(" | ", processorJobLeads.Select(x => $"[{x.ProcessorJobId}] {x.Message}"));
+                lead.InvalidReasons = string.Join(" | ", processorJobLeads.Select(x => x.CampaignJobLabel));
+            }
 
             return lead;
         }
