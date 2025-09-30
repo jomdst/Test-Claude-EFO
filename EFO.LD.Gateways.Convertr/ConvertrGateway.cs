@@ -466,7 +466,7 @@ namespace EFO.LD.Gateways.Convertr
                         PublisherId = publisher.HasValues ? int.Parse(publisher["id"].ToString()) : 0,
                         FirstName = x["firstName"].ToString(),
                         LastName = x["lastName"].ToString(),
-                        Email = x["id"].ToString(),
+                        Email = x["email"].ToString(),
                         PostCode = x["postcode"].ToString(),
                         Advertiser = advertiser.HasValues ? advertiser["name"].ToString().Trim() : "",
                         AdvertiserId = advertiser.HasValues ? int.Parse(advertiser["id"].ToString()) : 0,
