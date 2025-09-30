@@ -1,20 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Runtime;
-using System.Text;
-using System.Threading.Tasks;
-using EFO.LD.Core.Dto;
+﻿using EFO.LD.Core.Dto;
 using EFO.LD.Core.Extensions;
-using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Models.Convertr;
 using EFO.LD.Core.Models.ConvertrPublisher;
 using EFO.LD.Core.Settings;
 using EFO.LD.Core.Utils;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Polly;
 using RestSharp;
+using System.Text.RegularExpressions;
 
 namespace EFO.LD.Gateways.Convertr
 {
@@ -25,8 +21,6 @@ namespace EFO.LD.Gateways.Convertr
 
         private AuthModel _authModel = new AuthModel();
         private Dictionary<string, string> _authHeaders = new Dictionary<string, string>();
-
-        private const string ENABLEDWPROUTE = "&enabled=true";
 
         public ConvertrGateway(EfoSettings efoSettings, ConvertrSettings convertrSettings)
         {
@@ -341,9 +335,9 @@ namespace EFO.LD.Gateways.Convertr
             var headers = new Dictionary<string, string>();
 
             if (authModelLite != null)
-                headers = this.GenerateAuthHeadersPublisher(authModelLite.ExpiresIn, authModelLite.AccessToken);
+                headers = GenerateAuthHeadersPublisher(authModelLite.ExpiresIn, authModelLite.AccessToken);
             else
-                headers = this.GenerateAuthHeadersPublisher();
+                headers = GenerateAuthHeadersPublisher();
 
             return Policy.Handle<RestTimeoutException>()
                                      .WithRetryPolicy()
@@ -361,9 +355,9 @@ namespace EFO.LD.Gateways.Convertr
             var headers = new Dictionary<string, string>();
 
             if (authModelLite != null)
-                headers = this.GenerateAuthHeadersPublisher(authModelLite.ExpiresIn, authModelLite.AccessToken);
+                headers = GenerateAuthHeadersPublisher(authModelLite.ExpiresIn, authModelLite.AccessToken);
             else
-                headers = this.GenerateAuthHeadersPublisher();
+                headers = GenerateAuthHeadersPublisher();
 
             Console.WriteLine($"field count:[{leadsToUpload.Count}]");
             Console.WriteLine(JsonConvert.SerializeObject(leadsToUpload));
@@ -414,6 +408,208 @@ namespace EFO.LD.Gateways.Convertr
                 })];
 
             return leads;
+        }
+
+        public PaginatedResultModel<LeadModel> GetInvalidLeads(int campaignId, int page, int itemsPerPage)
+        {
+            string baseUrl = _convertrSettings.BaseApiUrl;
+
+            // get from convertr
+            var authModelLite = GetCurrentSecretAccessToken();
+            var headers = new Dictionary<string, string>();
+
+            if (authModelLite != null)
+                headers = GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
+            else
+                headers = GenerateAuthHeaders();
+
+            headers.Add("Accept", "*/*");
+
+            string route = $"api/v4/leads?campaign.id={campaignId}&leadStatus.id[]=2&page={page}&itemsPerPage={itemsPerPage}";
+
+
+            Console.WriteLine($"Started Getting leads. route[{route}]");
+
+            var leadList = new PaginatedResultModel<LeadModel>();
+
+            var leadsRaw = Policy
+                          .Handle<RestTimeoutException>()
+                          .WithRetryPolicy()
+                          .InvokeResiliently<RestResponse>(() =>
+                          {
+                              return WebApiHelper.GetRestData(baseUrl, route, headers);
+                          });
+
+            var leadsObject = JObject.Parse(leadsRaw.Content);
+
+            if (leadsObject["hydra:member"] != null)
+            {
+                var leadsArray = JArray.Parse(leadsObject["hydra:member"].ToString());
+
+                if (!leadsArray.HasValues)
+                    return new PaginatedResultModel<LeadModel>();
+
+                var leads = leadsArray.Select((x) =>
+                {
+                    var createdAt = DateTime.Parse(x["createdTs"].ToString());
+                    var createdAtConverted = createdAt.ConvertToEasternTime();
+
+                    var publisher = string.IsNullOrEmpty(x["publisher"]?.ToString()) ? new JObject() : JObject.Parse(x["publisher"].ToString());
+                    var campaign = string.IsNullOrEmpty(x["campaign"]?.ToString()) ? new JObject() : JObject.Parse(x["campaign"].ToString());
+                    var advertiser = publisher.HasValues ? (string.IsNullOrEmpty(campaign["advertiser"]?.ToString()) ? new JObject() : JObject.Parse(campaign["advertiser"].ToString())) : new JObject();
+
+                    return new LeadModel
+                    {
+                        LeadId = long.Parse(x["id"].ToString()),
+                        CreatedAt = createdAtConverted,
+                        Publisher = publisher.HasValues ? publisher["name"].ToString().Trim() : "",
+                        PublisherId = publisher.HasValues ? int.Parse(publisher["id"].ToString()) : 0,
+                        FirstName = x["firstName"].ToString(),
+                        LastName = x["lastName"].ToString(),
+                        Email = x["id"].ToString(),
+                        PostCode = x["postcode"].ToString(),
+                        Advertiser = advertiser.HasValues ? advertiser["name"].ToString().Trim() : "",
+                        AdvertiserId = advertiser.HasValues ? int.Parse(advertiser["id"].ToString()) : 0,
+                        CampaignId = campaign.HasValues ? int.Parse(campaign["id"].ToString()) : 0,
+                        CampaignName = campaign.HasValues ? campaign["name"].ToString().Trim() : "",
+                        QAFlags = "",
+                        InvalidReasons = ""
+                    };
+                });
+
+                leadList.Items = leads;
+            }
+
+            leadList.TotalCount = int.Parse(leadsObject["hydra:totalItems"].ToString());
+
+            return leadList;
+        }
+
+        public PaginatedResultModel<ProcessorJobLeadModel> GetProcessorJobLeads(string queryString)
+        {
+            string route = $"api/v4/processr-job-leads?{queryString}";
+            Console.WriteLine($"Started Getting leads. route[{route}]");
+
+            string baseUrl = _convertrSettings.BaseApiUrl;
+
+            // get from convertr
+            var authModelLite = GetCurrentSecretAccessToken();
+            var headers = new Dictionary<string, string>();
+
+            if (authModelLite != null)
+                headers = GenerateAuthHeaders(authModelLite.ExpiresIn, authModelLite.AccessToken);
+            else
+                headers = GenerateAuthHeaders();
+
+            headers.Add("Accept", "*/*");
+
+            var leadList = new PaginatedResultModel<ProcessorJobLeadModel>();
+
+            var leadsRaw = Policy
+                          .Handle<RestTimeoutException>()
+                          .WithRetryPolicy()
+                          .InvokeResiliently<RestResponse>(() =>
+                          {
+                              return WebApiHelper.GetRestData(baseUrl, route, headers);
+                          });
+
+            var leadsObject = JObject.Parse(leadsRaw.Content);
+
+            if (leadsObject["hydra:member"] != null)
+            {
+                var leadsArray = JArray.Parse(leadsObject["hydra:member"].ToString());
+
+                if (!leadsArray.HasValues)
+                    return new PaginatedResultModel<ProcessorJobLeadModel>();
+
+                var leads = leadsArray.Select((x) =>
+                {
+                    var createdAt = DateTime.Parse(x["createdTs"].ToString());
+                    var createdAtConverted = createdAt.ConvertToEasternTime();
+
+                    var campaignJob = JObject.Parse(x["campaignJob"].ToString());
+                    var processrJob = campaignJob.HasValues ? JObject.Parse(campaignJob["processrJob"].ToString()) : null;
+
+                    return new ProcessorJobLeadModel
+                    {
+                        ProcessorJobLeadId = long.Parse(x["id"].ToString()),
+                        CreatedTs = createdAtConverted,
+                        LeadId = ExtractIdFromNavigationLong(x["lead"].ToString()),
+                        Message = x["message"].ToString(), 
+                        CampaignId = campaignJob.HasValues ? ExtractIdFromNavigationLong(campaignJob["campaign"].ToString()) : 0,
+                        ProcessorJobId = processrJob.HasValues ? int.Parse(processrJob["id"].ToString()) : 0,
+                        CampaignJobLabel = campaignJob.HasValues ? campaignJob["label"].ToString().Trim() : ""
+                    };
+                });
+
+                leadList.Items = leads;
+            }
+
+            leadList.TotalCount = int.Parse(leadsObject["hydra:totalItems"].ToString());
+
+            //get last page
+            leadList.LastPaginationToken = string.Empty;
+            if (leadsObject["hydra:view"] != null && leadsObject["hydra:view"]["hydra:last"] != null)
+            {
+                var lastPageLink = leadsObject["hydra:view"]["hydra:last"].ToString();
+                var lastPage = ExtractPageFromNavigation(lastPageLink);
+                if (!string.IsNullOrWhiteSpace(lastPage))
+                    leadList.LastPaginationToken = lastPage;
+            }            
+
+            return leadList;
+        }
+
+        public PaginatedResultModel<ProcessorJobLeadModel> GetProcessorJobLeads(int page, int itemsPerPage)
+        {
+            string queryString = $"page={page}&itemsPerPage={itemsPerPage}&passed=0";
+
+            return GetProcessorJobLeads(queryString);
+        }
+
+        public PaginatedResultModel<ProcessorJobLeadModel> GetProcessorJobLeadsByLeadId(long leadId, int page, int itemsPerPage)
+        {
+            string queryString = $"lead.id={leadId}&page={page}&itemsPerPage={itemsPerPage}&passed=0";
+
+            return GetProcessorJobLeads(queryString);
+        }        
+
+        private int ExtractIdFromNavigationInt(string navigationLink)
+        {
+            int id;
+
+            var last = navigationLink.Split('/').Last();
+
+            if (int.TryParse(last, out id))
+            {
+                return id;
+            }
+
+            return 0;
+        }
+
+        private long ExtractIdFromNavigationLong(string navigationLink)
+        {
+            long id;
+
+            var last = navigationLink.Split('/').Last();
+
+            if (long.TryParse(last, out id))
+            {
+                return id;
+            }
+            return 0;
+        }
+
+        private string ExtractPageFromNavigation(string navigationLink)
+        {
+            var match = Regex.Match(navigationLink, @"[?&]page=(\d+)", RegexOptions.IgnoreCase);
+            if (match.Success)
+            {
+                return match.Groups[1].Value;                
+            }
+
+            return string.Empty;
         }
     }
 }
