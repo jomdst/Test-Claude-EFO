@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Spreadsheet;
+using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -54,5 +56,20 @@ namespace EFO.LD.Core.Utils
                 throw new InvalidOperationException(ex.Message);
             }
         }
+
+        public static string GetCellValue(Cell cell, SharedStringTablePart sharedStringPart)
+        {
+            if (cell == null || cell.CellValue == null) return "";
+
+            string value = cell.CellValue.InnerText;
+
+            if (cell.DataType != null && cell.DataType.Value == CellValues.SharedString)
+            {
+                return sharedStringPart.SharedStringTable.ElementAt(int.Parse(value)).InnerText;
+            }
+
+            return value;
+        }
+
     }
 }

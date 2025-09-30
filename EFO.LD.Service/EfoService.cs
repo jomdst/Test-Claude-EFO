@@ -1,14 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data.Entity.Core.Common.CommandTrees.ExpressionBuilder;
-using System.IO;
-using System.Linq;
-using System.Reflection;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
-using System.Web;
-using Amazon;
+﻿using Amazon;
 using Amazon.EventBridge;
 using Amazon.EventBridge.Model;
 using Amazon.Runtime.Internal.Endpoints.StandardLibrary;
@@ -24,6 +14,7 @@ using EFO.LD.Core.Dto;
 using EFO.LD.Core.Enums;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.AutoUploadMockData;
 using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Models.Contact;
 using EFO.LD.Core.Models.ConvertrLeadUpload;
@@ -41,6 +32,16 @@ using Microsoft.AspNetCore.Http;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using PostmarkDotNet.Model;
+using System;
+using System.Collections.Generic;
+using System.Data.Entity.Core.Common.CommandTrees.ExpressionBuilder;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Threading.Tasks;
+using System.Web;
 using Row = DocumentFormat.OpenXml.Spreadsheet.Row;
 
 namespace EFO.LD.Service
@@ -392,7 +393,7 @@ namespace EFO.LD.Service
                     ? new Dictionary<string, string>(JsonConvert.DeserializeObject<Dictionary<string, string>>(lead.SubmissionJsonResult), StringComparer.OrdinalIgnoreCase)
                     : new Dictionary<string, string>();
 
-                
+
                 var contactDataFields = contactData.SelectMany(d => d.Key).ToHashSet();
 
                 // special case handler for job_level_c and job_level__c
@@ -649,11 +650,11 @@ namespace EFO.LD.Service
                     Description = rule.Description,
                     EventPattern = rule.EventPattern
                 };
-                
+
 
                 var updateScheduler = eventBridgeClient.PutRuleAsync(putRuleRequest).GetAwaiter().GetResult();
 
-                if(updateScheduler == null && updateScheduler.HttpStatusCode != System.Net.HttpStatusCode.OK)
+                if (updateScheduler == null && updateScheduler.HttpStatusCode != System.Net.HttpStatusCode.OK)
                 {
                     response.Data.Success = false;
                 }
@@ -748,9 +749,9 @@ namespace EFO.LD.Service
 
                 var result = await _efoSubmissionRepository.GetRecordsByCampaignAndForm(payload);
 
-                if(result.Items.Any())
+                if (result.Items.Any())
                 {
-                    foreach(var item in result.Items)
+                    foreach (var item in result.Items)
                     {
                         item.FormId = request.UploadedFormId;
                         var record = await _efoSubmissionRepository.UpsertSubmission(item);
@@ -759,7 +760,7 @@ namespace EFO.LD.Service
                     }
                 }
 
-                if(items.Any())
+                if (items.Any())
                 {
                     response.Items = items;
                     response.TotalCount = result.TotalCount;
@@ -841,7 +842,7 @@ namespace EFO.LD.Service
 
                 var purged = _client.PurgeQueueAsync(request.QueueUrl).GetAwaiter().GetResult();
 
-                if(purged.HttpStatusCode == System.Net.HttpStatusCode.OK)
+                if (purged.HttpStatusCode == System.Net.HttpStatusCode.OK)
                 {
                     response.Data.Success = true;
                 }
@@ -910,7 +911,7 @@ namespace EFO.LD.Service
 
                 var wpSetting = _adestraRepository.CreateNewWPSettings(dtoMap);
 
-                if(wpSetting != null)
+                if (wpSetting != null)
                 {
                     response.Data.Items = _mapper.Map<WPSettingModel>(wpSetting);
                 }
@@ -1037,7 +1038,7 @@ namespace EFO.LD.Service
             return string.Empty;
         }
 
-        public BoolResponseModel AddLeadDownloadedDetail (LeadDownloadedRequestModel request)
+        public BoolResponseModel AddLeadDownloadedDetail(LeadDownloadedRequestModel request)
         {
             var response = new BoolResponseModel();
 
@@ -1182,7 +1183,7 @@ namespace EFO.LD.Service
             {
                 errorList.Add("Bad request");
             }
-            
+
             if (errorList.Any())
             {
                 response.Data.Success = false;
@@ -1241,5 +1242,91 @@ namespace EFO.LD.Service
             return response;
 
         }
+
+        public BoolResponseModel AutoUploadMockData(AutoUploadMockDataRequestModel request)
+        {
+            var response = new BoolResponseModel();
+            var errorList = new List<string>();
+
+            if (request.CampaignId > 0 && request.FormId > 0 && request.File != null)
+            {
+                var fileBytes = FileHelper.FileMemoryStreamConverter(request.File);
+
+                using (MemoryStream stream = new MemoryStream(fileBytes))
+                using (SpreadsheetDocument document = SpreadsheetDocument.Open(stream, false))
+                {
+                    WorkbookPart workbookPart = document.WorkbookPart;
+                    Sheet sheet = workbookPart.Workbook.Sheets.Elements<Sheet>().First();
+                    WorksheetPart worksheetPart = (WorksheetPart)workbookPart.GetPartById(sheet.Id);
+                    SheetData sheetData = worksheetPart.Worksheet.Elements<SheetData>().First();
+                    SharedStringTablePart sharedStringPart = workbookPart.SharedStringTablePart;
+
+                    var rows = sheetData.Elements<Row>().ToList();
+                    var headers = rows[0].Elements<Cell>().Select(cell => FileHelper.GetCellValue(cell, sharedStringPart)).ToList();
+
+                    var jsonList = new List<Dictionary<string, string>>();
+
+                    foreach (var row in rows.Skip(1))
+                    {
+                        var rowData = new Dictionary<string, string>();
+                        var cells = row.Elements<Cell>().ToList();
+
+                        for (int i = 0; i < headers.Count; i++)
+                        {
+                            string header = headers[i];
+                            string value = i < cells.Count ? FileHelper.GetCellValue(cells[i], sharedStringPart) : "";
+                            rowData[header] = value;
+                        }
+
+                        // Insert record to Dynamodb
+                        var dtoMap = new EFOSubmissionDto()
+                        {
+                            CampaignId = request.CampaignId,
+                            FormId = request.FormId,
+                            Email = rowData.Where(w => w.Key == "email").Select(s => s.Value).FirstOrDefault(),
+                            IsUploadedToConvertr = false,
+                            IsProcessed = true,
+                            PublisherCreatedDate = DateTime.Now,
+                            DateProcessed = DateTime.Now,
+                            IsNotInContactDB = false,
+                            MergedDetailsJson = JsonConvert.SerializeObject(rowData, Formatting.Indented)
+                        };
+
+                        var upsert = _efoSubmissionRepository.UpsertSubmission(dtoMap).GetAwaiter().GetResult();
+                        
+                        if (upsert.Data == null && upsert.HasErrors)
+                        {
+                            errorList.Add($"Cant insert this record contains email: {rowData.Where(w => w.Key == "email").Select(s => s.Value).ToString()}");
+                        }
+                        else
+                        {
+                            Console.WriteLine($"Successfully inserted mock data with campaignId: {request.CampaignId} formId: {request.FormId} email: {upsert.Data.Email}");
+                        }
+
+                        jsonList.Add(rowData);
+
+                    }
+
+                    string jsonOutput = JsonConvert.SerializeObject(jsonList, Formatting.Indented);
+
+                    Console.WriteLine(jsonOutput);
+                }
+
+            }
+            else
+            {
+                errorList.Add($"Bad request check campaignId/formid and file uploaded");
+            }
+
+            if (errorList.Any())
+            {
+                response.Data.Success = false;
+                response.Errors = errorList;
+            }
+
+            return response;
+
+        }
+
     }
 }
