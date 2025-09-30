@@ -2,6 +2,7 @@
 using EFO.LD.Core.Dto;
 using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
+using EFO.LD.Core.Models.AutoUploadMockData;
 using EFO.LD.Core.Models.Contact;
 using EFO.LD.Core.Models.ConvertrLeadUpload;
 using EFO.LD.Core.Models.ConvertrPublisher;
@@ -492,6 +493,24 @@ namespace EFO.LD.API.Controller
             {
 
                 var response = _efoService.PublishConvertrPublisher(request);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message.ToString());
+                return BadRequest(ex);
+
+            }
+        }
+
+        [HttpPost("autoUploadMockData")]
+        public IActionResult AutoUploadMockData([FromForm] AutoUploadMockDataRequestModel request)
+        {
+            try
+            {
+
+                var response = _efoService.AutoUploadMockData(request);
 
                 return Ok(response);
             }
