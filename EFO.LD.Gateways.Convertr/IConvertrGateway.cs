@@ -23,5 +23,6 @@ namespace EFO.LD.Gateways.Convertr
         PaginatedResultModel<ProcessorJobLeadModel> GetProcessorJobLeads(string queryString);
         PaginatedResultModel<ProcessorJobLeadModel> GetProcessorJobLeads(int page, int itemsPerPage);
         PaginatedResultModel<ProcessorJobLeadModel> GetProcessorJobLeadsByLeadId(long leadId, int page, int itemsPerPage);
+        PaginatedResultModel<ProcessorJobLeadModel> GetProcessorJobLeadsByLeadId(List<long> leadIds, int page, int itemsPerPage);
     }
 }

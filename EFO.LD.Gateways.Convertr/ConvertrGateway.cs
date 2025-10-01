@@ -425,7 +425,7 @@ namespace EFO.LD.Gateways.Convertr
 
             headers.Add("Accept", "*/*");
 
-            string route = $"api/v4/leads?campaign.id={campaignId}&leadStatus.id[]=2&page={page}&itemsPerPage={itemsPerPage}";
+            string route = $"api/v4/leads?campaign.id={campaignId}&leadStatus.id=2&page={page}&itemsPerPage={itemsPerPage}";
 
 
             Console.WriteLine($"Started Getting leads. route[{route}]");
@@ -572,7 +572,21 @@ namespace EFO.LD.Gateways.Convertr
             string queryString = $"lead.id={leadId}&page={page}&itemsPerPage={itemsPerPage}&passed=0";
 
             return GetProcessorJobLeads(queryString);
-        }        
+        }
+
+        public PaginatedResultModel<ProcessorJobLeadModel> GetProcessorJobLeadsByLeadId(List<long> leadIds, int page, int itemsPerPage)
+        {
+            string queryString = $"page={page}&itemsPerPage={itemsPerPage}&passed=0";
+
+            if (leadIds == null || leadIds.Count == 0)
+                return new PaginatedResultModel<ProcessorJobLeadModel>();
+
+            foreach (var leadId in leadIds) {
+                queryString += $"&lead.id[]={leadId}";
+            }
+
+            return GetProcessorJobLeads(queryString);
+        }
 
         private int ExtractIdFromNavigationInt(string navigationLink)
         {
