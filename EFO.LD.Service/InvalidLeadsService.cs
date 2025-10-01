@@ -7,6 +7,7 @@ using EFO.LD.Core.Interfaces;
 using EFO.LD.Core.Models;
 using EFO.LD.Core.Models.Base;
 using EFO.LD.Core.Models.Convertr;
+using EFO.LD.Core.Utils;
 using EFO.LD.Gateways.Convertr;
 using EFO.LD.Repositories.EntityFramework.Interfaces;
 using System;
@@ -164,9 +165,13 @@ namespace EFO.LD.Service
             int page = 1;
             bool getNextPage = true;
 
+            LogUtils.LogInfo($"Start Get Invalid lead reasons for campaignId:[{campaignId}]");
+
             //get leads
+            
             do
             {
+                LogUtils.LogInfo($"Get Invalid leads for campaignId:[{campaignId}] page:[{page}]");
                 PaginatedResultModel<LeadModel> result = _convertrGateway.GetInvalidLeads(campaignId, page, itemsPerPage);
 
                 if (result.Items.Count() > 0)
@@ -179,24 +184,50 @@ namespace EFO.LD.Service
                     getNextPage = false;
                 }
             } while (getNextPage);
+            LogUtils.LogInfo($"Total Invalid leads for campaignId:[{campaignId}] count:[{leads.Count}]");
 
             // get invalid reasons from db first
+            LogUtils.LogInfo($"Get Invalid lead reasons from db for campaignId:[{campaignId}]");
             var invalidReasonsFromDb = GetInvalidReasonsFromDb(campaignId);
-            foreach (var lead in leads)
+            LogUtils.LogInfo($"Total Invalid lead reasons from db for campaignId:[{campaignId}] count:[{invalidReasonsFromDb.Count}]");
+            if (invalidReasonsFromDb != null && invalidReasonsFromDb.Count > 0)
             {
-                var invalidsForLead = invalidReasonsFromDb.Where(x => x.LeadId == lead.LeadId).ToList();
-                if (invalidsForLead.Count > 0)
+                foreach (var lead in leads)
                 {
-                    lead.QAFlags = string.Join(" | ", invalidsForLead.Select(x => $"[{x.ProcessorJobId}] {x.Message}"));
-                    lead.InvalidReasons = string.Join(" | ", invalidsForLead.Select(x => x.CampaignJobLabel));
+                    var invalidsForLead = invalidReasonsFromDb.Where(x => x.LeadId == lead.LeadId).ToList();
+                    if (invalidsForLead.Count > 0)
+                    {
+                        lead.QAFlags = string.Join(" | ", invalidsForLead.Select(x => $"[{x.ProcessorJobId}] {x.Message}"));
+                        lead.InvalidReasons = string.Join(" | ", invalidsForLead.Select(x => x.CampaignJobLabel));
+                        LogUtils.LogInfo($"Found Invalid lead reasons from db for leadId:[{lead.LeadId}]");
+                    }
                 }
             }
+            LogUtils.LogInfo($"Get Invalid lead reasons from db completed for campaignId:[{campaignId}]");
 
             // for each lead, if not found, get from convertr
-            foreach (var lead in leads.Where(x => string.IsNullOrEmpty(x.InvalidReasons) || string.IsNullOrEmpty(x.QAFlags)))
+            var leadsToProcess = leads.Where(x => string.IsNullOrEmpty(x.InvalidReasons) || string.IsNullOrEmpty(x.QAFlags));
+            int leadsToProcessCount = leadsToProcess.Count();
+            if (leadsToProcessCount > 0)
             {
-                GetInvalidReasonsFromConvertr(lead);
+                LogUtils.LogInfo($"Get Invalid lead reasons from convertr for campaignId:[{campaignId}]");
+                LogUtils.LogInfo($"Total Invalid leads to process from convertr for campaignId:[{campaignId}] count:[{leadsToProcessCount}]");
+
+                page = 0;
+                do
+                {
+                    LogUtils.LogInfo($"Get Invalid lead reasons from convertr for campaignId:[{campaignId}] page:[{page}]");
+                    leadsToProcess = leads.Where(x => string.IsNullOrEmpty(x.InvalidReasons) || string.IsNullOrEmpty(x.QAFlags)).Skip(page++).Take(50);
+                    if (leadsToProcess.Count() > 0)
+                    {
+                        GetInvalidReasonsFromConvertr(leadsToProcess);
+                    }
+                } while (leadsToProcess.Count() > 0);
+
+                LogUtils.LogInfo($"Get Invalid lead reasons from convertr completed for campaignId:[{campaignId}]");
             }
+
+            LogUtils.LogInfo($"End Get Invalid lead reasons for campaignId:[{campaignId}]");
 
             return new PaginatedResultModel<LeadModel>()
             {
@@ -308,6 +339,57 @@ namespace EFO.LD.Service
             }
 
             return lead;
+        }
+
+        private IEnumerable<LeadModel> GetInvalidReasonsFromConvertr(IEnumerable<LeadModel> leads)
+        {
+            int processorJobsPage = 1;
+            bool hasNextPage = true;
+            int resultCount = 0;
+            List<ProcessorJobLeadModel> processorJobLeads = new List<ProcessorJobLeadModel>();
+            List<long> leadIds = leads.Select(x => x.LeadId).ToList();
+
+            do
+            {
+                var processorJobLeadsResult = _convertrGateway.GetProcessorJobLeadsByLeadId(leadIds, processorJobsPage, 100);
+
+                if (processorJobLeadsResult != null && processorJobLeadsResult.Items.Count() > 0)
+                {
+                    processorJobLeads.AddRange(processorJobLeadsResult.Items);
+
+                    //save to database
+                    _invalidLeadsRepository.CreateInvalidProcessorJobLead(_mapper.Map<List<InvalidProcessorJobLeadDto>>(processorJobLeadsResult.Items));
+
+                    resultCount += processorJobLeadsResult.Items.Count();
+
+                    if (processorJobLeadsResult.TotalCount < 1 || resultCount >= processorJobLeadsResult.TotalCount)
+                    {
+                        hasNextPage = false;
+                    }
+                }
+                else
+                {
+                    hasNextPage = false;
+                }
+
+                processorJobsPage += 1;
+
+            } while (hasNextPage);
+
+            if (processorJobLeads.Count > 0)
+            {
+                foreach (var lead in leads)
+                {
+                    var invalidsForLead = processorJobLeads.Where(x => x.LeadId == lead.LeadId).ToList();
+                    if (invalidsForLead.Count > 0)
+                    {
+                        lead.QAFlags = string.Join(" | ", invalidsForLead.Select(x => $"[{x.ProcessorJobId}] {x.Message}"));
+                        lead.InvalidReasons = string.Join(" | ", invalidsForLead.Select(x => x.CampaignJobLabel));
+                    }
+                }
+            }
+
+            return leads;
         }
     }
 }
