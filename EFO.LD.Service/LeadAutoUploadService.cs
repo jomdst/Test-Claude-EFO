@@ -165,8 +165,11 @@ namespace EFO.LD.Service
                 return Task.FromResult(false);
             }
 
+
+            var campaigLeads =  _convertrGateway.GetLeadsAutoUpload(leadAutoUploadRequest.ConvertrLeadUpload.CampaignId).FirstOrDefault();
+
             //Assuming TotalPublish plus 1 if we consider the current lead to be published
-            if (campaignConfig.TotalPublished >= campaignConfig.TotalOrder)
+            if (campaigLeads.Valid >= campaignConfig.TotalOrder)
             {
                 var errorMsg = $"Exceeded total order[{campaignConfig.TotalOrder}]. totalpublished[{campaignConfig.TotalPublished}]. campaignId[{leadAutoUploadRequest.ConvertrLeadUpload.CampaignId}]";
                 LogUtils.LogERROR(errorMsg);
